@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulmonary Physiology Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #10B981 !important; /* Emerald-500 */
+            color: white !important;
+            border-color: #059669 !important;
+        }
+        .incorrect {
+            background-color: #EF4444 !important; /* Red-500 */
+            color: white !important;
+            border-color: #DC2626 !important;
+        }
+        .selected {
+             background-color: #3B82F6; /* Blue-500 */
+             color: white;
+             border-color: #2563EB;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-2xl shadow-xl p-6 md:p-8">
+        <!-- Progress Bar -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <span id="progress-text" class="text-sm font-medium text-slate-600">Question 1 of 34</span>
+                <span id="score-text" class="text-sm font-medium text-slate-600">Score: 0</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question and Options -->
+        <div id="question-area">
+            <p class="text-lg font-semibold text-slate-800 mb-1">Question <span id="question-number"></span></p>
+            <h2 id="question-text" class="text-xl md:text-2xl font-bold text-slate-900 mb-6">Loading question...</h2>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback -->
+        <div id="feedback-container" class="mt-6 p-4 rounded-lg bg-slate-50 border border-slate-200 hidden">
+            <h3 id="feedback-title" class="text-lg font-bold mb-2"></h3>
+            <div id="feedback-content" class="text-slate-700"></div>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 disabled:bg-slate-400 disabled:cursor-not-allowed transition-colors" disabled>Next</button>
+        </div>
+
+        <!-- Summary -->
+        <div id="summary-container" class="hidden">
+            <h2 class="text-3xl font-bold text-slate-900 mb-4 text-center">Quiz Complete!</h2>
+            <p class="text-center text-xl text-slate-700 mb-6">Your final score is <span id="final-score" class="font-bold"></span> out of 34.</p>
+            <div id="wrong-answers-summary">
+                <h3 class="text-2xl font-semibold text-slate-800 border-b pb-2 mb-4">Review Incorrect Answers</h3>
+                <p id="all-correct-msg" class="text-center text-green-600 font-medium hidden">Congratulations! You answered all questions correctly.</p>
+                <div id="wrong-questions-list" class="space-y-6">
+                    <!-- Incorrect questions will be listed here -->
+                </div>
+                 <div class="mt-6">
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">Questions answered wrong:</h4>
+                    <p id="wrong-question-numbers" class="text-red-600 font-medium"></p>
+                </div>
+            </div>
+            <div class="text-center mt-8">
+                 <button id="restart-btn" class="bg-blue-600 text-white font-bold py-2 px-8 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "36. Please fi ll in the gaps. In patients with severe kyphoscoliosis, FEV 1 /FVC is expected to be _______ and vital capacity to be _______.",
+                options: ["A. Decreased; decreased", "B. Unchanged; decreased", "C. Increased; increased", "D. Decreased; unchanged", "E. Unchanged; unchanged"],
+                answer: "B",
+                explanation: "Mild to moderate kyphoscoliosis is associated with restrictive ventilatory defects or decreased vital capacity and total lung capacity. The degree of restrictive lung disease is directly proportional to the severity of the kyphoscoliosis, and postoperative respiratory failure is most likely in patients with a vital capacity of less than 45% predicted and a scoliotic angle of more than 110 degrees.",
+                keyPoints: [
+                    "<b>Restrictive Ventilatory Defect:</b> Kyphoscoliosis causes a restrictive pattern, not obstructive.",
+                    "<b>Vital Capacity (VC):</b> In restrictive diseases, VC is characteristically decreased.",
+                    "<b>FEV1/FVC Ratio:</b> Because both FEV1 and FVC decrease proportionally in restrictive disease, the ratio remains normal or unchanged.",
+                    "<b>Severity Correlation:</b> The severity of the restrictive defect correlates with the degree of the scoliotic angle."
+                ]
+            },
+            {
+                question: "37. The effects of obesity on pulmonary lung volumes are",
+                options: ["A. Decreased functional residual capacity and increased expiratory reserve volume", "B. Increased inspiratory capacity and decreased tidal volume", "C. Decreased functional residual capacity and decreased expiratory reserve volume", "D. Decreased inspiratory capacity and decreased tidal volume", "E. Unchanged vital capacity and expiratory reserve volume"],
+                answer: "C",
+                explanation: "Obesity results in a restrictive ventilatory defect that is thought to be secondary to increased weight on the thoracic cage and abdomen, and increased intrathoracic adipose tissue. This ventilatory defect results in decreased functional residual capacity (FRC), decreased expiratory reserve volume, and decreased total lung capacity. These effects are accentuated by the supine position and general anesthesia. The FRC may decrease to the point of small airway closure, which can result in ventilation/perfusion mismatching and right-to-left shunting with subsequent arterial hypoxemia.",
+                keyPoints: [
+                    "<b>Restrictive Defect:</b> Obesity imposes a restrictive pattern on lung volumes due to excess weight on the chest and abdomen.",
+                    "<b>Key Volume Changes:</b> It specifically leads to a decrease in Functional Residual Capacity (FRC) and Expiratory Reserve Volume (ERV).",
+                    "<b>Positional Effects:</b> These volume reductions are more pronounced in the supine position.",
+                    "<b>Clinical Risk:</b> Decreased FRC can lead to small airway closure, V/Q mismatch, and arterial hypoxemia."
+                ]
+            },
+            {
+                question: "38. A 21-year-old man with a history of asthma develops audible wheezing and a flow–volume curve suggestive of diff use airway obstruction several minutes aft er tracheal intubation. Which of the following is appropriate intraoperative management?",
+                options: ["A. Increased inspiratory concentration of inhaled agent", "B. Skeletal muscle relaxation", "C. Increased inspired oxygen concentration", "D. Inhaled sympathomimetic agents", "E. All of the above"],
+                answer: "E",
+                explanation: "Treatment of intraoperative bronchospasm in an asthmatic after tracheal intubation may include several techniques to minimize the effects of diffuse airway obstruction. Initial therapy may include increasing the depth of anesthesia by increasing concentrations of inhaled anesthetics. Sevoflurane and isoflurane produce bronchodilation in those with obstructive airway disease. Skeletal muscle relaxation is helpful because vigorous expiratory efforts worsen airway obstruction. Relaxation also helps to determine if the increased airway pressures are due to bronchospasm or straining and coughing on the endotracheal tube. If the cause of the increased airway pressures is indeed bronchospasm, the decreased airway caliber will cause decreased ventilation to lung units relative to perfusion. This ventilation/perfusion mismatch can cause arterial hypoxemia; thus, it is helpful to increase the inspired oxygen concentration during acute bronchospasm. The cornerstone of treatment is inhaled sympathomimetics, most commonly albuterol because it is a selective beta-2 agonist. Other pharmacologic treatment options include atropine, glycopyrrolate, and corticosteroids, although these agents are more valuable as prophylaxis rather than acute treatment.",
+                keyPoints: [
+                    "<b>Deepen Anesthesia:</b> Increasing inhaled anesthetics (like sevoflurane) provides bronchodilation.",
+                    "<b>Administer Bronchodilators:</b> Inhaled sympathomimetics (e.g., albuterol) are a primary treatment.",
+                    "<b>Ensure Oxygenation:</b> Increase FiO2 to counteract V/Q mismatch and potential hypoxemia.",
+                    "<b>Provide Muscle Relaxation:</b> This prevents coughing/straining which can worsen airway obstruction.",
+                    "<b>Multi-faceted Approach:</b> Effective management involves a combination of all these interventions simultaneously."
+                ]
+            },
+            {
+                question: "39. An 8-year-old girl underwent surgical drainage of a peritonsillar abscess with adenoidectomy to relieve existing airway obstruction. Upon extubation, she is developing wheezing, tachypnea, and hypoxemia with frothy pink fl uid in the endotracheal tube. Postoperative chest x-ray reveals diff use, bilateral interstitial pulmonary infi ltrates. What is the most likely cause of these clinical symptoms?",
+                options: ["A. Acute asthma", "B. Negative-pressure pulmonary edema", "C. ARDS", "D. Congestive heart failure", "E. Aspiration of gastric contents"],
+                answer: "B",
+                explanation: "The clinical symptoms described are most likely caused by negative-pressure pulmonary edema (NPPE). This may be caused by the higher negative intrapleural pressures generated in order to overcome the airway obstruction, which causes disruption of the capillary walls of the pulmonary microvasculature. Relief of the obstruction leads to decreased airway pressures, increased venous return, increase in pulmonary hydrostatic pressure, and ultimately pulmonary edema.",
+                keyPoints: [
+                    "<b>Classic Presentation:</b> NPPE occurs after relief of an acute upper airway obstruction.",
+                    "<b>Pathophysiology:</b> Forceful inspiration against a closed glottis creates highly negative intrapleural pressure, disrupting pulmonary capillaries.",
+                    "<b>Key Signs:</b> The classic triad is post-extubation hypoxemia, frothy pink sputum, and bilateral infiltrates on chest X-ray.",
+                    "<b>Risk Factor:</b> It's a known complication in young, healthy patients after procedures involving airway manipulation."
+                ]
+            },
+            {
+                question: "40. What is the most appropriate initial therapy for the clinical situation described in Question 39?",
+                options: ["A. Inhaled beta agonists", "B. Supportive, with increased oxygen concentration and mechanical ventilation with PEEP if necessary", "C. Gastric lavage", "D. Antibiotics", "E. Chest physical therapy"],
+                answer: "B",
+                explanation: "In an attempt to avoid this clinical syndrome, continuous positive pressure to the airway can be employed, and in fact continuous positive-pressure ventilation (and possibly PEEP) may be needed as a therapeutic measure if supportive measures with increased oxygen concentration are insufficient to maintain adequate oxygenation. The use of diuretics in the treatment of NPPE is controversial.",
+                keyPoints: [
+                    "<b>Primary Goal:</b> The main goal is to correct hypoxemia and support oxygenation.",
+                    "<b>Initial Step:</b> Provide supplemental oxygen (increase FiO2).",
+                    "<b>Advanced Support:</b> If oxygen alone is insufficient, mechanical ventilation with Positive End-Expiratory Pressure (PEEP) is required to recruit alveoli and improve oxygenation.",
+                    "<b>Diuretics:</b> Their role is controversial and not a first-line therapy."
+                ]
+            },
+            {
+                question: "41. What can be done to avoid this clinical situation?",
+                options: ["A. Preoperative management with corticosteroids and inhaled beta agonists", "B. Preoperative administration of a proton-pump inhibitor", "C. Applying continuous positive pressure during anesthesia", "D. Inotropic support with digoxin", "E. Preventing upper airway obstruction"],
+                answer: "E",
+                explanation: "The clinical symptoms described are most likely caused by negative-pressure pulmonary edema (NPPE). This may be caused by the higher negative intrapleural pressures generated in order to overcome the airway obstruction... Relief of the obstruction leads to... pulmonary edema.",
+                keyPoints: [
+                    "<b>Root Cause:</b> Negative Pressure Pulmonary Edema (NPPE) is caused by forceful inspiration against an obstructed airway.",
+                    "<b>Primary Prevention:</b> The most effective strategy is to prevent or quickly relieve the upper airway obstruction itself.",
+                    "<b>Specific Actions:</b> This includes avoiding laryngospasm, ensuring a patent airway post-extubation, and prompt management if obstruction occurs.",
+                    "<b>CPAP:</b> Applying CPAP can help stent the airway open and prevent obstruction."
+                ]
+            },
+            {
+                question: "42. Which of the following is NOT an absolute indication for one-lung ventilation?",
+                options: ["A. Presence of a bronchopleural fistula", "B. Massive hemorrhage of one lung", "C. Pneumonectomy", "D. Presence of a bronchocutaneous fistula", "E. Unilateral lung lavage"],
+                answer: "C",
+                explanation: "Absolute indications for one-lung ventilation include life-threatening complications in which the healthy lung must be protected from the diseased lung in instances of hemorrhage or infection. The presence of a bronchopleural or bronchocutaneous fistula is also an absolute indication for one-lung ventilation to prevent the presence of a low-resistance pathway for the delivered positive-pressure volumes. Pneumonectomy is a relative indication for facilitating surgical exposure.",
+                keyPoints: [
+                    "<b>Absolute vs. Relative:</b> Indications are categorized by necessity.",
+                    "<b>Absolute Indications (Isolation):</b> These involve protecting the healthy lung from contamination (e.g., hemorrhage, infection) or isolating a major air leak (e.g., bronchopleural fistula).",
+                    "<b>Relative Indications (Exposure):</b> These are done to improve surgical access and visualization.",
+                    "<b>Pneumonectomy:</b> While OLV is standard for this procedure, it's considered a relative indication to facilitate surgical exposure, not to protect the other lung."
+                ]
+            },
+            {
+                question: "43. Which of the following pulmonary function test results is characteristic of obstructive pulmonary disease?",
+                options: ["A. FEV1 normal, FEV1/FVC ratio increased, FRC normal", "B. FEV1 decreased, FEV1/FVC ratio decreased, FRC decreased", "C. FEV1 normal, FEV1/FVC ratio increased, FRC increased", "D. FEV1 increased, FEV1/FVC ratio unchanged, FRC increased", "E. FEV1 decreased, FEV1/FVC ratio decreased, FRC increased"],
+                answer: "E",
+                explanation: "In obstructive pulmonary disease, the amount of air exhaled (forced vital capacity [FVC]) is reduced. Furthermore, the amount of air exhaled during the initial 1 second (FEV1) is reduced and is reduced to a greater degree than the entire FVC. Therefore, patients with obstructive pulmonary disease exhibit a decreased FEV1/FVC ratio. Functional residual capacity (FRC) as well as total lung capacity (TLC) in patients with obstructive pulmonary disease can be increased due to gas trapping.",
+                keyPoints: [
+                    "<b>Defining Feature:</b> Obstructive disease is defined by difficulty exhaling air.",
+                    "<b>FEV1/FVC Ratio:</b> The hallmark is a decreased FEV1/FVC ratio (< 0.7), as FEV1 is disproportionately reduced compared to FVC.",
+                    "<b>FEV1:</b> The forced expiratory volume in 1 second is decreased.",
+                    "<b>FRC/TLC:</b> Due to air trapping, Functional Residual Capacity (FRC) and Total Lung Capacity (TLC) are often increased."
+                ]
+            },
+            {
+                question: "44. A 29-year-old man is being taken to the operating room for surgical management of a comminuted femur fracture sustained in a motor vehicle accident. The patient is intubated and a postintubation chest x-ray reveals that the tip of the endotracheal tube is 2 cm above the carina and there is a small left apical pneumothorax. Mean arterial pressure is sustained in the 60s. Which of the following anesthetics is contraindicated?",
+                options: ["A. Total intravenous anesthesia with propofol and fentanyl", "B. 1 MAC sevoflurane", "C. 1 MAC isoflurane", "D. 1 MAC halothane", "E. 0.5 MAC desflurane and 0.5 MAC nitrous oxide"],
+                answer: "E",
+                explanation: "The combined inhaled anesthetic of desflurane and nitrous oxide would be contraindicated in a trauma patient with an apical pneumothorax because nitrous oxide may expand air-filled spaces. Nitrous oxide expands air-filled spaces until the partial pressure of nitrous oxide in the air-filled space equals that in the blood and alveoli.",
+                keyPoints: [
+                    "<b>Nitrous Oxide Property:</b> N2O is less soluble in blood than nitrogen, causing it to diffuse into air-filled cavities faster than nitrogen can leave.",
+                    "<b>Contraindication:</b> This property makes N2O absolutely contraindicated in patients with a pneumothorax.",
+                    "<b>Clinical Effect:</b> Administering N2O can cause the pneumothorax to expand, potentially leading to a tension pneumothorax and cardiovascular collapse.",
+                    "<b>Safe Alternatives:</b> Volatile anesthetics (sevoflurane, isoflurane) or total intravenous anesthesia (TIVA) are safe alternatives."
+                ]
+            },
+            {
+                question: "45. Which of the following is the only one responding to decreases in PO2?",
+                options: ["A. Dorsal respiratory group", "B. Ventral respiratory group", "C. Central chemoreceptors", "D. Peripheral chemoreceptors", "E. Botzinger complex"],
+                answer: "D",
+                explanation: "Central chemoreceptors sense and respond to changes in the pH of the surrounding cerebrospinal fluid (CSF). As the hydrogen-ion concentration or PCO2 increases, the pH of the CSF decreases. This decrease in pH of the CSF is sensed by the central chemoreceptors, triggering an increase in ventilation. Central chemoreceptors are very sensitive to changes in hydrogen-ion concentration, but they do not respond to hypoxia. Hypoxia is sensed only by the peripheral chemoreceptors, located in the carotid and aortic bodies. The peripheral chemoreceptors are the only chemoreceptors capable of responding to decreases in PO2.",
+                keyPoints: [
+                    "<b>Central Chemoreceptors:</b> Located in the medulla, they respond to changes in pH and PCO2 in the cerebrospinal fluid (CSF). They do NOT respond to hypoxia.",
+                    "<b>Peripheral Chemoreceptors:</b> Located in the carotid and aortic bodies, they are uniquely responsible for sensing and responding to decreases in arterial PO2 (hypoxia).",
+                    "<b>Hypoxic Drive:</b> The stimulation of breathing due to low PO2 is mediated exclusively by these peripheral chemoreceptors.",
+                    "<b>Other Stimuli:</b> Peripheral chemoreceptors also respond to increased PCO2 and decreased pH, but their response to hypoxia is unique."
+                ]
+            },
+            {
+                question: "46. A 50-year-old man is undergoing a laparoscopic cholecystectomy. His cardiac output is 6 L/min, hemoglobin concentration is 10 g/dL, and oxygen saturation is 100% on room air. Calculate this patient’s oxygen delivery in mL/min.",
+                options: ["A. 900 mL/min", "B. 800 mL/min", "C. 700 mL/min", "D. 600 mL/min", "E. 500 mL/min"],
+                answer: "B",
+                explanation: "Oxygen delivery to the tissues may be calculated by multiplying the cardiac output by the oxygen content of arterial blood. The oxygen content may be calculated by multiplying the oxygen-binding capacity of hemoglobin by the hemoglobin concentration and then multiplying by the oxygen saturation of hemoglobin. In this example: Oxygen content = 1.34 mL of oxygen/g Hgb × 10g Hgb/100 mL of blood × 1.0 = 13.4 mL of oxygen/100 mL of blood or 0.134 mL/mL. Oxygen delivery = cardiac output × oxygen content. Oxygen delivery = 6,000 mL of blood/min × 0.134 mL of oxygen/mL of blood = 804 mL of oxygen/min",
+                keyPoints: [
+                    "<b>Oxygen Delivery (DO2) Formula:</b> DO2 = Cardiac Output (CO) x Arterial Oxygen Content (CaO2).",
+                    "<b>CaO2 Formula:</b> CaO2 = (Hgb x 1.34 x SaO2) + (PaO2 x 0.003). The dissolved oxygen part is often negligible.",
+                    "<b>Step 1 - Calculate CaO2:</b> (10 g/dL Hgb * 1.34 mL O2/g * 1.00 SaO2) = 13.4 mL O2/dL of blood.",
+                    "<b>Step 2 - Calculate DO2:</b> 6 L/min CO * 13.4 mL O2/dL * 10 dL/L = 804 mL O2/min."
+                ]
+            },
+            {
+                question: "47. You are taking care of an 80-year-old woman in the ICU aft er total right hip replacement. The hospital is located at sea level. Blood gas analysis reveals an arterial oxygen tension of 70 mm Hg and an arterial carbon dioxide tension of 40 mm Hg. She is intubated and receiving 11 breaths a minute of air (FiO2 0.21). What is this patient’s A-a gradient?",
+                options: ["A. 10 mm Hg", "B. 20 mm Hg", "C. 30 mm Hg", "D. 40 mm Hg", "E. The A-a gradient cannot be calculated with the information given."],
+                answer: "C",
+                explanation: "The A-a gradient is the difference between the calculated alveolar gas and the measured arterial blood. For this patient the alveolar gas equation is used to calculate the PAO2. In this case: PAO2 = FiO2 × (PB − PH2O) − (PaCO2/R). PAO2 = 0.21 × (760 − 47) − (40/0.8) = 100 mm Hg. The patient’s measured arterial oxygen tension is 70 mm Hg. The A-a gradient is 100 mm Hg − 70 mm Hg = 30 mm Hg.",
+                keyPoints: [
+                    "<b>A-a Gradient Formula:</b> A-a Gradient = PAO2 - PaO2.",
+                    "<b>Alveolar Gas Equation (PAO2):</b> PAO2 = [FiO2 x (Patm - PH2O)] - (PaCO2 / R).",
+                    "<b>Step 1 - Calculate PAO2:</b> [0.21 x (760 - 47)] - (40 / 0.8) = [0.21 x 713] - 50 = 149.7 - 50 ≈ 100 mmHg.",
+                    "<b>Step 2 - Calculate A-a Gradient:</b> 100 mmHg (PAO2) - 70 mmHg (PaO2) = 30 mmHg."
+                ]
+            },
+            {
+                question: "48. Based on the patient and data given in Question 47, what is the most likely cause of this patient’s A-a gradient?",
+                options: ["A. Ventilation/perfusion mismatch", "B. Hypermetabolism", "C. Overfeeding", "D. Organic acidosis", "E. This is a normal A-a gradient for this patient."],
+                answer: "E",
+                explanation: "The normal A-a gradient increases with age. The normal range of A-a gradient for an 80-year-old patient is 25 to 38 mm Hg. Ventilation/perfusion mismatch, hypermetabolism, overfeeding, and organic acidosis are potential causes of hypoxemia in patients who truly have an increased A-a gradient after accounting for age as well as inspired oxygen concentration.",
+                keyPoints: [
+                    "<b>Age-Adjusted Normal A-a Gradient:</b> The expected normal A-a gradient increases with age.",
+                    "<b>Formula for Normal Gradient:</b> A common estimate is (Age / 4) + 4.",
+                    "<b>Calculation for this Patient:</b> (80 / 4) + 4 = 20 + 4 = 24 mmHg.",
+                    "<b>Interpretation:</b> The calculated gradient of 30 mmHg is close to the expected normal range for an 80-year-old (which can be up to 38 mmHg), making it a plausible finding without significant pathology."
+                ]
+            },
+            {
+                question: "49. Which of the following factors influences blood viscosity?",
+                options: ["A. Hematocrit", "B. Temperature", "C. Flow velocity", "D. Vessel diameter", "E. All of the above"],
+                answer: "E",
+                explanation: "Hematocrit is a major determinant of blood viscosity because it is the cross-linking of circulating red blood cells that influences viscosity. Temperature will also affect viscosity. As the temperature decreases, as in cooled red blood cell products for transfusion, the viscosity of the fluid will increase. Flow velocity itself also influences the viscosity of whole blood. As blood flows faster in smaller blood vessels, the viscosity of blood decreases. This effect occurs because the velocity of plasma increases more than the velocity of erythrocytes, which increases the relative plasma volume. This effect, also known as the Fahraeus-Lindqvist effect, leads to a reduction in hematocrit in small arterioles (<200 microns in diameter) and capillaries relative to the hematocrit of large feed arteries.",
+                keyPoints: [
+                    "<b>Hematocrit:</b> The most significant factor; higher hematocrit (more RBCs) leads to higher viscosity.",
+                    "<b>Temperature:</b> Viscosity is inversely related to temperature; hypothermia increases blood viscosity.",
+                    "<b>Flow Velocity & Vessel Diameter:</b> At low flow rates or in small vessels, viscosity increases (Fahraeus-Lindqvist effect).",
+                    "<b>Comprehensive Influence:</b> Blood viscosity is a dynamic property affected by multiple physiological and physical factors."
+                ]
+            },
+            {
+                question: "50. Please fi ll in the blank. Using the Hagen-Poisseuille equation, which describes steady fl ow through rigid tubes, a 2-fold decrease in the radius of the tube will result in a _________ in fl ow.",
+                options: ["A. 4-fold increase", "B. 4-fold decrease", "C. 8-fold increase", "D. 16-fold increase", "E. 16-fold decrease"],
+                answer: "E",
+                explanation: "The Hagen-Poisseuille equation describes steady flow through rigid tubes, where flow (Q) is proportional to the pressure gradient along the length of the tube (ΔP) as well as the fourth power of the radius of the tube (r^4). Flow is inversely proportional to the viscosity (μ) of the fluid and the length (L) of the tube. The Hagen-Poisseuille equation states Q = ΔP × (πr^4/8μL). Thus, if the radius of the tube is halved, this will result in a 16-fold decrease in the flow, because flow is proportional to the fourth power of the radius.",
+                keyPoints: [
+                    "<b>Hagen-Poisseuille Law:</b> Describes laminar flow through a tube.",
+                    "<b>Key Relationship:</b> Flow (Q) is directly proportional to the radius to the fourth power (r⁴).",
+                    "<b>Mathematical Impact:</b> If the radius (r) is halved (r/2), the new flow will be proportional to (r/2)⁴ = r⁴/16.",
+                    "<b>Conclusion:</b> A 2-fold decrease in radius results in a 16-fold decrease in flow."
+                ]
+            },
+            {
+                question: "51. The work of breathing in a 60-year-old patient with pulmonary fi brosis is",
+                options: ["A. Increased due to work needed to overcome elastic resistance", "B. Decreased due to less work needed to overcome elastic resistance", "C. Increased due to work needed to overcome fl ow resistance", "D. Decreased due to less work needed to overcome fl ow resistance", "E. Not diff erent from a patient without the disease"],
+                answer: "A",
+                explanation: "Work of breathing may be split into elastic work and nonelastic work or resistive work. The work spent overcoming the elastic recoil of the chest wall and lung parenchyma, as well as the work against the surface tension of the alveoli, is referred to as the elastic component of the work of breathing. In a patient with pulmonary fibrosis the compliance of the lung parenchyma is decreased. This decreased lung compliance increases the work needed to overcome the elastic component of work of breathing, and thus work of breathing is increased in these patients.",
+                keyPoints: [
+                    "<b>Pulmonary Fibrosis:</b> A restrictive lung disease characterized by stiff, non-compliant lungs.",
+                    "<b>Elastic Resistance:</b> This is the resistance to stretch. Stiff lungs have high elastic resistance (low compliance).",
+                    "<b>Work of Breathing:</b> A major component of breathing work is overcoming this elastic resistance during inspiration.",
+                    "<b>Conclusion:</b> In pulmonary fibrosis, the decreased compliance significantly increases the elastic work of breathing."
+                ]
+            },
+            {
+                question: "52. The diff erence between fetal hemoglobin and adult hemoglobin is that it contains",
+                options: ["A. Beta chains", "B. Gamma chains", "C. Delta chains", "D. Mu chains", "E. Sigma chains"],
+                answer: "B",
+                explanation: "Fetal hemoglobin is composed of two alpha and two gamma chains. The resulting change in structure increases the affinity of fetal hemoglobin for oxygen, which facilitates oxygen transport across the placenta to the fetus.",
+                keyPoints: [
+                    "<b>Hemoglobin Structure:</b> Adult hemoglobin (HbA) is composed of two alpha (α) and two beta (β) globin chains.",
+                    "<b>Fetal Hemoglobin (HbF):</b> HbF is composed of two alpha (α) and two gamma (γ) globin chains.",
+                    "<b>Functional Difference:</b> The gamma chains give HbF a higher affinity for oxygen compared to HbA.",
+                    "<b>Physiological Role:</b> This high affinity is crucial for extracting oxygen from the maternal circulation across the placenta."
+                ]
+            },
+            {
+                question: "53. A 68-year-old long-time smoker with chronic bronchitis reports for preoperative evaluation. He is breathing deeply and slowly at nine times per minute. As a result of chronic bronchitis this patient’s work of breathing is",
+                options: ["A. Increased due to work needed to overcome elastic resistance", "B. Decreased due to less work needed to overcome elastic resistance", "C. Increased due to work needed to overcome fl ow resistance", "D. Decreased due to less work needed to overcome fl ow resistance", "E. Not changed"],
+                answer: "C",
+                explanation: "The work of breathing may be split into elastic work and nonelastic work or resistive work. The other component of total work of breathing is the work spent overcoming the resistance to flow, which is referred to as the flow resistance component. This patient has chronic bronchitis, which increases work of breathing by increasing work required to overcome the increased flow resistance created by chronic bronchitis.",
+                keyPoints: [
+                    "<b>Chronic Bronchitis:</b> An obstructive lung disease characterized by inflammation and narrowing of the airways.",
+                    "<b>Flow Resistance:</b> This is the resistance caused by friction as air moves through the airways (airway resistance).",
+                    "<b>Pathophysiology:</b> Narrowed airways in bronchitis dramatically increase the resistance to airflow, especially during exhalation.",
+                    "<b>Breathing Pattern:</b> Patients adopt a slow, deep breathing pattern to minimize the work needed to overcome this high flow resistance."
+                ]
+            },
+            {
+                question: "54. Which of the following modes of ventilation requires patient-generated eff ort to trigger a ventilator breath?",
+                options: ["A. Assist-control ventilation", "B. Pressure-control ventilation", "C. Pressure-support ventilation", "D. Inverse-ratio ventilation", "E. Pressure-control–volume-guarantee ventilation"],
+                answer: "C",
+                explanation: "Pressure-support ventilation is the only ventilator mode listed that requires that the patient initiate a breath for the ventilator to provide support. Therefore, pressure-support ventilation is used only to provide support of spontaneous breathing. When the patient generates the negative pressure of inspiration, a valve opens and the ventilator delivers a breath at a set pressure, which can be altered at the ventilator. In comparison, assist-control ventilation can both assist a patient-generated inspiratory effort and control ventilation altogether if the patient is not breathing spontaneously.",
+                keyPoints: [
+                    "<b>Pressure Support Ventilation (PSV):</b> A purely spontaneous mode of ventilation.",
+                    "<b>Trigger:</b> Every single breath must be initiated (triggered) by the patient's own inspiratory effort.",
+                    "<b>Function:</b> Once triggered, the ventilator provides a set amount of positive pressure to 'support' the patient's breath, reducing the work of breathing.",
+                    "<b>No Backup Rate:</b> Unlike Assist-Control, PSV has no set respiratory rate; if the patient becomes apneic, no breaths are delivered."
+                ]
+            },
+            {
+                question: "55. Which of the following mechanisms is NOT the eff ect of ventilation using positive end-expiratory pressure (PEEP)?",
+                options: ["A. Decreased venous return", "B. Decreased ventricular compliance", "C. Increased right ventricular outfl ow impedance", "D. Decreased pulmonary vascular resistance", "E. Left ventricular aft erload reduction"],
+                answer: "D",
+                explanation: "PEEP also provides positive pressure around the pulmonary vasculature, which may compress pulmonary blood vessels, increasing pulmonary vascular resistance. Increased pulmonary vascular resistance can particularly impede right ventricular outflow. Over time this will tend to distend the right ventricle and may push the intraventricular septum toward the left ventricle, which reduces left ventricular filling during diastole.",
+                keyPoints: [
+                    "<b>Effect of PEEP:</b> PEEP increases intrathoracic pressure.",
+                    "<b>Hemodynamic Effects:</b> This increased pressure decreases venous return, can decrease ventricular compliance, and increases RV afterload (outflow impedance).",
+                    "<b>Pulmonary Vascular Resistance (PVR):</b> By compressing alveolar capillaries, high levels of PEEP typically INCREASE PVR, not decrease it.",
+                    "<b>Exception:</b> In cases of atelectasis-induced hypoxic pulmonary vasoconstriction, recruiting alveoli with low levels of PEEP can sometimes decrease PVR, but the general effect at higher levels is an increase."
+                ]
+            },
+            {
+                question: "56. A 42-year-old woman was intubated in the ICU because of respiratory distress aft er being admitted for treatment of abdominal sepsis. Shortly aft er starting antibiotics she acutely developed respiratory distress. A chest x-ray before intubation revealed equally distributed bilateral lower lobe infi ltrates, which were further defi ned with a CT scan of her chest. The CT scan demonstrated bilateral consolidation confi ned to the posterior lung regions. Which of the following diagnostic criteria support the clinical diagnosis of ARDS in this patient?",
+                options: ["A. PaO2/FiO2 > 200 mm Hg", "B. Pulmonary artery occlusion pressure ≤ 18 mm Hg", "C. 10% neutrophil concentration of lung lavage fl uid", "D. Absence of predisposing condition", "E. Gradual onset"],
+                answer: "B",
+                explanation: "Diagnostic criteria for acute respiratory distress syndrome (ARDS) include the following five clinical features: 1. Acute onset; 2. Presence of a predisposing condition; 3. Bilateral infiltrates on frontal chest x-ray; 4. PaO2/FiO2 < 200 mm Hg (now <300 for Berlin definition); 5. Pulmonary artery occlusion pressure ≤ 18 mm Hg or no clinical evidence of left atrial hypertension.",
+                keyPoints: [
+                    "<b>ARDS Definition:</b> A non-cardiogenic form of pulmonary edema.",
+                    "<b>Exclusion of Cardiac Cause:</b> A key criterion is ruling out cardiogenic pulmonary edema (heart failure).",
+                    "<b>PAOP/PCWP:</b> A pulmonary artery occlusion pressure (or wedge pressure) of ≤ 18 mmHg indicates that left atrial pressure is not elevated, making a cardiac cause unlikely.",
+                    "<b>Other Criteria:</b> Other criteria include acute onset, a known risk factor (like sepsis), bilateral opacities on imaging, and hypoxemia (P/F ratio < 300)."
+                ]
+            },
+            {
+                question: "57. The patient described in Question 56 is clinically diagnosed with ARDS. Which of the following management strategies improves survival in ARDS?",
+                options: ["A. Bronchodilators", "B. Low-volume ventilation", "C. Diuretics", "D. Prostaglandin E1", "E. End-expiratory plateau pressure > 30 cm H2O"],
+                answer: "B",
+                explanation: "Low-volume ventilation in patients with ARDS is a technique used to decrease ventilator-induced lung injury in patients with ARDS. Mechanical ventilation with tidal volumes of 6 mL/kg and end-inspiratory plateau pressure less than 30 cm H2O helps decrease mortality in ARDS compared to conventional tidal volumes of 12 mL/kg.",
+                keyPoints: [
+                    "<b>Lung Protective Ventilation:</b> The cornerstone of ARDS management with proven mortality benefit.",
+                    "<b>Low Tidal Volumes:</b> Using low tidal volumes (e.g., 6 mL/kg of ideal body weight) prevents volutrauma (over-distension of alveoli).",
+                    "<b>Plateau Pressure Goal:</b> Maintaining a plateau pressure (Pplat) of < 30 cm H2O prevents barotrauma (injury from excessive pressure).",
+                    "<b>ARDSNet Trial:</b> This landmark clinical trial demonstrated the survival benefit of this strategy."
+                ]
+            },
+            {
+                question: "58. A 67-year-old man with metastatic prostate cancer is admitted to the ICU for treatment of deep venous thrombosis and pulmonary embolism. His oxygen saturation on admission is 90%. Blood gas analysis reveals a PaO2 of 60 mm Hg and a PaCO2 of 60 mm Hg. A random sample of expired gas is evaluated and the mean exhaled PCO2 is 30 mm Hg. Please calculate the ratio of dead space volume to tidal volume (VD/VT).",
+                options: ["A. 30%", "B. 40%", "C. 50%", "D. 60%", "E. FiO2 is needed to calculate VD/VT"],
+                answer: "C",
+                explanation: "The dead-space-to-tidal-volume ratio can be calculated using the Bohr equation: VD/VT = (PaCO2 − PeCO2)/PaCO2. PeCO2 is mean exhaled PCO2 of a random sample of expired gas. In this example, (60 − 30)/60 = 0.5, or 50%.",
+                keyPoints: [
+                    "<b>Dead Space (VD):</b> The volume of air that is inhaled but does not take part in gas exchange.",
+                    "<b>Bohr Equation:</b> Used to calculate the physiological dead space to tidal volume ratio (VD/VT).",
+                    "<b>Formula:</b> VD/VT = (PaCO2 - PeCO2) / PaCO2, where PeCO2 is the mixed expired CO2.",
+                    "<b>Calculation:</b> (60 mmHg - 30 mmHg) / 60 mmHg = 30 / 60 = 0.5 or 50%."
+                ]
+            },
+            {
+                question: "59. A 90-kg man is admitted to the ICU aft er partial colectomy for surgical management of colon cancer. He also has a history of congestive heart failure with an ejection fraction of 40%, mild chronic obstructive pulmonary disease (COPD), and anemia. On admission to the ICU his oxygen saturation is 90% on room air. A radial arterial line and an internal jugular central venous line were placed perioperatively. An arterial blood gas study reveals PaO2 of 55 mm Hg and PaCO2 of 40 mm Hg. Venous blood for labs is drawn from the tip of the central line and reveals a venous PO2 of 30 mm Hg. Which of the following factors is most likely contributing to this patient’s hypoxemia?",
+                options: ["A. Obesity hypoventilation syndrome", "B. Opiate-induced hypoventilation", "C. Hypothermia", "D. Decreased cardiac output", "E. COPD exacerbation"],
+                answer: "D",
+                explanation: "In this case the PvO2 = 30 mm Hg. This imbalance can be due to causes that decrease oxygen delivery, such as decreased cardiac output or anemia. The imbalance may also be due to increased oxygen uptake by the tissues, such as in a hypermetabolic state. In this case the patient has a history of congestive heart failure as well as anemia, which may be both contributing to a decreased oxygen delivery.",
+                keyPoints: [
+                    "<b>Low Mixed Venous O2 (PvO2):</b> A PvO2 of 30 mmHg (normal is ~40 mmHg) indicates increased oxygen extraction by the tissues.",
+                    "<b>Cause of High Extraction:</b> Tissues extract more oxygen when oxygen delivery (DO2) is low or oxygen consumption (VO2) is high.",
+                    "<b>Oxygen Delivery (DO2):</b> DO2 depends on cardiac output and arterial oxygen content (Hgb, SaO2).",
+                    "<b>Clinical Picture:</b> Given the history of CHF (low CO) and anemia (low Hgb), decreased oxygen delivery from a low cardiac output is the most likely cause for the low PvO2 and resulting hypoxemia."
+                ]
+            },
+            {
+                question: "60. Which of the following tests of lung function can help diff erentiate emphysema from chronic bronchitis?",
+                options: ["A. Decreased FVC", "B. Decreased FEV1", "C. Decreased FEV1/FVC ratio", "D. Decreased diff usion capacity for carbon monoxide (DLCO)", "E. None of the above"],
+                answer: "D",
+                explanation: "The best test to differentiate emphysema from chronic bronchitis is measurement of the diffusion capacity for carbon monoxide (DLCO). The DLCO measures the surface area engaged in diffusion of gases. Emphysema destroys alveolar and capillary walls and therefore decreases the surface area available for diffusion of gases. The DLCO will be decreased in patients with emphysema but normal in those with chronic bronchitis. The other tests (FVC, FEV1, and FEV1/FVC ratio) cannot differentiate emphysema from chronic bronchitis because both are obstructive lung diseases and will alter those test results similarly.",
+                keyPoints: [
+                    "<b>Shared Features:</b> Both emphysema and chronic bronchitis are forms of COPD and show an obstructive pattern on spirometry (low FEV1, low FEV1/FVC).",
+                    "<b>Emphysema Pathophysiology:</b> Characterized by destruction of the alveolar-capillary membrane.",
+                    "<b>DLCO Test:</b> Measures the ability of gas to transfer from the alveoli into the blood. This requires an intact alveolar-capillary membrane.",
+                    "<b>Differentiating Factor:</b> DLCO is decreased in emphysema due to membrane destruction but is typically normal in pure chronic bronchitis where the primary issue is airway inflammation."
+                ]
+            },
+            {
+                question: "61. A marathon runner is training for her next race. She moves from sea level (barometric pressure 760 mm Hg) to high altitude (barometric pressure 500 mm Hg). What is the diff erence in the partial pressure of oxygen between sea level and the runner’s new training location at altitude (500 mm Hg)?",
+                options: ["A. 35 mm Hg", "B. 44 mm Hg", "C. 54 mm Hg", "D. 70 mm Hg", "E. 82 mm Hg"],
+                answer: "C",
+                explanation: "Dalton’s law states that the total pressure of a mixture of gases is equal to the sum of the partial pressures of the individual gases contained in the mixture. As a result: PO2 = FO2 × PB. In this case the difference in the partial pressure of oxygen between sea level and at altitude is: ΔPO2 = 0.21 × (760 mm Hg − 500 mm Hg) = 0.21 x 260 = 54.6 mm Hg",
+                keyPoints: [
+                    "<b>Dalton's Law:</b> The partial pressure of a gas is its fractional concentration multiplied by the total barometric pressure (PB).",
+                    "<b>Fraction of Oxygen (FiO2):</b> The percentage of oxygen in the air is constant at ~21% (0.21), regardless of altitude.",
+                    "<b>Calculation at Sea Level:</b> PO2 = 0.21 * 760 mmHg = 159.6 mmHg.",
+                    "<b>Calculation at Altitude:</b> PO2 = 0.21 * 500 mmHg = 105 mmHg.",
+                    "<b>Difference:</b> 159.6 mmHg - 105 mmHg = 54.6 mmHg."
+                ]
+            },
+            {
+                question: "62. What is the eff ect on the pulmonary artery pressure of training at altitude?",
+                options: ["A. Increase in pulmonary artery pressure due to hypoxic vasoconstriction", "B. Increase in pulmonary artery pressure due to thromboxane A2", "C. Increase in pulmonary artery pressure due to endothelin", "D. Decrease in pulmonary artery pressure due to nitric oxide", "E. No change in the pulmonary artery pressure because cardiac output does not change"],
+                answer: "A",
+                explanation: "The result of the lower partial pressure of oxygen at altitude is hypoxemia. Hypoxemia from any cause will result in hypoxic vasoconstriction, which will increase pulmonary artery pressure. A higher pulmonary artery pressure will increase the afterload of the right ventricle.",
+                keyPoints: [
+                    "<b>Alveolar Hypoxia:</b> The low partial pressure of oxygen at altitude leads to low oxygen levels in the alveoli.",
+                    "<b>Hypoxic Pulmonary Vasoconstriction (HPV):</b> The pulmonary vasculature uniquely constricts in response to alveolar hypoxia.",
+                    "<b>Effect of HPV:</b> This widespread vasoconstriction increases the overall resistance of the pulmonary circulation (Pulmonary Vascular Resistance).",
+                    "<b>Result:</b> Increased PVR leads to an increase in pulmonary artery pressure (pulmonary hypertension) and increased right ventricular afterload."
+                ]
+            },
+            {
+                question: "63. The immediate respiratory response to altitude is:",
+                options: ["A. Hyperventilation as a response to hypoxia sensed by central chemoreceptors", "B. Hyperventilation as a response to hypoxia sensed by peripheral chemoreceptors", "C. Hyperventilation as a response to hypercarbia sensed by central chemoreceptors", "D. Hyperventilation as a response to hypercarbia sensed by peripheral chemoreceptors", "E. Hypoventilation as a response to hypocarbia sensed by central chemoreceptors"],
+                answer: "B",
+                explanation: "Hypoxia while training at altitude is due to the decreased atmospheric barometric pressure. This resulting hypoxemia is sensed immediately by peripheral chemoreceptors, the only chemoreceptors capable of sensing changes in arterial partial pressures of oxygen. Once the peripheral chemoreceptors sense hypoxemia they stimulate respiratory drive to maintain oxygenation.",
+                keyPoints: [
+                    "<b>Primary Stimulus:</b> The low atmospheric pressure at altitude causes hypoxemia (low PaO2).",
+                    "<b>Sensors for Hypoxia:</b> The peripheral chemoreceptors (carotid and aortic bodies) are the body's primary sensors for low arterial oxygen levels.",
+                    "<b>Central Chemoreceptors:</b> These respond to CO2 and pH in the CSF, not directly to O2.",
+                    "<b>Immediate Response:</b> Sensing hypoxemia, the peripheral chemoreceptors immediately increase the respiratory drive, causing hyperventilation to improve oxygen intake."
+                ]
+            },
+            {
+                question: "64. Aft er 2 weeks of training at altitude, which of the following are physiologic adaptations?",
+                options: ["A. Increase in tidal volume", "B. Increased pulmonary vascular resistance", "C. Increased hemoglobin", "D. Increase in 2,3-DPG", "E. All of the above"],
+                answer: "E",
+                explanation: "Acclimatization to high altitude occurs over the course of 2 to 6 weeks. As a result of decreased PaO2, peripheral chemoreceptors continue to stimulate respiratory drive and increase tidal volume. Hypoxemia secondary to high altitude also stimulates hypoxic pulmonary vasoconstriction, resulting in increased pulmonary vascular resistance. Early during the acclimation process, hypoxemia stimulates renal production of erythropoietin, which stimulates erythropoiesis. Red blood cell production increases hematocrit, which increases the oxygen-carrying capacity of blood. To help facilitate off-loading of oxygen from blood to the tissues, 2,3-DPG, a product of glycolysis, is produced and results in a rightward shift of the oxyhemoglobin dissociation curve.",
+                keyPoints: [
+                    "<b>Ventilation:</b> Sustained hyperventilation (increased tidal volume) continues due to hypoxic stimulation.",
+                    "<b>Cardiovascular:</b> Hypoxic pulmonary vasoconstriction leads to persistently increased pulmonary vascular resistance.",
+                    "<b>Hematologic:</b> The kidneys produce erythropoietin (EPO), stimulating red blood cell production and increasing hemoglobin concentration to improve oxygen-carrying capacity.",
+                    "<b>Oxygen Delivery:</b> Increased levels of 2,3-DPG in red blood cells shift the oxyhemoglobin curve to the right, facilitating oxygen unloading to the tissues."
+                ]
+            },
+            {
+                question: "65. A 60-year-old woman is tachypneic and has marked dyspnea on exertion. Her oxygen saturation is 97% via a pulse oximeter (SpO2) on her fi nger. Is it possible for this patient to be hypoxic?",
+                options: ["A. No; since the pulse oximeter reads 97%, she cannot be hypoxic.", "B. No, because pulse oximeters are just as reliable as measurement of SaO2 in the laboratory.", "C. Yes; pulse oximeters may diff er by as much as 25% when compared to actual measurement of SaO2.", "D. Yes; the patient may have been exposed to carbon monoxide.", "E. Yes; her white nail polish may result in an elevated SpO2 reading."],
+                answer: "D",
+                explanation: "If a patient was exposed to a significant amount of carbon monoxide, the pulse oximeter would not be able to differentiate COHb from HbO2, because each absorbs approximately the same amount of light at 660 nm. Therefore, it is possible to falsely assume there is adequate oxygenation when a patient is exposed to carbon monoxide.",
+                keyPoints: [
+                    "<b>Pulse Oximeter Limitation:</b> Standard two-wavelength pulse oximeters cannot distinguish between oxyhemoglobin (O2Hb) and carboxyhemoglobin (COHb).",
+                    "<b>Light Absorption:</b> COHb absorbs light at the 660 nm wavelength similarly to O2Hb.",
+                    "<b>False Reading:</b> The oximeter misinterprets the COHb as O2Hb, leading to a falsely high SpO2 reading.",
+                    "<b>Clinical Implication:</b> A patient can be severely hypoxic from carbon monoxide poisoning while the pulse oximeter shows a normal or near-normal saturation."
+                ]
+            },
+            {
+                question: "66. To evaluate for possible carbon monoxide toxicity, a sample of arterial blood is sent to the laboratory for analysis. The SaO2 from the laboratory is 98%. Based on this result, can the patient still be hypoxic?",
+                options: ["A. No; the SaO2 confi rms the pulse oximeter reading and the chance of both tests being wrong is minimal.", "B. No; SaO2 is greater than 95%, and this is suffi cient to rule out hypoxia.", "C. Yes; it is most likely that the patient is hypoxic because arterial blood gas analysis is frequently inaccurate.", "D. Yes; oxygen delivery to the tissues may be impaired by severe anemia, vascular disease, or poisoning of the mitochondria with cyanide or other toxins.", "E. Yes, but a co-oximeter will not provide any additional information."],
+                answer: "D",
+                explanation: "SpO2 and SaO2 are measures of oxygen saturation and do not confirm adequate delivery, uptake, or use of oxygen by the tissues. It is possible to have a normal oxygen saturation but still have inadequate delivery or use of oxygen by the tissues, as would occur with other potential causes of hypoxia. These other causes should be considered in this patient and include vascular disease, arterial-venous shunt, severe anemia, or poisoning of the mitochondrial electron transport chain.",
+                keyPoints: [
+                    "<b>Hypoxia Definition:</b> Hypoxia is inadequate oxygen utilization at the tissue level.",
+                    "<b>Saturation vs. Delivery:</b> Normal oxygen saturation (SaO2) only means the hemoglobin is well-saturated; it does not guarantee adequate oxygen delivery (DO2).",
+                    "<b>Causes of Tissue Hypoxia with Normal SaO2:</b> Anemia (low Hgb), low cardiac output (circulatory failure), or cellular poisoning (like cyanide, which prevents cells from using oxygen) can all cause severe tissue hypoxia despite normal SaO2.",
+                    "<b>Co-oximetry:</b> A co-oximeter is needed to specifically measure carboxyhemoglobin levels, as a standard ABG calculates SaO2 and can be misleading in CO poisoning."
+                ]
+            },
+            {
+                question: "67. Which of the following will increase the ventilatory response to carbon dioxide?",
+                options: ["A. Hyperventilation", "B. Morphine", "C. Inhaled anesthetics", "D. Hypoxia", "E. All of the above"],
+                answer: "D",
+                explanation: "The ability to alter minute ventilation in response to changing carbon dioxide levels is called the ventilatory response to CO2. The ventilatory response to CO2 is increased by hypoxia. As PaCO2 levels increase, there is an increase in alveolar ventilation. This ventilatory response to changes in CO2 is amplified by hypoxia. The other answer choices all decrease the ventilatory response to carbon dioxide.",
+                keyPoints: [
+                    "<b>Ventilatory Response to CO2:</b> The body's primary mechanism for controlling ventilation is responding to changes in PaCO2.",
+                    "<b>Synergistic Effect:</b> Hypoxia (low PaO2) acts as a potent amplifier of the ventilatory response to hypercapnia (high PaCO2).",
+                    "<b>Clinical Significance:</b> When a patient is both hypoxic and hypercapnic, their drive to breathe is significantly stronger than with either condition alone.",
+                    "<b>Depressants:</b> Opioids (morphine) and inhaled anesthetics are well-known respiratory depressants that blunt the ventilatory response to CO2."
+                ]
+            },
+            {
+                question: "68. Which of the following sets of pulmonary function test results would you expect in a patient with emphysema?",
+                options: ["A. Decreased FEV1, decreased FEV1/FVC, decreased DLCO", "B. Decreased FEV1, normal FEV1/FVC, normal DLCO", "C. Normal FEV1, decreased FEV1/FVC, decreased DLCO", "D. Decreased FEV1, normal FEV1/FVC, decreased DLCO", "E. Decreased FEV1, decreased FEV1/FVC, normal DLCO"],
+                answer: "A",
+                explanation: "Emphysema is an obstructive pulmonary disease characterized by premature airway closure. In obstructive pulmonary diseases such as emphysema there is a decreased FEV1 as well as a decreased FEV1/FVC ratio. Emphysema is also characterized by destruction of alveolar and capillary walls, leading to a reduction in available surface area for gas diffusion, decreasing DLCO.",
+                keyPoints: [
+                    "<b>Obstructive Pattern:</b> Like all obstructive diseases, emphysema features a decreased FEV1 and a decreased FEV1/FVC ratio due to airway limitation.",
+                    "<b>Parenchymal Destruction:</b> The defining feature of emphysema is the destruction of the alveolar-capillary membrane.",
+                    "<b>Decreased DLCO:</b> This destruction reduces the surface area available for gas exchange, which is measured by the diffusing capacity of the lungs for carbon monoxide (DLCO). Therefore, a decreased DLCO is a key finding.",
+                    "<b>Classic Triad:</b> The combination of decreased FEV1, decreased FEV1/FVC, and decreased DLCO is classic for emphysema."
+                ]
+            },
+            {
+                question: "69. Which of the following statements about the West zones of the lung are INCORRECT?",
+                options: ["A. In Zone I, there is no pulmonary blood flow.", "B. In Zone II, pulmonary blood flow is determined by the arterial-to-alveolar pressure difference.", "C. In Zone III, alveolar pressure is greater than venous pressure.", "D. In Zone III, pulmonary blood flow is determined by the arterial-to-venous pressure gradient.", "E. In Zone IV, decreased pulmonary blood flow is explained by increasing interstitial pressure."],
+                answer: "C",
+                explanation: "In Zone I, the apex of the lung, alveolar pressure exceeds pulmonary arterial and venous pressure. In Zone II, arterial pressure is greater than alveolar pressure, which is greater than venous pressure. At the lower part of the lung, Zone III, venous pressure becomes greater than alveolar pressure and blood flow is determined by the arterial venous pressure gradient.",
+                keyPoints: [
+                    "<b>West Zone Model:</b> Describes the relationship between pulmonary arterial (Pa), alveolar (PA), and pulmonary venous (Pv) pressures down the lung.",
+                    "<b>Zone I:</b> PA > Pa > Pv. Alveolar pressure is highest, collapsing capillaries. No flow (dead space).",
+                    "<b>Zone II:</b> Pa > PA > Pv. Flow is determined by the Arterial-Alveolar gradient (waterfall effect).",
+                    "<b>Zone III:</b> Pa > Pv > PA. Both arterial and venous pressures exceed alveolar pressure. Flow is determined by the normal Arterial-Venous gradient. This is the incorrect statement's error.",
+                    "<b>Zone IV:</b> Interstitial pressure compresses vessels, reducing flow at the very base of the lung."
+                ]
+            }
+        ];
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+        let answerSelected = false;
+
+        // DOM element references
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const scoreText = document.getElementById('score-text');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const quizContainer = document.getElementById('quiz-container');
+        const questionArea = document.getElementById('question-area');
+        const summaryContainer = document.getElementById('summary-container');
+        const finalScoreEl = document.getElementById('final-score');
+        const wrongQuestionsList = document.getElementById('wrong-questions-list');
+        const allCorrectMsg = document.getElementById('all-correct-msg');
+        const wrongQuestionNumbersEl = document.getElementById('wrong-question-numbers');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function loadQuestion() {
+            answerSelected = false;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const questionNumFromText = currentQuestion.question.match(/^(\d+)\./)[1];
+            
+            questionNumberEl.textContent = questionNumFromText;
+            questionTextEl.innerHTML = currentQuestion.question.replace(/^\d+\.\s*/, '');
+            
+            optionsContainer.innerHTML = '';
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'rounded-lg', 'bg-slate-50', 'hover:bg-slate-100', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400', 'disabled:opacity-70', 'disabled:cursor-not-allowed');
+                button.dataset.answer = option.charAt(0);
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            });
+
+            feedbackContainer.classList.add('hidden');
+            nextBtn.disabled = true;
+            updateProgress();
+        }
+
+        function selectAnswer(e) {
+            if (answerSelected) return;
+            answerSelected = true;
+
+            const selectedBtn = e.target;
+            const selectedAnswer = selectedBtn.dataset.answer;
+            const correctAnswer = quizData[currentQuestionIndex].answer;
+
+            // Disable all buttons
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+            });
+
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                selectedBtn.classList.add('correct');
+                feedbackTitle.textContent = 'Correct!';
+                feedbackTitle.className = 'text-lg font-bold mb-2 text-emerald-600';
+                feedbackContent.innerHTML = `<ul>${quizData[currentQuestionIndex].keyPoints.map(p => `<li class="mb-1 ml-4 list-disc">${p}</li>`).join('')}</ul>`;
+            } else {
+                selectedBtn.classList.add('incorrect');
+                wrongAnswers.push(quizData[currentQuestionIndex]);
+                // Highlight the correct answer
+                const correctBtn = optionsContainer.querySelector(`[data-answer='${correctAnswer}']`);
+                correctBtn.classList.add('correct');
+
+                feedbackTitle.textContent = 'Incorrect';
+                feedbackTitle.className = 'text-lg font-bold mb-2 text-red-600';
+                feedbackContent.innerHTML = `<p>${quizData[currentQuestionIndex].explanation}</p>`;
+            }
+
+            feedbackContainer.classList.remove('hidden');
+            nextBtn.disabled = false;
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = 'Show Summary';
+            }
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            scoreText.textContent = `Score: ${score}`;
+        }
+        
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            questionArea.classList.add('hidden');
+            feedbackContainer.classList.add('hidden');
+            nextBtn.parentElement.classList.add('hidden');
+            document.querySelector('.mb-6').classList.add('hidden'); // Hides progress bar area
+
+            summaryContainer.classList.remove('hidden');
+            finalScoreEl.textContent = score;
+
+            if (wrongAnswers.length === 0) {
+                allCorrectMsg.classList.remove('hidden');
+                wrongQuestionsList.classList.add('hidden');
+                wrongQuestionNumbersEl.textContent = "None";
+            } else {
+                allCorrectMsg.classList.add('hidden');
+                wrongQuestionsList.classList.remove('hidden');
+                wrongQuestionsList.innerHTML = '';
+                const wrongNumbers = [];
+                wrongAnswers.forEach(q => {
+                    const questionNum = q.question.match(/^(\d+)\./)[1];
+                    wrongNumbers.push(questionNum);
+                    const div = document.createElement('div');
+                    div.className = 'p-4 border rounded-lg bg-slate-50';
+                    div.innerHTML = `
+                        <p class="font-semibold text-slate-800 mb-2">${q.question}</p>
+                        <p class="text-green-600 font-medium mb-2">Correct Answer: ${q.options.find(opt => opt.startsWith(q.answer))}</p>
+                        <p class="text-sm text-slate-600">${q.explanation}</p>
+                    `;
+                    wrongQuestionsList.appendChild(div);
+                });
+                 wrongQuestionNumbersEl.textContent = wrongNumbers.join(', ');
+            }
+        }
+        
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            answerSelected = false;
+            
+            summaryContainer.classList.add('hidden');
+            questionArea.classList.remove('hidden');
+            nextBtn.parentElement.classList.remove('hidden');
+            document.querySelector('.mb-6').classList.remove('hidden');
+            nextBtn.textContent = 'Next';
+            
+            loadQuestion();
+        }
+
+        nextBtn.addEventListener('click', handleNextQuestion);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Initial load
+        loadQuestion();
+    </script>
+</body>
+</html>

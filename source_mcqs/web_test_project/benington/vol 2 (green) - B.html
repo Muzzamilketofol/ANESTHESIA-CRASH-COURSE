@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Medical Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-label {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-label:hover {
+            background-color: #f0f4f8;
+        }
+        input[type="radio"]:checked + .option-label {
+            border-color: #3b82f6;
+            background-color: #dbeafe;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+        }
+        .feedback-correct {
+            border-left: 5px solid #22c55e;
+        }
+        .feedback-incorrect {
+            border-left: 5px solid #ef4444;
+        }
+        .summary-item {
+            border-left: 4px solid #ef4444;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Progress Bar -->
+        <div id="progress-container" class="mb-6">
+            <div class="flex justify-between mb-1">
+                <span class="text-base font-medium text-blue-700">Progress</span>
+                <span id="progress-text" class="text-sm font-medium text-blue-700"></span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Section -->
+        <div id="question-area">
+            <p id="question-number" class="text-sm font-semibold text-gray-500 mb-2"></p>
+            <p id="question-text" class="text-lg font-medium text-gray-800 mb-6"></p>
+            <div id="options-container" class="space-y-4"></div>
+        </div>
+
+        <!-- Feedback Section -->
+        <div id="feedback-area" class="hidden mt-6">
+            <div id="feedback-box" class="p-4 rounded-lg">
+                <h3 id="feedback-title" class="text-xl font-bold mb-2"></h3>
+                <div id="feedback-content" class="text-gray-700 space-y-2"></div>
+            </div>
+        </div>
+
+        <!-- Summary Section -->
+        <div id="summary-area" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Quiz Complete!</h2>
+            <p class="text-lg text-gray-600 mb-4">You've finished the quiz.</p>
+            <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 rounded-lg mb-6 text-left">
+                <p class="font-bold text-xl">Your Score: <span id="final-score"></span></p>
+            </div>
+            <div id="incorrect-summary-section">
+                <h3 class="text-2xl font-semibold text-gray-800 mb-4 text-left">Review Your Incorrect Answers</h3>
+                <p id="all-correct-message" class="hidden text-lg text-green-600 font-semibold">Congratulations! You answered all questions correctly!</p>
+                <div id="incorrect-list" class="space-y-6 text-left"></div>
+                 <div id="incorrect-question-numbers" class="mt-6 text-left">
+                    <h4 class="font-bold text-lg">Question numbers answered incorrectly:</h4>
+                    <p id="incorrect-numbers-list" class="text-red-600 font-medium"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="mt-8 flex justify-end">
+            <button id="submit-btn" class="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-75 transition-colors">Submit Answer</button>
+            <button id="next-btn" class="hidden px-6 py-3 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-75 transition-colors">Next Question</button>
+            <button id="restart-btn" class="hidden px-6 py-3 bg-gray-600 text-white font-semibold rounded-lg shadow-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-75 transition-colors">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        // All questions, options, answers, and explanations are sourced directly from the provided text.
+        const quizData = [
+            {
+                questionNumber: 61,
+                question: "A 67-year-old man suffers a cardiopulmonary arrest on a surgical ward. He is in ventricular fibrillation. The arrest team are struggling to site intravenous access. The anaesthetist has intubated him and he has received two DC shocks. Cardiopulmonary resuscitation is in progress. According to the 2010 Advanced Life Support (ALS) Resuscitation Guidance the preferred strategy for drug administration would be:",
+                options: {
+                    a: "Insertion of an intraosseous needle.",
+                    b: "Intramuscular administration of drugs.",
+                    c: "Administration of drugs via the endotracheal tube.",
+                    d: "Surgical cutdown and cannulation of the long saphenous vein.",
+                    e: "Insertion of a central venous catheter by a competent operator under ultrasound guidance."
+                },
+                correctAnswer: "a",
+                keyPoints: [
+                    "Intraosseous (IO) access is recommended by ILCOR guidelines for cardiac arrest when IV access is difficult.",
+                    "IO is usually quick to obtain and guarantees reliable delivery of drugs to the circulation.",
+                    "Intramuscular absorption is poor in cardiac arrest due to poor peripheral circulation.",
+                    "Surgical cutdown and central line insertion take too long in an arrest scenario.",
+                    "Endotracheal tube administration is no longer recommended due to uncertain absorption."
+                ],
+                explanation: "Numerous routes of drug delivery are possible, but in this situation the best will be the one that can be achieved rapidly while ensuring reliable delivery of arrest drugs. The latest International Liaison Committee on Resuscitation (ILCOR) guidelines recommend intraosseous access which is usually quick to obtain and guarantees access of drugs to the circulation. Intramuscular absorption of drugs will be poor given the poor peripheral circulation in cardiac arrest even with good cardiopulmonary resuscitation; surgical cutdown and central venous catheter insertion will both provide guaranteed access to the circulation but will take time to achieve and require an experienced operator. Drug administration down the endotracheal tube is no longer recommended due to uncertainty about dose and reliability of absorption into the circulation."
+            },
+            {
+                questionNumber: 62,
+                question: "Which of the following patients would be most likely to benefit from venovenous extracorporeal membrane oxygenation (VV ECMO)?",
+                options: {
+                    a: "A 65-year-old post-ST-elevation myocardial infarction (STEMI) with cardiogenic shock and refractory hypoxaemia.",
+                    b: "A 35-year-old with worsening idiopathic pulmonary fibrosis and acute hospital-acquired pneumonia.",
+                    c: "A 45-year-old male out-of-hospital cardiac arrest (suspected cardiac aetiology) following 45 minutes of advanced life support and intermittent return of spontaneous circulation.",
+                    d: "A 60-year-old lung transplant patient with early graft failure and refractory hypoxaemia.",
+                    e: "A 30-year-old renal transplant patient with end-stage vascular access who has now developed Cytomegalovirus (CMV) pneumonitis and refractory hypercarbia on ventilation."
+                },
+                correctAnswer: "d",
+                keyPoints: [
+                    "VV ECMO is primarily for refractory respiratory failure, providing gas exchange support only.",
+                    "Early graft failure in a lung transplant patient is a common and appropriate indication for VV ECMO.",
+                    "Cardiogenic shock (option a) requires veno-arterial (VA) ECMO for cardiovascular support.",
+                    "Terminal diagnoses and vascular access issues (options b and e) require careful consideration of risk vs. benefit.",
+                    "ECMO for cardiac arrest (option c) is typically VA ECMO, not VV ECMO."
+                ],
+                explanation: "Extracorporeal membrane oxygenation has increasingly gained favour for the management of refractory respiratory failure... Respiratory ECMO has been noted in cohort studies to result in survival rates of >50% on average, with graft failure listed as a common indication. Extracorporeal cardiopulmonary resuscitation is indeed gaining favour for refractory cardiac arrest in the young, with some developing anecdotal literature. Vascular access issues and terminal diagnoses require careful consideration of both risk and cost prior to use. Patients with cardiogenic shock will gain little benefit from venovenous ECMO but may benefit from veno-arterial ECMO if the cardiac function is potentially reversible."
+            },
+            {
+                questionNumber: 63,
+                question: "An 89-year-old man is found on the floor of his house. There is evidence of severe diarrhoea and vomiting. He is confused and complaining of lethargy and tingling of his hands and feet. While being transferred to hospital he suffers a brief, self-terminating seizure. On arrival, examination shows muscle weakness with positive Chovstek’s and Trousseau’s signs. ECG shows ST depression, T-wave flattening and U-waves, and a QTc of 500ms. Which primary electrolyte disturbance best explains all these findings?",
+                options: {
+                    a: "Hypokalaemia.",
+                    b: "Hypocalcaemia.",
+                    c: "Hyponatraemia.",
+                    d: "Hypercalcaemia.",
+                    e: "Hypomagnesaemia."
+                },
+                correctAnswer: "e",
+                keyPoints: [
+                    "Hypomagnesaemia can cause features of both hypokalaemia (ECG changes: ST depression, T-wave flattening, U-waves) and hypocalcaemia (Chovstek’s/Trousseau’s signs, seizures, tingling).",
+                    "It is a crucial co-factor, and its deficiency leads to refractory hypokalaemia and hypocalcaemia.",
+                    "Common causes include significant GI losses (diarrhoea, vomiting).",
+                    "The combination of neurological symptoms, muscle weakness, and specific ECG changes points strongly to magnesium deficiency.",
+                    "In this clinical picture, treating hypomagnesaemia is the priority as it will help correct the other electrolyte imbalances."
+                ],
+                explanation: "Magnesium is the second most abundant intracellular cation... Causes of hypomagnesaemia include excess loss (polyuria of any cause, severe diarrhoea, prolonged vomiting and large nasogastric aspirates) and inadequate intake... Clinical features include confusion, irritability, seizures, weakness and lethargy, arrhythmias and symptoms related to hypocalcaemia and hypokalaemia which are resistant to calcium and potassium supplementation, respectively. The combination of symptomatic signs of hypocalcaemia, hypokalaemia and hypomagnesaemia mean intravenous magnesium replacement should be the first-line therapy."
+            },
+            {
+                questionNumber: 64,
+                question: "A 75-year-old man is admitted to the emergency department with confusion and photophobia. His family report that he has been generally unwell and lethargic for a week and has had diarrhoea. He is pyrexial at 38.9°C. His white cell count is 18.0 x 103/ml. Lumbar puncture is performed. Cerebrospinal fluid (CSF) analysis reveals a pleocytosis, and CSF protein levels are moderately elevated at 0.80g/L. CSF glucose is 1.3mmol/L. The Gram stain is negative. The most likely diagnosis is:",
+                options: {
+                    a: "Neisseria meningitis.",
+                    b: "Subdural haematoma.",
+                    c: "Listeria meningitis.",
+                    d: "Viral meningitis.",
+                    e: "Cryptococcal meningitis."
+                },
+                correctAnswer: "c",
+                keyPoints: [
+                    "Listeria monocytogenes is a key cause of meningitis in the elderly, immunocompromised, or pregnant.",
+                    "A preceding diarrhoeal illness is a common symptom.",
+                    "CSF findings typically include pleocytosis, moderately high protein, and low glucose.",
+                    "A negative Gram stain is common, making diagnosis challenging.",
+                    "The low CSF glucose makes viral meningitis less likely."
+                ],
+                explanation: "Listeria monocytogenes is an important causative organism for disease in the elderly, immunocompromised or pregnant patient, and a high index of suspicion is required in these groups. It may also cause problems in otherwise healthy individuals. Diarrhoea is a common symptom but meningitis is a more serious clinical presentation. Patients may present with focal seizures and the disease may have a more insidious onset compared with other forms of bacterial meningitis. Blood cultures are positive in 60-75% of patients with CNS Listeria infections. Listeria organisms show a characteristic flagellar-driven ‘tumbling’ motility pattern in wet mounts of cerebrospinal fluid (CSF). CSF analysis shows a pleocytosis, with moderately high protein levels. In Cryptococcus infection, the CSF protein levels would be very high so this goes against the diagnosis here. CSF glucose levels in Listeria infection can be low and this is associated with a poor prognosis. In the question, the low glucose goes against viral meningitis. Ampicillin is used as part of Listeria treatment; gentamicin is often added for synergy, but may be stopped after clinical improvement in order to decrease the chance of nephrotoxicity or ototoxicity."
+            },
+            {
+                questionNumber: 65,
+                question: "You are asked to review a 45-year-old man on the ICU with refractory hypoxia. He was admitted several days ago with acute pancreatitis and has subsequently developed severe acute respiratory distress syndrome. His PEEP and FiO2 have been escalated over the course of the day. He is now saturating at 85% on FiO2 0.65 with PEEP at 15cm H2O and plateau pressures of 29cm H2O. There is little to remove on tracheal suction. He is sedated and paralysed and the I:E ratio is currently 1:1. Which of the following options would be the most effective next step?",
+                options: {
+                    a: "Commencing inhaled nitric oxide.",
+                    b: "Adjusting the PEEP to 20cm H2O in line with the ARDSnet high PEEP ladder.",
+                    c: "Placing the patient in the prone position.",
+                    d: "Inverting the I:E ratio.",
+                    e: "Commencing high-frequency oscillatory ventilation."
+                },
+                correctAnswer: "c",
+                keyPoints: [
+                    "Prone positioning is a proven intervention for severe ARDS with refractory hypoxaemia.",
+                    "The PROSEVA trial demonstrated a significant mortality benefit for proning in patients with severe ARDS (P/F ratio < 150 mmHg or 20 kPa).",
+                    "It improves ventilation-perfusion matching by recruiting dorsal lung regions.",
+                    "Other options like inhaled nitric oxide or HFOV have not consistently shown a mortality benefit in ARDS.",
+                    "Increasing PEEP further risks barotrauma, as plateau pressure is already near the 30 cmH2O limit."
+                ],
+                explanation: "Use of the prone position for refractory hypoxaemia in acute respiratory distress syndrome (ARDS) has gained favour in recent years. Previous data demonstrated physiological improvement via surrogate endpoints, but limited impact on hard outcomes. In 2013, the well-conducted PROSEVA (Proning Severe ARDS patients) trial managed to demonstrate a statistically significant reduction in death at both 28 and 90 days with 16-hour sessions in the prone position for patients with severe ARDS. As such, use of the prone position is rapidly becoming a standard of care for those patients with a P/F ratio of <20kPa (<150mmHg). Intensivists should be well aware of the complications and risk/benefit analysis... None of the other interventions listed has been shown to improve mortality in randomised controlled trials."
+            },
+            {
+                questionNumber: 66,
+                question: "A 24-year-old 75kg man is brought in by ambulance to the emergency room having been found in a local park. On examination he is found to have a large left-sided groin abscess. Observations include a temperature of 35°C, heart rate (HR) 139bpm and a mean arterial pressure (MAP) of 47mmHg. His serum lactate is 4.3mmol/L. Bloods show a haemoglobin concentration of 94g/L and a white cell count of 21 x 109/L. He is given an initial bolus of 2L of Hartmann’s solution, his MAP improves to 52mmHg and his HR decreases to 124bpm. The most appropriate next step from the list below is:",
+                options: {
+                    a: "Noradrenaline infusion.",
+                    b: "Further crystalloid administration.",
+                    c: "Transfusion of packed red cells.",
+                    d: "Administration of a starch for fluid resuscitation.",
+                    e: "Transfer to theatre for immediate wound debridement."
+                },
+                correctAnswer: "b",
+                keyPoints: [
+                    "The patient is in septic shock with evidence of ongoing tissue hypoperfusion (hypotension, tachycardia, high lactate).",
+                    "He has shown a positive response to the initial fluid bolus (improved MAP and HR).",
+                    "According to the Surviving Sepsis Campaign, as long as there is haemodynamic improvement, further fluid challenges should be given to target a MAP of ≥65 mmHg.",
+                    "Vasopressors (noradrenaline) are indicated if the patient remains hypotensive despite adequate fluid resuscitation.",
+                    "Starches are not recommended for fluid resuscitation in sepsis."
+                ],
+                explanation: "This man has severe sepsis and has evidence of sepsis-induced tissue hypoperfusion. He has been resuscitated with approximately 30ml/kg crystalloid solution and his haemodynamic parameters have improved. As long as there is improvement in the haemodynamic variables, a further fluid challenge should be administered, targeting a MAP of 65mmHg. This fluid challenge may be given as crystalloid or albumin; starches should be avoided. Should he remain hypotensive and become unresponsive to fluids, noradrenaline should be started... Source control of the infection should take place within the first 12 hours after the diagnosis has been made."
+            },
+            {
+                questionNumber: 67,
+                question: "A 79-year-old man is on the coronary care unit at a peripheral hospital after an inferior ST elevation myocardial infarction (STEMI) which was too late a presentation to consider transfer for primary coronary intervention. He deteriorates in the early hours one morning with chest pain and a drop in blood pressure. BP is 90/52mmHg. He has had slow intravenous fluid running. His jugular venous pressure is elevated and chest is clear. Which of the following is the most appropriate course of action?",
+                options: {
+                    a: "Re-referral to the local cardiac centre.",
+                    b: "Intravenous nitrates.",
+                    c: "Stop intravenous fluids.",
+                    d: "Intravenous furosemide.",
+                    e: "Thrombolysis."
+                },
+                correctAnswer: "a",
+                keyPoints: [
+                    "The clinical picture (inferior STEMI, hypotension, elevated JVP, clear chest) is highly suggestive of a right ventricular (RV) infarction.",
+                    "Patients with RV infarction are preload-dependent; diuretics and nitrates can cause profound hypotension and should be avoided.",
+                    "The patient has ongoing chest pain, indicating active ischaemia.",
+                    "The definitive treatment is coronary reperfusion (PCI).",
+                    "Therefore, the most important step is urgent discussion with the cardiac centre for transfer and potential intervention."
+                ],
+                explanation: "Right ventricular (RV) infarction should always be considered in any patient who has inferior wall myocardial infarction and associated hypotension, especially in the absence of crepitations. There are usually elevated right atrial pressures secondary to the RV infarct. Such patients depend on adequate pre-load and administering intravenous diuretics or nitrates may reduce this with adverse consequences. Slow intravenous fluids may be needed as a temporary measure but the most important step is discussion with the local cardiac centre to discuss possible coronary reperfusion, as he has ongoing chest pain. If too unstable to transfer, urgent thrombolysis may be needed."
+            },
+            {
+                questionNumber: 68,
+                question: "Which of the following qualities is most essential when designing a scoring system to assess risk of mortality in critically ill patients?",
+                options: {
+                    a: "Validity.",
+                    b: "Generalisabilty.",
+                    c: "Complexity of statistical modelling.",
+                    d: "Discrimination.",
+                    e: "Simplicity of variables."
+                },
+                correctAnswer: "a",
+                keyPoints: [
+                    "Validity (also called calibration) is the ability of a score to accurately predict what it is intended to predict (in this case, mortality).",
+                    "If a scoring system is not valid, it is useless, regardless of its other qualities.",
+                    "A valid system means a higher score correctly correlates with a higher risk of mortality.",
+                    "Discrimination refers to the accuracy of the test (sensitivity/specificity), but this is only meaningful if the test is valid.",
+                    "Generalisability, simplicity, and complexity are important but secondary to validity."
+                ],
+                explanation: "Validity represents the ability of the score to accurately predict what you want it to predict — in this case mortality. This can also be referred to as calibration. Hence, the APACHE II score is only of use if a higher score correlates with a higher mortality. If the scoring system does not perform well in this regard, it is essentially useless despite other redeeming characteristics. Generalisability refers to the ability to replicate similar results with the scoring systems across international cohorts... Discrimination refers to the accuracy of the test... Although this is important, if the test is not valid, then it is only accurate at predicting something of little interest."
+            },
+            {
+                questionNumber: 69,
+                question: "A 54-year-old woman is admitted to hospital following ingestion of an unknown substance 14 hours previously. She is acting strangely and complaining of visual disturbances, nausea and abdominal pain. On examination her observations are as follows: GCS 14, HR 118bpm, BP 89/54mmHg, respiratory rate 30/min. Urine toxicology is negative... Arterial blood gas (on air): pH 7.15, pO2 13.1kPa, pCO2 2.1kPa, HCO3- 7mmol/L... What is the most likely intoxicant?",
+                options: {
+                    a: "Ethylene glycol.",
+                    b: "Salicylates.",
+                    c: "Tricyclic antidepressants.",
+d: "Cyanide.",
+                    e: "Paraquat."
+                },
+                correctAnswer: "a",
+                keyPoints: [
+                    "The key finding is a high anion gap metabolic acidosis (HAGMA) with a raised osmolal gap.",
+                    "Calculated osmolality ≈ 2*(139) + 6.5 + 5.8 = 290.3. Measured is 312. Osmolal gap = 312 - 290.3 = 21.7 (normal <10).",
+                    "A large osmolal gap with HAGMA is characteristic of toxic alcohol ingestion (e.g., ethylene glycol, methanol).",
+                    "Visual disturbances and renal impairment are classic features of ethylene glycol poisoning.",
+                    "Salicylates cause HAGMA but not typically a raised osmolal gap."
+                ],
+                explanation: "Ethylene glycol is a clear, odourless liquid with a sweet taste... When ingested it is rapidly absorbed and toxic metabolites cause ocular toxicity, metabolic acidosis and renal failure... Intoxication with ethylene glycol produces a high anion gap metabolic acidosis with hyperosmolality... The osmolal gap is the difference between the calculated osmolarity and the measured osmolarity and is usually <10mOsm/L. Accumulation of ethylene glycol in the serum increases the measured serum osmolarity producing an osmolal gap. Other causes of a raised osmolal gap (lactic acidosis, ketoacidosis, renal failure) do not cause an increase in the osmolal gap >20mOsm/L, thus, if this is seen, an alcohol-related intoxication is present."
+            },
+            {
+                questionNumber: 70,
+                question: "A 23-year-old lady who is 32 weeks’ pregnant presents to the hospital with severe vomiting. Her blood pressure is 168/110mmHg. She has no headache and no visual disturbances. Liver function tests reveal bilirubin of 165μmol/L, aspartate aminotransferase of 700IU/L, fibrinogen 0.5g/L and a prothrombin time of 29 seconds. Her plasma glucose is 2.3mmol/L. Which of the following is the most likely diagnosis?",
+                options: {
+                    a: "Acute fatty liver of pregnancy.",
+                    b: "Liver haematoma.",
+                    c: "Veno-occlusive disease.",
+                    d: "Cholestasis of pregnancy.",
+                    e: "Viral hepatitis."
+                },
+                correctAnswer: "a",
+                keyPoints: [
+                    "Acute fatty liver of pregnancy (AFLP) is a rare but life-threatening complication of the third trimester.",
+                    "Key features include jaundice, significant coagulopathy (low fibrinogen, high PT), and moderate transaminitis (usually <1000 IU/L).",
+                    "Hypoglycaemia is a classic and important finding due to impaired hepatic glycogenolysis.",
+                    "It can coexist with pre-eclampsia (hence the hypertension).",
+                    "Viral hepatitis would typically cause much higher transaminase levels."
+                ],
+                explanation: "Acute fatty liver of pregnancy (AFLP) is a relatively rare diagnosis but one associated with a high mortality... It tends to occur in the third trimester... It is characterised by an insidious onset of jaundice, clotting derangement (predominantly raised prothrombin time and decreased fibrinogen level) and a transaminitis (usually not exceeding 1000IU/L). Due to liver glycogen storage being impaired or problems with glycogenolysis, hypoglycaemia is commonly seen and there may be a hepatic encephalopathy seen."
+            },
+            {
+                questionNumber: 71,
+                question: "A 25-year-old male is admitted to the intensive care unit with meningococcal sepsis. On arrival he has a lactate of 5mmol/L, a pulse of 160bpm and a blood pressure of 76/25mmHg. Capillary refill time is 5 seconds. He has been intubated in the emergency department and has central access. He has been resuscitated with 4L of crystalloid fluid. His estimated weight is 72kg. He has warm peripheries and bounding pulses. From the following options, what would be the next recommended measure?",
+                options: {
+                    a: "Hydrocortisone infusion.",
+                    b: "Further fluid bolus with 20ml/kg 4.5% human albumin solution.",
+                    c: "Intravenous vasopressin infusion.",
+                    d: "Intravenous noradrenaline infusion.",
+                    e: "Further crystalloid boluses until lactate <2mmol/L."
+                },
+                correctAnswer: "d",
+                keyPoints: [
+                    "The patient is in septic shock, refractory to a significant fluid challenge (4L).",
+                    "The next step in managing refractory septic shock is to start a vasopressor to restore mean arterial pressure.",
+                    "Noradrenaline is the first-choice vasopressor according to Surviving Sepsis Campaign guidelines.",
+                    "Warm peripheries and bounding pulses suggest a vasodilated (high-output) state, which is the target for noradrenaline's vasoconstrictive effects.",
+                    "While more fluid may be needed, vasopressor support is the immediate priority to correct life-threatening hypotension."
+                ],
+                explanation: "This patient has septic shock and has had generous intravenous fluid resuscitation. While he may require further fluid, at this stage he needs vasopressor support. First choice vasopressor therapy has been explored in the context of several large randomised controlled trials in adults... The Surviving Sepsis Campaign guidelines advocate noradrenaline as the vasopressor of choice based in part on the above evidence."
+            },
+            {
+                questionNumber: 72,
+                question: "A 40-year-old 41-week pregnant female is 6cm dilated following spontaneous onset of labour. She starts complaining of a headache and chest pain, and rapidly becomes hypotensive, tachypnoeic and tachycardic. Cardiotocography (CTG) shows foetal distress. Her oxygen saturations drop to 83% on air and over the next 30 minutes she is noted to be oozing from one of her drip sites. Her GCS drops to 3 and she has a brief tonic-clonic seizure... The most appropriate diagnosis is:",
+                options: {
+                    a: "Sepsis.",
+                    b: "Pulmonary embolism.",
+                    c: "Amniotic fluid embolism.",
+                    d: "Placental abruption.",
+                    e: "Eclampsia."
+                },
+                correctAnswer: "c",
+                keyPoints: [
+                    "Amniotic fluid embolism (AFE) is a catastrophic complication of labour.",
+                    "It presents with a classic triad of sudden cardiovascular collapse (hypotension, shock), profound hypoxaemia, and disseminated intravascular coagulation (DIC).",
+                    "The clinical picture here is classic: rapid collapse during labour, hypoxia, neurological compromise (seizure), and coagulopathy (oozing from drip site, abnormal labs).",
+                    "ECG showing right heart strain is also a common feature.",
+                    "The diagnosis is clinical and requires a high index of suspicion."
+                ],
+                explanation: "Amniotic fluid embolism (AFE) presents with a sudden, profound and unexpected maternal collapse associated with hypotension, hypoxaemia and disseminated intravascular coagulation (DIC), due to amniotic fluid, foetal cells, hair and other debris entering the maternal circulation. Most cases occur during labour... Presenting symptoms and signs include dyspnoea, cough, headache, chest pain, hypotension, foetal distress, pulmonary oedema, cyanosis, coagulopathy, seizures... The key factors in the management of AFE are early recognition, prompt resuscitation and delivery of the foetus."
+            },
+            {
+                questionNumber: 73,
+                question: "A 56-year-old woman is admitted with sudden onset of shortness of breath and haemoptysis. Her blood pressure is 120/67mmHg. She has a history of a recent long haul travel. A diagnosis of pulmonary embolism (PE) is considered and subsequently confirmed by CT pulmonary angiogram. An ECG on this patient is most likely to show:",
+                options: {
+                    a: "S1Q3T3.",
+                    b: "Right axis deviation.",
+                    c: "Right bundle branch block (RBBB).",
+                    d: "Sinus tachycardia.",
+                    e: "Right ventricular hypertrophy."
+                },
+                correctAnswer: "d",
+                keyPoints: [
+                    "Sinus tachycardia is the most common ECG finding in pulmonary embolism, seen in up to 44% of patients.",
+                    "While classic signs like S1Q3T3, RBBB, and right axis deviation are associated with PE, they are seen less frequently.",
+                    "Up to 18% of patients with PE may have a completely normal ECG.",
+                    "The ECG is neither sensitive nor specific enough to diagnose or exclude PE.",
+                    "ECG changes reflect right heart strain and sympathetic nervous system stimulation."
+                ],
+                explanation: "The ECG is neither sensitive nor specific enough to diagnose or exclude pulmonary embolism (PE), with up to 18% of patients with PE having a completely normal ECG. Sinus tachycardia, the most common abnormality, is seen in 44% of patients. Complete or incomplete right bundle branch block (RBBB) is associated with increased mortality and is seen in 18% of patients... The S1Q3T3 pattern is associated with a deep S-wave in lead I, Q-wave in III and an inverted T-wave in III. This classic finding is neither sensitive nor specific for PE and is found in only 20% of patients with PE."
+            },
+            {
+                questionNumber: 74,
+                question: "A 70-year-old man is admitted to the unit following a laparotomy for faecal peritonitis. The anaesthetist reports a stormy peri-operative episode, with prolonged periods of hypotension following induction and eventual stabilisation on high-dose adrenaline infusion... A high sensitivity troponin was sent on closure and has come back at 174ng/mL... Focused echo on the unit notes global left ventricular systolic dysfunction. Which of the following is the likely diagnosis for his ECG and biochemical findings?",
+                options: {
+                    a: "A Type 1 myocardial infarction.",
+                    b: "A Type 2 myocardial infarction.",
+                    c: "A Type 3 myocardial infarction.",
+                    d: "A Type 4 myocardial infarction.",
+                    e: "A Type 5 myocardial infarction."
+                },
+                correctAnswer: "b",
+                keyPoints: [
+                    "A Type 2 Myocardial Infarction (MI) is defined as myocardial injury due to an imbalance between myocardial oxygen supply and demand.",
+                    "This patient's MI was caused by prolonged hypotension and septic shock, not a primary coronary plaque rupture.",
+                    "Common causes in critical care include shock (septic, hypovolaemic), hypoxia, and severe anaemia.",
+                    "Management focuses on correcting the underlying cause (e.g., treating sepsis, optimizing haemodynamics) rather than antiplatelet therapy or PCI.",
+                    "Type 1 MI is a spontaneous event from plaque rupture."
+                ],
+                explanation: "A Type 2 MI refers to cell death secondary to an ischaemic (supply/demand) imbalance to the myocardium, which can regularly occur in the critically ill patient. Common causes include septic shock, hypoxia and hypovolaemia. Antiplatelet therapy can be counterproductive here and lead to worsening coagulopathy with no direct benefit... This patient is most likely to have suffered a Type 2 MI due to intraoperative hypotension and septic shock. Management focuses on optimisation of oxygen delivery via standard means rather than antiplatelet therapy and primary percutaneous coronary intervention."
+            },
+            {
+                questionNumber: 75,
+                question: "A 44-year-old 60kg woman is admitted to the intensive care unit intubated and ventilated after being admitted with community-acquired pneumonia. She remains intubated and ventilated 48 hours later. She is on 70% oxygen, receiving a 0.02μg/kg/min noradrenaline infusion, full enteral feed and she is sedated with propofol and fentanyl. Regarding prophylaxis for stress ulcers the most appropriate management plan is:",
+                options: {
+                    a: "Omeprazole.",
+                    b: "Ranitidine.",
+                    c: "Sucralfate.",
+                    d: "Enteral magnesium alginate.",
+                    e: "No prophylaxis required."
+                },
+                correctAnswer: "e",
+                keyPoints: [
+                    "The two main risk factors for stress ulcer bleeding are mechanical ventilation for >48 hours and coagulopathy.",
+                    "However, enteral nutrition itself is a powerful protective factor.",
+                    "Enteral feeding buffers gastric acid, increases mucosal blood flow, and promotes cytoprotective mechanisms.",
+                    "Continuous enteral feeding has been shown to be more effective at increasing intragastric pH than H2-blockers or PPIs.",
+                    "Since this patient is on full enteral feed, additional pharmacological prophylaxis is not required."
+                ],
+                explanation: "Studies have shown those patients with coagulopathies and those undergoing mechanical ventilation for >48 hours have substantial risk factors for clinically significant bleeding... Liquid enteral feed buffers gastric acid, increases mucosal blood flow and induces the secretion of cytoprotective prostaglandins and mucus. Continuous enteral feeding has been shown to be more effective at increasing intragastric pH than histamine-2 receptor blockers and proton pump inhibitors. This patient is maintained on full enteral feed, and as such she does not require additional stress ulcer prophylaxis."
+            },
+            {
+                questionNumber: 76,
+                question: "A 44-year-old man is admitted with chest pain and agitation. He admits to cocaine use the same day. He has ST segment elevation on his ECG in leads V1-V4. He has a past medical history of smoking, hypertension and hyperlipidaemia. He has a blood pressure of 200/120mmHg. Which of the following is the best immediate management?",
+                options: {
+                    a: "Intravenous phenoxybenzamine.",
+                    b: "Urgent CT angiogram.",
+                    c: "Administer intravenous β-blockers.",
+                    d: "Urgent thrombolysis.",
+                    e: "Sedate the patient."
+                },
+                correctAnswer: "e",
+                keyPoints: [
+                    "Cocaine causes intense sympathetic stimulation, leading to hypertension, tachycardia, and coronary vasoconstriction.",
+                    "The immediate goals are to reduce sympathetic drive and control haemodynamics.",
+                    "Benzodiazepines are the first-line treatment to manage agitation, reduce central sympathetic outflow, and lower blood pressure and heart rate.",
+                    "Beta-blockers are contraindicated due to the risk of unopposed alpha-adrenergic stimulation, which can worsen coronary vasoconstriction.",
+                    "Thrombolysis is contraindicated in the setting of severe, uncontrolled hypertension."
+                ],
+                explanation: "Cocaine stimulates the sympathetic nervous system... Benzodiazepines may be used first-line, closely followed by nitrate therapy. Calcium channel blockers and phentolamine may also be used. β-blockers are avoided due to unopposed α-agonism. In this case the patient is agitated and hypertensive so a reasonable option would be to sedate the patient with an intravenous benzodiazepine."
+            },
+            {
+                questionNumber: 77,
+                question: "An 85-year-old man is admitted to the ICU unit following elective bowel resection. He has known severe aortic stenosis with a peak transvalvular gradient of 80mmHg. The best management of his cardiovascular system would be:",
+                options: {
+                    a: "Dobutamine to target a high DO2.",
+                    b: "ACE-inhibitor therapy to reduce left ventricular remodelling.",
+                    c: "Hydralazine infusion to decrease afterload.",
+                    d: "Noradrenaline infusion to increase systemic vascular resistance.",
+                    e: "Intravenous nitrates to maximise coronary perfusion."
+                },
+                correctAnswer: "d",
+                keyPoints: [
+                    "Severe aortic stenosis (AS) creates a fixed outflow tract obstruction.",
+                    "These patients have hypertrophied left ventricles that are highly dependent on adequate coronary perfusion pressure.",
+                    "Coronary perfusion pressure = Diastolic Blood Pressure - Left Ventricular End-Diastolic Pressure.",
+                    "Maintaining a high systemic vascular resistance (SVR) and diastolic blood pressure is critical. Noradrenaline achieves this.",
+                    "Drugs that cause vasodilation (nitrates, ACE-inhibitors, hydralazine) or tachycardia (dobutamine) can lead to catastrophic hypotension and cardiovascular collapse."
+                ],
+                explanation: "The principles of management include avoiding tachycardia and maintaining a good coronary perfusion pressure, since the left ventricle is hypertrophied and prone to ischaemia should diastolic pressure fall. Drugs which reduce afterload or promote tachycardia should be avoided. A contemporary review article is available."
+            },
+            {
+                questionNumber: 78,
+                question: "An 82-year-old male is admitted through the emergency department with an acute abdomen... His ECG shows atrial fibrillation, left axis deviation and left ventricular hypertrophy. An echocardiogram performed 2 years previously showed left ventricular hypertrophy with an ejection fraction of 40% and severe tricuspid regurgitation. He undergoes emergency laparotomy... Postoperatively, he is intubated and ventilated on the intensive care unit. He becomes increasingly haemodynamically unstable and the decision is made to instigate cardiac output monitoring. What would be the best method of advanced haemodynamic monitoring to employ in this patient?",
+                options: {
+                    a: "Pulmonary artery catheter.",
+                    b: "Stroke volume variation.",
+                    c: "Bioreactance.",
+                    d: "Oesophageal Doppler.",
+                    e: "Central venous pressure measurement."
+                },
+                correctAnswer: "d",
+                keyPoints: [
+                    "Pulmonary Artery Catheter (PAC) measurements (thermodilution) are unreliable in the presence of significant tricuspid regurgitation.",
+                    "Pulse pressure/stroke volume variation (SVV) analysis is unreliable in patients with atrial fibrillation.",
+                    "Central venous pressure (CVP) is a poor guide to fluid responsiveness, especially with tricuspid regurgitation.",
+                    "Oesophageal Doppler measures blood flow in the descending aorta, is not affected by arrhythmias or valvular regurgitation, and can be used to guide fluid and inotrope therapy.",
+                    "Bioreactance is less validated in haemodynamically unstable patients."
+                ],
+                explanation: "The pulmonary artery catheter (PAC)... cardiac output measurements are unreliable in the presence of tricuspid regurgitation... In sinus rhythm, a ventilated patient will have a high stroke volume variation if fluid-responsive, but in a patient with atrial fibrillation the stroke volume variation will be high even if the patient is optimally fluid-loaded... Oesophageal Doppler use is operator-dependent but studies have shown that only 10-12 insertions are required to obtain accurate measurements. Doppler ultrasound is used to determine the flow of blood through the descending aorta... There are no contraindications in this patient to the use of oesophageal Doppler for cardiac output monitoring and this is the method of choice."
+            },
+            {
+                questionNumber: 79,
+                question: "An 18-year-old woman is admitted with a 2-week history of a sore throat and headache. She is pyrexial at 38°C. She has deranged liver function tests and splenomegaly on examination. Which of the following tests is most likely to prove diagnostic?",
+                options: {
+                    a: "Lumbar puncture and urgent Gram stain.",
+                    b: "CT head.",
+                    c: "Blood cultures.",
+                    d: "Monospot test.",
+                    e: "Abdominal ultrasound scan."
+                },
+                correctAnswer: "d",
+                keyPoints: [
+                    "The clinical triad of fever, pharyngitis (sore throat), and lymphadenopathy (often with splenomegaly) in a young adult is classic for infectious mononucleosis (glandular fever).",
+                    "Infectious mononucleosis is caused by the Epstein-Barr virus (EBV).",
+                    "The Monospot test is a heterophile antibody test used to diagnose infectious mononucleosis.",
+                    "Deranged LFTs are also a common feature of the illness.",
+                    "The test has high specificity (100%) but may be negative early in the illness."
+                ],
+                explanation: "The most likely unifying diagnosis is infectious mononucleosis (glandular fever) due to Ebstein-Barr virus. The organism may cause deranged liver function tests and splenomegaly. The Monospot test is used to diagnose the condition. Sensitivity is 85%, and specificity is 100%. The test may be negative early in the course of EBV infectious mononucleosis... The most prominent sign is pharyngitis often with inflamed tonsils and exudate similar to streptococcal infections. Splenomegaly occurs into the second or third week of the condition."
+            },
+            {
+                questionNumber: 80,
+                question: "A young patient on the unit has an unexplained metabolic acidosis and has been on a large dose of propofol for the last 3 days. The diagnosis of propofol infusion syndrome (PRIS) is considered. Which of the following features is most consistent with this?",
+                options: {
+                    a: "Widespread T-wave inversion.",
+                    b: "Bradycardia.",
+                    c: "High transaminase levels.",
+                    d: "Jaundice.",
+                    e: "Fast atrial fibrillation."
+                },
+                correctAnswer: "b",
+                keyPoints: [
+                    "Propofol Infusion Syndrome (PRIS) is a rare but life-threatening complication of high-dose, prolonged propofol use.",
+                    "The cardinal features are progressive bradydysrhythmias (leading to asystole) and profound metabolic acidosis.",
+                    "Other key features include rhabdomyolysis, hypertriglyceridaemia, and fatty liver.",
+                    "ECG changes often show downsloping ST elevation in precordial leads (Brugada-like pattern), not T-wave inversion.",
+                    "Tachyarrhythmias are not a feature; bradycardia is the characteristic arrhythmia."
+                ],
+                explanation: "Propofol infusion syndrome (PRIS) is a challenging entity, defined as progressive bradydysrhythmias (leading to asystole when untreated) in the presence of either profound metabolic acidosis, hypertriglyceridaemia, rhabdomyolysis or fatty liver... Unexplained metabolic acidosis in the ventilated patient and downsloping ST elevation in the precordial leads are hallmarks of the syndrome, followed by progressive cardiovascular instability. There is a documented association with doses higher than 4mg/kg for >48 hours."
+            },
+            {
+                questionNumber: 81,
+                question: "A 71-year-old woman is admitted to hospital with diarrhoea having been discharged from hospital 15 days previously following treatment (metronidazole) for Clostridium difficile infection (CDI). Past medical history includes hypertension, ischaemic heart disease, and Type 2 diabetes mellitus. She also had a CDI 3 months previously, which was also treated with metronidazole. She is having 5-7 stools per day... which are positive for C. difficile toxin... The most appropriate therapy is:",
+                options: {
+                    a: "Oral metronidazole 400mg tds.",
+                    b: "Oral vancomycin 125mg tds.",
+                    c: "Faecal transplant.",
+                    d: "Oral fidaxomicin 200mg bd.",
+                    e: "Oral rifampicin 300mg bd."
+                },
+                correctAnswer: "d",
+                keyPoints: [
+                    "This patient has a second recurrence of C. difficile infection (CDI).",
+                    "While metronidazole or vancomycin can be used for an initial episode, fidaxomicin is recommended for recurrent CDI.",
+                    "Fidaxomicin has been shown to be superior to vancomycin in reducing further recurrences.",
+                    "The patient has moderate CDI, but the key factor guiding therapy here is the history of multiple recurrences.",
+                    "Faecal transplant is a highly effective option but is typically reserved as a last resort."
+                ],
+                explanation: "This patient has moderate Clostridium difficile infection and therefore oral metronidazole would be an appropriate agent of choice. However, she has a history of recurrent CDI (3 months ago with recurrence 2 weeks ago and then the current infection), therefore this current infection should be treated with fidaxomicin to decrease the risk of further recurrence... Studies have shown that fidaxomicin is non-inferior to vancomycin in the initial cure of CDI and superior in reducing recurrence and achieving sustained clinical cure... Subsequent recurrence should be treated with fidaxomicin because of the increased risk of further recurrences."
+            },
+            {
+                questionNumber: 82,
+                question: "Which of the following interventions has shown the most potential benefit in reducing the rate of contrast-induced nephropathy (CIN) in critically ill patients with acute kidney injury undergoing CT imaging with contrast?",
+                options: {
+                    a: "Intravenous crystalloid loading.",
+                    b: "Intravenous N-acetyl cysteine.",
+                    c: "Use of a D1 receptor agonist.",
+                    d: "Low-dose dopamine infusion.",
+                    e: "Use of high osmolal contrast agents."
+                },
+                correctAnswer: "a",
+                keyPoints: [
+                    "Intravenous hydration with crystalloids (e.g., normal saline or sodium bicarbonate solution) before the procedure is the cornerstone of preventing contrast-induced nephropathy (CIN).",
+                    "Maintaining adequate renal perfusion and flushing the contrast agent are the key mechanisms.",
+                    "Intravenous N-acetyl cysteine (NAC) is not generally recommended due to a lack of strong evidence and risk of anaphylaxis.",
+                    "Dopamine and fenoldopam (D1 agonist) have shown no benefit.",
+                    "Low-osmolal or iso-osmolal contrast agents should be used, not high-osmolal agents, which increase the risk of CIN."
+                ],
+                explanation: "Intravenous hydration pre-procedure has face validity and a number of small supporting trials. In addition, a recent study has compared the use of IV bicarbonate to normal saline for volume expansion and noted a degree of benefit with bicarbonate. A systematic review has led to generalised tentative recommendations to consider the use of intravenous bicarbonate as first-line hydration. Intravenous N-acetyl cysteine (NAC) is not generally recommended due to a lack of supporting evidence and a risk of anaphylaxis... Fenoldopam (a D1 receptor agonist) and dopamine have no benefit in the prevention of contrast-induced nephropathy. High osmolal contrast agents make the likelihood of injury considerably higher and should be avoided where possible."
+            },
+            {
+                questionNumber: 83,
+                question: "An 84-year-old female has undergone coronary artery bypass grafting and mitral valve repair. Five hours post-surgery she is managed on the cardiac intensive care unit... She becomes progressively more tachycardic. Repeat observations and cardiac output studies show: HR 143 beats per minute, MAP 65mmHg, central venous pressure (CVP) 20mmHg, CI- 1.4L/min/m2, systemic vascular resistance index (SVRI) 2800 dyne/s/cm5/m2, pulmonary artery occlusion pressure 19mmHg... Given these results, what is the most likely diagnosis?",
+                options: {
+                    a: "Pulmonary embolism.",
+                    b: "Haemorrhage.",
+                    c: "Cardiogenic shock.",
+                    d: "Tamponade.",
+                    e: "Tension pneumothorax."
+                },
+                correctAnswer: "d",
+                keyPoints: [
+                    "This is a classic picture of obstructive shock due to cardiac tamponade.",
+                    "The key findings are a low cardiac index (CI) with high filling pressures (CVP, PAOP) and a high systemic vascular resistance index (SVRI).",
+                    "The heart is being compressed, so it cannot fill properly (high CVP/PAOP) and cannot pump effectively (low CI). The body compensates with intense vasoconstriction (high SVRI).",
+                    "Haemorrhage would present with low CVP and low SVRI (initially).",
+                    "Cardiogenic shock would have a similar profile but is less likely to develop so acutely post-op without other signs; tamponade is a primary post-cardiac surgery complication."
+                ],
+                explanation: "The low cardiac output state with a high CVP and systemic vascular resistance index (SVRI), coupled with the signs of reverse pulsus paradoxus, suggest the diagnosis of cardiac tamponade. A rapid increase in pericardial fluid volume, typically seen with bleeding post-cardiac surgery, leads to a rapid rise in pressure within the pericardial cavity... A picture of decreased cardiac output with compensatory tachycardia and sympathetically-mediated vasoconstriction causes an increase in SVR to maintain MAP. Elevated CVP improves diastolic filling against raised intrapericardial pressure."
+            },
+            {
+                questionNumber: 84,
+                question: "A 46-year-old woman’s house is set alight by her chip pan. She is trapped in her bedroom for up to 2 hours. The ICU physician is asked to assess her in the emergency department resuscitation room. She has singed nasal hairs and a hoarse voice. She has 40% burns to her torso and extremities and is agitated and in pain. Which of the following is the best option in terms of airway management?",
+                options: {
+                    a: "Rapid sequence induction and tracheal intubation.",
+                    b: "Awake fibreoptic intubation.",
+                    c: "Observe on a high dependency unit.",
+                    d: "Perform an elective tracheostomy.",
+                    e: "Trial of continuous positive airway pressure ventilation."
+                },
+                correctAnswer: "a",
+                keyPoints: [
+                    "Early airway control is critical in patients with significant burns and signs of inhalational injury.",
+                    "Signs of inhalational injury include facial burns, singed nasal hairs, soot in the mouth/nose, and a hoarse voice.",
+                    "Airway oedema can develop rapidly and progressively, making later intubation extremely difficult or impossible.",
+                    "The principle is 'intubate early before the airway is lost'.",
+                    "Rapid sequence induction (RSI) is the most appropriate and controlled method to secure the airway in this agitated patient."
+                ],
+                explanation: "Burns patients should have airways secured early, as many of these patients have aggressive fluid management and consequently the airway may become oedematous and precarious if not secured early. All options are plausible to varying degrees but tracheal intubation is clearly the most appropriate given the severity of the inhalational injury described in the main stem of the question. While in some cases close observation may be reasonable, this patient has a significant burn injury and is certain to develop multi-organ failure and require mechanical ventilation in due course, so the best course of action is to secure the airway before the situation deteriorates. Awake fibreoptic intubation is likely to be very challenging in this patient with pain and distress..."
+            },
+            {
+                questionNumber: 85,
+                question: "A 91-year-old man falls in the garden and sustains fractures to ribs 4-6 on the right side and a small pneumothorax which is managed conservatively... His medication includes aspirin and clopidogrel... In addition to the regular paracetamol and NSAID analgesia he is already receiving which of the following options would be the best choice for pain management in this patient?",
+                options: {
+                    a: "Paravertebral block.",
+                    b: "Intercostal nerve blocks.",
+                    c: "Thoracic epidural.",
+                    d: "Entonox®.",
+                    e: "Change from oral to intravenous paracetamol."
+                },
+                correctAnswer: "b",
+                keyPoints: [
+                    "Effective analgesia is crucial for rib fractures to prevent respiratory complications (atelectasis, pneumonia).",
+                    "The patient is on dual antiplatelet therapy (aspirin and clopidogrel).",
+                    "Central neuraxial techniques like thoracic epidural and paravertebral blocks carry a significant risk of spinal haematoma in patients on clopidogrel and are relatively contraindicated.",
+                    "Intercostal nerve blocks are considered peripheral nerve blocks with a much lower risk of clinically significant bleeding and can be performed more safely.",
+                    "Entonox would exacerbate the pneumothorax."
+                ],
+                explanation: "In the presence of clopidogrel (which irreversibly inhibits platelet function), the Association of Anaesthetists of Great Britain and Ireland (AAGBI) guidelines would recommend the discontinuation for at least 7 days prior to performing central neuraxial blockade (which would include paravertebral block). Intercostal blocks are regarded as peripheral nerve blocks with a much lower risk of clinically significant haemorrhage, and as such can be undertaken despite the use of clopidogrel. Entonox is a mixture of oxygen and nitrous oxide that provides immediate short-term pain relief, but it would exacerbate the pneumothorax and therefore not be useful in this situation."
+            },
+            {
+                questionNumber: 86,
+                question: "A long-stay patient develops hypophosphataemia, hypomagnesaemia and hypokalaemia following the introduction of enteral nutrition. What is the most appropriate next management step?",
+                options: {
+                    a: "Electrolyte replacement and continue enteral feeding.",
+                    b: "Electrolyte replacement and stop enteral feeding.",
+                    c: "Electrolyte replacement and reduce enteral feeding.",
+                    d: "Electrolyte replacement and convert enteral feed to parenteral nutrition.",
+                    e: "Potassium replacement, continue enteral feeding and allow shift of other electrolytes from total body stores to render equilibrium."
+                },
+                correctAnswer: "c",
+                keyPoints: [
+                    "This is the classic presentation of refeeding syndrome.",
+                    "It occurs in malnourished patients when nutritional support is initiated, causing a rapid shift of phosphate, potassium, and magnesium into cells, leading to severe serum depletion.",
+                    "The correct management involves three key steps: 1. Aggressively replace the depleted electrolytes. 2. Reduce the rate/amount of nutritional support (do not stop it completely). 3. Monitor electrolytes closely.",
+                    "Continuing the feed at the same rate will worsen the electrolyte shifts.",
+                    "Stopping the feed completely is also incorrect; the goal is a slow, controlled reintroduction of nutrition."
+                ],
+                explanation: "Refeeding syndrome is defined as the clinical complications that occur as a result of fluid and electrolyte shifts during nutritional rehabilitation of significantly malnourished patients... The pathogenesis of this focuses on depletion of body stores during critical illness and malnutrition, followed by the introduction of feed, insulin release and cellular uptake of remaining circulating electrolytes leading to extreme biochemical shifts and gross intravascular depletion... Management focuses on electrolyte replacement, reduction of feed quantity and careful monitoring."
+            },
+            {
+                questionNumber: 87,
+                question: "A 76-year-old nursing home resident is admitted to hospital in a confused state... Bloods show serum Na+ 171mmol/L... a water deprivation test is performed. Prior to the test her urine osmolality is 275mOsm/kg, after water deprivation urine osmolality is 274mOsm/kg and after the administration of desmopressin, urine osmolality is 270mOsm/kg. The most likely diagnosis is:",
+                options: {
+                    a: "Primary hyperaldosteronism.",
+                    b: "Cushing’s syndrome.",
+                    c: "Nephrogenic diabetes insipidus.",
+                    d: "Central diabetes insipidus.",
+                    e: "Hypodipsia."
+                },
+                correctAnswer: "c",
+                keyPoints: [
+                    "Diabetes Insipidus (DI) is characterized by the excretion of large volumes of inappropriately dilute urine.",
+                    "The water deprivation test is used to diagnose DI and differentiate its types.",
+                    "In this case, the urine remains dilute despite water deprivation, confirming DI.",
+                    "The key finding is the lack of response to desmopressin (DDAVP), which is a synthetic form of vasopressin (ADH).",
+                    "This indicates that the kidneys are resistant to the effects of ADH, which is the definition of nephrogenic DI."
+                ],
+                explanation: "Ongoing production of large volumes of inappropriately dilute urine suggests DI. Central and nephrogenic DI can then be differentiated by a desmopressin (DDAVP) challenge. An increase in the urine osmolality with DDAVP to greater than 750mOsm/kg diagnoses central DI. If the urine osmolality remains less than 300mOsm/kg then a diagnosis of nephrogenic DI can be made."
+            },
+            {
+                questionNumber: 88,
+                question: "A 27-year-old man is bought into the emergency department by ambulance complaining of shortness of breath. He has a history of asthma and takes salbutamol and beclometasone inhalers regularly. Which of the following examination findings would be the most worrying clinical sign?",
+                options: {
+                    a: "Heart rate of 125/minute.",
+                    b: "Speaking in short sentences due to breathlessness.",
+                    c: "Respiratory rate of 28/minute.",
+                    d: "Peak expiratory flow rate of 40% predicted.",
+                    e: "Blood pressure of 80/60mmHg."
+                },
+                correctAnswer: "e",
+                keyPoints: [
+                    "The British Thoracic Society (BTS) guidelines classify asthma severity into moderate, acute severe, and life-threatening.",
+                    "Tachycardia, tachypnoea, inability to complete sentences, and PEFR 33-50% are all signs of an 'acute severe' attack.",
+                    "Hypotension is a feature of 'life-threatening' asthma.",
+                    "It signifies severe gas trapping and obstruction to venous return, indicating impending cardiorespiratory collapse.",
+                    "Therefore, hypotension is the most worrying sign among the options."
+                ],
+                explanation: "Hypotension is a feature of life-threatening asthma, as opposed to merely acute severe asthma as defined in the British Thoracic Society guidelines, reflecting obstruction to venous return in the thoracic compartment due to gas trapping. The parameters for diagnosing an acute severe asthma attack are: Peak expiratory flow rate of between 30% and 50% of expected. Respiratory rate greater than 25 breaths/minute. Tachycardia: heart rate >110 beats per minute. Inability to complete sentences with one breath. The parameters of life-threatening asthma are: ... Hypotension or arrhythmia."
+            },
+            {
+                questionNumber: 89,
+                question: "You are managing a patient with a World Federation of Neurosurgeons (WFNS) grade 3 subarachnoid haemorrhage post-coiling, who is now at day 7. Today they have developed a dense left-sided weakness. The neurosurgical team suspects vasospasm. Which of the following options is most likely to be of benefit?",
+                options: {
+                    a: "Intravenous high-dose nifedipine.",
+                    b: "Aggressive fluid loading aiming for hypervolaemia and a supranormal CVP.",
+                    c: "Induced hypertension aiming to increase MAP by 10-20%.",
+                    d: "Haemodilution to a haematocrit of 0.23.",
+                    e: "Prescription of high-dose atorvastatin."
+                },
+                correctAnswer: "c",
+                keyPoints: [
+                    "Delayed cerebral ischaemia (DCI) from vasospasm is a major cause of morbidity after subarachnoid haemorrhage.",
+                    "The concept of 'Triple-H' therapy (Hypertension, Hypervolaemia, Haemodilution) was historically used.",
+                    "Current evidence suggests that hypervolaemia and haemodilution are not beneficial and can be harmful (e.g., causing pulmonary oedema).",
+                    "Induced hypertension is now considered the key beneficial component of this therapy.",
+                    "The goal is to increase cerebral perfusion pressure to overcome the vasospasm, and this is achieved by raising the mean arterial pressure (MAP)."
+                ],
+                explanation: "Hypervolaemia and haemodilution have been largely discredited as targets of therapy, with the frequent development of pulmonary oedema and subsequent hypoxia leading to unacceptable risk in the brain-injured patient. Induced hypertension is thought to be the key aspect responsible for the previous success of triple-H therapy and as such continues to be recommended for the management of DCI."
+            },
+            {
+                questionNumber: 90,
+                question: "You are asked to review a 58-year-old 90kg man on the medical ward... Bloods show an acute rise in serum creatinine to 2.5 times his baseline and he has passed 80ml urine over the last 4 hours. His fractional excretion of sodium is 4% and coarse granular casts and renal tubular epithelial cell casts are seen on urine microscopy... The most likely pathophysiology is:",
+                options: {
+                    a: "Hypovolaemia.",
+                    b: "Acute tubular necrosis.",
+                    c: "Acute glomerulonephritis.",
+                    d: "Urinary tract obstruction.",
+                    e: "Acute interstitial nephritis."
+                },
+                correctAnswer: "b",
+                keyPoints: [
+                    "This patient has an intrinsic acute kidney injury (AKI).",
+                    "The key diagnostic clues are the high fractional excretion of sodium (FeNa > 3%) and the specific findings on urine microscopy.",
+                    "A high FeNa indicates that the renal tubules are damaged and cannot reabsorb sodium properly.",
+                    "The presence of 'muddy brown' or coarse granular casts and renal tubular epithelial cell casts is pathognomonic for Acute Tubular Necrosis (ATN).",
+                    "In pre-renal (hypovolaemic) AKI, the FeNa would be low (<1%) as the tubules would be avidly reabsorbing sodium."
+                ],
+                explanation: "Fractional excretion of sodium (FeNa)... is based on the premise that intact tubules will reabsorb sodium in the pre-renal setting, whereas injured tubules occurring with acute tubular necrosis (ATN) will not. Values <1% suggest a pre-renal cause, >3% suggests ATN. Urinalysis can be used to evaluate the cause of AKI... The presence of renal tubular epithelial cells, coarse granular casts and renal tubular epithelial cell casts are evidence for ATN... The high fractional excretion of sodium and visualisation of coarse granular casts and renal tubular epithelial cell casts suggest a diagnosis of acute tubular necrosis."
+            }
+        ];
+
+        // --- DOM ELEMENTS ---
+        const quizContainer = document.getElementById('quiz-container');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const questionArea = document.getElementById('question-area');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const summaryArea = document.getElementById('summary-area');
+        const finalScoreEl = document.getElementById('final-score');
+        const incorrectSummarySection = document.getElementById('incorrect-summary-section');
+        const allCorrectMessage = document.getElementById('all-correct-message');
+        const incorrectList = document.getElementById('incorrect-list');
+        const incorrectNumbersList = document.getElementById('incorrect-numbers-list');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // --- QUIZ STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let incorrectAnswers = [];
+
+        // --- FUNCTIONS ---
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            incorrectAnswers = [];
+            summaryArea.classList.add('hidden');
+            questionArea.classList.remove('hidden');
+            submitBtn.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            restartBtn.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            feedbackArea.classList.add('hidden');
+            submitBtn.disabled = false;
+            
+            // Deselect any previously selected radio button
+            const checkedRadio = document.querySelector('input[name="option"]:checked');
+            if(checkedRadio) {
+                checkedRadio.checked = false;
+            }
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionNumberEl.textContent = `Question ${currentQuestion.questionNumber}`;
+            questionTextEl.textContent = currentQuestion.question;
+            optionsContainer.innerHTML = '';
+
+            Object.entries(currentQuestion.options).forEach(([key, value]) => {
+                const optionElement = document.createElement('div');
+                optionElement.innerHTML = `
+                    <input type="radio" id="option-${key}" name="option" value="${key}" class="hidden">
+                    <label for="option-${key}" class="option-label flex items-center p-4 border-2 border-gray-300 rounded-lg cursor-pointer">
+                        <span class="font-bold text-blue-600 mr-4">${key.toUpperCase()}</span>
+                        <span class="text-gray-700">${value}</span>
+                    </label>
+                `;
+                optionsContainer.appendChild(optionElement);
+            });
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        function handleSubmit() {
+            const selectedOption = document.querySelector('input[name="option"]:checked');
+            if (!selectedOption) {
+                // Simple feedback for not selecting an answer
+                alert("Please select an answer before submitting.");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            const answer = selectedOption.value;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = answer === currentQuestion.correctAnswer;
+            
+            if (isCorrect) {
+                score++;
+                showFeedback(true, currentQuestion);
+            } else {
+                incorrectAnswers.push({
+                    ...currentQuestion,
+                    selectedAnswer: answer
+                });
+                showFeedback(false, currentQuestion);
+            }
+
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, question) {
+            feedbackArea.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackBox.className = 'p-4 rounded-lg bg-green-50 feedback-correct';
+                feedbackTitle.textContent = '✅ Correct!';
+                feedbackTitle.className = 'text-xl font-bold mb-2 text-green-700';
+                feedbackContent.innerHTML = `
+                    <p class="font-semibold text-gray-800">Key Exam Points:</p>
+                    <ul class="list-disc list-inside space-y-1 text-gray-600">
+                        ${question.keyPoints.map(point => `<li>${point}</li>`).join('')}
+                    </ul>
+                `;
+            } else {
+                feedbackBox.className = 'p-4 rounded-lg bg-red-50 feedback-incorrect';
+                feedbackTitle.textContent = '❌ Incorrect';
+                feedbackTitle.className = 'text-xl font-bold mb-2 text-red-700';
+                const correctAnswerText = question.options[question.correctAnswer];
+                feedbackContent.innerHTML = `
+                    <p class="font-semibold text-gray-800">The correct answer was: <span class="font-bold text-green-700">${question.correctAnswer.toUpperCase()}. ${correctAnswerText}</span></p>
+                    <p class="font-semibold text-gray-800 mt-3">Explanation:</p>
+                    <p class="text-gray-600">${question.explanation}</p>
+                `;
+            }
+        }
+
+        function handleNext() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+                submitBtn.classList.remove('hidden');
+                nextBtn.classList.add('hidden');
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            // Update final progress bar
+            progressBar.style.width = '100%';
+
+            questionArea.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            
+            summaryArea.classList.remove('hidden');
+            restartBtn.classList.remove('hidden');
+
+            finalScoreEl.textContent = `${score} / ${quizData.length} (${Math.round((score / quizData.length) * 100)}%)`;
+
+            if (incorrectAnswers.length === 0) {
+                allCorrectMessage.classList.remove('hidden');
+                incorrectList.innerHTML = '';
+                document.getElementById('incorrect-question-numbers').classList.add('hidden');
+
+            } else {
+                allCorrectMessage.classList.add('hidden');
+                document.getElementById('incorrect-question-numbers').classList.remove('hidden');
+                incorrectList.innerHTML = incorrectAnswers.map(q => `
+                    <div class="summary-item bg-red-50 p-4 rounded-lg">
+                        <p class="font-semibold text-gray-500">Question ${q.questionNumber}</p>
+                        <p class="font-medium text-gray-800 my-2">${q.question}</p>
+                        <p class="text-red-600 font-medium">Your answer: ${q.selectedAnswer.toUpperCase()}. ${q.options[q.selectedAnswer]}</p>
+                        <p class="text-green-700 font-medium">Correct answer: ${q.correctAnswer.toUpperCase()}. ${q.options[q.correctAnswer]}</p>
+                        <div class="mt-3 pt-3 border-t border-red-200">
+                            <p class="font-semibold text-gray-800">Explanation:</p>
+                            <p class="text-gray-600 text-sm">${q.explanation}</p>
+                        </div>
+                    </div>
+                `).join('');
+                incorrectNumbersList.textContent = incorrectAnswers.map(q => q.questionNumber).join(', ');
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        submitBtn.addEventListener('click', handleSubmit);
+        nextBtn.addEventListener('click', handleNext);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // --- INITIALIZE QUIZ ---
+        startQuiz();
+
+    </script>
+</body>
+</html>

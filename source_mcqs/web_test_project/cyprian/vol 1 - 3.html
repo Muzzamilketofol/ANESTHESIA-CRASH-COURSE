@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Knowledge Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-container {
+            max-width: 800px;
+            width: 95%;
+        }
+        .answer-btn {
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+        }
+        .correct {
+            background-color: #10B981 !important;
+            color: white !important;
+            border-color: #059669 !important;
+        }
+        .incorrect {
+            background-color: #EF4444 !important;
+            color: white !important;
+            border-color: #DC2626 !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-app" class="quiz-container bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">Medical Quiz</h1>
+            <p class="text-slate-500 mb-6">Test your knowledge with these scenarios.</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-200 rounded-full h-2.5 mb-6">
+            <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <p id="progress-text" class="text-sm text-slate-500 text-right mb-4">Question 0/30</p>
+
+        <!-- Quiz Body -->
+        <div id="quiz-body">
+            <h2 id="question" class="text-lg font-semibold text-slate-700 mb-6 min-h-[100px]">Question text goes here...</h2>
+            <div id="answer-buttons" class="grid grid-cols-1 gap-4">
+                <!-- Answer buttons will be generated here -->
+            </div>
+        </div>
+
+        <!-- Feedback Section -->
+        <div id="feedback-section" class="mt-6 p-4 rounded-lg bg-slate-50 border border-slate-200 hidden">
+            <h3 id="feedback-title" class="font-bold text-lg mb-2"></h3>
+            <p id="feedback-text" class="text-slate-600"></p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex justify-end mt-8">
+            <button id="next-btn" class="bg-indigo-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-indigo-700 transition-colors shadow-md hidden">Next</button>
+        </div>
+
+        <!-- Summary Screen -->
+        <div id="summary-screen" class="hidden">
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-4">Quiz Completed!</h2>
+            <p class="text-lg text-slate-600 mb-6">Your final score is <span id="final-score" class="font-bold text-indigo-600"></span>.</p>
+            
+            <div id="wrong-answers-summary">
+                <h3 class="text-xl font-bold text-slate-700 mb-4 border-t pt-6">Review Incorrect Answers:</h3>
+                <p id="wrong-q-numbers" class="mb-4 text-slate-500"></p>
+                <div id="wrong-answers-list" class="space-y-6">
+                    <!-- Incorrect answers will be listed here -->
+                </div>
+            </div>
+            
+            <div id="all-correct-message" class="hidden text-center py-8">
+                <p class="text-2xl font-bold text-green-600">Congratulations!</p>
+                <p class="text-slate-600 mt-2">You answered all questions correctly!</p>
+            </div>
+
+            <button id="restart-btn" class="w-full mt-8 bg-indigo-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-indigo-700 transition-colors shadow-md">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "1. A 50-year-old man with Parkinson’s disease is suffering from severe postoperative nausea and vomiting following an inguinal hernia repair under general anaesthesia. The most suitable choice of antiemetic from this list for this patient would be:",
+                options: [
+                    { text: "a. Intravenous metoclopramide 10mg.", correct: false },
+                    { text: "b. Intravenous dexamethasone 8mg.", correct: false },
+                    { text: "c. Intramuscular prochlorperazine 12.5mg.", correct: false },
+                    { text: "d. Intravenous droperidol 12.5mg.", correct: false },
+                    { text: "e. Intravenous ondansetron 4mg.", correct: true }
+                ],
+                points: "Key Points: 5-HT3 receptor antagonists like ondansetron are most suitable. Cyclizine and domperidone are also safe as they don't significantly cross the blood-brain barrier.",
+                explanation: "Metoclopramide, prochlorperazine and droperidol can cause extrapyramidal side effects and worsen Parkinson’s symptoms. Dexamethasone given to an awake patient can cause distressing perineal dysaesthesia. 5-HT3 receptor antagonists such as ondansetron are the most suitable for this patient. Cyclizine and domperidone (which do not cross the blood-brain barrier to any significant degree) are also safe to use in Parkinson’s disease."
+            },
+            {
+                question: "2. A 64-year-old female is brought to the emergency department after being stabbed in the groin. She is comatose, her BP is 68/34, pulse 120 bpm and she is very pale. Her haemoglobin is 4.5g/dL. There is ST depression on a 12-lead ECG. She is wearing a bracelet which states ‘Jehovah’s Witness’. There is no other information available. The most appropriate management to treat her hypovolaemia would be:",
+                options: [
+                    { text: "a. Start immediate cell salvage via a ‘closed circuit’.", correct: false },
+                    { text: "b. Administer intravenous iron.", correct: false },
+                    { text: "c. Transfuse 4 units of O-negative allogenic blood.", correct: true },
+                    { text: "d. Try to contact the next-of-kin.", correct: false },
+                    { text: "e. Give 500ml of Gelofusin.", correct: false }
+                ],
+                points: "Key Points: In a life-threatening emergency with an incapacitated patient, treatment must be in their best interests. Without a formal advance directive, life-saving blood transfusion is necessary despite the Jehovah's Witness bracelet.",
+                explanation: "This patient is in haemorrhagic shock with myocardial hypoperfusion and requires urgent blood transfusion. Although she is a Jehovah’s Witness, there is no formal advance directive available and she is unable to express her wishes. She must therefore be treated in her best interests with blood as this may be life-saving. Efforts can be made subsequently to establish her wishes."
+            },
+            {
+                question: "3. An anaesthetist administers 10ml of 0.5% bupivacaine as part of an epidural top-up for a Caesarean section. One minute after completing the injection, the patient complains of dizziness, difficulty in breathing and then starts to convulse. She then suffers a VF cardiac arrest. The most appropriate management in the first 4 minutes would be:",
+                options: [
+                    { text: "a. Defibrillation, CPR, adrenaline, amiodarone.", correct: false },
+                    { text: "b. Defibrillation, CPR, adrenaline, Caesarean section.", correct: false },
+                    { text: "c. CPR, adrenaline, 20% Intralipid, Caesarean section.", correct: false },
+                    { text: "d. CPR, defibrillation, 20% Intralipid, Caesarean section.", correct: false },
+                    { text: "e. CPR, defibrillation, adrenaline, 20% Intralipid.", correct: true }
+                ],
+                points: "Key Points: For cardiac arrest due to Local Anesthetic (LA) toxicity, standard CPR protocols apply. Administer 20% Intralipid. Prepare for an immediate Caesarean section to improve maternal resuscitation chances (delivery within 5 mins of arrest).",
+                explanation: "The cause is likely intravascular injection of local anaesthetic (LA) leading to LA toxicity. Management involves starting CPR, managing arrhythmias per standard protocols (which may be refractory), and administering 20% Intralipid. CPR should continue during Intralipid treatment. After 4 minutes, preparations for an immediate Caesarean section should commence, aiming to deliver the foetus 5 minutes after cardiac arrest to relieve aortocaval compression and improve resuscitation efforts."
+            },
+            {
+                question: "4. A 54-year-old man has suffered a flu-like illness which has lasted 3 days. Ten days later he presented with worsening bilateral leg weakness which progressed over the next few days to involve his upper limbs. He was admitted to the intensive care unit with a diagnosis of Guillain-Barré syndrome. Which of the following interventions is likely to have the best disease-modifying effect in his case?",
+                options: [
+                    { text: "a. Non-invasive ventilation.", correct: false },
+                    { text: "b. Corticosteroid therapy.", correct: false },
+                    { text: "c. Intravenous immunoglobulin given over 5 days.", correct: true },
+                    { text: "d. CSF filtration.", correct: false },
+                    { text: "e. Physiotherapy.", correct: false }
+                ],
+                points: "Key Points: The two recognized disease-modifying treatments for Guillain-Barré syndrome are intravenous immunoglobulin (IVIG) therapy and plasma exchange. IVIG is often preferred as it's easier to administer and has similar efficacy.",
+                explanation: "The two currently recognised disease-modifying modalities are intravenous immunoglobulin therapy and plasma exchange. Non-invasive ventilation, corticosteroids, and physiotherapy are part of supportive management but are not disease-modifying. Intravenous immunoglobulin therapy is easier to administer and has a similar efficacy to plasma exchange."
+            },
+            {
+                question: "5. A woman with HELLP syndrome requires a Caesarean section urgently. Her platelet count 12 hours ago was 96 x 109/L and has now dropped to 65 x 109/L. The other blood investigation results are Hb 8.2g/dL, WBC 15 x 109/L, bilirubin 45μmol/L, ALT 150IU/L, INR 1.7, and APTT 1.9. Her BP is 140/100mmHg following treatment with labetalol and magnesium sulphate. Which one of the following is the best anaesthetic option?",
+                options: [
+                    { text: "a. Single-shot spinal anaesthesia.", correct: false },
+                    { text: "b. Platelet transfusion, followed by single-shot spinal anaesthesia.", correct: false },
+                    { text: "c. Epidural anaesthesia.", correct: false },
+                    { text: "d. Combined spinal-epidural anaesthesia.", correct: false },
+                    { text: "e. General anaesthesia with attenuation of the response to laryngoscopy and intubation.", correct: true }
+                ],
+                points: "Key Points: In HELLP syndrome with rapidly falling platelets and coagulopathy (INR/APTT > 1.5), neuraxial anesthesia is contraindicated. The safest option is general anesthesia. The hypertensive response to laryngoscopy must be blunted with agents like alfentanil, magnesium, labetalol, or remifentanil.",
+                explanation: "Given the precipitous fall in platelets and prolonged clotting times (INR and APTT >1.5), neuraxial anaesthesia is contraindicated. The best choice is general anaesthesia, with attenuation of the response to laryngoscopy and intubation. This can be achieved with drugs like Alfentanil, Magnesium sulphate, Labetalol, Esmolol, or Remifentanil prior to laryngoscopy."
+            },
+            {
+                question: "6. A 62-year-old female with widespread metastatic carcinoma of the rectum is on morphine sulphate (MST) 200mg b.d., gabapentin 600mg t.d.s., paracetamol 1g q.d.s. and Oramorph 40mg 4-hourly. More recently her pain control has been poor, needing an increase in the dose of MST. Although this has relieved her pain it has caused unacceptable side effects. Her life expectancy is about 2 years. Which of the following would be most likely to improve her pain control with minimal risk of side effects?",
+                options: [
+                    { text: "a. Epidural infusion of opioids via a tunnelled catheter.", correct: false },
+                    { text: "b. Intrathecal opioid delivery via an implanted pump.", correct: true },
+                    { text: "c. Transdermal fentanyl patches.", correct: false },
+                    { text: "d. Sublingual buprenorphine 0.4mg added to the existing analgesia.", correct: false },
+                    { text: "e. Increasing the frequency of administration of MST.", correct: false }
+                ],
+                points: "Key Points: For refractory cancer pain with dose-limiting side effects from systemic opioids, an intrathecal implantable drug delivery system (IDDS) is a superior option. It delivers micro-doses of morphine directly to the CSF, achieving excellent pain relief with significantly fewer side effects.",
+                explanation: "When systemic opioids cause unacceptable side effects that limit dose escalation, an intrathecal implantable drug delivery system (IDDS) is the best option. It delivers small doses of morphine directly into the cerebrospinal fluid (CSF), achieving pain relief with much smaller doses (1/300th of the oral dose), which significantly reduces side effects. An epidural would require a higher dose than intrathecal and has a higher infection risk."
+            },
+            {
+                question: "7. A 35-year-old female underwent bilateral endoscopic thoracic sympathectomy for palmar hyperhidrosis. Which of the following complications is most likely to occur in the postoperative period?",
+                options: [
+                    { text: "a. Compensatory sweating.", correct: true },
+                    { text: "b. Horner’s syndrome.", correct: false },
+                    { text: "c. Persisting pneumothorax.", correct: false },
+                    { text: "d. Subcutaneous emphysema.", correct: false },
+                    { text: "e. Haemothorax requiring drainage.", correct: false }
+                ],
+                points: "Key Points: The most common postoperative complication of endoscopic thoracic sympathectomy is compensatory sweating on the back, trunk, and thighs, occurring in 50-67% of patients. Gustatory sweating is also common (28-47%). More serious complications like Horner's syndrome or pneumothorax are much rarer.",
+                explanation: "The most common complication is compensatory sweating (back, trunk and thigh), with an incidence of 50-67%. Other complications include gustatory sweating (28-47%), persistent pneumothorax (2-4%), complete Horner’s syndrome (0.1-3%), and haemothorax (0-2%)."
+            },
+            {
+                question: "8. During a laparoscopic appendicectomy, you notice a sudden reduction in oxygen saturation associated with a low EtCO2. Which one of the following would provide the earliest warning of gas embolism in this situation?",
+                options: [
+                    { text: "a. Use of a precordial Doppler.", correct: true },
+                    { text: "b. Measurement of change in lung compliance.", correct: false },
+                    { text: "c. Measurement of EtCO2.", correct: false },
+                    { text: "d. Use of pulse oximetry.", correct: false },
+                    { text: "e. Use of an oesophageal stethoscope.", correct: false }
+                ],
+                points: "Key Points: Precordial Doppler ultrasound is the most sensitive, non-invasive method for detecting venous gas embolism. Transoesophageal echocardiography is also highly sensitive but more invasive. A sudden drop in End-tidal CO2 is the most useful practical monitor as it is routinely available and sensitive.",
+                explanation: "Precordial Doppler ultrasound is the most sensitive method of detecting venous gas embolism. Transoesophageal echocardiography is also very sensitive but invasive. Practically, a drop in EtCO2 is the most useful monitor as it is routinely available and sensitive. An oesophageal stethoscope may detect a 'mill-wheel murmur' in a large embolus."
+            },
+            {
+                question: "9. A 51-year-old male is admitted to the intensive care unit with severe sepsis secondary to community-acquired pneumonia. The patient is intubated, ventilated and commenced on inotropic support. The haematology results, 24 hours after admission show: Hb 9.2g/dL, WCC 23.4 x 109/L, platelets 51 x 109/L, PT 23 seconds, fibrinogen 0.7g/L and raised D-dimers. Clinical examination reveals a petechial rash all over his skin. From the list below, the most appropriate treatment of this patient’s haematological condition would be:",
+                options: [
+                    { text: "a. Warfarin.", correct: false },
+                    { text: "b. Antithrombin concentrate.", correct: false },
+                    { text: "c. Transexamic acid.", correct: false },
+                    { text: "d. Activated protein C.", correct: true },
+                    { text: "e. Tissue factor prothrombin inhibitor (TFPI).", correct: false }
+                ],
+                points: "Key Points: This patient has overt disseminated intravascular coagulation (DIC) secondary to severe sepsis. The cornerstone of management is treating the underlying sepsis. Activated protein C should be considered in patients with severe sepsis and DIC, though its use is cautioned with low platelet counts.",
+                explanation: "This patient has overt disseminated intravascular coagulation (DIC). The cornerstone of management is treatment of the underlying condition (sepsis). Treatment with blood products is reserved for patients with active bleeding. Activated protein C should be considered in patients with severe sepsis and DIC, though manufacturer guidance advises against its use if the platelet count is <30 x 109/L."
+            },
+            {
+                question: "10. A 50-year-old man is scheduled for a laparotomy and biopsy of a mass originating from the appendix. A recent CT scan showed evidence of liver metastases. At anaesthetic pre-assessment, he describes a recent onset of diarrhoea and facial flushing. His GP has also recently diagnosed asthma and has prescribed inhalers. During the intra-operative period he suddenly becomes hypotensive as the mass is being manipulated by the surgeon. The most appropriate pharmacological management of this is:",
+                options: [
+                    { text: "a. Intravenous ketanserin.", correct: false },
+                    { text: "b. Intravenous ephedrine 6mg.", correct: false },
+                    { text: "c. Intravenous metaraminol 1mg.", correct: false },
+                    { text: "d. Intravenous octreotide 10μg.", correct: true },
+                    { text: "e. Intravenous atracurium 10mg.", correct: false }
+                ],
+                points: "Key Points: The patient has carcinoid syndrome. Surgical manipulation of the tumor can cause massive release of vasoactive amines, leading to severe hypotension (carcinoid crisis). The treatment of choice is octreotide, a somatostatin analogue, which prevents the release of these mediators.",
+                explanation: "This patient has features of carcinoid syndrome. Sudden hypotension during tumour manipulation is due to the release of vasoactive mediators. Octreotide, a somatostatin analogue, prevents this release and is the best treatment for this situation. Exogenous catecholamines should be used with caution due to an exaggerated response, and histamine-releasing drugs should be avoided."
+            },
+            {
+                question: "11. A 52-year-male has been suffering from pain in the right groin for the last 6 months. The pain started after hernia repair surgery and any identifiable reversible cause for this has been ruled out. Which of the following would be the most appropriate scale with which to assess his pain?",
+                options: [
+                    { text: "a. Brief Pain Inventory.", correct: false },
+                    { text: "b. Visual Analogue Scale.", correct: false },
+                    { text: "c. Numeric Rating Scale.", correct: false },
+                    { text: "d. McGill Pain Questionnaire.", correct: true },
+                    { text: "e. Neuropathic Pain Scale.", correct: false }
+                ],
+                points: "Key Points: For chronic pain, multidimensional assessment tools are superior to simple intensity scales. The McGill Pain Questionnaire is a comprehensive tool that assesses sensory, affective, and evaluative aspects of chronic pain, making it ideal for this scenario.",
+                explanation: "This patient has chronic post-surgical pain, which has sensory, emotional, and psychological components. Multidimensional assessment tools are needed. The McGill Pain Questionnaire is a comprehensive and validated tool for assessing the sensory, affective, and evaluative aspects of chronic pain. The Brief Pain Inventory is another multidimensional scale but is less comprehensive. VAS and NRS are for acute pain intensity. The Neuropathic Pain Scale is for diagnosis, not multidimensional assessment."
+            },
+            {
+                question: "12. A young male patient is admitted to a neurosurgical high dependency unit following a fall from a ladder. He is fully conscious and complains of pain over the posterior aspect of his neck. A CT scan of his cervical spine has revealed a non-displaced fracture at the level of C6-C7. Clinical examination reveals bilateral absent biceps reflexes and reduced sensation over the shoulders. About 8 hours later his SaO2 decreases to 90% and blood gas analysis reveals a PaO2 of 9kPa and PaCO2 of 7.5kPa. The most likely cause of these abnormal blood gas results is:",
+                options: [
+                    { text: "a. Diaphragmatic paralysis.", correct: true },
+                    { text: "b. Intercostal muscle paralysis.", correct: false },
+                    { text: "c. Respiratory centre depression.", correct: false },
+                    { text: "d. Pulmonary aspiration.", correct: false },
+                    { text: "e. Morphine overdose.", correct: false }
+                ],
+                points: "Key Points: A C6-C7 injury is below the phrenic nerve origin (C3,4,5), so the diaphragm is initially spared. However, spinal cord edema can ascend several hours after the initial injury, leading to delayed diaphragmatic paralysis and subsequent ventilatory failure (hypoxia and hypercapnia).",
+                explanation: "The patient has ventilatory failure (hypoxia and hypercapnia). The initial C6-C7 injury is below the phrenic nerve, sparing the diaphragm but paralyzing intercostal muscles. However, several hours later, ascending spinal cord edema can reach the phrenic nerve roots, causing delayed diaphragmatic paralysis and acute respiratory failure."
+            },
+            {
+                question: "13. A 59-year-old male patient has had a hemi-arthroplasty of his right hip for a fractured neck of the femur. His past medical history includes heavy alcohol abuse and cirrhosis of the liver. During the intra-operative period the estimated blood loss was 1100ml and required two units of blood transfusion. During the immediate postoperative period his prothrombin time (PT) is noted to be 10 seconds above the control value, and the platelet count is 146 x 109/L. His haemoglobin is 9g/dL. From the list below the most appropriate therapeutic measure to correct the abnormal clotting is administration of:",
+                options: [
+                    { text: "a. Packed red blood cells.", correct: false },
+                    { text: "b. Vitamin K.", correct: false },
+                    { text: "c. Fresh frozen plasma.", correct: true },
+                    { text: "d. Cryoprecipitate.", correct: false },
+                    { text: "e. Platelets.", correct: false }
+                ],
+                points: "Key Points: The patient's liver cirrhosis impairs synthesis of clotting factors, leading to a prolonged PT. Fresh Frozen Plasma (FFP) is the most appropriate treatment as it replaces all clotting factors immediately. Vitamin K takes 12-24 hours to work and is less effective in hepatic insufficiency.",
+                explanation: "The prolonged PT is due to decreased synthesis of clotting factors by the cirrhotic liver. Fresh frozen plasma (FFP) will immediately correct this by supplying all the necessary clotting factors. Vitamin K is too slow to act and less effective in liver failure. Platelets and Hb are adequate. Cryoprecipitate is used to correct low fibrinogen levels."
+            },
+            {
+                question: "14. A 25-year-old male is involved in a high speed road traffic accident. He has multiple injuries and is admitted to the intensive care unit after initial surgical stabilisation. On day two he deteriorates and requires intubation and ventilation for evolving ARDS. Later he requires haemofiltration due to acute renal failure and also requires inotropic support. Which of the following scoring systems will most accurately reflect the severity of his current clinical state and probability of mortality?",
+                options: [
+                    { text: "a. Multiple Organ Dysfunction Score (MODS).", correct: true },
+                    { text: "b. Acute Physiology and Chronic Health Evaluation (APACHE) II score.", correct: false },
+                    { text: "c. Acute Physiology and Chronic Health Evaluation (APACHE) III score.", correct: false },
+                    { text: "d. Simplified Acute Physiology Score (SAPS).", correct: false },
+                    { text: "e. Injury Severity Score (ISS).", correct: false }
+                ],
+                points: "Key Points: APACHE and SAPS are calculated only on the first day of ICU admission. To track a patient's deteriorating condition over time, a sequential scoring system is needed. The Multiple Organ Dysfunction Score (MODS) collects data throughout the ICU stay and accurately reflects the current severity and mortality risk.",
+                explanation: "APACHE and SAPS are calculated only on the first day of ICU admission and would not reflect the patient's deterioration on day two. Repetitive scoring systems like Multiple Organ Dysfunction Score (MODS), Sequential Organ Failure Assessment (SOFA), or Organ System Failure (OSF) collect data sequentially and would show worsening scores as the patient deteriorates. ISS is an anatomical score for trauma, not for tracking ICU progress."
+            },
+            {
+                question: "15. A 57-year-old male patient is scheduled for a nasal septoplasty. During the pre-operative assessment he is noted to be hypertensive. Further questioning reveals a history of headache, palpitations and sweating. Which of the following biochemical tests would be most sensitive in supporting the clinical diagnosis of pheochromocytoma?",
+                options: [
+                    { text: "a. Serum free metanephrine.", correct: true },
+                    { text: "b. Urinary metanephrine.", correct: false },
+                    { text: "c. Plasma catecholamines.", correct: false },
+                    { text: "d. Urinary catecholamines.", correct: false },
+                    { text: "e. Urinary vanillylmandelic acid.", correct: false }
+                ],
+                points: "Key Points: Plasma free metanephrines is the most sensitive test for diagnosing pheochromocytoma, with a sensitivity of 99%. Urinary fractionated metanephrines are also highly sensitive (97%).",
+                explanation: "Plasma free metanephrines provide the best test for the diagnosis of pheochromocytoma, with a sensitivity of 99%. The sensitivity of urinary fractionated metanephrines is 97%, plasma catecholamines is 84%, and urinary catecholamines is 86%. Specificity is highest for urinary vanillylmandelic acid (95%)."
+            },
+            {
+                question: "16. A 37-year-old, ASA1 female patient with a mid-humeral fracture is scheduled for open reduction and internal fixation. She is very concerned about postoperative pain and has agreed to have a nerve block. Which one of the following nerve blocks is most likely to be the most successful in relieving her pain?",
+                options: [
+                    { text: "a. Supraclavicular brachial plexus block.", correct: true },
+                    { text: "b. Interscalene brachial plexus block.", correct: false },
+                    { text: "c. Cervical plexus block.", correct: false },
+                    { text: "d. Axillary brachial plexus block.", correct: false },
+                    { text: "e. Infraclavicular brachial plexus block.", correct: false }
+                ],
+                points: "Key Points: The supraclavicular approach targets the brachial plexus where it is most compact (at the level of the trunks). This provides the highest likelihood of blocking all branches of the plexus, ensuring complete anesthesia for the entire arm, which is ideal for a mid-humeral fracture.",
+                explanation: "In the supraclavicular region, the brachial plexus is most compact as the roots join to form trunks. A blockade at this level has the greatest likelihood of blocking all branches of the plexus and thus has a high success rate for surgery on the humerus. The interscalene approach is better for shoulder surgery and may miss the ulnar nerve distribution."
+            },
+            {
+                question: "17. A 75-year-old male patient with cardiovascular disease is being risk assessed prior to surgery. Which of the following independent factors carries the greatest risk?",
+                options: [
+                    { text: "a. Presence of a third heart sound.", correct: true },
+                    { text: "b. Age >70 years.", correct: false },
+                    { text: "c. Emergency procedure.", correct: false },
+                    { text: "d. ECG showing atrial fibrillation.", correct: false },
+                    { text: "e. Aortic surgery planned.", correct: false }
+                ],
+                points: "Key Points: According to the Goldman Risk Index, a third heart sound (S3 gallop) carries the highest risk score (11 points) as it is a sign of significant left ventricular dysfunction. An elevated jugular venous pressure also scores 11 points. A recent MI scores 10 points.",
+                explanation: "The Goldman Risk Index assigns points to various risk factors. A third heart sound (S3) and elevated jugular venous pressure each score 11 points, as they indicate left ventricular dysfunction. Myocardial infarction in the past 6 months scores 10 points. Age >70 years scores 5 points, and an emergency procedure scores 4 points."
+            },
+            {
+                question: "18. A 35-year-old female presents with weakness of the legs. An urgent MRI scan is organised which shows a disc prolapse at the L5/S1 vertebral level causing compression of the cauda equina. On neurological examination, which of the following clinical signs is likely to be present?",
+                options: [
+                    { text: "a. Extensor plantar response.", correct: false },
+                    { text: "b. Brisk ankle jerks.", correct: false },
+                    { text: "c. Weakness of hip flexion.", correct: false },
+                    { text: "d. Peri-anal numbness.", correct: true },
+                    { text: "e. Reduced knee jerks.", correct: false }
+                ],
+                points: "Key Points: Cauda equina syndrome causes lower motor neurone signs. Compression at L5/S1 specifically affects the sacral nerve roots, leading to classic signs like peri-anal or 'saddle' anaesthesia, sensory loss on the lateral foot, an absent ankle jerk, and loss of bowel/bladder function.",
+                explanation: "Cauda equina syndrome causes lower motor neurone signs (flaccid paralysis, reduced/absent reflexes, flexor plantar response). Compression of L5 and S1 nerve roots can cause peri-anal numbness (saddle anaesthesia), sensory loss along the lateral aspect of the foot, an absent ankle jerk, and loss of bowel and bladder function. Hip flexion (L2/L3) and knee jerk (L3/L4) would be unaffected."
+            },
+            {
+                question: "19. A 34-year-old woman presents to the emergency department following a road accident. She is conscious with a clear airway and adequate breathing. A CT scan shows a small splenic laceration with blood around the spleen. There is no blood in the peritoneum. No other injuries are identified. Following initial resuscitation with crystalloids her blood pressure stabilises at 110/70mm Hg and her pulse is 84/min. Her Hb is 12g/dL. What should be the next step in her management?",
+                options: [
+                    { text: "a. Blood transfusion.", correct: false },
+                    { text: "b. Exploratory laparotomy.", correct: false },
+                    { text: "c. Splenectomy.", correct: false },
+                    { text: "d. Observation and monitoring.", correct: true },
+                    { text: "e. Arterial embolisation.", correct: false }
+                ],
+                points: "Key Points: In a hemodynamically stable patient with an isolated, contained solid organ injury (like this splenic laceration), conservative management is often the best approach. This involves admission for careful observation and monitoring for any signs of deterioration.",
+                explanation: "Isolated solid organ injury in a haemodynamically normal patient can often be managed conservatively. Such patients must be admitted to hospital for careful observation and monitoring. Evaluation by a surgeon is essential. Surgical intervention is reserved for patients who are hemodynamically unstable or show signs of ongoing bleeding."
+            },
+            {
+                question: "20. A 4-year-old girl weighing 20kg was admitted to hospital for an elective tonsillectomy. During the procedure which was performed uneventfully, intravenous fluids were commenced using sodium chloride 0.18% with glucose 4% at a rate of 100ml/hour. She was discharged to the ward in the afternoon and intravenous fluids were continued at the same rate. The next day in the early morning she develops a generalised tonic-clonic seizure, which is treated with intravenous lorazepam. What should be done as a first step in her subsequent management?",
+                options: [
+                    { text: "a. Measure urinary sodium level.", correct: false },
+                    { text: "b. Measure plasma electrolytes.", correct: true },
+                    { text: "c. Perform an urgent CT brain scan.", correct: false },
+                    { text: "d. Commence a phenytoin infusion.", correct: false },
+                    { text: "e. Check the plasma glucose.", correct: false }
+                ],
+                points: "Key Points: The child received an excessive rate of hypotonic fluid (100ml/hr instead of the calculated 60ml/hr). This likely caused iatrogenic hyponatremia, leading to cerebral edema and a seizure. The first and most urgent step is to measure plasma electrolytes to confirm the diagnosis.",
+                explanation: "This child has been given hypotonic fluid at a high rate (100ml/hr, when her maintenance rate should be 60ml/hr based on the '4-2-1' rule). Severe hyponatraemia is the most likely cause of the seizure, and plasma electrolyte levels need to be urgently measured to confirm this. Hyponatraemic seizures respond poorly to anticonvulsants; the definitive treatment is an infusion of 3% sodium chloride."
+            },
+            {
+                question: "21. A 14-year-old girl with sickle cell disease presents with severe chest and abdominal pain. For the last 2 years she has suffered from intermittent exacerbations every few weeks. During the acute exacerbations her pain always has been severe and is affecting her sleep and ability to attend school. Which one of the following would be the most suitable analgesic to manage her pain?",
+                options: [
+                    { text: "a. Psychological counselling.", correct: false },
+                    { text: "b. Regular paracetamol.", correct: false },
+                    { text: "c. Regular diclofenac sodium.", correct: false },
+                    { text: "d. Regular morphine.", correct: true },
+                    { text: "e. Tunnelled thoracic epidural catheter.", correct: false }
+                ],
+                points: "Key Points: For frequent, severe, and debilitating sickle cell pain crises that are affecting quality of life, regular opioid therapy is indicated. While milder crises can be managed with NSAIDs and paracetamol, this patient's pain severity requires a strong opioid like morphine for adequate control.",
+                explanation: "Pain is the most frequent problem in sickle cell disease. Milder crises can be managed with NSAIDs and paracetamol, but most patients with severe crises, like this patient with frequent and debilitating episodes, will require opioids. Given the severity and frequency, regular morphine is indicated to manage the pain effectively. Long-term NSAID use carries risks like gastritis and nephropathy."
+            },
+            {
+                question: "22. A 33-year-old woman is admitted to the emergency department. She is known to have brittle asthma. She is admitted with an acute exacerbation; her peak flow is 40% of predicted and her pulse is 112 bpm. She has difficulty talking in sentences. Arterial blood gas shows a PaCO2 of 3.9kPa. She is given oxygen, nebulised salbutamol and ipratropium bromide, and intravenous hydrocortisone. There is, however, no improvement. The next step in the subsequent management should be:",
+                options: [
+                    { text: "a. Intravenous magnesium sulphate.", correct: true },
+                    { text: "b. Intravenous co-amoxiclav.", correct: false },
+                    { text: "c. Nebulised adrenaline.", correct: false },
+                    { text: "d. Arrange for non-invasive ventilation on intensive care.", correct: false },
+                    { text: "e. Intravenous aminophylline.", correct: false }
+                ],
+                points: "Key Points: This patient has a severe asthma exacerbation that is not responding to initial therapy (oxygen, nebulizers, steroids). According to British Thoracic Society guidelines, the next step is a single dose of intravenous magnesium sulphate (1.2-2g over 20 minutes).",
+                explanation: "This patient has a severe asthma exacerbation. After initial treatment with oxygen, nebulised bronchodilators, and steroids, if there is a poor response, a single dose of intravenous magnesium sulphate should be given. The role of intravenous aminophylline is less clear and it has more side effects. Antibiotics are not routinely indicated."
+            },
+            {
+                question: "23. The results of pulmonary function tests performed on a patient complaining of exertional breathlessness are as follows: FEV1 2.4L (57% of predicted), FEV1/FVC ratio 0.8, DLCO reduced, DLCO/VA reduced. [DLCO = Diffusion lung capacity for carbon monoxide; VA = alveolar volume]. Which is the most likely diagnosis?",
+                options: [
+                    { text: "a. Pulmonary haemorrhage.", correct: false },
+                    { text: "b. Emphysema.", correct: false },
+                    { text: "c. Fibrosing alveolitis.", correct: true },
+                    { text: "d. Asthma.", correct: false },
+                    { text: "e. Pneumonectomy.", correct: false }
+                ],
+                points: "Key Points: A low FEV1 with a normal FEV1/FVC ratio (≥ 0.7) indicates a restrictive lung disease pattern. A reduced DLCO and a reduced DLCO/VA ratio point towards an interstitial process affecting gas exchange. This combination is classic for fibrosing alveolitis (pulmonary fibrosis).",
+                explanation: "A low FEV1 with a normal/raised FEV1/FVC ratio is suggestive of restrictive lung disease. The reduced DLCO and reduced DLCO/VA ratio indicate a true interstitial disease, such as pulmonary fibrosis (fibrosing alveolitis), or pulmonary vascular disease. In obstructive diseases like asthma or emphysema, the FEV1/FVC ratio would be reduced. After pneumonectomy, the DLCO/VA ratio would be normal or elevated."
+            },
+            {
+                question: "24. A 67-year-old gentleman without any previous medical problem was admitted with community-acquired pneumonia. His condition rapidly worsened over a few hours and he required mechanical ventilation. The most common causative agent likely to produce his community-acquired pneumonia is:",
+                options: [
+                    { text: "a. Streptococcus pneumoniae.", correct: true },
+                    { text: "b. Staphylococcus aureus.", correct: false },
+                    { text: "c. Haemophilus influenzae.", correct: false },
+                    { text: "d. Legionella pneumophilia.", correct: false },
+                    { text: "e. Mycoplasma pneumoniae.", correct: false }
+                ],
+                points: "Key Points: Streptococcus pneumoniae is the most common cause of community-acquired pneumonia (CAP) in adults. While other organisms can cause CAP, S. pneumoniae is statistically the most frequent agent.",
+                explanation: "Although all the listed agents can cause community-acquired pneumonia, the most common causative agent is Streptococcus pneumoniae. Patients with severe CAP are more likely to suffer secondary infections from other organisms like S. aureus or P. aeruginosa."
+            },
+            {
+                question: "25. A 3-year-old child has had an adenotonsillectomy. The operation itself was uneventful with minimal blood loss. Four hours after the procedure the child is found to be very irritable, pale, tachycardic and is spitting blood. Which of the following would be the next step in the management of this child?",
+                options: [
+                    { text: "a. Administration of I.V. morphine.", correct: false },
+                    { text: "b. Suction of the mouth and pharynx.", correct: false },
+                    { text: "c. Encourage the child to drink cold oral fluids.", correct: false },
+                    { text: "d. The child should be returned to theatre and intubated immediately.", correct: false },
+                    { text: "e. Administration of I.V. fluids and/or blood prior to induction of anaesthesia.", correct: true }
+                ],
+                points: "Key Points: The child is showing signs of significant post-tonsillectomy hemorrhage and is likely severely hypovolemic. The most critical next step is aggressive fluid resuscitation with IV fluids and/or blood. Induction of anesthesia in a hypovolemic child can cause cardiovascular collapse, so stabilization must occur first.",
+                explanation: "This child has signs of significant post-tonsillectomy haemorrhage and is likely seriously hypovolaemic and anaemic. Pre-operative resuscitation with IV fluids and/or blood is essential before returning to theatre. Induction of anaesthesia in a hypovolaemic state can precipitate cardiovascular collapse. Once the child is haemodynamically stable, a rapid sequence induction is performed to secure the airway."
+            },
+            {
+                question: "26. A 62-year-old female patient is scheduled for right hip hemi-arthroplasty. She has a history of angina, hypertension, and chronic obstructive airway disease. She has been on home oxygen 2L/minute, 4-6 hours per day, for the last 6 months. Which one of the following conditions would be an absolute contraindication to spinal anaesthesia in this patient?",
+                options: [
+                    { text: "a. Presence of urinary tract infection.", correct: false },
+                    { text: "b. History of spinal bifida occulta.", correct: false },
+                    { text: "c. Previous spinal decompression at the L5-S1 level.", correct: false },
+                    { text: "d. History of multiple sclerosis.", correct: false },
+                    { text: "e. Patient refusal.", correct: true }
+                ],
+                points: "Key Points: A competent patient's refusal is an absolute contraindication to any medical procedure, including spinal anesthesia. Other absolute contraindications include severe sepsis, coagulopathy, and infection at the injection site. The other options listed are relative contraindications or not contraindications at all.",
+                explanation: "If a patient has the capacity to make decisions, their refusal is an absolute contraindication to any procedure. The doctor must explain the options, but the patient has the right to refuse treatment for any reason. Severe coagulopathy and severe sepsis are also absolute contraindications to neuraxial anaesthesia. The other conditions listed are relative contraindications that require careful consideration but do not absolutely forbid the procedure."
+            },
+            {
+                question: "27. A 35-year-old fit young woman is undergoing an internal fixation of her tibia under a general anaesthetic. While the surgeon is inserting the implant she develops sudden hypotension and her EtCO2 shows a sudden drop from 5kPa to 2kPa. What is the most likely diagnosis?",
+                options: [
+                    { text: "a. Anaesthetic-induced myocardial depression.", correct: false },
+                    { text: "b. Hypothermia.", correct: false },
+                    { text: "c. Pulmonary embolism.", correct: true },
+                    { text: "d. Massive haemorrhage.", correct: false },
+                    { text: "e. Pneumothorax.", correct: false }
+                ],
+                points: "Key Points: During intramedullary nailing of long bones, increased pressure can force fat, marrow, or cement into the venous circulation, causing a pulmonary embolism (fat embolism syndrome). The classic intraoperative signs are sudden hypotension, hypoxia, and a sharp drop in End-tidal CO2 due to increased alveolar dead space.",
+                explanation: "The increased intra-medullary pressure during the nailing of long bones can lead to fat embolism. This causes sudden hypotension and a sharp drop in EtCO2 due to an increase in alveolar dead space. Other signs can include hypoxia, pulmonary oedema, and CNS changes."
+            },
+            {
+                question: "28. A 23-year-old primigravida was given a spinal anaesthetic for a Caesarean section after a prolonged labour and failure to progress. She had not used any labour analgesia. Prior to the block she had developed bilateral carpo-pedal spasm which resolved spontaneously soon after the subarachnoid block was established. The most likely diagnosis is:",
+                options: [
+                    { text: "a. Bupivacaine toxicity.", correct: false },
+                    { text: "b. Hypocalcaemia.", correct: true },
+                    { text: "c. Hypokalaemia.", correct: false },
+                    { text: "d. Hypermagnesaemia.", correct: false },
+                    { text: "e. Hypercapnia.", correct: false }
+                ],
+                points: "Key Points: Women in labor, especially without analgesia, can hyperventilate significantly due to pain. This causes a respiratory alkalosis (low PaCO2), which leads to an acute reduction in ionized calcium levels. This acute hypocalcemia manifests as tetany, including carpo-pedal spasms.",
+                explanation: "Without analgesia, a labouring woman can hyperventilate significantly, leading to marked hypocapnia (low PaCO2). This respiratory alkalosis causes an acute reduction in ionised calcium, which can lead to symptoms of tetany such as carpo-pedal spasm."
+            },
+            {
+                question: "29. A young male had a splenectomy for blunt abdominal trauma 10 days ago. He now complains of upper abdominal pain worsened by deep breathing. His temperature is 38.4°C and he has decreased breath sounds over the left lung base. His respiratory rate is 20/minute and oxygen saturation is 99% on room air. His total white cell count is 15 x 109/L and a chest X-ray shows atelectasis in his lower lung field with a raised left hemi-diaphragm. Abdominal X-ray shows a non-specific gas pattern in the bowel and an air fluid level in the left upper quadrant. The most likely diagnosis is:",
+                options: [
+                    { text: "a. Diaphragmatic palsy.", correct: false },
+                    { text: "b. Acute pancreatitis.", correct: false },
+                    { text: "c. Sub-phrenic abscess.", correct: true },
+                    { text: "d. Abdominal wound infection.", correct: false },
+                    { text: "e. Hospital-acquired pneumonia.", correct: false }
+                ],
+                points: "Key Points: The patient has signs of sepsis localized to the left upper quadrant post-splenectomy. A sub-phrenic abscess typically causes a raised hemi-diaphragm, pleural effusion, and basal atelectasis on chest X-ray. The air-fluid level on abdominal X-ray is also highly suggestive of an abscess.",
+                explanation: "This patient shows signs of sepsis with symptoms localizing to the left upper abdomen post-splenectomy. A sub-phrenic abscess commonly produces elevation of the left hemi-diaphragm, pleural effusion, and basal atelectasis. The air-fluid level in the left upper quadrant on the abdominal X-ray is also a strong indicator of an abscess. The clinical picture is less consistent with the other diagnoses."
+            },
+            {
+                question: "30. A 2-year-old child is brought to the emergency department with acute onset of respiratory distress, cough and stridor. The chest appears hyperinflated on the right side with reduced movements and breath sounds. The child is irritable with an oxygen saturation of 90% on air and a heart rate of 120/minute. What is the most likely diagnosis?",
+                options: [
+                    { text: "a. Acute severe asthma.", correct: false },
+                    { text: "b. Acute epiglottitis.", correct: false },
+                    { text: "c. Aspiration pneumonia.", correct: false },
+                    { text: "d. Foreign body aspiration.", correct: true },
+                    { text: "e. Anaphylaxis.", correct: false }
+                ],
+                points: "Key Points: The peak incidence for foreign body aspiration is 1-2 years of age. A sudden onset of coughing, choking, and stridor is classic. Unilateral signs, such as hyperinflation and reduced breath sounds on one side, are highly suggestive of a foreign body lodged in a main bronchus causing a ball-valve effect (air trapping).",
+                explanation: "Aspiration of a foreign body has a peak incidence at 1-2 years of age. A sudden onset of coughing, gagging, and choking is suggestive. Partial obstruction of a lower airway can cause a 'ball and valve' effect, leading to air trapping. This results in unilateral hyperinflation and reduced breath sounds, as seen in this child."
+            }
+        ];
+
+        // Element references
+        const questionElement = document.getElementById('question');
+        const answerButtonsElement = document.getElementById('answer-buttons');
+        const nextButton = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        
+        const feedbackSection = document.getElementById('feedback-section');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+
+        const quizBody = document.getElementById('quiz-body');
+        const quizHeader = document.getElementById('quiz-header');
+        const summaryScreen = document.getElementById('summary-screen');
+        const finalScoreElement = document.getElementById('final-score');
+        const wrongAnswersList = document.getElementById('wrong-answers-list');
+        const wrongQNumbers = document.getElementById('wrong-q-numbers');
+        const allCorrectMessage = document.getElementById('all-correct-message');
+        const restartButton = document.getElementById('restart-btn');
+
+        // State variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            nextButton.classList.add('hidden');
+            summaryScreen.classList.add('hidden');
+            quizBody.classList.remove('hidden');
+            quizHeader.style.display = 'block';
+            document.querySelector('.w-full.bg-slate-200').style.display = 'block';
+            progressText.style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            let currentQuestion = quizData[currentQuestionIndex];
+            questionElement.innerText = currentQuestion.question;
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option.text;
+                button.classList.add('answer-btn', 'w-full', 'text-left', 'p-4', 'border', 'border-slate-300', 'rounded-lg', 'hover:bg-indigo-50', 'hover:border-indigo-400');
+                answerButtonsElement.appendChild(button);
+                if (option.correct) {
+                    button.dataset.correct = option.correct;
+                }
+                button.addEventListener('click', selectAnswer);
+            });
+            
+            updateProgress();
+        }
+
+        function resetState() {
+            nextButton.classList.add('hidden');
+            feedbackSection.classList.add('hidden');
+            while (answerButtonsElement.firstChild) {
+                answerButtonsElement.removeChild(answerButtonsElement.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const isCorrect = selectedBtn.dataset.correct === "true";
+
+            if (isCorrect) {
+                selectedBtn.classList.add('correct');
+                score++;
+                showFeedback(true);
+            } else {
+                selectedBtn.classList.add('incorrect');
+                const questionData = quizData[currentQuestionIndex];
+                wrongAnswers.push(questionData);
+                showFeedback(false);
+            }
+
+            Array.from(answerButtonsElement.children).forEach(button => {
+                if (button.dataset.correct === "true") {
+                    button.classList.add('correct');
+                }
+                button.disabled = true;
+            });
+
+            nextButton.classList.remove('hidden');
+        }
+        
+        function showFeedback(isCorrect) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            if(isCorrect) {
+                feedbackTitle.innerText = "Correct! ✅";
+                feedbackTitle.className = "font-bold text-lg mb-2 text-green-600";
+                feedbackText.innerText = currentQuestion.points;
+            } else {
+                feedbackTitle.innerText = "Incorrect ❌";
+                feedbackTitle.className = "font-bold text-lg mb-2 text-red-600";
+                feedbackText.innerText = currentQuestion.explanation;
+            }
+            feedbackSection.classList.remove('hidden');
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.innerText = `Question ${currentQuestionIndex + 1}/${quizData.length}`;
+        }
+
+        function handleNextButton() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        }
+        
+        function showSummary() {
+            quizBody.classList.add('hidden');
+            quizHeader.style.display = 'none';
+            document.querySelector('.w-full.bg-slate-200').style.display = 'none';
+            progressText.style.display = 'none';
+            feedbackSection.classList.add('hidden');
+            nextButton.classList.add('hidden');
+            summaryScreen.classList.remove('hidden');
+            
+            finalScoreElement.innerText = `${score}/${quizData.length}`;
+            wrongAnswersList.innerHTML = '';
+            
+            if (wrongAnswers.length === 0) {
+                document.getElementById('wrong-answers-summary').classList.add('hidden');
+                allCorrectMessage.classList.remove('hidden');
+            } else {
+                document.getElementById('wrong-answers-summary').classList.remove('hidden');
+                allCorrectMessage.classList.add('hidden');
+                
+                const wrongNumbers = wrongAnswers.map(q => q.question.split('.')[0]).join(', ');
+                wrongQNumbers.innerText = `Questions missed: ${wrongNumbers}`;
+
+                wrongAnswers.forEach(q => {
+                    const correctAnswer = q.options.find(opt => opt.correct).text;
+                    const item = document.createElement('div');
+                    item.className = 'p-4 border border-slate-200 rounded-lg bg-slate-50';
+                    item.innerHTML = `
+                        <p class="font-semibold text-slate-700 mb-2">${q.question}</p>
+                        <p class="text-green-700 font-medium mb-2"><strong>Correct Answer:</strong> ${correctAnswer}</p>
+                        <p class="text-slate-600 text-sm"><strong>Explanation:</strong> ${q.explanation}</p>
+                    `;
+                    wrongAnswersList.appendChild(item);
+                });
+            }
+        }
+
+        nextButton.addEventListener('click', handleNextButton);
+        restartButton.addEventListener('click', startQuiz);
+
+        startQuiz();
+    </script>
+</body>
+</html>

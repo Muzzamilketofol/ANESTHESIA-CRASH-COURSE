@@ -1,0 +1,1741 @@
+{
+  "bookTitle": "Brian Hall MCQ Review",
+  "chapterTitle": "Chapter 9 Neurologic Physiology and Anesthesia",
+  "questions": [
+    {
+      "qNum": 726,
+      "question": "Following clipping of an anterior communicating artery aneurysm, a 59-year-old man is admitted to the intensive care unit (ICU). Serum sodium is 115 mEq/L, 24-hour urine sodium collection is 350 mmol (normal range 40-117 mmol/24 hr), and central venous pressure (CVP) is 1 cm H2O. The MOST likely cause of these findings is",
+      "answers": [
+        {
+          "text": "Tubular necrosis",
+          "correct": false
+        },
+        {
+          "text": "Diabetes insipidus",
+          "correct": false
+        },
+        {
+          "text": "Cerebral salt-wasting syndrome",
+          "correct": true
+        },
+        {
+          "text": "Syndrome of inappropriate antidiuretic hormone (SIADH)",
+          "correct": false
+        }
+      ],
+      "explanation": "The triad associated with cerebral salt-wasting syndrome consists of hyponatremia, volume contraction, and urine sodium concentrations inappropriately high for the given level of serum sodium. It is mainly seen in patients with subarachnoid hemorrhage (SAH). A possible etiology may be release of brain natriuretic peptide, leading to excess urinary sodium excretion. It is treated with volume replacement, using normal to hypertonic intravenous sodium chloride solution, but avoiding overly rapid serum sodium correction, as this may result in central pontine myelinolysis. Cerebral salt-wasting syndrome (usually hypovolemic) is difficult to differentiate from SIADH (usually normovolemic or mildly hypervolemic) because patients with SAH can have high antidiuretic hormone (ADH) levels secondary to trauma, pain, etc. A definitive diagnosis requires demonstration of a negative sodium balance over several days in the setting of ongoing hypovolemia or obtaining a 24-hour urine sodium sample. Clinically, the former is often not feasible because of competing interests for prophylaxis or treatment of cerebral vasospasm with moderate hypervolemia. In the setting of cerebral salt-wasting syndrome, the 24-hour sodium value is elevated. In contrast, hyponatremia associated with SIADH is due to renal retention of free water (rather than renal loss of sodium). Accordingly, the quantity of sodium collected over the 24-hour period and CVP should be relatively normal in SIADH patients. The patient presented in this question is hyponatremic and has a low CVP and a 24-hour urine sodium that is clearly elevated. Collectively, this supports the diagnosis of cerebral salt-wasting syndrome.",
+      "keyPoints": [
+        "<strong>Cerebral Salt-Wasting Triad:</strong> Presents with hyponatremia, volume contraction (low CVP), and high urine sodium.",
+        "<strong>Distinction from SIADH:</strong> SIADH is typically normovolemic or mildly hypervolemic with normal 24-hour urine sodium, as it involves free water retention, not sodium loss.",
+        "<strong>Treatment:</strong> Involves careful volume replacement with normal or hypertonic saline."
+      ]
+    },
+    {
+      "qNum": 727,
+      "question": "Intracranial hypertension is defined as a sustained increase in intracranial pressure (ICP) above",
+      "answers": [
+        {
+          "text": "5 mm Hg",
+          "correct": false
+        },
+        {
+          "text": "15 mm Hg",
+          "correct": true
+        },
+        {
+          "text": "25 mm Hg",
+          "correct": false
+        },
+        {
+          "text": "40 mm Hg",
+          "correct": false
+        }
+      ],
+      "explanation": "Elevated ICP frequently is the final stage of a pathologic cerebral insult (e.g., head injury, intracranial tumor, subarachnoid hemorrhage, metabolic encephalopathy, or hydrocephalus). The intracranial contents consist of three compartments: brain parenchyma (80%-85%), blood (5%-10%), and CSF (5%-10%). None of these components is compressible; accordingly, an increase in the volume of any of these requires a compensatory decrease in the volume of one or both of the other components to avoid the development of intracranial hypertension. Normal ICP is less than 15 mm Hg. As measured in the supine position, intracranial hypertension is defined as a sustained increase in ICP above 15 to 20 mm Hg.",
+      "keyPoints": [
+        "<strong>Definition:</strong> Intracranial hypertension is a sustained ICP above 15-20 mm Hg.",
+        "<strong>Normal ICP:</strong> A normal intracranial pressure is less than 15 mm Hg.",
+        "<strong>Monro-Kellie Doctrine:</strong> The skull is a rigid box with a fixed volume. An increase in one component (brain, blood, CSF) must be compensated by a decrease in another to prevent a rise in ICP."
+      ]
+    },
+    {
+      "qNum": 728,
+      "question": "Calculate cerebral perfusion pressure from the following data: blood pressure (BP) 100/70, heart rate (HR) 65 beats/min, and ICP 15 mm Hg.",
+      "answers": [
+        {
+          "text": "60 mm Hg",
+          "correct": false
+        },
+        {
+          "text": "65 mm Hg",
+          "correct": true
+        },
+        {
+          "text": "70 mm Hg",
+          "correct": false
+        },
+        {
+          "text": "75 mm Hg",
+          "correct": false
+        }
+      ],
+      "explanation": "Cerebral perfusion pressure is equal to mean arterial pressure (MAP) minus ICP. In the present case, MAP equals 80 mm Hg (diastolic pressure, 70, plus one third the pulse pressure, 10). Thus, 80 − 15 = 65.",
+      "keyPoints": [
+        "<strong>CPP Formula:</strong> Cerebral Perfusion Pressure (CPP) = Mean Arterial Pressure (MAP) - Intracranial Pressure (ICP).",
+        "<strong>MAP Calculation:</strong> MAP = Diastolic BP + 1/3 (Systolic BP - Diastolic BP). For BP 100/70, MAP = 70 + 1/3(30) = 80 mm Hg.",
+        "<strong>Final Calculation:</strong> CPP = 80 mm Hg (MAP) - 15 mm Hg (ICP) = 65 mm Hg."
+      ]
+    },
+    {
+      "qNum": 729,
+      "question": "The afferent input for somatosensory evoked potentials (SSEPs) is carried through which spinal cord tract?",
+      "answers": [
+        {
+          "text": "Spinocerebellar",
+          "correct": false
+        },
+        {
+          "text": "Spinothalamic",
+          "correct": false
+        },
+        {
+          "text": "Dorsal columns",
+          "correct": true
+        },
+        {
+          "text": "Corticospinal",
+          "correct": false
+        }
+      ],
+      "explanation": "Somatosensory evoked potentials (SSEPs) are voltage signals that appear in response to electrical stimulation of peripheral nerves. The impulse elicited by electrical stimulation of a peripheral nerve ascends the ipsilateral dorsal column of the spinal cord, decussates in the medulla oblongata, and is ultimately recorded on the contralateral somatosensory cortex of the brain. The signals are composed of negative and positive voltage deflections with specific latencies and amplitudes. In general, the earlier deflections represent impulses and synapses within the spinal cord or brain stem, whereas the later impulses represent thalamic and/or cortical synapses. Intraoperative monitoring of SSEPs provides the ability to assess the integrity of the sensory structures along this ascending neural pathway (e.g., a peripheral nerve such as the posterior tibial nerve, dorsal columns, brain stem, medial lemniscus, internal capsule, and somatosensory cortex).",
+      "keyPoints": [
+        "<strong>Primary Pathway:</strong> SSEPs monitor the integrity of the dorsal columns (posterior columns) of the spinal cord.",
+        "<strong>Function Monitored:</strong> This pathway carries sensory information like fine touch, vibration, and proprioception.",
+        "<strong>Clinical Use:</strong> SSEP monitoring is crucial during spinal surgeries to detect potential ischemia or injury to these sensory tracts."
+      ]
+    },
+    {
+      "qNum": 730,
+      "question": "By what percentage does cerebral blood flow (CBF) change for each mm Hg increase in Paco2?",
+      "answers": [
+        {
+          "text": "1%",
+          "correct": false
+        },
+        {
+          "text": "2%",
+          "correct": true
+        },
+        {
+          "text": "7%",
+          "correct": false
+        },
+        {
+          "text": "10%",
+          "correct": false
+        }
+      ],
+      "explanation": "Hyperventilation of the lungs causes constriction of cerebral blood vessels, which reduces global cerebral blood flow (CBF) and cerebral blood volume (CBV). This effect is mediated by changes in the pH induced in the extracellular fluid. In contrast to autoregulation, CO2 reactivity is preserved in most patients with severe brain injury; thus, hyperventilation can rapidly lower ICP through the reduction in CBV. Although the effects of hyperventilation on CBV and ICP are almost immediate, the duration of effect wanes after 6 to 10 hours of hyperventilation and may last up to 24 to 36 hours, because the pH of the extracellular fluid equilibrates to the lower Paco2 level. Generally speaking, CBF increases (or decreases) by approximately 2% for each mm Hg increase (or decrease) in Paco2. CBF increases (or decreases) 1 mL/100 g/min per 1 mm Hg increase (or decrease) in Paco2. Because normal global CBF is 50 mL/100 g/min, a 1-mL/100 g/min alteration in CBF represents a 2% change.",
+      "keyPoints": [
+        "<strong>CO2 Reactivity:</strong> CBF changes by approximately 2% for each 1 mm Hg change in PaCO2.",
+        "<strong>Mechanism:</strong> Changes in PaCO2 alter the extracellular pH around cerebral arterioles, causing vasoconstriction (with hypocapnia) or vasodilation (with hypercapnia).",
+        "<strong>Clinical Relevance:</strong> This is the principle behind using hyperventilation to acutely lower intracranial pressure (ICP) by reducing cerebral blood volume."
+      ]
+    },
+    {
+      "qNum": 731,
+      "question": "Which of the following intravenous anesthetics is contraindicated in patients with intracranial hypertension?",
+      "answers": [
+        {
+          "text": "Propofol",
+          "correct": false
+        },
+        {
+          "text": "Fentanyl",
+          "correct": false
+        },
+        {
+          "text": "Ketamine",
+          "correct": true
+        },
+        {
+          "text": "All are acceptable",
+          "correct": false
+        }
+      ],
+      "explanation": "Of the choices listed in this question, ketamine is the only intravenous anesthetic that is not recommended for patients with intracranial hypertension because it increases cerebral metabolic rate (CMR), CBF, CBV, and ICP. Barbiturates, etomidate, and propofol decrease CMR, CBF, CBV, and ICP. All three of these agents indirectly decrease CBF by their inhibitory effect on CMR. However, unlike thiopental, etomidate also has a direct vasoconstrictor effect on the cerebral vasculature. One potential advantage of etomidate over thiopental is that it does not produce significant cardiovascular depression. Although not as pronounced as the barbiturates, benzodiazepines such as midazolam also reduce CMR and CBF. Flumazenil, a benzodiazepine antagonist, has been reported to reverse the effect of midazolam on CMR, CBF, CBV, and ICP. Consequently, flumazenil should be avoided in midazolam-anesthetized patients known to have intracranial hypertension. Generally speaking, the opioid anesthetics, such as morphine and fentanyl, cause either a minor reduction or have no effect on CBF and CMR. Although many of these IV drugs reduce ICP, none has been shown to provide neuroprotection to humans with either focal (like stroke) or global (like cardiac arrest) ischemia.",
+      "keyPoints": [
+        "<strong>Ketamine's Effect:</strong> Ketamine increases cerebral metabolic rate (CMR), cerebral blood flow (CBF), and cerebral blood volume (CBV), leading to a significant increase in ICP.",
+        "<strong>Safer Alternatives:</strong> Propofol, barbiturates, and etomidate are preferred as they decrease CMR, CBF, and ICP.",
+        "<strong>Mechanism of Action:</strong> Ketamine's sympathomimetic and dissociative properties are responsible for these adverse cerebral hemodynamic effects."
+      ]
+    },
+    {
+      "qNum": 732,
+      "question": "The term luxury perfusion refers to a situation that occurs in the brain when",
+      "answers": [
+        {
+          "text": "Blood flow has resumed after a period of ischemia",
+          "correct": false
+        },
+        {
+          "text": "Blood flow is directed from a normal region of the brain to an ischemic region",
+          "correct": false
+        },
+        {
+          "text": "Vasoparalysis exists",
+          "correct": true
+        },
+        {
+          "text": "The Robin Hood phenomenon exists",
+          "correct": false
+        }
+      ],
+      "explanation": "During acute focal cerebral ischemia, regional vasoparalysis results in impaired coupling between CBF and CMR. Consequently, CBF exceeds CMR and is passively associated with systemic arterial blood pressure. Under these circumstances, autoregulation and the reactivity of the cerebrovasculature to carbon dioxide is also impaired. Thus, tight control of systemic arterial blood pressure is important in managing patients with focal ischemia, because cerebral perfusion is highly dependent on mean arterial blood pressure. Blood flow directed from a normal region of the brain to an ischemic region is known as the “Robin Hood phenomenon” (i.e., robbing from the rich and giving to the poor). Thus, choices B and D are synonymous incorrect responses.",
+      "keyPoints": [
+        "<strong>Definition:</strong> Luxury perfusion is a state of vasoparalysis where cerebral blood flow (CBF) exceeds the cerebral metabolic rate (CMR).",
+        "<strong>Uncoupling:</strong> It represents a decoupling of flow and metabolism, often seen in areas of brain injury or ischemia.",
+        "<strong>Lost Regulation:</strong> In this state, the affected blood vessels lose their ability to autoregulate and react to CO2, making blood flow passively dependent on systemic blood pressure."
+      ]
+    },
+    {
+      "qNum": 733,
+      "question": "A 62-year-old patient is scheduled to undergo resection of a frontal lobe intracranial tumor under general anesthesia. Preoperatively, the patient is alert and oriented, and has no focal neurologic deficits. Within what range should Paco2 be maintained during surgery?",
+      "answers": [
+        {
+          "text": "15 and 20 mm Hg",
+          "correct": false
+        },
+        {
+          "text": "20 and 25 mm Hg",
+          "correct": false
+        },
+        {
+          "text": "25 and 30 mm Hg",
+          "correct": true
+        },
+        {
+          "text": "40 and 45 mm Hg",
+          "correct": false
+        }
+      ],
+      "explanation": "Cerebral ischemia has been reported in both humans and laboratory animals when the Paco2 is reduced below 20 mm Hg. It is likely that cerebral ischemia is caused by a leftward shift of the oxyhemoglobin dissociation curve (produced by the severe alkalosis) and possibly by intense cerebral vasoconstriction. A leftward shift of the oxyhemoglobin dissociation curve increases the affinity of hemoglobin for O2, which reduces off-loading of O2 from hemoglobin at the capillary bed. This effect combined with decreased CBF can result in cerebral ischemia. Combined with the fact that there is very little additional benefit in terms of reducing CBV and ICP, it is recommended to limit acute hyperventilation of the lungs to a Paco2 of 25 to 30 mm Hg. Within this range, reduction in ICP is maximal, and risk of cerebral ischemia is minimal. As an aside, hyperventilation-induced respiratory alkalosis can precipitate hypokalemia. Specifically, serum potassium decreases 0.6 mEq/L for each 0.1-unit increase in pH. Thus, overly aggressive hyperventilation should be guarded against to avoid possible hypokalemia-induced cardiac arrhythmias.",
+      "keyPoints": [
+        "<strong>Safe Range for Hyperventilation:</strong> The target PaCO2 range to reduce ICP is typically 25-30 mm Hg.",
+        "<strong>Risk of Over-Hyperventilation:</strong> PaCO2 levels below 20-25 mm Hg can cause excessive vasoconstriction, leading to cerebral ischemia.",
+        "<strong>Mechanism of Ischemia:</strong> Severe vasoconstriction reduces blood flow, and the associated alkalosis causes a leftward shift of the oxyhemoglobin curve, impairing oxygen release to tissues."
+      ]
+    },
+    {
+      "qNum": 734,
+      "question": "A 2-year-old child is anesthetized for resection of a posterior fossa tumor. Preoperatively, the patient is lethargic and disoriented. Which of the following is MOST likely to adversely alter ICP?",
+      "answers": [
+        {
+          "text": "5% Dextrose in water",
+          "correct": true
+        },
+        {
+          "text": "Normal saline",
+          "correct": false
+        },
+        {
+          "text": "Lactated Ringer solution",
+          "correct": false
+        },
+        {
+          "text": "5% Albumin",
+          "correct": false
+        }
+      ],
+      "explanation": "Five percent dextrose in water (D5W) is contraindicated in neurosurgical patients with intracranial hypertension for two reasons. First, D5W easily passes through the blood-brain barrier. Once in the brain tissue, glucose is rapidly metabolized, leaving only free water, which causes cerebral edema. Second, hyperglycemia is associated with increased severity of neurologic damage in patients with cerebral ischemia. The etiology of hyperglycemia-induced worsening of neurologic injury is associated with simple biochemical processes. Aerobic: glucose + oxygen → 6CO2 + 6H2O + 36 ATP (energy efficient) Anaerobic: glucose → 2 lactate + 2H + + 2 ATP (energy inefficient) Both lactate and H+ are harmful to compromised neurons and glia. Furthermore, in the setting of hyperglycemia the anaerobic reaction is forced to the right, resulting in additional accumulation of these toxic metabolites, thereby worsening neurologic outcome.",
+      "keyPoints": [
+        "<strong>Avoid Hypotonic Fluids:</strong> D5W is effectively a hypotonic solution because the glucose is rapidly metabolized, leaving free water that can cross the blood-brain barrier and worsen cerebral edema.",
+        "<strong>Risk of Hyperglycemia:</strong> In the setting of cerebral ischemia, hyperglycemia worsens neurologic outcomes by promoting anaerobic metabolism, leading to increased lactate and acidosis.",
+        "<strong>Preferred Fluids:</strong> Isotonic crystalloids like normal saline or Lactated Ringer's are the preferred intravenous fluids in patients with or at risk for intracranial hypertension."
+      ]
+    },
+    {
+      "qNum": 735,
+      "question": "A 22-year-old patient is anesthetized for resection of a temporal lobe tumor. Preoperatively, he is lethargic and confused. After induction of general anesthesia, which of the following would be the MOST appropriate drug to control systemic arterial blood pressure during direct laryngoscopy and tracheal intubation?",
+      "answers": [
+        {
+          "text": "Esmolol",
+          "correct": true
+        },
+        {
+          "text": "Nitroprusside",
+          "correct": false
+        },
+        {
+          "text": "Hydralazine",
+          "correct": false
+        },
+        {
+          "text": "Isoflurane",
+          "correct": false
+        }
+      ],
+      "explanation": "Except esmolol, all of the drugs listed are potent cerebral vasodilators capable of further increasing ICP, which would be highly undesirable in this patient. By contrast, esmolol is a cardioselective β1-adrenergic receptor antagonist with rapid onset and short duration of action due to hydrolysis by red blood cell esterases. Plasma cholinesterases and red cell membrane acetylcholinesterase do not play a role in its degradation. Esmolol effectively blunts the sympathetic response to direct laryngoscopy and tracheal intubation, yet is devoid of deleterious effects on CBV or ICP.",
+      "keyPoints": [
+        "<strong>Avoid Cerebral Vasodilators:</strong> Nitroprusside, hydralazine, and volatile anesthetics like isoflurane are cerebral vasodilators and can dangerously increase ICP in a patient with poor intracranial compliance.",
+        "<strong>Esmolol's Advantage:</strong> Esmolol, a short-acting beta-blocker, effectively controls the hypertensive and tachycardic response to intubation without causing cerebral vasodilation.",
+        "<strong>Goal of Therapy:</strong> The goal is to blunt the sympathetic response to laryngoscopy to prevent a surge in blood pressure, which would increase ICP, without using an agent that itself raises ICP."
+      ]
+    },
+    {
+      "qNum": 736,
+      "question": "Normal global CBF is",
+      "answers": [
+        {
+          "text": "25 mL/100 g/min",
+          "correct": false
+        },
+        {
+          "text": "50 mL/100 g/min",
+          "correct": true
+        },
+        {
+          "text": "75 mL/100 g/min",
+          "correct": false
+        },
+        {
+          "text": "100 mL/100 g/min",
+          "correct": false
+        }
+      ],
+      "explanation": "Normal global CBF is approximately 45 to 55 mL/100 g/min. Cortical CBF (gray matter) is approximately 75 to 80 mL/100 g/min, and subcortical CBF (mostly white matter) is approximately 20 mL/100 g/min. Factors that regulate CBF include Paco2, Pao2, CMR, cerebral perfusion pressure, autoregulation, and the autonomic nervous system.",
+      "keyPoints": [
+        "<strong>Average Global CBF:</strong> The normal average cerebral blood flow for the entire brain is about 50 mL/100 g/min.",
+        "<strong>Gray vs. White Matter:</strong> Blood flow is not uniform. Gray matter (cortical) has a much higher metabolic rate and blood flow (approx. 75-80 mL/100 g/min) compared to white matter (subcortical, approx. 20 mL/100 g/min).",
+        "<strong>Key Regulators:</strong> CBF is tightly regulated by factors like PaCO2, PaO2, and cerebral metabolic rate (CMR)."
+      ]
+    },
+    {
+      "qNum": 737,
+      "question": "The lower and upper mean arterial blood pressure limits of CBF autoregulation are, respectively,",
+      "answers": [
+        {
+          "text": "25 and 125 mm Hg",
+          "correct": false
+        },
+        {
+          "text": "25 and 200 mm Hg",
+          "correct": false
+        },
+        {
+          "text": "40 and 250 mm Hg",
+          "correct": false
+        },
+        {
+          "text": "60 and 160 mm Hg",
+          "correct": true
+        }
+      ],
+      "explanation": "Cerebral blood flow (CBF) autoregulation is the intrinsic capability of the cerebral vasculature to adjust its resistance to maintain CBF constant over a wide range of mean arterial blood pressures. In normotensive adults, lower and upper limits of autoregulation are cerebral perfusion pressures of 50 to 60 mm Hg and 150 to 160 mm Hg, respectively. Above or below the limits of CBF autoregulation, CBF is pressure dependent. Although the precise mechanism of CBF autoregulation is not known, it is thought to result from an intrinsic characteristic of cerebral vascular smooth muscle that has not yet been identified.",
+      "keyPoints": [
+        "<strong>Autoregulation Range:</strong> In a normotensive adult, cerebral blood flow is kept constant between a mean arterial pressure (MAP) of approximately 60 and 160 mm Hg.",
+        "<strong>Mechanism:</strong> Within this range, cerebral arterioles constrict in response to rising pressure and dilate in response to falling pressure to maintain stable blood flow.",
+        "<strong>Outside the Limits:</strong> Below the lower limit, CBF becomes passively dependent on pressure and decreases, risking ischemia. Above the upper limit, the barrier breaks down, leading to hyperperfusion and edema."
+      ]
+    },
+    {
+      "qNum": 738,
+      "question": "How much will CBF increase in a patient whose Paco2 is increased from 35 to 45 mm Hg?",
+      "answers": [
+        {
+          "text": "There is no relationship between Paco2 and CBF",
+          "correct": false
+        },
+        {
+          "text": "10 mL/100 g/min",
+          "correct": true
+        },
+        {
+          "text": "20 mL/100 g/min",
+          "correct": false
+        },
+        {
+          "text": "40 mL/100 g/min",
+          "correct": false
+        }
+      ],
+      "explanation": "Cerebral blood flow (CBF) will increase by approximately 1 mL/100 g/min for every 1-mm Hg increase in Paco2 (i.e., approximately 2%). This effect is caused by a CO2-mediated decrease in the pH of the extracellular fluid surrounding the cerebral vessels, which causes cerebral vasodilatation. The pH changes rapidly because CO2 diffuses freely across the cerebral vascular endothelium into the extracellular fluid. However, the change in pH wanes after 6 to 10 hours because extracellular fluid pH is gradually normalized by reabsorption of HCO3– and excretion of H by the kidneys. An increase in Paco2 of 10 mm Hg (from 35 to 45 mm Hg) will result in an increase in CBF of approximately 10 mL/100 g/min.",
+      "keyPoints": [
+        "<strong>CBF and PaCO2 Relationship:</strong> CBF changes by about 1 mL/100 g/min for every 1 mm Hg change in PaCO2.",
+        "<strong>Calculation:</strong> A 10 mm Hg increase in PaCO2 (from 35 to 45) will cause an increase in CBF of approximately 10 mL/100 g/min.",
+        "<strong>Clinical Significance:</strong> This demonstrates the potent effect of ventilation on cerebral hemodynamics. Hypoventilation (increasing PaCO2) will increase CBF and ICP."
+      ]
+    },
+    {
+      "qNum": 739,
+      "question": "Select the FALSE statement concerning autonomic hyperreflexia.",
+      "answers": [
+        {
+          "text": "Distention of a hollow viscus below the level of the spinal cord transection can elicit autonomic hyperreflexia",
+          "correct": false
+        },
+        {
+          "text": "Up to 85% of patients with a spinal cord transection above the T6 dermatome will exhibit autonomic hyperreflexia under general anesthesia",
+          "correct": false
+        },
+        {
+          "text": "Propranolol is effective in treating hypertension associated with autonomic hyperreflexia",
+          "correct": true
+        },
+        {
+          "text": "Spinal anesthesia is effective in preventing autonomic hyperreflexia",
+          "correct": false
+        }
+      ],
+      "explanation": "Autonomic hyperreflexia is a neurologic disorder that occurs in association with resolution of spinal shock and a return of spinal cord reflexes. Cutaneous or visceral stimulation (such as distention of the urinary bladder or rectum) below the level of the spinal cord transection initiates afferent impulses that are transmitted to the spinal cord at this level, which subsequently elicits reflex sympathetic activity over the splanchnic nerves. Because modulation of this reflex sympathetic activity from higher centers in the central nervous system is lost (as a result of the spinal cord transection), the reflex sympathetic activity below the level of the injury results in intense generalized vasoconstriction and hypertension. Bradycardia occurs secondary to activation of baroreceptor reflexes arising from the carotid or aortic sinus. The incidence of autonomic hyperreflexia during general anesthesia depends on the level of the spinal cord transection. Approximately 85% of patients with a spinal cord transection above the T6 dermatome will exhibit this reflex during general anesthesia. In contrast, it is difficult to elicit this reflex in patients with a spinal cord transection below the T10 dermatome. Treatment of autonomic hyperreflexia is with α-adrenergic receptor antagonists (e.g., phentolamine), direct-acting vasodilators (e.g., nitroprusside, fenoldopam, or nitroglycerin), and deep general or regional anesthesia. Patients with autonomic hyperreflexia should not be treated initially with propranolol or other β-adrenergic receptor antagonists for three reasons. First, bradycardia can be potentiated by β1-adrenergic receptor blockade; second, β2-adrenergic receptor blockade in skeletal muscle will leave the α-adrenergic properties of circulating catecholamines unopposed, thereby causing a paradoxical hypertensive response; and third, a combination of unopposed α-mediated vasoconstriction coupled with β1-adrenergic negative inotropy could result in congestive heart failure.",
+      "keyPoints": [
+        "<strong>Propranolol is Contraindicated:</strong> Using a beta-blocker like propranolol is dangerous because it can worsen bradycardia and lead to unopposed alpha-adrenergic stimulation, causing paradoxical hypertension and potentially heart failure.",
+        "<strong>Pathophysiology:</strong> The condition is triggered by stimuli below the level of injury (e.g., bladder distention) causing massive, unregulated sympathetic discharge and vasoconstriction.",
+        "<strong>Effective Treatments:</strong> Management involves removing the stimulus and using direct vasodilators or alpha-blockers. Deep general or spinal anesthesia is effective for prevention."
+      ]
+    },
+    {
+      "qNum": 740,
+      "question": "What is the normal cerebral metabolic rate for oxygen (CMRO2) per minute?",
+      "answers": [
+        {
+          "text": "0.5 mL/100 g brain tissue",
+          "correct": false
+        },
+        {
+          "text": "2.0 mL/100 g brain tissue",
+          "correct": false
+        },
+        {
+          "text": "3.5 mL/100 g brain tissue",
+          "correct": true
+        },
+        {
+          "text": "7.5 mL/100 g brain tissue",
+          "correct": false
+        }
+      ],
+      "explanation": "The brain is an obligate aerobe, as it cannot store oxygen. Under normal circumstances, there is a substantial safety margin in that the delivery of oxygen is considerably greater than demand. Oxygen consumption is in the range of 3 to 5 mL/100 g of brain tissue/min, whereas the delivery of oxygen is approximately 50 mL blood/100 g brain tissue/min. Whole-brain oxygen consumption represents about 20% of total-body oxygen utilization.",
+      "keyPoints": [
+        "<strong>Normal CMRO2:</strong> The normal cerebral metabolic rate for oxygen is in the range of 3-5 mL/100 g/min, with 3.5 mL/100 g/min being a standard value.",
+        "<strong>High Metabolic Demand:</strong> The brain accounts for about 20% of the body's total oxygen consumption despite being only about 2% of body weight.",
+        "<strong>Flow-Metabolism Coupling:</strong> Cerebral blood flow is tightly coupled to CMRO2; as metabolic demand increases, blood flow increases to deliver more oxygen."
+      ]
+    },
+    {
+      "qNum": 741,
+      "question": "A 14-year-old girl with severe scoliosis is to undergo spine surgery. Anesthesia is maintained with fentanyl, N2O 50% in O2, vecuronium, and isoflurane. Neurologic function of the spinal cord is monitored by SSEPs. In reference to the SSEP waveform, spinal cord ischemia would be manifested as",
+      "answers": [
+        {
+          "text": "Increased amplitude and increased latency",
+          "correct": false
+        },
+        {
+          "text": "Decreased amplitude and increased latency",
+          "correct": true
+        },
+        {
+          "text": "Decreased amplitude and decreased latency",
+          "correct": false
+        },
+        {
+          "text": "Increased amplitude and decreased latency",
+          "correct": false
+        }
+      ],
+      "explanation": "Somatosensory evoked potentials (SSEPs) are composed of negative and positive voltage deflections with specific latencies and amplitudes. Baseline values for latency and amplitude must be established for each patient prior to surgery because the characteristics of SSEP waveforms change with recording circumstances (e.g., the latency becomes greater and the amplitude becomes smaller as the distance between the neural generator and the recording electrode is increased). Ischemia, neurologic injury, or transection of a neural pathway (i.e., surgical causes) will result in a decrease in signal amplitude and/or increase in signal latency. Alternatively, such changes may result from medications administered by the anesthesia care team (e.g., isoflurane, sevoflurane, desflurane, propofol, barbiturates, benzodiazepines). Taken together, should signal decay occur during surgery, it is imperative for the anesthesiologist to have a very systematic approach to elucidate the etiology of signal change. More specifically, nonsurgical causes should be promptly ruled out (e.g., was a medication recently administered or dose changed, hypothermia, hypotension, anemia, hypoxemia).",
+      "keyPoints": [
+        "<strong>Hallmarks of Ischemia on SSEP:</strong> Spinal cord ischemia or injury is indicated by a decrease in the signal's amplitude (strength) and an increase in its latency (time to arrival).",
+        "<strong>Amplitude:</strong> Represents the number of functioning neurons in the pathway. A decrease suggests neuronal dysfunction or injury.",
+        "<strong>Latency:</strong> Represents the conduction time along the nerve pathway. An increase suggests slowed nerve conduction, a sign of distress."
+      ]
+    },
+    {
+      "qNum": 742,
+      "question": "For each 1° C decrease in body temperature, how much will CMRO2 be diminished?",
+      "answers": [
+        {
+          "text": "3%",
+          "correct": false
+        },
+        {
+          "text": "5%",
+          "correct": false
+        },
+        {
+          "text": "6%",
+          "correct": true
+        },
+        {
+          "text": "10%",
+          "correct": false
+        }
+      ],
+      "explanation": "The cerebral metabolic rate for oxygen (CMRO2) decreases approximately 6% per 1° C of temperature reduction. Hypothermia has been reported to improve neurologic outcome after focal or global brain ischemia. Historically, the extent of brain protection was thought to be proportional to the magnitude of hypothermia-mediated reduction in CMRO2. However, more recent studies have demonstrated that temperature reductions of a mere 1° C to 2° C significantly improve postischemic neurologic outcome. Proposed mechanisms for temperature modulation of postischemic neurologic outcome include alterations in CMRO2, blood-brain barrier stability, membrane depolarization, ion homeostasis (e.g., calcium fluxes), neurotransmitter release (e.g., glutamate or aspartate), enzyme function (e.g., phospholipase, xanthine oxidase, or nitric oxide synthase), and free radical production or scavenging.",
+      "keyPoints": [
+        "<strong>Temperature and Metabolism:</strong> CMRO2 decreases by approximately 6-7% for every 1°C decrease in body temperature.",
+        "<strong>Neuroprotection:</strong> This reduction in metabolic demand is a key mechanism by which therapeutic hypothermia provides neuroprotection during periods of ischemia.",
+        "<strong>Clinical Application:</strong> Mild hypothermia is used in clinical settings like post-cardiac arrest care to improve neurologic outcomes."
+      ]
+    },
+    {
+      "qNum": 743,
+      "question": "A 24-year-old carpenter is treated for a closed head injury sustained 3 days earlier after falling from a roof. He has been hemodynamically stable. Despite aggressive efforts to pharmacologically reduce ICP, he is now unconscious and unresponsive to painful stimuli. All of the following are clinical criteria consistent with a diagnosis of brain death in this patient EXCEPT",
+      "answers": [
+        {
+          "text": "Persistent apnea for 10 minutes",
+          "correct": false
+        },
+        {
+          "text": "Absence of pupillary light reflex",
+          "correct": false
+        },
+        {
+          "text": "Persistent spinal reflexes",
+          "correct": false
+        },
+        {
+          "text": "Decorticate posturing",
+          "correct": true
+        }
+      ],
+      "explanation": "Brain death is defined as irreversible cessation of brain function. It is extremely important to identify and reverse any factors that can mimic the clinical or laboratory criteria for brain death, such as hypothermia, drug intoxication (hypnotic sedatives and major tranquilizers), or metabolic encephalopathy. Clinical criteria for brain death can be divided into those that are related to cortical function and those that are related to brain stem function. Absence of cortical function is manifested by lack of spontaneous motor activity, consciousness, and purposeful movement in response to painful stimuli. Absence of brain stem function is manifested by the inability to elicit reflexes, such as the pupillary response to light and the corneal, oculocephalic, oculovestibular, oropharyngeal, and respiratory reflexes. For example, in patients without brain stem function, there is no increase in heart rate when atropine is administered intravenously (due to absence of native vagal tone from the brain stem), and there is no respiratory effort during apnea even when the Paco2 is greater than 60 mm Hg. Decerebrate and decorticate posturing are not consistent with the diagnosis of brain death.",
+      "keyPoints": [
+        "<strong>Posturing Indicates Brain Function:</strong> Decorticate (and decerebrate) posturing are reflexive motor responses that, while indicating severe brain injury, require functional pathways through the brainstem. Their presence is incompatible with brain death.",
+        "<strong>Criteria for Brain Death:</strong> Brain death requires the irreversible loss of all brain function, including the cortex and brainstem. This is confirmed by coma, absence of brainstem reflexes (like pupillary, corneal, gag), and a positive apnea test.",
+        "<strong>Spinal Reflexes:</strong> Reflexes mediated solely by the spinal cord (e.g., deep tendon reflexes) can persist after brain death and do not preclude the diagnosis."
+      ]
+    },
+    {
+      "qNum": 744,
+      "question": "Which of the following is the MOST sensitive means of detecting venous air embolism (VAE)?",
+      "answers": [
+        {
+          "text": "Electroencephalography (EEG)",
+          "correct": false
+        },
+        {
+          "text": "Pulmonary artery catheter",
+          "correct": false
+        },
+        {
+          "text": "Transesophageal echocardiography",
+          "correct": true
+        },
+        {
+          "text": "Right atrial catheterization",
+          "correct": false
+        }
+      ],
+      "explanation": "The most common complications associated with the surgical sitting position include venous air embolism (VAE), paradoxical VAE, cardiovascular instability, pneumocephalus, subdural hematoma, peripheral neuropathy, and quadriplegia (quadriplegia is possibly caused by compression ischemia of the cervical spinal cord in patients with aberrant spinal cord blood supply). VAE occurs when air is entrained into open veins in the presence of negative intraluminal pressures (i.e., negative with respect to atmospheric pressure). Significant VAE can result in reduced cardiac output and profound hypoxia. Current devices used to detect VAE include the transesophageal echocardiograph, Doppler ultrasound, pulmonary artery catheter, infrared spectrometer (to monitor changes in Peco2 and Pen2), right atrial catheter, and esophageal stethoscope (to listen for a “mill wheel” cardiac murmur). The most sensitive means of diagnosing VAE include transesophageal echocardiography or precordial Doppler monitoring.",
+      "keyPoints": [
+        "<strong>Highest Sensitivity:</strong> Transesophageal echocardiography (TEE) is the most sensitive monitor for detecting VAE, as it can visualize even very small amounts of air in the cardiac chambers in real-time.",
+        "<strong>Precordial Doppler:</strong> Precordial Doppler ultrasound is also highly sensitive and is more commonly used due to being less invasive than TEE. It detects the characteristic sound of air bubbles in the heart.",
+        "<strong>Other Monitors:</strong> Changes in end-tidal CO2, pulmonary artery pressure, and the classic 'mill-wheel murmur' are later and less sensitive signs of VAE."
+      ]
+    },
+    {
+      "qNum": 745,
+      "question": "When intracranial hypertension exists, the main compensatory mechanism from the body is",
+      "answers": [
+        {
+          "text": "Increased absorption of cerebrospinal fluid (CSF) at the intracranial arachnoid villi",
+          "correct": false
+        },
+        {
+          "text": "Increased absorption of CSF in the spinal arachnoid villi",
+          "correct": false
+        },
+        {
+          "text": "Shifting of CSF from intracranial to spinal subarachnoid space",
+          "correct": true
+        },
+        {
+          "text": "Reduction of cerebral blood volume due to compression of intracranial arteries",
+          "correct": false
+        }
+      ],
+      "explanation": "Intracranial pressure is determined by the pressure contribution of three volume compartments: brain parenchyma 80% to 90%, CSF 5% to 10%, and blood 5% to 10%. Under normal circumstances, ICP is maintained within the normal range (i.e., ≤15 mm Hg) over a wide range of intracranial volumes (ICVs) due to the following three compensatory mechanisms: (1) translocation of CSF from the intracranial to spinal subarachnoid space; (2) translocation of intracranial blood (primarily venous) to systemic circulation; and (3) reabsorption of CSF across arachnoid villi into the dural venous sinus and, ultimately, into systemic circulation. Once these compensatory mechanisms are exhausted, small increases in ICV result in large increases in ICP (i.e., a situation of increased intracranial elastance), which leaves the brain vulnerable to ischemia and herniation. CSF production is fairly constant (0.35 to 0.40 mL/min) regardless of ICP.",
+      "keyPoints": [
+        "<strong>Primary Compensation:</strong> The initial and most rapid compensatory mechanism for rising ICP is the displacement of cerebrospinal fluid (CSF) from the cranial vault into the more compliant spinal subarachnoid space.",
+        "<strong>Secondary Mechanisms:</strong> This is followed by displacement of venous blood out of the skull and, to a lesser extent, increased CSF absorption.",
+        "<strong>Decompensation:</strong> Once these mechanisms are exhausted, the pressure-volume curve becomes steep, and small additions in volume (e.g., from edema or a hematoma) cause dramatic increases in ICP."
+      ]
+    },
+    {
+      "qNum": 746,
+      "question": "Administration of vecuronium during spinal surgery may interfere with monitoring of",
+      "answers": [
+        {
+          "text": "Dorsal columns",
+          "correct": false
+        },
+        {
+          "text": "Corticospinal tract",
+          "correct": true
+        },
+        {
+          "text": "Electrocorticography",
+          "correct": false
+        },
+        {
+          "text": "Bispectral index",
+          "correct": false
+        }
+      ],
+      "explanation": "Postoperative neurologic dysfunction is a rare but serious complication of spinal reconstructive surgery. In cases where spinal cord dysfunction is more likely to occur (e.g., surgical correction of severe scoliosis), spinal cord monitoring is used to identify ischemia and ideally to allow the surgeon time to modify the procedure to reverse any spinal cord dysfunction seen during general anesthesia. Somatosensory evoked potentials (SSEPs) involve repetitive stimulation of the extremity and monitoring the signals at the level of the scalp. SSEPs are used to monitor the dorsal columns of the spinal cord. As this area is sensory, neuromuscular blockers such as vecuronium do not affect SSEP monitoring. Motor evoked potentials (MEPs) monitoring is used to monitor corticospinal tracts (motor pathways) that are not assessed with SSEPs. Neuromuscular blockers interfere with MEP monitoring and should not be used. Electrocorticography (ECoG) monitoring is used to identify epileptogenic foci during seizure surgery or to assess cerebral cortical integrity during carotid endarterectomy. The ECoG is altered by drugs that affect the seizure threshold (e.g., benzodiazepines as well as volatile anesthetics). The bispectral index monitor (BIS) uses processed electroencephalographic (EEG) signals to measure level of consciousness in an attempt to decrease intraoperative awareness.",
+      "keyPoints": [
+        "<strong>MEPs and Muscle Function:</strong> Motor evoked potentials (MEPs) assess the integrity of the corticospinal (motor) tract by stimulating the motor cortex and recording the response in a peripheral muscle.",
+        "<strong>Interference by NMBs:</strong> Neuromuscular blocking agents like vecuronium work at the neuromuscular junction, preventing muscle contraction. This blocks the ability to record the muscle response, making MEP monitoring impossible.",
+        "<strong>SSEP Unaffected:</strong> SSEPs monitor sensory pathways (dorsal columns) and do not rely on muscle responses, so they are unaffected by neuromuscular blockade."
+      ]
+    },
+    {
+      "qNum": 747,
+      "question": "Patients can be safely imaged in the magnetic resonance imaging (MRI) scanner with conventional versions of which of the following monitors?",
+      "answers": [
+        {
+          "text": "Pulmonary artery catheter with cardiac output probe",
+          "correct": false
+        },
+        {
+          "text": "Foley catheter with temperature probe",
+          "correct": false
+        },
+        {
+          "text": "Electrocardiography (ECG) electrodes",
+          "correct": false
+        },
+        {
+          "text": "Arterial line",
+          "correct": true
+        }
+      ],
+      "explanation": "The MRI scanner is potentially dangerous for several reasons. The most obvious is the risk of projectiles traveling toward the patient. Objects made of iron, nickel, and cobalt are strongly pulled by the constant magnetic force (up to 3 T). A more insidious but equally dangerous hazard is represented by indwelling devices, such as pacemakers, pumps, aneurysm clips, and orthopedic prostheses. The interactions between these and the magnetic field can be harmful or even lethal for the patient under some circumstances. Finally, the antenna effect of the MRI scanner can induce heat in wires that are in close proximity to the patient. For this reason, pulmonary artery (PA) catheters and urinary catheters with temperature wires embedded in them cannot be used in patients undergoing MRI scanning. Standard pulse oximeters and ECG wires are also unacceptable, but special MRI-compatible probes with fiberoptic “cables” can be safely used as can “wireless” ECG patches. Arterial lines do not pose a problem in the scanner because no wires come into contact with the patient. The fluid-filled tubing is not ferromagnetic and the transducer is fixed, away from the patient.",
+      "keyPoints": [
+        "<strong>Arterial Line Safety:</strong> A standard arterial line is safe because it consists of non-ferromagnetic, fluid-filled plastic tubing. The electronic transducer component remains outside the magnetic field.",
+        "<strong>The Danger of Wires:</strong> Any monitor with wires (ECG, temperature probes, PA catheters) is dangerous in an MRI. The strong, changing magnetic fields can induce electrical currents in the wires, causing severe burns (the 'antenna effect').",
+        "<strong>Ferromagnetic Risk:</strong> Any equipment containing ferromagnetic metals poses a projectile risk and is strictly contraindicated."
+      ]
+    },
+    {
+      "qNum": 748,
+      "question": "What is the minimum quantity of intracardiac air that can be detected by a precordial Doppler?",
+      "answers": [
+        {
+          "text": "0.25 mL",
+          "correct": true
+        },
+        {
+          "text": "5.0 mL",
+          "correct": false
+        },
+        {
+          "text": "10 mL",
+          "correct": false
+        },
+        {
+          "text": "25 mL",
+          "correct": false
+        }
+      ],
+      "explanation": "Except for the transesophageal echocardiograph (TEE), the Doppler ultrasound is the most sensitive device for detection of intracardiac air. Under ideal circumstances, as little as 0.25 mL of intracardiac air can be detected by this device. In contrast, TEE can detect even smaller volumes of intracardiac air.",
+      "keyPoints": [
+        "<strong>High Sensitivity:</strong> The precordial Doppler is a very sensitive, non-invasive monitor for venous air embolism (VAE), capable of detecting as little as 0.25 mL of air.",
+        "<strong>Mechanism:</strong> It uses ultrasound to detect the change in sound waves caused by air bubbles passing through the right heart, producing a characteristic 'washing machine' or 'mill-wheel' sound.",
+        "<strong>Comparison to TEE:</strong> While TEE is technically more sensitive (can detect even smaller volumes), the precordial Doppler is more commonly used for routine VAE monitoring due to its ease of use."
+      ]
+    },
+    {
+      "qNum": 749,
+      "question": "With regard to regulation of blood flow, the correct order of vascular responsiveness to Paco2 from most to least sensitive is",
+      "answers": [
+        {
+          "text": "Cerebrum > spinal cord > cerebellum",
+          "correct": false
+        },
+        {
+          "text": "Cerebrum > cerebellum > spinal cord",
+          "correct": true
+        },
+        {
+          "text": "Cerebellum > cerebrum > spinal cord",
+          "correct": false
+        },
+        {
+          "text": "Cerebellum > spinal cord > cerebrum",
+          "correct": false
+        }
+      ],
+      "explanation": "Arterial carbon dioxide tension (Paco2) is one of the most important extracerebral biochemical factors regulating CBF. The cerebral vasculature is most sensitive to changes in Paco2 within the physiologic range (i.e., approximately 20-80 mm Hg). In general, the regional sensitivity of the cerebral vasculature to changes in Paco2 (i.e., CO2 responsiveness) is directly proportional to the resting CMR for each region of the brain. Thus, regional CO2 responsiveness is greatest in the cerebrum, less in the cerebellum, and least in the spinal cord.",
+      "keyPoints": [
+        "<strong>Metabolic Rate Determines Responsiveness:</strong> The sensitivity of blood vessels to changes in PaCO2 is directly related to the metabolic rate of the underlying neural tissue.",
+        "<strong>Order of Sensitivity:</strong> The cerebrum has the highest metabolic rate and is therefore most responsive to PaCO2. The cerebellum is intermediate, and the spinal cord has the lowest metabolic rate and is the least responsive.",
+        "<strong>Clinical Implication:</strong> Hyperventilation will have its most profound vasoconstrictive effect on the cerebrum."
+      ]
+    },
+    {
+      "qNum": 750,
+      "question": "Select the TRUE statement concerning administration of glucose-containing solutions to the patient with a closed head injury versus a patient with a spinal cord injury.",
+      "answers": [
+        {
+          "text": "Glucose-containing solutions are contraindicated in both patient groups",
+          "correct": true
+        },
+        {
+          "text": "Glucose-containing solutions are contraindicated in patients with closed head injury but acceptable in patients with spinal cord injuries",
+          "correct": false
+        },
+        {
+          "text": "Glucose-containing solutions are acceptable in patients with closed head injuries but contraindicated in patients with spinal cord injuries",
+          "correct": false
+        },
+        {
+          "text": "Glucose-containing solutions may be given to either patient group if blood glucose concentrations do not exceed 200 mg/dL",
+          "correct": false
+        }
+      ],
+      "explanation": "Both laboratory and clinical studies have reported that hyperglycemia at the time of either focal (e.g., stroke) or global (e.g., systemic shock or cardiac arrest) ischemia results in a worsening of neurologic outcome (i.e., both histologic and functional). Unfortunately, it is not widely appreciated that the administration of glucose does not need to produce high blood glucose levels to augment postischemic cerebral injury. Thus, glucose-containing solutions should not be administered to patients who are at risk for either cerebral or spinal cord injury.",
+      "keyPoints": [
+        "<strong>Hyperglycemia is Detrimental:</strong> In the setting of any central nervous system ischemia (cerebral or spinal), hyperglycemia worsens neurologic outcome.",
+        "<strong>Mechanism of Injury:</strong> Elevated glucose levels promote anaerobic metabolism during ischemia, leading to increased production of lactate and hydrogen ions (acidosis), which are toxic to neurons.",
+        "<strong>Universal Contraindication:</strong> Therefore, glucose-containing solutions are contraindicated in any patient at risk for or with an existing ischemic injury to the brain or spinal cord."
+      ]
+    },
+    {
+      "qNum": 751,
+      "question": "A 67-year-old patient is scheduled to undergo posterior cervical fusion in the sitting position under general anesthesia. A central venous catheter is inserted from the right basilic vein and advanced toward the heart. Intravascular electrocardiography (ECG; with the exploring electrode attached to the V lead) is used to aid in placement of the catheter. After the catheter is advanced 45 cm, the tracing shown in the figure is noted on the electrocardiogram. At this time the anesthesiologist should",
+      "answers": [
+        {
+          "text": "Advance the catheter 5 cm",
+          "correct": false
+        },
+        {
+          "text": "Advance the catheter slightly",
+          "correct": false
+        },
+        {
+          "text": "Leave the catheter in the present position",
+          "correct": false
+        },
+        {
+          "text": "Withdraw the catheter 1 cm",
+          "correct": true
+        }
+      ],
+      "explanation": "The tip of multiorificed right atrial catheters must be accurately placed at the junction of the superior vena cava and right atrium, because air has a tendency to localize at this junction. Several methods can be used to ensure that the catheter tip is accurately positioned at this junction. For example, a chest x-ray film can be obtained. However, there may be difficulty in interpreting the position of the tip of the catheter, and the catheter could migrate after the x-ray film is obtained. Cardiovascular pressures could be monitored, but this technique requires that the tip of the catheter first be introduced into the right ventricle and then pulled back into the right atrium. Introduction of the tip of the catheter into the right ventricle could cause dysrhythmias, heart block, or bleeding, or rupture of cardiac structures. A technique frequently used to accurately place multiorificed catheters at the junction of the superior vena cava and right atrium is intravascular ECG. The appropriate position of the catheter is confirmed when a large negative P complex is obtained on the electrocardiogram. The P complex shown in the figure of this question is biphasic, which indicates that the tip of the catheter is in the midatrial position and should be withdrawn slightly until there is a large negative downward configuration of the P complex. Finally, transesophageal echocardiography can be used to confirm catheter tip placement.",
+      "keyPoints": [
+        "<strong>Intravascular ECG for CVC Placement:</strong> Using the saline-filled catheter as an exploring electrode helps identify the tip's location relative to the SA node.",
+        "<strong>Interpreting the P-wave:</strong> A biphasic P-wave indicates the catheter tip is in the mid-right atrium. The ideal location is the cavoatrial junction, which is identified by a maximally negative P-wave.",
+        "<strong>Corrective Action:</strong> To move from the mid-atrium to the cavoatrial junction, the catheter must be withdrawn slightly."
+      ]
+    },
+    {
+      "qNum": 752,
+      "question": "Critical CBF in patients anesthetized with isoflurane is",
+      "answers": [
+        {
+          "text": "5 mL/100 g/min",
+          "correct": false
+        },
+        {
+          "text": "10 mL/100 g/min",
+          "correct": true
+        },
+        {
+          "text": "18 mL/100 g/min",
+          "correct": false
+        },
+        {
+          "text": "25 mL/100 g/min",
+          "correct": false
+        }
+      ],
+      "explanation": "Critical CBF is the CBF below which EEG evidence of cerebral ischemia begins to appear. Critical CBF in patients anesthetized with isoflurane, desflurane, or sevoflurane is approximately 10 mL/100 g/min. In contrast, critical CBF in patients anesthetized with halothane is 18 to 20 mL/100 g/min, and critical CBF in patients anesthetized with enflurane is about 15 mL/100 g/min. Based on studies that compared the requirement for shunt placement after carotid artery cross-clamping in patients under isoflurane, enflurane, and halothane anesthesia, it appears that isoflurane might provide some degree of cerebral protection against incomplete regional cerebral ischemia in humans; however, anesthesia-modulated brain protection remains speculative, as outcome-based evidence is lacking in humans.",
+      "keyPoints": [
+        "<strong>Definition of Critical CBF:</strong> This is the threshold of cerebral blood flow below which signs of ischemia (like EEG changes) appear.",
+        "<strong>Value with Modern Volatiles:</strong> With modern volatile anesthetics like isoflurane, sevoflurane, and desflurane, the critical CBF is approximately 10 mL/100 g/min.",
+        "<strong>Anesthetic-Mediated Protection:</strong> These agents reduce the brain's metabolic rate (CMRO2), which lowers the CBF required to prevent ischemia, a form of pharmacologic neuroprotection."
+      ]
+    },
+    {
+      "qNum": 753,
+      "question": "What effect does cerebral ischemia have on CBF autoregulation?",
+      "answers": [
+        {
+          "text": "CBF autoregulation is ablated",
+          "correct": true
+        },
+        {
+          "text": "CBF autoregulation is ablated at low cerebral perfusion pressures but remains intact at high cerebral perfusion pressures",
+          "correct": false
+        },
+        {
+          "text": "CBF autoregulation is ablated at high cerebral perfusion pressures but remains intact at low cerebral perfusion pressures",
+          "correct": false
+        },
+        {
+          "text": "The CBF autoregulatory curve is shifted to the right",
+          "correct": false
+        }
+      ],
+      "explanation": "It is important to note that CBF autoregulation is easily impaired and modified by numerous factors, such as cerebral vasodilators (including volatile anesthetics), chronic hypertension, and cerebral ischemia. Cerebral ischemia abolishes CBF autoregulation such that CBF becomes passively dependent on the cerebral perfusion pressure.",
+      "keyPoints": [
+        "<strong>Loss of Autoregulation:</strong> Cerebral ischemia leads to vasoparalysis, completely ablating the brain's ability to autoregulate its blood flow.",
+        "<strong>Pressure-Passive Flow:</strong> In ischemic areas, blood flow becomes directly and passively dependent on the cerebral perfusion pressure (CPP = MAP - ICP).",
+        "<strong>Clinical Importance:</strong> This makes strict blood pressure management critical in patients with stroke or brain injury. Hypotension can critically reduce blood flow to the injured area, while hypertension can cause hyperperfusion and edema."
+      ]
+    },
+    {
+      "qNum": 754,
+      "question": "The MOST rapid maneuver available for lowering ICP in a patient with a large intracranial mass is",
+      "answers": [
+        {
+          "text": "Mannitol, 1 g/kg IV",
+          "correct": false
+        },
+        {
+          "text": "Methylprednisolone, 30 mg/kg IV",
+          "correct": false
+        },
+        {
+          "text": "Hyperventilation to 25 mm Hg Paco2",
+          "correct": true
+        },
+        {
+          "text": "Furosemide, 1 mg/kg IV",
+          "correct": false
+        }
+      ],
+      "explanation": "Changes in plasma Paco2 will affect cerebral vascular tone. Hypocarbia (associated with hyperventilation) will rapidly cause vasoconstriction, thereby reducing CBF, CBV, and ICP. Thus, hyperventilation is the technique that will be most rapidly available to decrease ICP in patients with an intracranial mass.",
+      "keyPoints": [
+        "<strong>Speed of Action:</strong> Hyperventilation provides the most rapid reduction in ICP because its effect on cerebral vasoconstriction is almost immediate.",
+        "<strong>Mechanism:</strong> Lowering PaCO2 causes cerebral vasoconstriction, which reduces cerebral blood volume (CBV), a key component of intracranial volume.",
+        "<strong>Comparison to Other Methods:</strong> Osmotic diuretics like mannitol take several minutes to establish an osmotic gradient and begin working. Steroids work over hours to days and are primarily for vasogenic edema. Furosemide is slower and less potent than mannitol for ICP reduction."
+      ]
+    },
+    {
+      "qNum": 755,
+      "question": "What effect does propofol have on the CO2 responsiveness of the cerebral vasculature?",
+      "answers": [
+        {
+          "text": "Propofol attenuates the effect of hypocarbia on CBF",
+          "correct": false
+        },
+        {
+          "text": "Propofol attenuates the effect of hypercarbia on CBF",
+          "correct": false
+        },
+        {
+          "text": "Propofol augments the effect of hypocarbia on CBF",
+          "correct": false
+        },
+        {
+          "text": "Propofol does not affect CO2 reactivity at a dose used clinically",
+          "correct": true
+        }
+      ],
+      "explanation": "In general, the cerebrovascular response to changes in Paco2 is preserved after the administration of intravenous anesthetics. Specifically, in humans, CO2 reactivity is maintained with propofol or barbiturate concentrations sufficient to produce burst suppression on the EEG.",
+      "keyPoints": [
+        "<strong>CO2 Reactivity is Preserved:</strong> Intravenous anesthetics like propofol and barbiturates do not impair the ability of cerebral blood vessels to constrict or dilate in response to changes in PaCO2.",
+        "<strong>Clinical Advantage:</strong> This is a major advantage in neuroanesthesia. It means that even under deep propofol anesthesia, the anesthesiologist can still use hyperventilation as an effective tool to control ICP.",
+        "<strong>Contrast with Volatile Anesthetics:</strong> High concentrations of volatile anesthetics can blunt or abolish CO2 reactivity."
+      ]
+    },
+    {
+      "qNum": 756,
+      "question": "Cerebral autoregulation is MOST likely to remain intact",
+      "answers": [
+        {
+          "text": "Immediately after cerebral aneurysm rupture",
+          "correct": false
+        },
+        {
+          "text": "In a patient with traumatic brain injury and a Glasgow coma scale of 3",
+          "correct": false
+        },
+        {
+          "text": "With total intravenous anesthesia (TIVA) anesthetic using propofol",
+          "correct": true
+        },
+        {
+          "text": "With 2.5% end-tidal sevoflurane anesthesia",
+          "correct": false
+        }
+      ],
+      "explanation": "Cerebral autoregulation can be impaired under certain conditions including brain tumors, arteriovenous malformations, subarachnoid hemorrhage, intracranial surgery, and traumatic brain injury (TBI). Volatile anesthetics above 1 MAC impair cerebral autoregulation; however, in low doses (i.e., below 1 MAC), autoregulation is maintained. Total intravenous anesthesia (TIVA) does not impair cerebral autoregulation.",
+      "keyPoints": [
+        "<strong>TIVA Preserves Autoregulation:</strong> Intravenous anesthetics like propofol and remifentanil used in TIVA do not significantly impair cerebral autoregulation.",
+        "<strong>Pathologic Impairment:</strong> Severe brain insults like TBI, subarachnoid hemorrhage, and tumors disrupt and often abolish autoregulation.",
+        "<strong>Volatile Anesthetic Impairment:</strong> Volatile anesthetics like sevoflurane impair autoregulation in a dose-dependent manner, with significant impairment typically occurring above 1 MAC."
+      ]
+    },
+    {
+      "qNum": 757,
+      "question": "A 72-year-old patient undergoing resection of an astrocytoma in the sitting position suddenly develops hypotension. Air is heard on the precordial Doppler ultrasound. Each of the following therapeutic maneuvers to treat VAE is appropriate EXCEPT",
+      "answers": [
+        {
+          "text": "Discontinue N2O",
+          "correct": false
+        },
+        {
+          "text": "Apply jugular venous pressure",
+          "correct": false
+        },
+        {
+          "text": "Implement positive end-expiratory pressure (PEEP)",
+          "correct": true
+        },
+        {
+          "text": "Administer epinephrine to treat hypotension",
+          "correct": false
+        }
+      ],
+      "explanation": "The general approach to treating patients following VAE is to: (1) stop further air entrainment; (2) aspirate entrained air; (3) prevent expansion of existing air; and (4) support cardiovascular function. Cessation of subsequent air entrainment is achieved by flooding the surgical field with irrigation fluid. Additionally, noncollapsible veins can be sealed using electrocautery, vessel ligation, or bone wax. Neck veins can be compressed as a means of increasing jugular venous pressure, which mitigates or prevents further air entry and helps localize the source of air. A multiorificed right atrial catheter, placed before the event, is the most effective means of aspirating VAE. To prevent expansion of the VAE, nitrous oxide is immediately discontinued. Cardiovascular function is supported using inotropes, vasopressors, and intravenous fluids as indicated. Of the response options provided, PEEP is the least correct answer. Approximately 20% to 30% of humans have a probe patent foramen ovale. Initiation of PEEP may increase the risk of paradoxical embolism or decrease venous effluent from the calvarium, resulting in increased CBV and ICP.",
+      "keyPoints": [
+        "<strong>PEEP is Controversial/Harmful:</strong> Applying PEEP is not a primary treatment. It can increase right atrial pressure, which may promote paradoxical air embolism through a patent foramen ovale (PFO) into the arterial circulation.",
+        "<strong>Immediate Actions for VAE:</strong> The priorities are to notify the surgeon to flood the field, discontinue nitrous oxide (which expands air bubbles), attempt to aspirate air from a central line, and support hemodynamics with vasopressors.",
+        "<strong>Jugular Pressure:</strong> Applying gentle pressure to the jugular veins can raise venous pressure at the surgical site, helping to stop further air entrainment and identify the source."
+      ]
+    },
+    {
+      "qNum": 758,
+      "question": "Which of the following is the LEAST likely sequela of VAE during posterior fossa surgery in the upright position?",
+      "answers": [
+        {
+          "text": "Increase in pulmonary dead space",
+          "correct": false
+        },
+        {
+          "text": "Bronchoconstriction",
+          "correct": false
+        },
+        {
+          "text": "Stroke",
+          "correct": false
+        },
+        {
+          "text": "Pulmonary and systemic hypertension",
+          "correct": true
+        }
+      ],
+      "explanation": "The risk of venous air entrainment exists whenever the operative field is above the level of the right atrium. Air enters the venous circulation and travels to the right atrium, where it continues into the right ventricle and passes into the lungs or passes right to left through a patent foramen ovale. Passage through the patent foramen may lead to stroke or, if air finds its way into coronary arteries, myocardial infarction and cardiac arrest. Air in the pulmonary artery can increase pulmonary vascular resistance (PVR) and cause right heart strain and dysrhythmias. Reflex bronchoconstriction may be caused by microvascular bubbles and by the release of inflammatory mediators from endothelial cells resulting in hypoxemia. VAE causes hypotension, not hypertension, and death is usually from cardiovascular collapse.",
+      "keyPoints": [
+        "<strong>VAE Causes Hypotension:</strong> The primary hemodynamic consequence of a significant VAE is hypotension and cardiovascular collapse due to right ventricular outflow obstruction (an 'air lock'). It does not cause systemic hypertension.",
+        "<strong>Pulmonary Effects:</strong> Air bubbles in the pulmonary circulation increase dead space, cause V/Q mismatch, and can trigger mediator release leading to bronchoconstriction and increased pulmonary vascular resistance (pulmonary hypertension).",
+        "<strong>Paradoxical Embolism:</strong> If a patent foramen ovale exists, air can cross into the arterial circulation, causing a stroke or myocardial infarction."
+      ]
+    },
+    {
+      "qNum": 759,
+      "question": "A 55-year-old business executive is scheduled for colonoscopy and polypectomy under general anesthesia. A bruit is auscultated over the right carotid artery on physical examination. The patient is otherwise healthy. Which of the following would be the MOST appropriate course of action?",
+      "answers": [
+        {
+          "text": "Cancel surgery and obtain coronary angiogram",
+          "correct": false
+        },
+        {
+          "text": "Cancel surgery and obtain Doppler ultrasound carotid blood flow studies",
+          "correct": true
+        },
+        {
+          "text": "Cancel surgery and obtain dobutamine stress echocardiogram",
+          "correct": false
+        },
+        {
+          "text": "Proceed with surgery",
+          "correct": false
+        }
+      ],
+      "explanation": "Surgical treatment of carotid artery stenosis greatly decreases the risk of stroke, especially in men with a stenosis diameter greater than 70%. Studies show a high rate of stroke in patients with asymptomatic carotid stenosis greater than 75%, and 80% of carotid atherothrombotic strokes occur without warning. The Asymptomatic Carotid Atherosclerosis Study, the largest completed clinical trial, demonstrated that patients with asymptomatic carotid stenosis (≥60%) who were treated with carotid endarterectomy and aspirin have a reduced 5-year risk of ipsilateral stroke compared with patients treated with aspirin alone (5.1% versus 11.0%). Doppler studies also show that 70% to 75% stenosis represents the point at which a pressure drop across the stenosis is likely to occur. Thus, if collateral circulation is not adequate, low-flow transient ischemic attacks and infarcts occur. It would be considered most appropriate to further study the patient’s carotid artery disease before proceeding with an elective case.",
+      "keyPoints": [
+        "<strong>Carotid Bruit Significance:</strong> An asymptomatic carotid bruit is a marker for significant carotid artery stenosis and an increased risk of stroke.",
+        "<strong>Next Diagnostic Step:</strong> The appropriate, non-invasive first step to evaluate a carotid bruit is a carotid Doppler ultrasound to quantify the degree of stenosis.",
+        "<strong>Risk vs. Benefit:</strong> Proceeding with an elective procedure without evaluating this significant finding would be inappropriate, as the patient may be at high risk for a perioperative stroke."
+      ]
+    },
+    {
+      "qNum": 760,
+      "question": "How long after a stroke can anesthesia for surgery be carried out with about the same risk of a perioperative occlusive vascular accident as existed immediately before the previous stroke?",
+      "answers": [
+        {
+          "text": "1 week",
+          "correct": false
+        },
+        {
+          "text": "6 weeks",
+          "correct": true
+        },
+        {
+          "text": "6 months",
+          "correct": false
+        },
+        {
+          "text": "1 year",
+          "correct": false
+        }
+      ],
+      "explanation": "In patients who have had a cerebral vascular accident as a result of occlusive vascular disease, there is a loss of normal vasomotor responses to changes in Paco2 and arterial blood pressure in the areas of ischemia (i.e., vasomotor paralysis), as well as disruption of the blood-brain barrier. Approximately 4 to 6 weeks is required for these changes to stabilize. Therefore, it is recommended that anesthesia for elective non-neurologic surgical procedures be postponed for at least 4 weeks and preferably 6 weeks after an occlusive vascular accident, to minimize the risk of a subsequent perioperative occlusive vascular accident.",
+      "keyPoints": [
+        "<strong>Stabilization Period:</strong> After an ischemic stroke, the blood-brain barrier and local cerebrovascular regulation (autoregulation, CO2 reactivity) are disrupted. It takes approximately 4-6 weeks for these functions to stabilize.",
+        "<strong>Elective Surgery Timing:</strong> To minimize the risk of a recurrent perioperative stroke, elective surgery should be delayed for at least 6 weeks after the initial event.",
+        "<strong>Risk of Early Surgery:</strong> Performing surgery earlier carries a higher risk due to the unstable cerebral hemodynamics in the penumbra of the infarct."
+      ]
+    },
+    {
+      "qNum": 761,
+      "question": "A 13-year-old boy is anesthetized with 0.5% isoflurane, 50% N2O, and fentanyl for scoliosis repair. Somatosensory evoked potentials (SSEP) monitoring is conducted during the procedure. Which of the following structures is NOT involved in conveyance of the stimulus from the posterior tibial nerve to the cerebral cortex?",
+      "answers": [
+        {
+          "text": "Corticospinal tract",
+          "correct": true
+        },
+        {
+          "text": "Medial lemniscus",
+          "correct": false
+        },
+        {
+          "text": "Brain stem",
+          "correct": false
+        },
+        {
+          "text": "Internal capsule",
+          "correct": false
+        }
+      ],
+      "explanation": "Somatosensory evoked potentials (SSEPs) recorded on the contralateral cerebral cortex are the physiologic response of the nervous system to peripheral nerve stimulation. Extraction of SSEPs from the background EEG is accomplished by computerized signal averaging for summation. SSEPs assess the integrity of the peripheral nerve (usually posterior tibial or median), dorsal column, brain stem, medial lemniscus, internal capsule, and contralateral somatosensory cortex. However, they do not evaluate the integrity of the ventral or lateral spinothalamic tracts or the corticospinal tract. The corticospinal tract is readily eliminated from the answer set because it is a motor (rather than sensory) pathway.",
+      "keyPoints": [
+        "<strong>SSEP is a Sensory Pathway:</strong> SSEP monitoring follows an ascending sensory pathway from a peripheral nerve, up the dorsal columns of the spinal cord, through the brainstem (medial lemniscus), thalamus, and internal capsule to the somatosensory cortex.",
+        "<strong>Corticospinal Tract is Motor:</strong> The corticospinal tract is a descending motor pathway, carrying signals from the motor cortex down to the spinal cord to initiate movement.",
+        "<strong>Distinct Pathways:</strong> SSEP monitoring does not assess the integrity of motor pathways."
+      ]
+    },
+    {
+      "qNum": 762,
+      "question": "A 19-year-old woman is undergoing surgery for a Harrington rod placement. General anesthesia is administered with desflurane, nitrous oxide, and fentanyl. After completion of spinal instrumentation, a wake-up test is undertaken. Four thumb twitches are present when the nerve stimulator attached to the ulnar nerve is activated. The volatile anesthetic and nitrous oxide have been discontinued for 10 minutes when the patient is asked to move her hands and feet. After repeated commands, the patient still does not move her hands or feet. The most appropriate intervention at this time would be",
+      "answers": [
+        {
+          "text": "3 mg neostigmine plus 0.6 mg glycopyrrolate IV",
+          "correct": false
+        },
+        {
+          "text": "20 μg naloxone IV",
+          "correct": true
+        },
+        {
+          "text": "0.1 mg flumazenil IV",
+          "correct": false
+        },
+        {
+          "text": "Reduce the distraction on the rods",
+          "correct": false
+        }
+      ],
+      "explanation": "The differential diagnosis for a nonmoving patient during a wake-up test includes presence of neuromuscular blockade, inadequate volatile or nitrous oxide washout, or presence of opiates or sedative hypnotic medication. There are also a few other extremely rare central causes, such as stroke. Because gross neuromuscular blockade has worn off in this patient and the volatile anesthetic and nitrous oxide have largely been washed out, a trial of low-dose naloxone would not be unreasonable. An initial small dose (e.g., 20 μg) may be all that is needed to reverse the effects of the morphine. If this dose is not effective, it should be repeated. Reducing distraction on the Harrington rods would be considered only if the patient squeezed her hands, yet failed to move her feet.",
+      "keyPoints": [
+        "<strong>Differential Diagnosis:</strong> The patient's inability to move could be due to residual neuromuscular blockade, residual volatile anesthetic, or opioid-induced sedation/respiratory depression.",
+        "<strong>Ruling Out Other Causes:</strong> Four twitches on the nerve stimulator suggest no significant residual neuromuscular blockade. The volatile agent has been off for 10 minutes, making it less likely to be the sole cause.",
+        "<strong>Likely Culprit:</strong> The most probable remaining cause is the sedative effect of the fentanyl. A small, titratable dose of naloxone is the most appropriate next step to reverse this effect without causing sudden, severe pain."
+      ]
+    },
+    {
+      "qNum": 763,
+      "question": "A 75-year-old patient is undergoing craniotomy for resection of a large astrocytoma. During administration of isoflurane anesthesia, arterial blood gas sampling reveals a Paco2 of 30 mm Hg. At this time, this patient’s global cerebral blood flow would be approximately",
+      "answers": [
+        {
+          "text": "20 mL × 100 g/brain weight/min",
+          "correct": false
+        },
+        {
+          "text": "30 mL × 100 g/brain weight/min",
+          "correct": false
+        },
+        {
+          "text": "40 mL × 100 g/brain weight/min",
+          "correct": true
+        },
+        {
+          "text": "50 mL × 100 g/brain weight/min",
+          "correct": false
+        }
+      ],
+      "explanation": "Arterial CO2 tension (Paco2) is the single most potent physiologic determinant of CBF and CBV. Between Paco2 values of 20 and 80 mm Hg, CBF decreases 1 to 1.5 mL × 100 g/brain weight/min and CBV decreases approximately 0.05 mL × 100 g/brain weight for each 1 mm Hg decrease in Paco2. Decreasing the Paco2 to 25 to 30 mm Hg should provide near-maximal reductions in CBF, CBV, and ICP, lasting up to 24 hours, without adversely affecting acid–base/electrolyte (e.g., decreases in potassium or ionized calcium) status or decreasing cerebral oxygen delivery (i.e., as a result of intense cerebral vasoconstriction and a leftward shift of the oxyhemoglobin dissociation curve). Because this patient’s Paco2 is 10 mm Hg below normal, CBF also would be reduced to approximately 35 to 40 mL × 100 g/brain weight/min.",
+      "keyPoints": [
+        "<strong>Starting Point:</strong> Normal CBF is ~50 mL/100g/min at a normal PaCO2 of 40 mm Hg.",
+        "<strong>Rule of Thumb:</strong> CBF decreases by about 1 mL/100g/min for every 1 mm Hg decrease in PaCO2.",
+        "<strong>Calculation:</strong> The PaCO2 has decreased by 10 mm Hg (from 40 to 30). Therefore, the CBF will decrease by about 10 mL/100g/min. The new CBF will be 50 - 10 = 40 mL/100g/min."
+      ]
+    },
+    {
+      "qNum": 764,
+      "question": "A 24-year-old patient is brought to the intensive care unit after sustaining a closed head injury in a motor vehicle accident. Each of the following would be useful in managing intracranial hypertension in this patient EXCEPT",
+      "answers": [
+        {
+          "text": "Corticosteroids",
+          "correct": true
+        },
+        {
+          "text": "Propofol",
+          "correct": false
+        },
+        {
+          "text": "Hyperventilation to a Paco2 of 35 mm Hg",
+          "correct": false
+        },
+        {
+          "text": "Osmotic diuretics",
+          "correct": false
+        }
+      ],
+      "explanation": "Intracranial pressure (ICP) is determined by the relationship between the intracranial vault (formed by the skull), volume of brain parenchyma, volume of CSF, and CBV. Studies evaluating the effectiveness of corticosteroids in the setting of head injury, or global or focal brain ischemia, have demonstrated either no improvement or a worsening of neurologic outcome. All intravenous anesthetics, except ketamine, cause some degree of reduction in CMR, CBF, CBV, and ICP (provided ventilation is not depressed). As an aside, regarding intravenous anesthetics, barbiturates are thought to be the “gold standard” for anesthetic-mediated brain protective therapy in animal models of focal or incomplete global brain ischemia. However, this has yet to be proved in humans. In the setting of traumatic brain injury, hyperventilation is an acceptable intervention. However, the Brain Trauma Foundation advises against aggressive hyperventilation, because the data suggest worsening of outcomes associated with Paco2 values below 25 to 30 mm Hg. Both osmotic and loop diuretics are effective in reducing ICP. Provided the patient is hemodynamically stable, elevation of the head above the level of the heart facilitates effluent of blood from the calvarium, which results in decreases in CBV and ICP.",
+      "keyPoints": [
+        "<strong>Corticosteroids are Not Indicated in TBI:</strong> Large clinical trials (like the CRASH trial) have shown that corticosteroids provide no benefit and may increase mortality in patients with traumatic brain injury.",
+        "<strong>Effective TBI Therapies:</strong> Standard management for elevated ICP after TBI includes sedation (propofol), controlled hyperventilation (to a target PaCO2 of 30-35 mm Hg), and osmotic diuretics (mannitol).",
+        "<strong>Steroid Use in Neurosurgery:</strong> Corticosteroids are useful for reducing vasogenic edema associated with brain tumors, but not for the cytotoxic edema seen in trauma and ischemia."
+      ]
+    },
+    {
+      "qNum": 765,
+      "question": "Preoperative treatment of subarachnoid hemorrhage (SAH) patients, without concomitant cerebral vasospasm, might include any of the following EXCEPT",
+      "answers": [
+        {
+          "text": "Induced hypertension (to 20% above baseline)",
+          "correct": true
+        },
+        {
+          "text": "Administration of nimodipine",
+          "correct": false
+        },
+        {
+          "text": "Sedation",
+          "correct": false
+        },
+        {
+          "text": "Administration of antiepileptic drugs",
+          "correct": false
+        }
+      ],
+      "explanation": "After SAH, patients may experience rebleeding, cerebral vasospasm, intracranial hypertension, and seizures. Provided that the patient is not experiencing cerebral vasospasm, hypertension should be avoided in order to minimize aneurysmal wall tension, thereby mitigating the risk of re-rupture. In contrast, had this patient been in vasospasm, induced hypertension would have been an appropriate therapeutic intervention (also see explanation to Question 776). Hypertension is avoided, in part, by the administration of sedative and analgesic medications. Antiepileptic drugs and calcium channel blockers (e.g., nimodipine) often are administered in an attempt to prevent or mitigate seizures and adverse sequelae of cerebral vasospasm, respectively.",
+      "keyPoints": [
+        "<strong>Goal is to Prevent Re-rupture:</strong> In the acute phase after an SAH (before the aneurysm is secured and in the absence of vasospasm), the primary goal is to prevent rebleeding. This requires strict blood pressure control to AVOID hypertension.",
+        "<strong>Hypertension for Vasospasm:</strong> Induced hypertension (part of 'Triple H' therapy) is a treatment for cerebral vasospasm, which typically occurs 4-14 days after the initial bleed.",
+        "<strong>Standard Pre-op Care:</strong> Standard care includes nimodipine to prevent poor outcomes from vasospasm, sedation for comfort and BP control, and seizure prophylaxis."
+      ]
+    },
+    {
+      "qNum": 766,
+      "question": "Which of the following pharmacologic agents would have the LEAST effect on somatosensory evoked potentials?",
+      "answers": [
+        {
+          "text": "Isoflurane",
+          "correct": false
+        },
+        {
+          "text": "Nitrous oxide",
+          "correct": false
+        },
+        {
+          "text": "Vecuronium",
+          "correct": true
+        },
+        {
+          "text": "Etomidate",
+          "correct": false
+        }
+      ],
+      "explanation": "Somatosensory evoked potentials (SSEPs) are used to monitor the integrity of sensory pathways in the nervous system during neurosurgical or orthopedic surgery (also see explanation to Question 761). Volatile anesthetics (e.g., isoflurane), barbiturates (e.g., sodium thiopental), and propofol decrease the amplitude and increase the latency of SSEP waveforms. Nitrous oxide decreases the amplitude but has no effect on latency. Etomidate increases both the amplitude and latency. In contrast, nondepolarizing muscle relaxants (e.g., vecuronium) have no effect on sensory pathways of the nervous system and thus can be used during SSEP monitoring.",
+      "keyPoints": [
+        "<strong>Vecuronium's Site of Action:</strong> Neuromuscular blockers like vecuronium act peripherally at the neuromuscular junction. They do not cross the blood-brain barrier and have no effect on the central nervous system.",
+        "<strong>SSEP is a CNS Pathway:</strong> SSEP monitoring assesses a central sensory pathway. Since vecuronium doesn't affect the CNS, it has no impact on SSEP signals.",
+        "<strong>Effects of Other Anesthetics:</strong> All other anesthetic agents listed (isoflurane, nitrous oxide, etomidate) have significant effects on the CNS and will alter SSEP waveforms (by decreasing or increasing amplitude/latency)."
+      ]
+    },
+    {
+      "qNum": 767,
+      "question": "A 75-year-old patient with signs and symptoms of a leaking cerebral aneurysm is brought to the emergency room for evaluation. T-wave inversion, a prolongation of the QT interval, and U waves are noted on the preoperative electrocardiogram. Appropriate action at this point would be",
+      "answers": [
+        {
+          "text": "Begin infusion of nitroglycerin",
+          "correct": false
+        },
+        {
+          "text": "Check serum calcium and potassium",
+          "correct": true
+        },
+        {
+          "text": "Administer esmolol",
+          "correct": false
+        },
+        {
+          "text": "Place a pulmonary artery catheter",
+          "correct": false
+        }
+      ],
+      "explanation": "In addition to ECG changes (e.g., T-wave inversion, depression of the ST segment, appearance of U waves, prolonged QT interval, and, rarely, Q waves), abnormal thallium scintigraphy, regional wall-motion abnormalities, and elevated creatine kinase–MB isoenzymes have been reported in patients with SAH. Although they have historically been considered functionally insignificant neurogenic phenomena, there is increasing evidence that these changes may be a sign of underlying myocardial ischemia. However, even if myocardial ischemia is present, it seems to have a minimal impact on patient outcome (i.e., morbidity and mortality). Because electrolyte abnormalities (e.g., hypokalemia or hypocalcemia) may contribute to the etiology of the ECG changes, it would probably be most appropriate to quantify these electrolytes before initiating other therapies or canceling emergency surgery. Nitroglycerin is a potent cerebral vasodilator that could have a deleterious effect on ICP in patients with increased intracranial elastance (see explanation to Question 745).",
+      "keyPoints": [
+        "<strong>ECG Changes in SAH:</strong> Subarachnoid hemorrhage can cause significant ECG abnormalities (like T-wave inversions and QT prolongation) due to catecholamine surge and autonomic dysfunction, mimicking cardiac ischemia.",
+        "<strong>Rule Out Reversible Causes:</strong> Before attributing these changes solely to the SAH, it is crucial to rule out other common causes, especially electrolyte disturbances. Hypokalemia and hypocalcemia can cause similar ECG findings.",
+        "<strong>First Step:</strong> Therefore, the most appropriate initial action is to check serum electrolytes, as this is a simple, quick, and potentially correctable cause of the ECG abnormalities."
+      ]
+    },
+    {
+      "qNum": 768,
+      "question": "Which of the following pharmacologic agents would have the LEAST effect on transcranial motor evoked potentials (MEPs)?",
+      "answers": [
+        {
+          "text": "Isoflurane",
+          "correct": false
+        },
+        {
+          "text": "Nitrous oxide",
+          "correct": false
+        },
+        {
+          "text": "Etomidate",
+          "correct": false
+        },
+        {
+          "text": "Fentanyl",
+          "correct": true
+        }
+      ],
+      "explanation": "The principal neuromonitoring modalities currently used to assess spinal cord integrity are: somatosensory evoked potentials (SSEPs), motor evoked potentials (MEPs), and electromyography (EMG). Each of these evaluate a functionally separate area of the nervous system. The neuromonitoring technique(s) depends on the location of the surgery and the patient’s preexisting neurologic deficits. MEPs are used to monitor the integrity of motor pathways in the nervous system during neurosurgical, orthopedic, or major vascular (e.g., procedures that involve cross-clamping of the thoracic aorta) surgery. Electrical or magnetic stimulation of the motor cortex produces an evoked potential that is propagated via descending motor pathways and can be recorded from the spinal epidural space, spinal cord, peripheral nerve, or the muscle itself. In general, inhalational and intravenous anesthetics decrease the amplitude and increase the latency of the MEP response. Opioids (e.g., fentanyl, sufentanil) are the exception to this rule and have little, if any, effect on MEP monitoring. The correct order from greatest to least for the sensitivity of neurophysiologic monitoring techniques to volatile anesthetics is MEP > SSEP >>> EMG.",
+      "keyPoints": [
+        "<strong>Opioids Spare MEPs:</strong> Opioids like fentanyl have minimal effects on MEP monitoring, making them a cornerstone of anesthetic techniques when MEPs are required (e.g., TIVA with propofol and an opioid infusion).",
+        "<strong>Anesthetic Suppression of MEPs:</strong> MEPs are highly sensitive to suppression by most other anesthetics. Volatile agents (isoflurane) are potent suppressors, as are nitrous oxide and many IV agents like etomidate and propofol (though propofol is manageable).",
+        "<strong>MEP Sensitivity:</strong> MEPs are generally more sensitive to anesthetic agents than SSEPs."
+      ]
+    },
+    {
+      "qNum": 769,
+      "question": "Ketamine",
+      "answers": [
+        {
+          "text": "Decreases cerebral blood flow (CBF)",
+          "correct": false
+        },
+        {
+          "text": "Augments the CO2 responsiveness of the cerebral vasculature",
+          "correct": false
+        },
+        {
+          "text": "Reduces cerebral metabolic rate (CMR)",
+          "correct": false
+        },
+        {
+          "text": "Increases cerebral blood volume (CBV)",
+          "correct": true
+        }
+      ],
+      "explanation": "Ketamine is thought to increase CBF and, consequently, CBV and ICP, by two mechanisms: (1) there may be a direct effect on cerebral vascular smooth muscle to cause vasodilation, and (2) there may be a “coupled” effect caused by an increase in CMR. There is some controversy regarding the effect of ketamine on CBF/CMR coupling. Animal studies in vivo indicate that CMR and CBF are increased proportionally in structures of the limbic system. In contrast, there is evidence from one human study that although ketamine increased CBF (up to 62%), CMR remained unchanged. Cerebral CO2 responsiveness and autoregulation are not altered by ketamine.",
+      "keyPoints": [
+        "<strong>Ketamine's Effect on Cerebral Hemodynamics:</strong> Ketamine is a cerebral vasodilator, which increases cerebral blood flow (CBF). This increase in flow leads to an increase in cerebral blood volume (CBV).",
+        "<strong>Impact on ICP:</strong> The increase in CBV directly leads to an increase in intracranial pressure (ICP), which is why ketamine is traditionally contraindicated in patients with intracranial hypertension.",
+        "<strong>Effect on CMR:</strong> Ketamine also increases the cerebral metabolic rate (CMR), which contributes to the increase in CBF."
+      ]
+    },
+    {
+      "qNum": 770,
+      "question": "CMR is decreased by",
+      "answers": [
+        {
+          "text": "Isoflurane",
+          "correct": true
+        },
+        {
+          "text": "Seizure",
+          "correct": false
+        },
+        {
+          "text": "Hyperthermia",
+          "correct": false
+        },
+        {
+          "text": "Ketamine",
+          "correct": false
+        }
+      ],
+      "explanation": "In contrast to ketamine and increased neural activity (e.g., seizures or hyperthermia), which increase CBF and CMR, volatile anesthetics cause a simultaneous, dose-dependent increase in CBF and decrease in CMR (i.e., volatile anesthetics “uncouple” global CBF and CMR).",
+      "keyPoints": [
+        "<strong>Anesthetics and CMR:</strong> Most general anesthetics, including volatile agents like isoflurane and IV agents like propofol and barbiturates, decrease the cerebral metabolic rate (CMR) by suppressing neuronal activity.",
+        "<strong>Factors that Increase CMR:</strong> Factors that increase neuronal activity will increase CMR. These include seizures, hyperthermia, and stimulants like ketamine.",
+        "<strong>Flow-Metabolism Uncoupling:</strong> Volatile anesthetics are unique in that they decrease CMR while simultaneously causing cerebral vasodilation and increasing CBF, a phenomenon known as 'uncoupling'."
+      ]
+    },
+    {
+      "qNum": 771,
+      "question": "Which of the following is LEAST likely to impair CBF autoregulation?",
+      "answers": [
+        {
+          "text": "Sevoflurane 2 minimum alveolar concentration (MAC)",
+          "correct": false
+        },
+        {
+          "text": "Intracranial tumors",
+          "correct": false
+        },
+        {
+          "text": "Nitrous oxide 50%",
+          "correct": true
+        },
+        {
+          "text": "Cerebral ischemia",
+          "correct": false
+        }
+      ],
+      "explanation": "Maintenance of a relatively constant CBF despite changes in systemic mean arterial blood pressure is termed autoregulation. The upper and lower limits of autoregulation, in normotensive adult humans, are cerebral perfusion pressures of 150 to 160 and 50 to 60 mm Hg, respectively. Autoregulation appears to be impaired by intracranial tumors, head trauma, and volatile anesthetics. By contrast, nitrous oxide, barbiturates, and fentanyl do not appear to disturb autoregulation.",
+      "keyPoints": [
+        "<strong>Nitrous Oxide's Effect:</strong> Nitrous oxide, when used in clinically relevant concentrations, has minimal to no effect on cerebral autoregulation.",
+        "<strong>Factors that Impair Autoregulation:</strong> Autoregulation is significantly impaired or abolished by high concentrations of volatile anesthetics (>1 MAC), pathologic states like ischemia and tumors, and traumatic brain injury.",
+        "<strong>Clinical Relevance:</strong> Preserving autoregulation is a key goal in neuroanesthesia, making agents with minimal impact on it (like nitrous oxide, opioids, and propofol) favorable."
+      ]
+    },
+    {
+      "qNum": 772,
+      "question": "An 18-year-old patient is brought to the intensive care unit after sustaining a cervical spine injury and quadriplegia during a motor vehicle accident. In the first 24 hours after the injury, the patient is at risk for",
+      "answers": [
+        {
+          "text": "Hypothermia, hypotension, pulmonary edema",
+          "correct": true
+        },
+        {
+          "text": "Fever, hypertension",
+          "correct": false
+        },
+        {
+          "text": "Fever, hypotension, hypoglycemia",
+          "correct": false
+        },
+        {
+          "text": "Autonomic hyperreflexia",
+          "correct": false
+        }
+      ],
+      "explanation": "Acute spinal cord injury above T4 to T6 produces a sympathectomy below the level of injury, which decreases systemic arteriolar and venous vasomotor tone, and abolishes vasopressor reflexes (i.e., spinal shock). This pathophysiologic process may continue for up to 6 weeks after injury. As spinal shock resolves, patients with spinal cord injuries cephalad to T4 to T6 may develop autonomic hyperreflexia (i.e., acute generalized sympathetic hyperactivity as a result of stimulation below the level of injury). Neurogenic pulmonary edema may develop during either spinal shock or autonomic hyperreflexia. Thermoregulation is lost, resulting in poikilothermia, because the hypothalamic thermoregulatory center is unable to communicate with the peripheral sympathetic pathways. In the cool environment of the intensive care unit, spinal cord injury patients are unable to vasoconstrict below the level of injury and thus may experience hypothermia. Loss of sympathetic-mediated vasomotor tone also results in hypotension.",
+      "keyPoints": [
+        "<strong>Spinal Shock Triad:</strong> The acute phase of a high spinal cord injury is characterized by spinal shock, which includes hypotension (due to loss of sympathetic tone and vasodilation), bradycardia (due to unopposed vagal tone), and hypothermia (poikilothermia, due to inability to vasoconstrict and shiver below the injury level).",
+        "<strong>Neurogenic Pulmonary Edema:</strong> This can also occur due to the massive autonomic disruption.",
+        "<strong>Timing of Autonomic Hyperreflexia:</strong> Autonomic hyperreflexia is a later complication that occurs after spinal shock resolves, typically weeks to months after the initial injury."
+      ]
+    },
+    {
+      "qNum": 773,
+      "question": "Signs and symptoms of intracranial hypertension include",
+      "answers": [
+        {
+          "text": "Papilledema",
+          "correct": false
+        },
+        {
+          "text": "Headache",
+          "correct": false
+        },
+        {
+          "text": "Nausea and vomiting",
+          "correct": false
+        },
+        {
+          "text": "All of the above",
+          "correct": true
+        }
+      ],
+      "explanation": "Signs and symptoms of intracranial hypertension include nausea and vomiting, altered level of consciousness, papilledema, seizure activity, personality changes, and coma. Additionally, patients may manifest a constellation of clinical signs referred to as Cushing triad (i.e., systemic hypertension, bradycardia, and irregular breathing pattern).",
+      "keyPoints": [
+        "<strong>Classic Symptoms:</strong> The classic triad of symptoms for increased ICP is headache (often worse in the morning), nausea/vomiting, and altered level of consciousness.",
+        "<strong>Physical Exam Finding:</strong> Papilledema (swelling of the optic disc) is a key physical exam finding caused by transmission of high pressure along the optic nerve sheath.",
+        "<strong>Cushing's Triad:</strong> A late and ominous sign of severely elevated ICP is Cushing's triad: hypertension, bradycardia, and irregular respirations."
+      ]
+    },
+    {
+      "qNum": 774,
+      "question": "An 89-year-old man with a history of transient ischemic attacks is scheduled to undergo a carotid endarterectomy under general anesthesia. Which of the following would be appropriate in the anesthetic management of this patient?",
+      "answers": [
+        {
+          "text": "Hyperventilation of the lungs to a Paco2 of 30 mm Hg to reduce ICP",
+          "correct": false
+        },
+        {
+          "text": "Injection of local anesthetic around the carotid body to prevent bradycardia",
+          "correct": false
+        },
+        {
+          "text": "Initiation of deliberate hypotension (after induction of anesthesia) to reduce bleeding",
+          "correct": false
+        },
+        {
+          "text": "Induction of anesthesia with propofol",
+          "correct": true
+        }
+      ],
+      "explanation": "General anesthesia can be induced safely in patients with carotid artery disease using intravenous anesthetics, such as thiopental, midazolam, propofol, or etomidate. Isoflurane, in conjunction with N2O or opioids, is a good choice for maintenance of anesthesia in these patients, because critical CBF is reduced during isoflurane, sevoflurane, or desflurane anesthesia, which may provide some cerebral protection (also see explanation to Question 752). Arterial blood pressure and Paco2 should be maintained in the normal ranges for each patient because the vasculature within ischemic regions of the brain have lost the ability to autoregulate CBF and respond to changes in Paco2. Marked reductions in arterial blood pressure may reduce CBF (especially via collateral channels) to ischemic brain tissue. Theoretically, if Paco2 is increased from normal, cerebral blood vessels surrounding the region of ischemia that retain normal CO2 responsiveness will dilate, diverting regional cerebral blood flow away from the ischemic brain tissue (i.e., steal phenomenon). Conversely, if the Paco2 is reduced from normal, the cerebral blood vessels surrounding the ischemic brain tissue will constrict, diverting regional CBF (rCBF) to ischemic areas of the brain (inverse steal phenomenon or Robin Hood effect). Hyperventilating the lungs in an attempt to produce the inverse steal phenomenon is not recommended because the actual effect may be unpredictable and supportive evidence in humans that this is beneficial is lacking. The carotid sinus (not carotid body) baroreceptor reflex can be blunted by intravenous injection of atropine or by local infiltration of the area of the carotid sinus with a local anesthetic.",
+      "keyPoints": [
+        "<strong>Favorable Anesthetic Choice:</strong> Propofol is an excellent induction agent as it reduces cerebral metabolic rate (CMRO2), which can offer some neuroprotection, and it allows for a hemodynamically stable induction.",
+        "<strong>Maintain Normocapnia and Normotension:</strong> The key goals are to maintain normal blood pressure and normal PaCO2. Hypotension must be avoided to ensure adequate cerebral perfusion, especially during carotid clamping. Hyperventilation is not recommended as it can cause vasoconstriction and potentially worsen ischemia.",
+        "<strong>Carotid Sinus vs. Body:</strong> The reflex causing bradycardia during surgical manipulation originates from the carotid SINUS (a baroreceptor), not the carotid BODY (a chemoreceptor)."
+      ]
+    },
+    {
+      "qNum": 775,
+      "question": "Anesthetics that decrease ICP include",
+      "answers": [
+        {
+          "text": "Fentanyl",
+          "correct": false
+        },
+        {
+          "text": "Nitrous oxide",
+          "correct": false
+        },
+        {
+          "text": "Propofol",
+          "correct": true
+        },
+        {
+          "text": "All of the above",
+          "correct": false
+        }
+      ],
+      "explanation": "In general, all volatile anesthetics (e.g., isoflurane, sevoflurane, and desflurane) are potent direct cerebral vasodilators that produce dose-dependent increases in CBF, CBV, and ultimately ICP when concentrations exceed 0.6 MAC. The order of vasodilator potency is approximately halothane ≫ enflurane > isoflurane = sevoflurane = desflurane. As discussed in the response to Question 731, opioids have little, if any, effect on CMR, CBF, or ICP (provided minute ventilation is maintained). The effect of N2O on CBF, CBV, and ICP is controversial. In a number of animal and human studies, N2O increased CBF by 35% to 103%. Conversely, in other animal studies, N2O was consistently found to have only minimal effects on CBF. Differences between species may be one factor contributing to these conflicting results. Because N2O appears to increase CBF and CBV in humans, it seems prudent to discontinue N2O in patients in whom intracranial hypertension is not responsive to other therapeutic maneuvers. Propofol and barbiturates are potent cerebral vasoconstrictors and can decrease ICP.",
+      "keyPoints": [
+        "<strong>Propofol's Effect on ICP:</strong> Propofol is a potent cerebral vasoconstrictor that decreases cerebral metabolic rate (CMR), cerebral blood flow (CBF), and consequently, intracranial pressure (ICP).",
+        "<strong>Opioids (Fentanyl):</strong> Opioids have minimal direct effect on ICP but can increase it if they cause respiratory depression and hypercapnia.",
+        "<strong>Nitrous Oxide:</strong> Nitrous oxide is a cerebral vasodilator and can increase ICP, especially when used with other volatile agents."
+      ]
+    },
+    {
+      "qNum": 776,
+      "question": "Therapy that is useful in the treatment of cerebral vasospasm includes all of the following EXCEPT",
+      "answers": [
+        {
+          "text": "Blood pressure elevation",
+          "correct": false
+        },
+        {
+          "text": "Hemodilution",
+          "correct": false
+        },
+        {
+          "text": "Diuretics",
+          "correct": true
+        },
+        {
+          "text": "Calcium channel blockers",
+          "correct": false
+        }
+      ],
+      "explanation": "After SAH, the incidence and severity of cerebral vasospasm have been reported to correlate with the amount and location of blood in the calvarium. Angiographic evidence of vasospasm has been noted in up to 70% of SAH patients. However, clinically significant vasospasm occurs in only 20% to 30% of SAH patients. The incidence peaks approximately 7 days after SAH. Calcium channel blockers (e.g., nimodipine) decrease the morbidity and mortality associated with vasospasm, but investigators have been unable to demonstrate any significant change in the incidence or severity of vasospasm. This suggests that the beneficial effects of nimodipine may be related to inhibition of primary and secondary ischemic cascades, rather than direct cerebral vasodilation. Treatment of vasospasm also includes “triple H therapy” (Hypervolemia, induced Hypertension, and Hemodilution) and cerebral angioplasty. The rationale for induced hypervolemia and hypertension is that ischemic regions of brain have impaired autoregulation, and thus CBF is perfusion pressure dependent. Hemodilution is thought to increase blood flow through the cerebral microcirculation (because of improved rheology and reactive hyperemia). One argument against hemodilution is that increases in CBF are offset by concomitant decreases in the oxygen-carrying capacity. Taken together, blood pressure reductions and diuretic use are incorrect responses to this condition.",
+      "keyPoints": [
+        "<strong>Goal is to Increase Perfusion:</strong> The treatment for vasospasm aims to increase blood flow to ischemic brain tissue. This involves maintaining euvolemia or hypervolemia, not diuresis. Diuretics would cause hypovolemia, worsening perfusion.",
+        "<strong>'Triple H' Therapy:</strong> The classic treatment is 'Triple H' therapy: Hypertension (induced), Hypervolemia, and Hemodilution. The goal is to augment cerebral perfusion pressure and improve blood rheology.",
+        "<strong>Nimodipine:</strong> The calcium channel blocker nimodipine is standard of care to improve neurologic outcomes, although its exact mechanism is not fully understood."
+      ]
+    },
+    {
+      "qNum": 777,
+      "question": "All of the following are associated with acromegalic patients undergoing transsphenoidal hypophysectomy EXCEPT",
+      "answers": [
+        {
+          "text": "Enlargement of the tongue and epiglottis",
+          "correct": false
+        },
+        {
+          "text": "Narrowing of the glottic opening",
+          "correct": false
+        },
+        {
+          "text": "A 20% to 30% incidence of difficult intubation",
+          "correct": false
+        },
+        {
+          "text": "Increased need for postoperative continuous positive airway pressure (CPAP) because obstructive sleep apnea (OSA) is more common",
+          "correct": true
+        }
+      ],
+      "explanation": "Enlargement of the tongue and epiglottis predisposes the patient to upper airway obstruction and makes visualization of the vocal cords more difficult. The vocal cords are enlarged, making the glottic opening narrower. In addition, subglottic narrowing may be present as well as tracheal compression from an enlarged thyroid (seen in about 25% of acromegalic patients). This often necessitates the use of a narrower endotracheal tube than one might choose based on the facial enlargement. The placement of nasal airways may be more difficult due to the enlarged nasal turbinates. The use of CPAP is contraindicated after transsphenoidal hypophysectomy.",
+      "keyPoints": [
+        "<strong>CPAP is Contraindicated:</strong> After transsphenoidal surgery, any form of positive pressure (like CPAP) is contraindicated because it can force air through the surgical defect in the sphenoid sinus, leading to tension pneumocephalus.",
+        "<strong>Acromegaly and the Airway:</strong> Acromegaly causes significant airway challenges, including macroglossia, enlarged epiglottis, and glottic/subglottic narrowing, leading to a high incidence of difficult intubation.",
+        "<strong>OSA in Acromegaly:</strong> While patients with acromegaly do have a high incidence of obstructive sleep apnea (OSA), the use of CPAP post-operatively is the specific contraindication."
+      ]
+    },
+    {
+      "qNum": 778,
+      "question": "The CBF autoregulatory curve is shifted to the right by",
+      "answers": [
+        {
+          "text": "Hypoxia",
+          "correct": false
+        },
+        {
+          "text": "Volatile anesthetics",
+          "correct": false
+        },
+        {
+          "text": "Hypercarbia",
+          "correct": false
+        },
+        {
+          "text": "Chronic hypertension",
+          "correct": true
+        }
+      ],
+      "explanation": "Chronic hypertension shifts the CBF autoregulatory curve to the right. The clinical significance of this observation is that CBF could decrease and cerebral ischemia could occur at a higher mean systemic arterial blood pressure in patients with chronic hypertension compared with normotensive patients. Chronic antihypertensive therapy to control systemic blood pressures within the normal range may restore normal CBF autoregulation.",
+      "keyPoints": [
+        "<strong>Adaptation to High Pressure:</strong> In patients with chronic hypertension, the cerebral arterioles adapt to the persistently high pressure. This shifts the entire autoregulatory curve to the right.",
+        "<strong>Clinical Implication:</strong> This means a chronically hypertensive patient will require a higher mean arterial pressure (MAP) to maintain adequate cerebral blood flow. What would be a normal MAP for a normotensive person could be hypotensive and cause ischemia for a hypertensive person.",
+        "<strong>Goal of Anesthesia:</strong> Anesthetic management should aim to keep the patient's blood pressure close to their elevated baseline, avoiding aggressive reductions."
+      ]
+    },
+    {
+      "qNum": 779,
+      "question": "Autoregulation is abolished by",
+      "answers": [
+        {
+          "text": "Hyperbaric oxygen",
+          "correct": false
+        },
+        {
+          "text": "Cardiopulmonary bypass with a core temperature of 27° C",
+          "correct": false
+        },
+        {
+          "text": "Chronic hypertension",
+          "correct": false
+        },
+        {
+          "text": "3% Isoflurane",
+          "correct": true
+        }
+      ],
+      "explanation": "Cerebral autoregulation is disturbed in a number of diseases (e.g., acute cerebral ischemia, mass lesions, trauma, inflammation, prematurity, neonatal asphyxia, and diabetes mellitus). The final common pathway of dysfunction, in its most extreme form, is termed “vasomotor paralysis.” Hyperoxia has little or no effect on autoregulation. During normothermic and moderate hypothermic (i.e., approximately 27° C) cardiopulmonary bypass, autoregulation is well preserved. Chronic hypertension causes a rightward shift of the autoregulation curve toward higher upper and lower cerebral perfusion pressure limits (also see explanation to Question 778). Autoregulation is impaired by volatile anesthetics (e.g., isoflurane). At greater than 2 MAC, autoregulation is abolished.",
+      "keyPoints": [
+        "<strong>Dose-Dependent Impairment:</strong> Volatile anesthetics like isoflurane impair cerebral autoregulation in a dose-dependent fashion. At high concentrations (typically >1.5-2.0 MAC), this impairment becomes complete, and autoregulation is abolished.",
+        "<strong>Pressure-Passive Flow:</strong> When autoregulation is abolished, CBF becomes passively dependent on blood pressure.",
+        "<strong>Other Factors:</strong> Chronic hypertension shifts the curve but does not abolish it. Hypothermia tends to preserve autoregulation."
+      ]
+    },
+    {
+      "qNum": 780,
+      "question": "Etomidate does all of the following EXCEPT",
+      "answers": [
+        {
+          "text": "Abolishes CO2 reactivity",
+          "correct": true
+        },
+        {
+          "text": "Reduces CMRO2",
+          "correct": false
+        },
+        {
+          "text": "Increases both SSEP amplitude and latency",
+          "correct": false
+        },
+        {
+          "text": "Reduces CBF",
+          "correct": false
+        }
+      ],
+      "explanation": "The cerebral pharmacologic profile of etomidate is similar to that of thiopental and propofol in that it produces a dose-related decrease in the CMR and CBF (via direct cerebral vasoconstriction and coupling to decreased CMR). As noted, after barbiturate administration, intravenous etomidate does not disturb cerebral autoregulation or CO2 reactivity, as discussed in the explanation to Question 755. Etomidate increases both amplitude and latency during SSEP monitoring.",
+      "keyPoints": [
+        "<strong>CO2 Reactivity is Preserved:</strong> Like other IV anesthetics (propofol, barbiturates), etomidate preserves the cerebrovascular response to CO2. This allows hyperventilation to remain an effective tool for ICP control.",
+        "<strong>Favorable Neuroanesthetic Profile:</strong> Etomidate is a potent cerebral vasoconstrictor that reduces CMRO2, CBF, and ICP, making it a good choice for patients with intracranial hypertension.",
+        "<strong>Unique SSEP Effect:</strong> Unlike most anesthetics that suppress SSEPs, etomidate can increase the amplitude, which can be beneficial for monitoring."
+      ]
+    },
+    {
+      "qNum": 781,
+      "question": "Following a motor vehicle accident, a 25-year-old man is brought to the operating room for repair of facial lacerations and fractures, and abdominal exploration. The patient is extremely micrognathic and weighs 150 kg (330 lb). Acceptable techniques for securing the airway include",
+      "answers": [
+        {
+          "text": "Laryngeal mask airway",
+          "correct": false
+        },
+        {
+          "text": "Awake fiberoptic intubation",
+          "correct": true
+        },
+        {
+          "text": "Direct laryngoscopy after rapid-sequence induction",
+          "correct": false
+        },
+        {
+          "text": "Blind nasal intubation",
+          "correct": false
+        }
+      ],
+      "explanation": "Nasal intubation should be avoided in patients with suspected anterior basal skull fractures (e.g., disruption of the cribriform plate of the ethmoid bone) or sinus injuries. Because approximately 10% of head injury patients have associated cervical spine injuries, it is prudent to assume that all head injury patients have coexisting cervical spine injury until proved otherwise. Additionally, the patient described in this question may have abnormal airway anatomy because of extreme micrognathia, facial injuries, and obesity. Taken together, direct laryngoscopy with rapid-sequence induction is probably not an acceptable technique for securing this patient’s airway. In contrast, awake intubation by direct, video, or fiberoptic laryngoscopy or performance of tracheostomy are considered appropriate techniques for tracheal intubation of this patient. Mask and laryngeal mask airway (LMA) techniques may provide a patent airway but do not ensure protection of the airway against aspiration of gastric contents.",
+      "keyPoints": [
+        "<strong>High-Risk Airway:</strong> This patient has multiple predictors of a difficult airway (trauma, facial fractures, micrognathia, obesity) and is at high risk for aspiration (trauma patient). A rapid-sequence induction with direct laryngoscopy is extremely risky as it commits to paralysis without a guaranteed airway.",
+        "<strong>Awake Intubation is Safest:</strong> The safest approach is an awake fiberoptic intubation. This allows the airway to be secured while the patient maintains their own respiratory drive and airway reflexes.",
+        "<strong>Contraindicated Techniques:</strong> Blind nasal intubation is contraindicated due to facial/skull fractures. An LMA does not provide a definitive, protected airway."
+      ]
+    },
+    {
+      "qNum": 782,
+      "question": "After resection of a grade II astrocytoma in a 60-year-old patient, the serum sodium is 127 mEq/L. Urine sodium is 25 mEq/L. Therapy could include which of the following?",
+      "answers": [
+        {
+          "text": "Intranasal or IV vasopressin (DDAVP)",
+          "correct": false
+        },
+        {
+          "text": "500 mL 3% saline over 30 minutes",
+          "correct": false
+        },
+        {
+          "text": "Chlorpropamide",
+          "correct": false
+        },
+        {
+          "text": "Demeclocycline",
+          "correct": true
+        }
+      ],
+      "explanation": "This patient has mild hyponatremia and is unable to excrete a dilute urine as noted by the urine sodium greater than 20 mEq/L. These are consistent with the syndrome of inappropriate secretion of ADH (SIADH). Antidiuretic hormone (ADH) is also known as vasopressin. SIADH may result from a variety of causes including central nervous system lesions, pulmonary infections, hypothyroidism, and drugs (e.g., chlorpropamide, narcotics). After identifying the cause, treatment is started and usually consists mainly of water restriction. With severe hyponatremia (i.e., Na less than 120 mEq/L and signs of mental confusion), aggressive treatment with hypertonic sodium chloride may be needed; however, too much and too rapid infusion, as in choice B, may induce central pontine myelinolysis and may cause permanent brain damage. With severe hyponatremia, the dose of 200 to 300 mL of a 3% solution of sodium chloride is usually administered over several hours. The antibiotic demeclocycline interferes with ADH at the level of the renal tubules to produce dilute urine and is sometimes used for the treatment of SIADH. In the future, the experimental drug tolvaptan (OPC-41061) may replace demeclocycline. Tolvaptan is a vasopressin antagonist. Desmopressin acetate (DDAVP) is used to treat patients with complete diabetes insipidus (DI), whereas chlorpropamide is used to treat incomplete DI. In contrast to SIADH, patients with DI have a lack of ADH and have high output of poorly concentrated urine and hypernatremia. Leaving the patient intubated and hyperventilating him or her will not help.",
+      "keyPoints": [
+        "<strong>Diagnosis is SIADH:</strong> The patient has hyponatremia with inappropriately concentrated urine (urine sodium > 20 mEq/L), which is characteristic of SIADH, a common complication of neurosurgery.",
+        "<strong>Treatment of SIADH:</strong> First-line treatment is fluid restriction. For chronic or refractory cases, medications that antagonize the effect of ADH at the renal tubule can be used. Demeclocycline is one such agent.",
+        "<strong>Incorrect Options:</strong> DDAVP is a treatment for diabetes insipidus (hypernatremia). Rapid infusion of hypertonic saline is reserved for severe, symptomatic hyponatremia and carries risks. Chlorpropamide can cause SIADH."
+      ]
+    },
+    {
+      "qNum": 783,
+      "question": "A 48-year-old, 110-kg man with history of meningioma is scheduled for craniotomy for tumor debulking. His wife states he has been somnolent and confused. On examination he is noted to be hyperventilating and sleepy, but arousable and hypertensive. Useful measures for his anesthetic include",
+      "answers": [
+        {
+          "text": "Rapid-sequence induction using succinylcholine",
+          "correct": false
+        },
+        {
+          "text": "Hyperventilation to 20 mm Hg",
+          "correct": false
+        },
+        {
+          "text": "10 cm H2O PEEP to reduce atelectasis",
+          "correct": false
+        },
+        {
+          "text": "Esmolol to reduce response to intubation",
+          "correct": true
+        }
+      ],
+      "explanation": "This patient has several signs consistent with elevated intracranial pressure: hypertension, hyperventilation, and somnolence. Use of morphine premedication is ill-advised because it would sedate him further, blunt his hyperventilation, and thus raise ICP. Furthermore, narcotics in this setting can lower blood pressure sufficiently to alter cerebral perfusion pressure. Use of PEEP can promote impairment of venous drainage as well as raise ICP in patients with intracranial hypertension. Hyperventilation is an effective maneuver for lowering ICP in the short term. As discussed in the explanations to Questions 733 and 764, Paco2 levels in the range of 25 to 30 mm Hg suffice for this, and there is no evidence that additional hyperventilation has any added therapeutic benefit. Use of esmolol prior to intubation may blunt the hyperdynamic response to laryngoscopy and prevent ICP elevation.",
+      "keyPoints": [
+        "<strong>Blunt the Intubation Response:</strong> The patient has signs of elevated ICP. Laryngoscopy is a potent stimulus that will cause a surge in heart rate and blood pressure, further increasing ICP. Esmolol is an ideal agent to blunt this response without causing cerebral vasodilation.",
+        "<strong>Risks of Other Options:</strong> Succinylcholine can cause fasciculations that transiently increase ICP. Hyperventilation below 25 mm Hg risks cerebral ischemia. PEEP can impede cerebral venous drainage and raise ICP."
+      ]
+    },
+    {
+      "qNum": 784,
+      "question": "If, during an MRI scan, a patient were to become pinned by a large (50 kg) metallic object, the appropriate course of action would be to",
+      "answers": [
+        {
+          "text": "Stop the scan immediately to release the magnet",
+          "correct": false
+        },
+        {
+          "text": "Summon enough people to pull the object away",
+          "correct": false
+        },
+        {
+          "text": "Interrupt electrical power for 60 seconds to release the magnetic force",
+          "correct": false
+        },
+        {
+          "text": "None of the above",
+          "correct": true
+        }
+      ],
+      "explanation": "MRI scanners contain powerful magnets that range from 0.5 to 3 T (5000-30,000 G). By contrast, the Earth’s magnetic field is 0.5 G. Metal objects brought into the scanner room can become dangerous projectiles that fly toward the middle of the magnet, where the patient is located. Small items can be pulled away, but larger items may not be removable even with a winch and thus require a magnet shutdown, the process known as a quench. MRI magnets are always on. Stopping the scan or cutting the power to magnet for 60 seconds does not release the magnetic force. Quenching is an expensive process that causes the cooling medium (liquid helium) to boil off and vent to the outside. During this process, the coils become resistive and cease superconducting, thereby diminishing magnetic field strength. Attempting to pull the object described in this question away from the magnet would be nearly impossible; but, even if it could be successfully carried out, there would be great risk. For example, if the grip were lost and the object released, it could fly toward the patient inside the scanner. Cutting up metallic objects attached to the scanner (if a nonferromagnetic saw could be found) would be equally if not more dangerous than attempting a pull away.",
+      "keyPoints": [
+        "<strong>The Magnet is Always On:</strong> A superconducting MRI magnet is always on. Stopping the scan or cutting the main power does not turn off the magnetic field.",
+        "<strong>The Quench Button:</strong> The only way to rapidly shut down the magnetic field in an emergency is to initiate a 'quench'. This is a drastic measure that vents all the liquid helium coolant, is very expensive, and renders the scanner unusable for a period of time. This would be the correct emergency procedure.",
+        "<strong>Danger of Pulling:</strong> Attempting to pull a large ferromagnetic object off the magnet is extremely dangerous and often impossible due to the immense magnetic force."
+      ]
+    },
+    {
+      "qNum": 785,
+      "question": "A 45-year-old man is undergoing a posterior cervical fusion in the sitting position. Induction of anesthesia and tracheal intubation are uneventful. Anesthesia is maintained with N2O 50% in O2, and sevoflurane. Suddenly, air is heard on the precordial Doppler ultrasound. Other observations consistent with VAE include",
+      "answers": [
+        {
+          "text": "Decreased Paco2",
+          "correct": false
+        },
+        {
+          "text": "Decreased central venous pressure",
+          "correct": false
+        },
+        {
+          "text": "Decreased pulmonary and arterial blood pressure",
+          "correct": false
+        },
+        {
+          "text": "Decreased end-tidal CO2",
+          "correct": true
+        }
+      ],
+      "explanation": "Progressive entrainment of air into the pulmonary microcirculation reduces lung perfusion and increases pulmonary vascular resistance and alveolar dead-space ventilation. The increase in pulmonary vascular resistance is reflected by increases in pulmonary arterial and central venous pressures. A large air embolus can result in right ventricular outflow obstruction, which will dramatically reduce cardiac output, resulting in systemic hypotension. Increased alveolar dead space results in a decrease in end-tidal CO2. In severe VAE, CO2 cannot be eliminated and Paco2 increases. End-tidal N2 increases because air diffuses into the pulmonary alveoli. The sensitivity of continuous end-tidal CO2 monitoring is similar to that for continuous end-tidal N2 monitoring.",
+      "keyPoints": [
+        "<strong>Increased Dead Space:</strong> A venous air embolism travels to the lungs and obstructs pulmonary arterioles. This creates areas of the lung that are ventilated but not perfused, which is the definition of alveolar dead space.",
+        "<strong>Effect on ETCO2:</strong> An acute increase in dead space means that less CO2 is being exchanged and returned to the lungs for exhalation. This leads to a sudden drop in the end-tidal CO2 concentration.",
+        "<strong>Other Signs:</strong> A VAE will cause an increase (not decrease) in CVP and pulmonary artery pressure, and a decrease in systemic blood pressure."
+      ]
+    },
+    {
+      "qNum": 786,
+      "question": "In patients with increased ICP, hyperventilation is typically limited to a Paco2 of 25 to 30 mm Hg because additional hyperventilation",
+      "answers": [
+        {
+          "text": "Is virtually impossible",
+          "correct": false
+        },
+        {
+          "text": "Causes brain ischemia due to a rightward shifting of the oxyhemoglobin dissociation curve",
+          "correct": false
+        },
+        {
+          "text": "May be associated with a worsening of neurologic outcome",
+          "correct": true
+        },
+        {
+          "text": "Could result in paradoxical cerebral vasodilation",
+          "correct": false
+        }
+      ],
+      "explanation": "The cerebrovascular response to hyperventilation was reviewed in the explanations to Questions 733, 763, 764, and 783. Hyperventilation, and the resulting respiratory alkalosis, causes a leftward (not rightward) shifting of the oxyhemoglobin dissociation curve. In doing so, hemoglobin undergoes a conformation change, making it more reluctant to release oxygen at the tissue level. As discussed in the explanation to Question 733, hyperventilation-induced respiratory alkalosis can precipitate hypokalemia. Specifically, serum potassium decreases 0.6 mEq/L for each 0.1-unit increase in pH. Thus, overly aggressive hyperventilation should be guarded against to avoid electrolyte perturbations that may result in cardiac arrhythmias.",
+      "keyPoints": [
+        "<strong>Risk of Ischemia:</strong> Aggressive hyperventilation (to a PaCO2 < 25 mm Hg) causes profound cerebral vasoconstriction, which can reduce cerebral blood flow to ischemic levels, worsening neurologic outcomes.",
+        "<strong>Leftward Shift of Oxyhemoglobin Curve:</strong> The respiratory alkalosis caused by hyperventilation shifts the oxyhemoglobin dissociation curve to the left (not right), increasing hemoglobin's affinity for oxygen and impairing its release to the tissues, further contributing to ischemia.",
+        "<strong>Benefit vs. Risk:</strong> The target range of 25-30 mm Hg provides a good balance, effectively reducing ICP without a high risk of inducing critical ischemia."
+      ]
+    },
+    {
+      "qNum": 787,
+      "question": "Of the measures below, which is the LEAST useful in response to suspected VAE during a neurosurgical procedure in the upright position?",
+      "answers": [
+        {
+          "text": "Application of 10 cm H2O PEEP",
+          "correct": true
+        },
+        {
+          "text": "Discontinuation of N2O",
+          "correct": false
+        },
+        {
+          "text": "Placement of wax on cut bone edges",
+          "correct": false
+        },
+        {
+          "text": "Trendelenburg position",
+          "correct": false
+        }
+      ],
+      "explanation": "VAE is a hazard of any operation in which the operative field is located above the heart. As discussed in the explanation for Question 757, measures to successfully manage VAE include prevention of further air entrainment (Trendelenburg position, flooding surgical field with saline, placement of wax on cut bone edges), removal of air from the right atrium if a catheter is indwelling, supporting hemodynamics (e.g., with calcium, vasopressors, and inotropes), and discontinuation of N2O to prevent bubble expansion. Some neuroanesthesiologists avoid use of N2O in any instance where there is a chance of VAE.",
+      "keyPoints": [
+        "<strong>PEEP is Not a Primary Treatment:</strong> As mentioned previously, applying PEEP is not a standard or useful immediate response. It can worsen the situation by promoting paradoxical air embolism if a PFO is present.",
+        "<strong>Useful and Immediate Measures:</strong> The most useful actions are those that stop further air entrainment and mitigate the effects of the air already present. This includes alerting the surgeon to flood/pack the field, placing the patient in Trendelenburg (or at least level), and immediately discontinuing nitrous oxide.",
+        "<strong>Stopping the Source:</strong> Placing bone wax on cut bone edges is a direct and effective way to stop a common source of venous air entrainment."
+      ]
+    }
+  ]
+}

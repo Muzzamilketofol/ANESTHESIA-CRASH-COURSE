@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Medical Quiz</title>
+    <script src="https://cdn.tailwindcss.com">
+
+        function decodeHTMLEntities(str) {
+            if (!str) return '';
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .feedback-correct {
+            border-left: 4px solid #22c55e; /* green-500 */
+        }
+        .feedback-incorrect {
+            border-left: 4px solid #ef4444; /* red-500 */
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .option-btn.correct {
+            background-color: #dcfce7; /* green-100 */
+            border-color: #22c55e; /* green-500 */
+            color: #166534; /* green-800 */
+        }
+        .option-btn.incorrect {
+            background-color: #fee2e2; /* red-100 */
+            border-color: #ef4444; /* red-500 */
+            color: #991b1b; /* red-800 */
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+        <!-- Header -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-800">Medical Quiz</h1>
+                <span id="question-counter" class="text-sm font-medium text-slate-500"></span>
+            </div>
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500 ease-in-out"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <p id="question-text" class="text-lg font-semibold text-slate-700 mb-6"></p>
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="hidden mt-6 p-4 rounded-lg bg-slate-50"></div>
+
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="hidden bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-slate-300">Next</button>
+        </div>
+    </div>
+
+    <!-- Summary Screen -->
+    <div id="summary-container" class="hidden w-full max-w-3xl bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-4 text-center">Quiz Complete!</h1>
+        <p id="summary-score" class="text-lg text-slate-600 mb-6 text-center"></p>
+        
+        <div id="wrong-answers-summary">
+            <h2 class="text-xl font-bold text-slate-700 mb-2">Review Your Incorrect Answers</h2>
+            <p id="all-correct-msg" class="hidden text-green-600 font-medium">Congratulations! You answered all questions correctly.</p>
+            <p id="wrong-questions-list" class="text-slate-600 mb-4"></p>
+            <div id="wrong-answers-details" class="space-y-6">
+                <!-- Details of wrong answers will be inserted here -->
+            </div>
+        </div>
+
+         <div class="mt-8 text-center">
+            <button id="restart-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "1. Acromegaly is a clinical syndrome causing the over-production and under-regulation of growth hormone. Which of the following features does not increase the diffi culty on direct laryngoscopy?",
+                options: ["A. Distorted facial anatomy.", "B. Macroglossia.", "C. Glottic stenosis.", "D. Prognathe mandible.", "E. Arthritis of the neck."],
+                answer: "C. Glottic stenosis.",
+                explanation: "Whilst glottic stenosis is a feature of acromegaly and increases the diffi culty of tracheal intubation, it does not increase the diffi culty of the process of direct laryngoscopy. Acromegaly is a rare clinical syndrome caused by the overproduction and under-regulation of growth hormone (GH) from the anterior pituitary.",
+                keyPoints: ["Glottic stenosis complicates tracheal intubation but does not affect the view during direct laryngoscopy.", "Features of acromegaly like distorted facial anatomy, macroglossia, and prognathism make laryngoscopy difficult.", "Acromegaly is caused by the overproduction of growth hormone (GH)."]
+            },
+            {
+                question: "2. Brachial plexus injury in the course of anaesthesia and critical care episodes is not an uncommon occurrence. Which of the following statements below is not correct?",
+                options: ["A. Brachial plexus catheter insertion is associated with increased risk of injury.", "B. Arm abduction with lateral rotation of the head to the opposite side can cause excessive stretch.", "C. Lesions aff ecting the upper nerve roots are more common.", "D. Damage to the long thoracic nerve causes winging of the scapula.", "E. Upward movement of the clavicle and sternal retraction can cause a compression injury to the nerve."],
+                answer: "A. Brachial plexus catheter insertion is associated with increased risk of injury.",
+                explanation: "There is no evidence that nerve catheter techniques are associated with a specifi c increase in the risk of injury. Broadly, injury to the brachial plexus can to avoided by ensuring that there is no stretching (due to contralateral twisting of the head with the arm in abduction), compression (particularly in the axilla in the prone position), and by the introduction of nervelocation techniques (ultrasound and peripheral nerve stimulation) to reduce injury to the plexus during regional anaesthesia.",
+                keyPoints: ["There is no evidence that using a brachial plexus catheter increases the risk of nerve injury compared to a single-shot block.", "Brachial plexus injuries are most often caused by stretching or compression.", "Modern nerve location techniques like ultrasound and nerve stimulation help reduce the risk of injury during block placement."]
+            },
+            {
+                question: "3. You are called to see a 32-year-old primiparous woman on the postnatal ward following caesarean section. The caesarean was done 8 h ago, under spinal anaesthesia as the top up epidural failed. The midwives in ward are now concerned that the patient is drowsy, with a respiratory rate of 6/min. What is the most likely cause?",
+                options: ["A. Fentanyl 100mcg, administered via the labour epidural at the start of the caesarean section, acting on the local spinal receptors.", "B. Exhaustion due to long latent phase of labour.", "C. Diamorphine 300 mcg, administered via the spinal at the start of the caesarean section, acting by the cephalad spread of drug by the bulk fl ow of CSF.", "D. L-bupivacaine 0.5 % , 20 mL, administered via the labour epidural at the start of the caesarean section, causing high regional anaesthetic block.", "E. Fentanyl 100 mcg, administered via the labour epidural at the start of the caesarean section, acting by the lipophilic systemic absorption of opioid."],
+                answer: "C. Diamorphine 300 mcg, administered via the spinal at the start of the caesarean section, acting by the cephalad spread of drug by the bulk fl ow of CSF.",
+                explanation: "Delayed respiratory depression usually develops between 6–12 h after intrathecal administration of poorly lipid-soluble opioids such as diamorphine. This is due to cephalad migration of the opioid in the CSF, which reaches opioid receptors in the respiratory centre. It is uncommon with lipophilic opioids because they rapidly penetrate the spinal cord, leaving minimal free opioid in the CSF.",
+                keyPoints: ["Delayed respiratory depression (6-12 hours post-injection) is a classic side effect of intrathecal hydrophilic opioids like diamorphine.", "This occurs because the drug slowly migrates upwards (cephalad spread) in the CSF to the respiratory centers in the brainstem.", "In contrast, early respiratory depression (<2 hours) is more typical of lipophilic opioids like fentanyl due to rapid systemic absorption."]
+            },
+            {
+                question: "4. The report by the UK’s Centre for Maternal and Child Enquiries, entitled ‘Saving mothers’ lives’, was published in 2010, and highlighted the leading causes of maternal death. Which of the complications below was the leading cause of direct maternal deaths?",
+                options: ["A. Venous thromboembolism.", "B. Genital tract sepsis.", "C. Haemorrhage.", "D. Amniotic fl uid embolism.", "E. Pre-eclampsia and eclampsia."],
+                answer: "B. Genital tract sepsis.",
+                explanation: "Overall, the latest triennial CMACE report has shown a reduction in maternal mortality. In the 2006–2008 report, it was concluded that genital tract sepsis, particularly from streptococcal A acquired in the community, was the leading cause of direct maternal death. This partly refl ects the reduced incidence of venous thrombo-embolism and haemorrhage in the obstetric population, following increased awareness of the complications in the previous report.",
+                keyPoints: ["The 2006-2008 UK CMACE report identified genital tract sepsis as the leading cause of direct maternal death.", "Group A Streptococcus was a particularly highlighted cause.", "This finding reflected successful efforts to reduce deaths from other causes like VTE and hemorrhage."]
+            },
+            {
+                question: "5. Trigeminal neuralgia is a chronic facial pain syndrome. Select the most reliable initial treatment from the list below.",
+                options: ["A. Pregabalin.", "B. Carbamazepine.", "C. Gabapentin.", "D. Amitriptyline.", "E. Lamotrigene."],
+                answer: "B. Carbamazepine.",
+                explanation: "Carbamazepine is the standard in the medical management of trigeminal neuralgia and is considered fi rst-line therapy. Lamotrigine and baclofen are second-line therapy. Other treatments are third line and the evidence for their effi cacy is scant.",
+                keyPoints: ["Carbamazepine is the standard, first-line medical therapy for trigeminal neuralgia.", "It works by inhibiting neuronal sodium channels, which reduces nerve excitability.", "Other medications like lamotrigine and baclofen are considered second-line treatments."]
+            },
+            {
+                question: "6. You are working on the trauma list and an 11-year-old boy presents to the anaesthetic room for an ORIF of his radius. You notice that he has bruising on his arms that looks like fi nger prints, scratches to his face, and is very withdrawn. He comes to theatre alone with a paediatric nurse. During the preparation for anaesthesia you ask him what happened and he bursts into tears and says that he is too frightened to go home as his mother’s boyfriend was beating him up. What is your next action?",
+                options: ["A. Proceed with the anaesthesia as quickly as possible.", "B. Postpone the operation and send the patient back to the ward.", "C. Ask the nurse to talk to the patient and report back to the ward.", "D. Briefl y explain to the surgeon that there will be a short delay and listen to and observe the child, allowing him to talk and document the conversation. Proceed with surgery.", "E. Briefl y explain to the surgeon that there will be a short delay and listen to and observe the child, allowing him to talk and document the conversation. Postpone surgery."],
+                answer: "D. Briefl y explain to the surgeon that there will be a short delay and listen to and observe the child, allowing him to talk and document the conversation. Proceed with surgery.",
+                explanation: "It is the responsibility of all professionals who come into contact with children to be familiar with the guidelines produced by NICE, When to suspect child maltreatment. In this case postponing the surgery would potentially put the patient at more risk of harm, but the small amount of time needed to listen to the child’s concerns is a justifi able delay.",
+                keyPoints: ["When child maltreatment is suspected, the immediate responsibility is to listen, observe, and document the child's disclosure.", "Postponing necessary surgery is generally not appropriate as it may delay care and potentially expose the child to more harm.", "The concern must be reported to the designated child protection lead within your institution according to local policy."]
+            },
+            {
+                question: "7. A 41-year-old man has been induced for a laparoscopic cholecystectomy with fentanyl 100 mcg, propofol 200 mg, and atracurium 40 mg. On direct laryngoscopy it is not possible to pass the back of the tongue and no epiglottis is seen. The patient is oxygenated with 100 % oxygen, repositioned, and a further attempt at direct laryngoscopy is made with no improvement in the view. What is the next management strategy?",
+                options: ["A. One further attempt at direct laryngoscopy with a McCoy blade laryngoscope.", "B. One further attempt at direct laryngoscopy with a bougie.", "C. Abandon further direct laryngoscopy and insert a laryngeal mask airway.", "D. Abandon further direct laryngoscopy and intubate with asleep fi breoptic technique.", "E. Abandon further direct laryngoscopy and establish an airway with an emergency cannula cricothyroidotomy."],
+                answer: "C. Abandon further direct laryngoscopy and insert a laryngeal mask airway.",
+                explanation: "The Diffi cult Airway Society has produced guidelines on the management of failed intubation during routine laryngoscopy. Plan A involves the process of direct laryngoscopy and tracheal intubation. Should this not be possible, the patient should be ventilated manually to ensure adequate oxygenation. The position should then be optimized and a second attempt at direct laryngoscopy performed. If this is unsuccessful, plan B should involve the insertion of a laryngeal mask (LMA).",
+                keyPoints: ["According to Difficult Airway Society (DAS) guidelines, after two failed attempts at direct laryngoscopy, you should move to Plan B.", "Plan B involves inserting a supraglottic airway device, like an LMA, to maintain oxygenation.", "Persisting with further attempts at direct laryngoscopy increases the risk of trauma and losing the ability to ventilate."]
+            },
+            {
+                question: "8. The recovery nurse calls you to see a 35-year-old African-American woman who has had an ORIF for a fractured medial malleolus. She is known to have a positive Sickledex test. The patient is complaining of severe abdominal pain, which is not resolving with morphine intravenously. She has Hb 10.4 g/dL, oxygen saturation 94 % on air, HR 110 bpm, BP 138/62, tympanic temperature 36.9 ° C. What is the most appropriate initial management strategy?",
+                options: ["A. Oxygen 2 L/min via nasal cannulae.", "B. Oxygen 4 L/min via Hudson mask.", "C. Oxygen 15 L/min via non-rebreathe mask.", "D. Morphine 5 mg bolus IV.", "E. Diclofenac 7 5mg IV."],
+                answer: "C. Oxygen 15 L/min via non-rebreathe mask.",
+                explanation: "Sickle cell crises can be precipitated by a number of factors: hypoxia, pain, anaemia, cold, tourniquet use, incorrect positioning. Whilst analgesia is important in this case, it is possible that the mild degree of hypoxia suggested by the lowered oxygen saturation has precipitated an abdominal sickle-cell crisis.",
+                keyPoints: ["Hypoxia is a primary trigger for a vaso-occlusive sickle cell crisis.", "The most critical initial management step is to provide high-flow oxygen via a non-rebreather mask to correct the hypoxia.", "While analgesia is also crucial, addressing the underlying precipitant (hypoxia) is the first priority."]
+            },
+            {
+                question: "9. A fi t and well 71-year-old man has undergone total knee replacement under a general anaesthetic, spontaneously ventilating on a laryngeal mask and with opioid analgesia combined with a femoral nerve block. Before closure of the wound, the surgeon requests that you release the surgical tourniquet, which has been infl ated for 68 min. What is the fi rst clinical parameter that you will see change?",
+                options: ["A. An increase in the respiratory rate.", "B. A decrease in the blood pressure.", "C. A decrease in the heart rate.", "D. An increase in the serum potassium.", "E. An increase in the end-tidal carbon dioxide."],
+                answer: "E. An increase in the end-tidal carbon dioxide.",
+                explanation: "Release of the tourniquet will result in rapid reperfusion of the ischaemic limb, and result in physiological changes to counteract the subsequent release of anaerobic metabolic by-products, especially lactate... The immediate consequence of this is a rapid increase in end tidal carbon dioxide.",
+                keyPoints: ["The first and most immediate clinical sign upon tourniquet release is a sharp increase in end-tidal CO2 (ETCO2).", "This is caused by the washout of accumulated CO2 and other metabolic byproducts from the ischemic limb into the systemic circulation.", "Other changes like an increase in heart rate and a transient drop in blood pressure typically follow the ETCO2 spike."]
+            },
+            {
+                question: "10. A 60-year-old is diagnosed with sciatica. Which of the following do not increase or decrease the risk of having this condition?",
+                options: ["A. Gender.", "B. Age.", "C. Genetic predisposition.", "D. Smoking.", "E. Height."],
+                answer: "A. Gender.",
+                explanation: "The main risk factors include: height, age, patients are thought to have a genetic predisposition, walking and jogging increases the incidence in patients with history of this condition, occupation, smoking. Note: gender and body mass index have no infl uence.",
+                keyPoints: ["Gender and Body Mass Index (BMI) have not been shown to influence the risk of developing sciatica.", "Known risk factors include increasing height, age (with a peak incidence between 50-64 years), and smoking.", "Certain occupations (e.g., driving) and a possible genetic predisposition also increase the risk."]
+            },
+            {
+                question: "11. A young female patient presents with recurrent severe right side pulsating headache. The attacks last for about 5 h. These are accompanied by photophobia and nausea. Which of the following is true about this condition?",
+                options: ["A. Must occur with aura.", "B. NSAIDs are not useful in its treatment.", "C. Triptans (5-HT agonists) are the most potent abortive agents in migraine attacks.", "D. Triptans should be taken on daily basis to prevent recurrent migraine attacks.", "E. Sumatriptan can be safely used in patients suff ering from ischaemic heart disease."],
+                answer: "C. Triptans (5-HT agonists) are the most potent abortive agents in migraine attacks.",
+                explanation: "Triptans are the most potent drugs in this group. They are powerful vasoconstrictors and should not be given to patients with unstable hypertension and ischaemic heart conditions. The anti-infl ammatory eff ect of NSAIDs makes them useful in treatment of migraine attacks. About one in fi ve migraine suff erers experience aura before the onset of headache.",
+                keyPoints: ["Triptans (5-HT agonists) are the most potent abortive medications available for treating acute migraine attacks.", "Triptans are vasoconstrictors and are contraindicated in patients with ischemic heart disease or uncontrolled hypertension.", "Only about 20% of migraine sufferers experience an aura, and NSAIDs are often useful for treatment."]
+            },
+            {
+                question: "12. A 17-year-old male is admitted for elective scoliosis surgery to insert Harrington rods. The procedure is undertaken in the prone position. Which of the following methods of intra-operative monitoring of neurological function should be used to aid in the instrumentation of the spine?",
+                options: ["A. Bispectral index.", "B. Somato-sensory evoked potentials.", "C. Wake the patient from general anaesthesia.", "D. Peripheral nerve stimulation.", "E. Invasive blood pressure monitoring."],
+                answer: "B. Somato-sensory evoked potentials.",
+                explanation: "Somato-sensory evoked potentials involve stimulating peripheral nerves and determining a response in scalp electrodes. It is required that the patient not be under the eff ects of neuromuscular blockade for this method to work. The introduction of remifentanil has made this a more acceptable technique in modern scoliosis surgery.",
+                keyPoints: ["Somatosensory evoked potentials (SSEPs) are a standard method for intraoperative monitoring of the spinal cord's sensory pathways during scoliosis surgery.", "This technique assesses the integrity of the dorsal columns by stimulating a peripheral nerve and recording the response from the scalp.", "The classic 'wake-up test' has been largely superseded by neurophysiological monitoring like SSEPs and motor evoked potentials (MEPs)."]
+            },
+            {
+                question: "13. A 62-year-old man presents to A&E with an acute onset of severe central upper abdominal pain. It radiates through to his back, and he has been vomiting all day. He is known to have gallstones and has had a recent course of oral antibiotics and steroids for an infective exacerbation of COPD. On examination he is found to have rebound epigastric tenderness, pyrexia, and discolouration of his fl anks. Which of the following blood tests is most specifi c for the diagnosis of acute pancreatitis?",
+                options: ["A. Serum transaminases.", "B. Serum trypsinogen.", "C. Serum amylase.", "D. Serum lipase.", "E. Serum calcium."],
+                answer: "D. Serum lipase.",
+                explanation: "Classically it was taught that a raised serum amylase was consistent with acute pancreatitis, but it is also elevated in bowel perforation, obstruction and ischaemia, diabetic ketoacidosis, pneumonia, and neoplasms. Serum lipase levels are both more sensitive and specifi c in acute pancreatitis and remain elevated for up to 14 days.",
+                keyPoints: ["Serum lipase is the most specific and sensitive blood test for diagnosing acute pancreatitis.", "Lipase levels remain elevated for a longer period (up to 14 days) compared to serum amylase.", "Serum amylase is less specific as it can be elevated in many other intra-abdominal and extra-abdominal conditions."]
+            },
+            {
+                question: "14. A 67-year-old male is undergoing minimally invasive oesophagectomy, requiring one-lung anaesthesia. Which of the following is least likely to occur during one-lung anaesthesia?",
+                options: ["A. Hypoxia.", "B. Hypercarbia.", "C. Hypoxic pulmonary vasoconstriction.", "D. Ventilation-perfusion mismatch.", "E. Intrapulmonary shunt."],
+                answer: "B. Hypercarbia.",
+                explanation: "During surgery non-dependent (upper) lung is collapsed on the dependent (lower) lung. Ventilation is ceased to the non-dependent lung. However, blood supply to the non-dependent lung is maintained, and therefore ventilation–perfusion mismatch, shunt, and subsequent hypoxia may occur. Carbon dioxide exchange is not aff ected to the same degree, so there is less of a problem with hypercarbia.",
+                keyPoints: ["The primary physiological challenge during one-lung anaesthesia is hypoxia, not hypercarbia.", "Hypoxia results from a significant ventilation-perfusion (V/Q) mismatch and intrapulmonary shunt through the non-ventilated, non-dependent lung.", "Carbon dioxide elimination is usually well-maintained by the dependent, ventilated lung."]
+            },
+            {
+                question: "15. A 27-year-old male motorcyclist is admitted to the orthopaedic ward following a road traffi c collision involving a lorry. He suff ered a crush injury and tibia/fi bula fracture to his right leg and is admitted for observation. The nurses are concerned that he may be developing acute limb compartment syndrome. What is the earliest cardinal feature of compartment syndrome?",
+                options: ["A. Pain disproportionate to the injury in the aff ected compartment.", "B. Paralysis of the limb.", "C. Pain aggravated by passive stretching of the involved muscles.", "D. Pulselessness of the vessels in the aff ected compartment.", "E. Paraesthesia to two-point discrimination in the nerves of the aff ected compartment."],
+                answer: "A. Pain disproportionate to the injury in the aff ected compartment.",
+                explanation: "Severe pain that is disproportionate to the injury in the aff ected compartment is the cardinal symptom. Paralysis, pulselessness, and paraesthesia are later signs. Pain is aggravated by passive stretching of the involved muscles, but this is less specifi c.",
+                keyPoints: ["The earliest and most reliable sign of acute compartment syndrome is pain that is out of proportion to the apparent injury.", "Pain on passive stretching of the muscles within the affected compartment is another key early sign.", "The other classic 'P's' like pulselessness, paralysis, and paresthesia are late and ominous findings."]
+            },
+            {
+                question: "16. A 44-year-old woman had a laparotomy and interval debulking surgery for ovarian cancer 3 days ago. You are asked by the acute pain nurse to review the patient on the ward. She has a temperature of 38.2 ° C, pain in her lower back, and, on further questioning, admits to some increasing numbness in her legs over the last 4 h. The pain nurse reports that she turned the epidural off 8 h ago, as the patient’s blood pressure had been low and pulse was rising. What is your next action?",
+                options: ["A. Arrange for an MRI scan of the spine and start multimodal oral analgesia.", "B. Give an epidural top up of 20 mL of 0.125 % bupivacaine to improve the analgesia from the epidural.", "C. Arrange for urgent MRI scan of the spine and start broad-spectrum intravenous antibiotic.", "D. Request a surgical review as an emergency.", "E. Remove the epidural catheter and start intravenous antibiotics."],
+                answer: "C. Arrange for urgent MRI scan of the spine and start broad-spectrum intravenous antibiotic.",
+                explanation: "The clinical triad of back pain, pyrexia, and worsening neurological defi cit is suggestive of an epidural abscess formation. This is an emergency situation. Rapid assessment of the spine with an MRI, and emergency surgical decompression of the spinal cord and drainage of the abscess are indicated. Consultation with a senior spinal or neurosurgeon should be arranged as an emergency.",
+                keyPoints: ["The triad of fever, new or worsening back pain, and progressive neurological deficit in a patient with an epidural catheter is highly suggestive of an epidural abscess.", "This condition is a neurosurgical emergency.", "Immediate action should include arranging an urgent MRI of the spine, starting broad-spectrum IV antibiotics, and obtaining an emergency surgical consultation."]
+            },
+            {
+                question: "17. A 29-year-old teacher presents to the pain clinic with burning pain in her right forearm, associated with muscular spasms, fl uctuant discolouration, fl uctuant temperature, and occasional swelling. She reports that she had a fracture of her radius at the age of 9, which was treated conservatively. It was complicated by compartment syndrome caused by a tight cast, causing a neurological defi cit, which fully recovered. The most likely diagnosis is:",
+                options: ["A. Post-surgical pain due to nerve damage.", "B. Complex regional pain syndrome type 1.", "C. Venous thrombosis to the upper limb.", "D. Complex regional pain syndrome type 2.", "E. Peripheral nerve injury sustained at time of injury due to tight cast."],
+                answer: "B. Complex regional pain syndrome type 1.",
+                explanation: "Complex regional pain syndrome 1 consists of continuous pain in an extremity following trauma, especially fractures... This diff ers from complex regional pain syndrome 2, which involves similar symptoms, but in the presence of a partially damaged peripheral nerve. Although there was nerve damage in this case, there is a report that it fully recovered.",
+                keyPoints: ["Complex Regional Pain Syndrome (CRPS) is characterized by pain, autonomic dysfunction (e.g., temperature/color changes), and motor changes that occur after trauma.", "CRPS Type 1 occurs in the absence of a confirmed major nerve injury.", "CRPS Type 2 is diagnosed when there is a known, specific major nerve injury associated with the initial trauma."]
+            },
+            {
+                question: "18. A 66-year-old man has been admitted to the intensive care unit following a craniectomy and resection of a right-sided tumour. He has a residual left-sided weakness. A fi ne-bore nasogastric (NG) tube has been inserted in the intensive care unit for commencement of entral feeding. Which of the following tests is the best for confi rming the correct placement of the feeding tube?",
+                options: ["A. Checking the pH of any aspirated fl uid.", "B. Portable chest X-ray.", "C. Injection of 50 mL of air down the NG tube whilst auscultating over the stomach.", "D. Abdominal X-ray.", "E. Aspiration of greater than 10 mL of fl uid up the NG tube."],
+                answer: "B. Portable chest X-ray.",
+                explanation: "It is important to confi rm correctly the placement of an NG tube prior to commencing feeding... The pH of the stomach contents is normally acidic, and this can guide the recognition of placement, but is not as accurate as a chest X-ray. The fi ne-bore feeding NG tube contains a guide wire, and this is left in situ once the tube is placed. This wire is radiolucent and allows location of the tube with a chest X-ray.",
+                keyPoints: ["The gold standard for confirming the placement of a fine-bore nasogastric feeding tube is a chest X-ray.", "The radiopaque guidewire within the tube allows its position to be clearly visualized relative to anatomical landmarks like the carina and diaphragm.", "While testing the pH of an aspirate is a useful bedside check, it is not as definitive as an X-ray. The auscultatory ('whoosh') test is unreliable and should not be used."]
+            },
+            {
+                question: "19. A 58-year-old woman is admitted to the intensive care unit from A&E. She is known to have mild asthma, but is otherwise fi t and well. She had a 2-day history of a productive cough, high fever, and worsening breathlessness. She was intubated and ventilated due to type 1 respiratory failure and worsening severe sepsis with rapid deterioration. What is the most likely causative organism?",
+                options: ["A. Legionella pneumophilia .", "B. Staphyloccus aureus.", "C. Streptococcus pneumoniae .", "D. Haemophilus infl uenzae .", "E. Mycoplasma pneumoniae ."],
+                answer: "C. Streptococcus pneumoniae .",
+                explanation: "Community-acquired pneumonia can be caused by all of the above organisms, but the most common organism is Streptococcus pneumoniae . Patients with severe community-acquired pneumonia are at risk of secondary bacterial, viral, and fungal infections.",
+                keyPoints: ["Streptococcus pneumoniae is the most common bacterial cause of community-acquired pneumonia (CAP).", "It is the most frequent pathogen identified in patients who develop severe CAP requiring ICU admission.", "While other organisms can cause CAP, S. pneumoniae is the most likely in this classic presentation."]
+            },
+            {
+                question: "20. A 33-year-old woman underwent an emergency laparotomy and hysterectomy for massive primary post-partum haemorrhage. The estimated blood loss during the vaginal delivery and subsequent hysterectomy was 8 L. She was transfused 10 units of packed red cells during the procedure and received an additional 2 L colloid and 2 L crystalloid. Once transferred to critical care the patient is noted to be bleeding from the abdominal wound and drain. Which of the following tests supports the diagnosis of disseminated intravascular coagulation (DIC) rather than dilutional coagulopathy?",
+                options: ["A. INR.", "B. Platelet count.", "C. Bleeding time.", "D. D-dimer.", "E. Haemoglobin."],
+                answer: "D. D-dimer.",
+                explanation: "Disseminated intravascular coagulation (DIC) is a complex systemic thrombo-haemorrhagic disorder involving the generation of intravascular fi brin and the consumption of pro-coagulants and platelets... Fibrinolysis is an important component of DIC. Breakdown products of fi brin — such as D-dimers — are therefore elevated. This is not a specifi c test for DIC... However, D-dimers would not be elevated in a dilutional coagulopathy.",
+                keyPoints: ["An elevated D-dimer level is a key feature that helps distinguish Disseminated Intravascular Coagulation (DIC) from a simple dilutional coagulopathy.", "DIC involves widespread activation of both coagulation and fibrinolysis, leading to the production of fibrin degradation products like D-dimer.", "A purely dilutional coagulopathy from massive transfusion does not involve this systemic fibrinolytic activation, so D-dimers would not be significantly elevated."]
+            },
+            {
+                question: "21. The Clarke polarographic sensor is used to analyse oxygen in blood samples. Which of the following best describes the components of the Clarke sensor?",
+                options: ["A. Gold cathode, lead anode, potassium hydroxide solution.", "B. Gold cathode, silver/silver chloride anode, potassium chloride solution, electrical source.", "C. Glass pH electrode, H + selective Tefl on membrane, hydrogen carbonate buff er.", "D. Calomel reference electrode, silver/silver chloride electrode, potassium chloride solution.", "E. Gold cathode, lead anode, potassium hydroxide solution, electrical source."],
+                answer: "B. Gold cathode, silver/silver chloride anode, potassium chloride solution, electrical source.",
+                explanation: "The Clarke polarographic sensor analyses oxygen dissolved in solution, and is the device used to measure the partial pressure of oxygen on the bench arterial bloodgas analyser. It uses a gold cathode, silver/silver chloride anode, potassium chloride solution as an electrolyte buff er between the electrodes, and requires an electrical source as a supply of electrons.",
+                keyPoints: ["The Clarke polarographic sensor is used in blood gas analyzers to measure the partial pressure of oxygen (PO2).", "Its key components are a platinum or gold cathode and a silver/silver chloride anode.", "It functions using a potassium chloride electrolyte solution and requires an external electrical power source."]
+            },
+            {
+                question: "22. You attend the coronary care unit on a peri-arrest call. A 52-year-old man is experiencing chest pain. He is a tablet-controlled diabetic, overweight, hypertensive, and a smoker. You notice that his heart rate is 120 bpm, blood pressure is 88/50, and the cardiac monitor is showing ventricular tachycardia. You confi rm that the patient does have a pulse. What is your next treatment action?",
+                options: ["A. Take blood samples for electrolytes and troponin.", "B. Metoprolol 50 mg IV over 5 min.", "C. Amiodarone 300 mg IV over 20 min.", "D. Amiodarone 900 mg IV over 24 h.", "E. Synchronized DC cardioversion."],
+                answer: "E. Synchronized DC cardioversion.",
+                explanation: "The patient meets the criteria for unstable ventricular tachycardia due to the shock and myocardial ischaemia. ALS guidelines suggest that the next treatment action should be synchronized DC cardioversion.",
+                keyPoints: ["Ventricular tachycardia accompanied by adverse signs (like shock, syncope, myocardial ischemia, or heart failure) is defined as unstable VT.", "This patient is unstable due to hypotension (shock) and chest pain (myocardial ischemia).", "According to advanced life support (ALS) guidelines, the immediate treatment for unstable VT is synchronized DC cardioversion."]
+            },
+            {
+                question: "23. Venous thromboembolism is a major cause of morbidity and mortality in hospital and in the community. Anti-embolism stockings (AES) are an eff ective mechanical method of reducing the risk of venous thromboembolism. Which of the following patients should not have antiembolism stockings?",
+                options: ["A. A 29-year-old primigravida for elective lower-segment caesarean section.", "B. A 17-year-old man with asthma for open reduction and internal fi xation of clavicle.", "C. A 71-year-old woman with ischaemic heart disease, admitted with acute coronary syndrome.", "D. A 66-year-old woman with pneumonia and mild varicose veins without symptoms.", "E. A 83-year-old man who is bedbound following an acute stroke."],
+                answer: "E. A 83-year-old man who is bedbound following an acute stroke.",
+                explanation: "AES should not be used if the patient has peripheral vascular disease, arteriosclerosis, severe peripheral neuropathy, massive leg oedema, pulmonary oedema, oedema secondary to congestive cardiac failure, local skin diseases, local soft tissue diseases, or in patients with an acute stroke.",
+                keyPoints: ["Anti-embolism stockings (AES) are contraindicated in patients who have had an acute stroke.", "Other major contraindications include significant peripheral arterial disease, severe peripheral neuropathy, and massive leg edema.", "They are generally appropriate for most other medical and surgical patients at risk for VTE."]
+            },
+            {
+                question: "24. A 41-year-old woman (gravida 4, para 3) is delivered of a 4.1 kg baby girl by vaginal delivery with a forceps lift out after a prolonged second stage. Despite three previous normal vaginal deliveries it has been 8 years since her last baby. In this pregnancy she had gestational diabetes mellitus and essential hypertension. In post-partum stage, 4 h after delivery of the placenta, she had primary post-partum haemorrhage of 900 mL. What is the most likely cause?",
+                options: ["A. Coagulopathy.", "B. Retained membranes.", "C. Atonic uterus.", "D. Ruptured uterus.", "E. Vaginal wall tear."],
+                answer: "C. Atonic uterus.",
+                explanation: "Uterine atony is the most common cause of primary postpartum haemorrhage in the fi rst 24 h after delivery, and accounts for up to 70 % of cases. Although the other causes are also possible, and must be excluded, it is unlikely that these would cause this degree of bleeding at this stage after delivery. Risk factors predisposing to an atonic uterus include: chorioamnionitis, prolonged labour, augmented labour (especially with syntocinon), and conditions predisposing to an abnormally distended uterus (multiple pregnancy, polyhydramnios, macrosomia, abnormal placentation).",
+                keyPoints: ["Uterine atony (failure of the uterus to contract properly after delivery) is the most common cause of primary postpartum hemorrhage, accounting for about 70% of cases.", "This patient has multiple risk factors for atony, including a large baby (macrosomia), prolonged second stage, and high parity.", "While other causes like trauma or retained products must be considered, atony is the most probable diagnosis."]
+            },
+            {
+                question: "25. A 63-year-old lady is scheduled for total abdominal hysterectomy and bilateral salpingo-oophrectomy under general anaesthesia. She is an insulin-dependent diabetic and has Parkinson’s disease, treated with levodopa. What would be the most appropriate combination of antiemetics for this patient?",
+                options: ["A. Dexamethasone and ondansetron.", "B. Ondansetron and domperidone.", "C. Droperidol and prochlorperazine.", "D. Metoclopramide and dexamethasone.", "E. Prochlorperazine and ondansetron."],
+                answer: "B. Ondansetron and domperidone.",
+                explanation: "Anti-emetic drugs are designed to act at a number of receptors... One subtype of antiemetic is the dopamine receptor antagonists. Metoclopramide, droperidol, and prochlorperazine all act as dopamine anatagonists, and can therefore worsen the symptoms of Parkinson’s disease. Dexamethasone is used as an antiemetic agent... However... using a steroid as an antiemetic may cause derangement of the blood glucose... For that reason it is best avoided in the insulin dependent diabetic.",
+                keyPoints: ["In patients with Parkinson's disease, dopamine antagonist antiemetics (e.g., metoclopramide, prochlorperazine, droperidol) must be avoided as they can worsen extrapyramidal symptoms.", "Dexamethasone should be used with caution in insulin-dependent diabetics as it can cause hyperglycemia.", "A combination of a 5-HT3 antagonist (ondansetron) and a peripheral dopamine antagonist that does not cross the blood-brain barrier (domperidone) is a suitable and safe choice."]
+            },
+            {
+                question: "26. A 52-year-old man presents for an inguinal hernia repair. His BMI is recorded at 43. On further questioning he reports that he snores and keeps his wife awake, falls asleep at work, and wakes in the morning feeling tired. On examination, he has HR 75/min sinus rhythm, BP 172/93, fi ne bibasal crackles at lung bases, and bipedal pitting oedema. His pre-operative blood gas shows PaCO 2 of 6.8 kPa. What is your next action?",
+                options: ["A. Postpone the surgery until he loses weight and is commenced on diuretic.", "B. Postpone surgery until investigated and treated by local sleep unit along with treatment of hypertension.", "C. Postpone the surgery until his blood pressure is controlled and he has commenced on a diuretic.", "D. Proceed with the surgery under regional anaesthesia.", "E. Proceed with the surgery under judicious general anaesthesia."],
+                answer: "B. Postpone surgery until investigated and treated by local sleep unit along with treatment of hypertension.",
+                explanation: "This patient has classic signs and symptoms of obstructive sleep apnoea (OSA). Patients at risk of, or with known OSA, should be comprehensively assessed and investigated for the associated risk factors. This man has evidence of congestive heart failure and hypercapnia. These would warrant postponing the elective surgery until he has been medically managed and received CPAP therapy for a preoperative period of 3 months.",
+                keyPoints: ["This patient presents with classic features of severe, undiagnosed Obstructive Sleep Apnea (OSA) with complications (hypercapnia, hypertension, signs of heart failure).", "Proceeding with elective surgery carries a very high perioperative risk.", "The surgery must be postponed for formal investigation (e.g., a sleep study) and medical optimization, including management of hypertension and initiation of CPAP therapy."]
+            },
+            {
+                question: "27. You are called to the orthopaedic theatre to assist with an emergency. A 78-year-old man, with a known history of diffi cult intubation due to rheumatoid arthritis in his neck, is scheduled for open reduction and internal fi xation of radius and ulna under a brachial plexus block. The block was performed via the supraclavicular approach, infi ltrating 25 mL 0.5% laevo-bupivacaine. Shortly after the injection was completed he began convulsing. What is your immediate medical strategy?",
+                options: ["A. Rapid sequence induction and intubation.", "B. Intralipid 20 % 1.5mL/kg.", "C. 3 min of preoxygenation and then RSI and intubation.", "D. Midazolam 50 mg.", "E. ABC and oxygenation."],
+                answer: "E. ABC and oxygenation.",
+                explanation: "This is most likely to be an inadvertent intravascular injection. The priorities are: Airway, Breathing, Circulation, and oxygenation; prevention of injury to patient (and staff ); drugs to terminate fi tting (and facilitate ventilation).",
+                keyPoints: ["The immediate priority when a patient begins convulsing for any reason is to manage the Airway, Breathing, and Circulation (ABC).", "Securing the airway and providing 100% oxygen is paramount to prevent hypoxia, which can worsen the situation.", "Once ABCs are addressed, specific treatments like benzodiazepines to stop the seizure and lipid emulsion for LA toxicity can be administered."]
+            },
+            {
+                question: "28. A 29-year-old male undergoes a rapid sequence induction to secure his airway for emergency trauma surgery to fi x multiple limb fractures following a serious motorcycle accident. He is very cold and venous access was very diffi cult in A&E. As the thiopentone is injected into his left hand, the patient cries out in pain and his arm becomes suddenly very pale and cyanosed. What is the most suitable analgesic method to control this situation?",
+                options: ["A. Intra-arterial injection of lignocaine.", "B. Stellate ganglion block.", "C. Intra-arterial methylprednisolone.", "D. Interscalene brachial plexus block.", "E. Intra-arterial papaverine."],
+                answer: "B. Stellate ganglion block.",
+                explanation: "Intra-arterial injection of drugs is, thankfully, very rare... Damage is thought to occur due to arterial spasm, direct tissue destruction by the drug, subsequent chemical arteritis... Management strategies aim to maintain perfusion distal to the injection... Stellate ganglion block interrupts the sympathetic supply to the limb, producing arterial and venous vasodilation, and analgesia.",
+                keyPoints: ["Accidental intra-arterial injection of an irritant drug like thiopentone causes intense pain and vasospasm.", "The most effective management to both relieve pain and improve perfusion is a stellate ganglion block.", "This block provides a chemical sympathectomy to the upper limb, resulting in potent vasodilation and excellent analgesia."]
+            },
+            {
+                question: "29. A 72-year-old lady is brought into the A&E resuscitation bay complaining of light-headedness on standing and severe lethargy. She has had intermittent chest heaviness over the last 3 days but no chest pain at present. Her initial observations reveal a heart rate of 37/min and a blood pressure on 96/42. Her ECG shows complete heart block. Which of the following is the most appropriate initial therapy?",
+                options: ["A. Atropine.", "B. Adrenaline.", "C. Dopamine.", "D. Glucagon.", "E. Isoprenaline."],
+                answer: "A. Atropine.",
+                explanation: "All of the above drugs are appropriate for the management of severe bradycardia, but atropine is the most appropriate initial therapy as the patient fulfi ls the criteria for unstable bradycardia as defi ned in the Resuscitation Council’s 2010 Advanced Life Support Guidelines . A patient is considered unstable if there are adverse features (shock, syncope, myocardial ischaemia, or heart failure) and the recommended initial therapy is atropine 500 mcg IV.",
+                keyPoints: ["This patient has a symptomatic, unstable bradycardia (complete heart block with hypotension and syncope symptoms).", "According to Advanced Life Support (ALS) guidelines, the first-line pharmacological treatment for unstable bradycardia is IV atropine.", "The standard initial dose is 500 mcg IV, which can be repeated."]
+            },
+            {
+                question: "30. A 33-year-old man requires an open reduction and internal fi xation of his radius, which he fractured falling off his bicycle during an elite triathlon competition. During your preoperative visit you notice that his initial haemoglobin on admission to A&E was 8.0 g/dL. The haematologist has commented on the blood fi lm that there was a 10 % reticulocyte count. What is the most likely clinical diagnosis?",
+                options: ["A. Untreated pernicious anaemia.", "B. Aplastic anaemia.", "C. Acute lymphocytic leukaemia.", "D. Anaemia of chronic disease.", "E. Hereditary spherocytosis."],
+                answer: "E. Hereditary spherocytosis.",
+                explanation: "All of the conditions mentioned present with anaemia with a low reticulocyte count, except for hereditary spherocytosis, where the count is generally 6–20 % . Hereditary spherocytosis (HS) is an autosomal dominant form of spherocytosis. It is a haemolytic anaemia characterized by the production of red blood cells that are sphere-shaped rather than doughnut-shaped, and therefore the red blood cells are more prone to haemolysis.",
+                keyPoints: ["A high reticulocyte count in the setting of anemia indicates that the bone marrow is responding appropriately by increasing red blood cell production.", "This pattern is characteristic of either blood loss or hemolysis (destruction of red blood cells).", "Of the choices, only hereditary spherocytosis, a hemolytic anemia, typically presents with a high reticulocyte count. The other conditions are associated with impaired production and a low count."]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        const questionCounterEl = document.getElementById('question-counter');
+        const progressBarEl = document.getElementById('progress-bar');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackAreaEl = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryContainer = document.getElementById('summary-container');
+        const summaryScoreEl = document.getElementById('summary-score');
+        const wrongAnswersSummaryEl = document.getElementById('wrong-answers-summary');
+        const wrongAnswersDetailsEl = document.getElementById('wrong-answers-details');
+        const wrongQuestionsListEl = document.getElementById('wrong-questions-list');
+        const allCorrectMsgEl = document.getElementById('all-correct-msg');
+
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            feedbackAreaEl.classList.add('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            questionCounterEl.innerText = `Question ${currentQuestionIndex + 1}/${quizData.length}`;
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBarEl.style.width = `${progressPercentage}%`;
+            
+            questionTextEl.innerHTML = currentQuestion.question;
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-slate-300', 'rounded-lg', 'hover:bg-slate-100', 'hover:border-blue-500', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400');
+                button.addEventListener('click', selectAnswer);
+                optionsContainerEl.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextBtn.classList.add('hidden');
+            feedbackAreaEl.classList.add('hidden');
+            feedbackAreaEl.innerHTML = '';
+            while (optionsContainerEl.firstChild) {
+                optionsContainerEl.removeChild(optionsContainerEl.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const correct = decodeHTMLEntities(selectedBtn.innerText) === decodeHTMLEntities(String(quizData[currentQuestionIndex].answer));
+            
+            if (correct) {
+                score++;
+                showFeedback(true);
+            } else {
+                wrongAnswers.push(quizData[currentQuestionIndex]);
+                showFeedback(false, selectedBtn);
+            }
+
+            Array.from(optionsContainerEl.children).forEach(button => {
+                button.disabled = true;
+                if (decodeHTMLEntities(button.innerText) === decodeHTMLEntities(String(quizData[currentQuestionIndex].answer))) {
+                    button.classList.add('correct');
+                }
+            });
+            
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, selectedBtn = null) {
+            feedbackAreaEl.classList.remove('hidden');
+            const currentQuestion = quizData[currentQuestionIndex];
+            if (isCorrect) {
+                feedbackAreaEl.classList.remove('feedback-incorrect');
+                feedbackAreaEl.classList.add('feedback-correct');
+                let pointsHTML = currentQuestion.keyPoints.map(point => `<li class="text-slate-700">${point}</li>`).join('');
+                feedbackAreaEl.innerHTML = `
+                    <h3 class="font-bold text-lg text-green-700 mb-2">Correct!</h3>
+                    <p class="font-semibold text-slate-800 mb-2">Key Exam Points:</p>
+                    <ul class="list-disc list-inside space-y-1">${pointsHTML}</ul>
+                `;
+            } else {
+                if(selectedBtn) selectedBtn.classList.add('incorrect');
+                feedbackAreaEl.classList.remove('feedback-correct');
+                feedbackAreaEl.classList.add('feedback-incorrect');
+                feedbackAreaEl.innerHTML = `
+                    <h3 class="font-bold text-lg text-red-700 mb-2">Incorrect</h3>
+                    <p class="font-semibold text-slate-800 mb-1">Correct Answer:</p>
+                    <p class="text-slate-700 mb-3">${currentQuestion.answer}</p>
+                    <p class="font-semibold text-slate-800 mb-1">Explanation:</p>
+                    <p class="text-slate-700">${currentQuestion.explanation}</p>
+                `;
+            }
+        }
+
+        function showSummary() {
+            quizContainer.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            summaryScoreEl.innerText = `Your final score is ${score} out of ${quizData.length}.`;
+
+            if (wrongAnswers.length === 0) {
+                allCorrectMsgEl.classList.remove('hidden');
+                wrongQuestionsListEl.classList.add('hidden');
+                wrongAnswersDetailsEl.innerHTML = '';
+            } else {
+                allCorrectMsgEl.classList.add('hidden');
+                wrongQuestionsListEl.classList.remove('hidden');
+                
+                const wrongQuestionNumbers = wrongAnswers.map(q => q.question.split('.')[0]).join(', ');
+                wrongQuestionsListEl.innerHTML = `<strong>Questions missed:</strong> ${wrongQuestionNumbers}`;
+
+                let detailsHTML = '';
+                wrongAnswers.forEach(q => {
+                    detailsHTML += `
+                        <div class="p-4 border border-slate-200 rounded-lg bg-slate-50">
+                            <p class="font-bold text-slate-800 mb-2">${q.question}</p>
+                            <p class="text-sm font-semibold text-green-700">Correct Answer: <span class="font-normal text-slate-700">${q.answer}</span></p>
+                            <p class="text-sm font-semibold text-slate-600 mt-2">Explanation:</p>
+                            <p class="text-sm text-slate-600">${q.explanation}</p>
+                        </div>
+                    `;
+                });
+                wrongAnswersDetailsEl.innerHTML = detailsHTML;
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        restartBtn.addEventListener('click', startQuiz);
+
+        startQuiz();
+    </script>
+</body>
+</html>

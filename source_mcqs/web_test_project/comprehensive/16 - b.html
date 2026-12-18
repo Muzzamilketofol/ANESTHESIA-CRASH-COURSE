@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesiology Complications Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .quiz-option.selected {
+            border-color: #3b82f6; /* blue-500 */
+            background-color: #eff6ff; /* blue-50 */
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* green-100 */
+            border-color: #22c55e !important; /* green-500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* red-100 */
+            border-color: #ef4444 !important; /* red-500 */
+        }
+        /* Modal styles */
+        .modal {
+            transition: opacity 0.25s ease;
+        }
+        .modal-content {
+            transition: transform 0.25s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Quiz Header -->
+        <div id="quiz-header" class="mb-6">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Anesthesiology Quiz</h1>
+            <p class="text-slate-600">Test your knowledge on anesthesia complications.</p>
+            <div class="mt-4 w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <p id="progress-text" class="text-sm text-slate-500 text-right mt-1">Question 0 / 32</p>
+        </div>
+
+        <!-- Quiz Body -->
+        <div id="quiz-body">
+            <div id="question-area">
+                <h2 id="question-text" class="text-lg font-semibold mb-4 text-slate-800"></h2>
+                <div id="options-container" class="space-y-3"></div>
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button id="submit-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-300 disabled:bg-slate-300" disabled>Submit</button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="hidden">
+            <h2 class="text-3xl font-bold text-slate-900 mb-4">Quiz Complete!</h2>
+            <p class="text-lg text-slate-700 mb-2">You scored <span id="score" class="font-bold"></span> out of 32.</p>
+            <p id="score-percentage" class="text-2xl font-bold text-blue-600 mb-6"></p>
+
+            <div id="wrong-answers-summary">
+                <h3 class="text-xl font-semibold border-b pb-2 mb-4">Review Your Incorrect Answers:</h3>
+                <p id="no-wrong-answers" class="hidden text-slate-600">Great job! You answered all questions correctly.</p>
+                <div id="wrong-answers-container" class="space-y-6"></div>
+            </div>
+            <div class="mt-8 text-center">
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition duration-300">Try Again</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedback-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden opacity-0">
+        <div id="feedback-modal-content" class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 w-full max-w-2xl transform scale-95">
+            <h3 id="feedback-title" class="text-2xl font-bold mb-4"></h3>
+            <div id="feedback-content" class="text-slate-700 space-y-4 max-h-[60vh] overflow-y-auto pr-2"></div>
+            <div class="mt-6 flex justify-end">
+                <button id="next-question-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-300">Next Question</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const quizData = [
+            {
+                question: "32. Following a bolus injection of 20 mL of 0.25% bupivacaine into the following anatomic sites, which would lead to the highest subsequent peak blood levels and potential for toxicity?",
+                options: { A: "Caudal", B: "Epidural", C: "Interscalene", D: "Infraclavicular", E: "Sciatic nerve" },
+                answer: "A",
+                keyPoints: "<strong>Key Exam Point:</strong> Absorption rates for local anesthetics, from highest to lowest, are: Intercostal > Caudal > Epidural > Brachial Plexus > Sciatic/Femoral > Spinal.",
+                explanation: "Uptake of injected local anesthetics into the blood is related to the degree of vascularity and/or hyperdynamic circulation in the surrounding area. This phenomenon is independent of the type of local anesthetic used; however, it is thought that more lipid-soluble agents may have less uptake owing to increased absorption into local tissues. Absorption rates, from highest to lowest, are as follows: Intercostal > Caudal > Epidural > Brachial Plexus (Interscalene/Supraclavicular/Infraclavicular) > Sciatic/Femoral > Spinal. Highly vascular areas such as the scalp, pleura, and bronchial mucosa show peak blood levels similar to direct intravascular injection."
+            },
+            {
+                question: "33. 600 mcg of preservative-free morphine is injected into the intrathecal space in a patient undergoing a Whipple procedure. Postoperatively, the patient develops hypoventilation approximately 6 hours following the spinal placement. This may be attributed to",
+                options: { A: "Systemic absorption of the initial morphine dose from the cerebrospinal fluid space", B: "Intraoperative use of 250 mcg IV fentanyl at intubation", C: "Postoperative administration of 5 mg morphine IV by the postanesthesia care unit staff", D: "Rostral spread of morphine in the cerebrospinal fluid space", E: "Allergic reaction to morphine" },
+                answer: "D",
+                keyPoints: "<strong>Key Exam Points:</strong><ul class='list-disc pl-5'><li>Neuraxial opioids provide analgesia via action at the dorsal horn opioid receptors.</li><li>Respiratory depression after neuraxial morphine is biphasic: early (30-90 mins) from systemic absorption, and late (6-18 hours) from rostral spread in the CSF.</li><li>Hydrophilic opioids like morphine are slowly cleared from CSF, leading to prolonged analgesia and risk of late respiratory depression.</li></ul>",
+                explanation: "Neuraxial opioids provide analgesia via action at the dorsal horn opioid receptors. In the subarachnoid space, hydrophilic opioids such as morphine are slowly cleared from the cerebrospinal fluid and provide prolonged spinal analgesia. Lipophilic opioids (such as fentanyl) are more quickly cleared and less likely to be associated with late respiratory depression. Respiratory depression after neuraxial morphine is biphasic. Early risk at 30 to 90 minutes is associated with initial systemic absorption. Late risk at 6 to 18 hours is due to rostral spread of morphine through the cerebrospinal fluid to respiratory centers in the brainstem."
+            },
+            {
+                question: "34. Treatment of cyanide toxicity from nitroprusside administration may include all of the following except",
+                options: { A: "Discontinuation of nitroprusside", B: "Amyl nitrate", C: "Hydroxycobolamine", D: "Dicobalt ethylenediaminetetraacetic acid", E: "Sodium thiosulfate", F: "Methylene blue", G: "Sodium nitrite", H: "Pralidoxime chloride", I: "Hyperbaric oxygen therapy" },
+                answer: "H",
+                keyPoints: "<strong>Key Exam Point:</strong> Pralidoxime is an antidote for organophosphate poisoning (by reactivating acetylcholinesterase) and is not used for cyanide toxicity.",
+                explanation: "Pralidoxime is an antidote used for organophosphate poisoning by causing acetylcholinesterase inhibition. It removes the organophosphate from cholinesterase, allowing it to work normally again. This is known as “regenerating” or “reactivating” acetylcholinesterase, allowing the breakdown of acetylcholine at the synapse. Pralidoxime is not recommended for cyanide poisoning. Treatments for cyanide toxicity include nitrites (to form methemoglobin), sodium thiosulfate (to convert cyanide to thiocyanate), and hydroxocobalamin (which binds cyanide directly)."
+            },
+            {
+                question: "35. A craniotomy is performed in a 24-year-old otherwise healthy woman. Control of hypertension is achieved using sodium nitroprusside intraoperatively. Postoperative laboratory values may be notable for",
+                options: { A: "Low vitamin B12 levels", B: "Metabolic alkalosis", C: "Elevated mixed venous oxygen saturation", D: "Respiratory acidosis", E: "Low SaO2 values" },
+                answer: "C",
+                keyPoints: "<strong>Key Exam Points:</strong><ul class='list-disc pl-5'><li>Cyanide toxicity from nitroprusside inhibits cellular metabolism by binding to cytochrome oxidase in the mitochondrial electron transport chain.</li><li>This blockage prevents cells from using oxygen, leading to anaerobic metabolism, metabolic acidosis, and elevated mixed venous O2 saturation.</li></ul>",
+                explanation: "Cyanide poisoning may occur with use of sodium nitroprusside for vasodilation. Metabolic acidosis and elevated mixed venous O2 levels are laboratory values consistent with cyanide poisoning. Cyanide binds to the mitochondrial cytochrome oxidase, preventing the oxidative phosphorylation pathway for forming ATP. As a result, cells are only able to produce ATP through the anaerobic pathway, leading to an excess of lactate and a metabolic acidosis. The elevated mixed venous O2 levels are due to the inability to use oxygen at the cellular level because of the blocked oxidative phosphorylation."
+            },
+            {
+                question: "36. You are called to evaluate a 32-year-old woman two days postpartum. She had an uneventful vaginal delivery with combined spinal epidural analgesia. She now complains of a headache. Blood pressure is 137/83 mm Hg, and the rest of her exam, including the neurologic examination, is unremarkable. Possible causes of headache include",
+                options: { A: "Postdural puncture headache (PDPH)", B: "Sagittal sinus thrombosis", C: "Pregnancy-induced hypertension", D: "Tension headache", E: "All of the above" },
+                answer: "E",
+                keyPoints: "<strong>Key Exam Point:</strong> The differential diagnosis for postpartum headache is broad and includes benign causes (tension, caffeine withdrawal), procedural complications (PDPH), and serious pathology (preeclampsia, thrombosis, hemorrhage, infection). A thorough history and examination are crucial.",
+                explanation: "Differential diagnosis of postpartum headache includes tension headache, migraine, caffeine withdrawal, hypertensive headache, infectious (sinusitis, meningitis, encephalitis), thrombotic (cortical vein thrombosis), hemorrhagic (subarachnoid hemorrhage, subdural hemorrhage), increased intracranial pressure, pneumocephalus, or PDPH. The major complaint with PDPH is a positional headache that improves with recumbency. Careful history and examination must be performed when working up a postpartum headache due to the broad differential diagnosis."
+            },
+            {
+                question: "37. Which of the following has been shown to most likely decrease the likelihood of PDPH?",
+                options: { A: "IV hydration", B: "Bed rest", C: "Prophylactic blood patch", D: "Use of a pencil-point spinal needle (e.g., Sprotte or Whitacre)", E: "Prophylactic epidural blood patch" },
+                answer: "D",
+                keyPoints: "<strong>Key Exam Point:</strong> The most effective method to reduce the incidence of PDPH is the use of smaller gauge, non-cutting, pencil-point needles (e.g., Whitacre, Sprotte), which separate dural fibers rather than cutting them.",
+                explanation: "Several strategies have been investigated to prevent PDPH. Bed rest and recumbency have not been shown to decrease the risk. Increased hydration has not been found to decrease the risk and does not augment cerebrospinal fluid production. Caffeine is a treatment of PDPH but is not efficacious to prevent the headache. Prophylactic blood patch has been investigated with mixed results. A 2010 Cochrane review did not show enough evidence to recommend prophylactic epidural blood patch. The use of a pencil-point needle is the most effective preventative measure."
+            },
+            {
+                question: "38. Which of the following is NOT associated with or a known complication of PDPH?",
+                options: { A: "Fever", B: "Nuchal stiffness", C: "Diplopia", D: "Decreased hearing", E: "Intracranial, subdural hemorrhage" },
+                answer: "A",
+                keyPoints: "<strong>Key Exam Point:</strong> Fever is not a symptom of PDPH and should raise suspicion for other etiologies, such as meningitis. PDPH symptoms (headache, nuchal stiffness, cranial nerve palsies) are caused by low CSF volume and traction on intracranial structures.",
+                explanation: "Traction on intracranial structures and venodilation are thought to cause the pain of a PDPH, and are believed to be related to low cerebrospinal fluid volume. This can lead to headache, nuchal stiffness, vomiting, diplopia, tinnitus, and venous hemorrhage. Fever may be associated with sinusitis or meningitis as an etiology for headache."
+            },
+            {
+                question: "39. A healthy 24-year-old woman complains of positional headache 1 day following an uneventful spinal for elective cesarean section. Which of the following needles is associated with the lowest risk of postdural puncture headache?",
+                options: { A: "25-gauge Whitacre", B: "25-gauge Quincke", C: "21-gauge Crawford", D: "18-gauge Tuohy", E: "24-gauge Sprotte" },
+                answer: "A",
+                keyPoints: "<strong>Key Exam Points:</strong><ul class='list-disc pl-5'><li>PDPH risk is determined by needle size (smaller gauge = lower risk) and tip design (pencil-point/atraumatic = lower risk).</li><li>A 25-gauge Whitacre combines a small gauge with an atraumatic tip, offering a very low risk of PDPH compared to larger or cutting-tip needles.</li></ul>",
+                explanation: "Several needle characteristics are critical determinants in development of PDPH. Larger-gauge needles create a larger hole and therefore increase the risk of PDPH. An important factor to reduce the risk of PDPH is the shape of the tip of the spinal needle. Blunt-tipped spinal needles separate dural fibers and allow recoil with minimal tearing, which has been shown to reduce cerebrospinal fluid leak and PDPH. Atraumatic needles, such as pencil-point or noncutting needles (Sprotte, Whitacre), result in smaller holes in the dura. A 25-gauge Whitacre is smaller than a 24-gauge Sprotte and is atraumatic, unlike the cutting Quincke needle, making it the best choice among the options."
+            },
+            {
+                question: "40. Risk factors for perioperative aspiration of gastric contents include all of the following except",
+                options: { A: "Emergency surgery", B: "Intestinal obstruction", C: "Female gender", D: "Obesity", E: "Head injury" },
+                answer: "C",
+                keyPoints: "<strong>Key Exam Point:</strong> Risk factors for aspiration are related to increased gastric volume/pressure (full stomach, obstruction, obesity) or decreased protective airway reflexes (light anesthesia, head injury). Female gender is not an independent risk factor.",
+                explanation: "Risk factors for pulmonary aspiration of gastric contents include increased gastric contents (“full stomach”) as seen with emergent surgeries, as well as with decreased gastric emptying (pregnancy, diabetes, obstruction, pain), increased intragastric pressure (obesity, lithotomy position), gastroesophageal reflux disease, and decreased airway protective reflexes (light anesthetic, low Glasgow Coma Scale score)."
+            },
+            {
+                question: "41. A 38-year-old male trauma patient is brought to the emergency department receiving bag-mask ventilation. At the time of rapid sequence intubation, there is a large regurgitation of gastric contents. Which of the following is NOT indicated?",
+                options: { A: "Intubation", B: "Saline lavage of the trachea to retrieve acidic fluid", C: "Positive-pressure ventilation with 100% oxygen", D: "Bronchoscopy for retrieval of particulate matter", E: "Lateral decubitus and Trendelenburg positioning" },
+                answer: "B",
+                keyPoints: "<strong>Key Exam Point:</strong> In a witnessed aspiration, immediate management includes suctioning the oropharynx, positioning the patient, securing the airway (intubation), and providing oxygen. Saline lavage is not indicated and has not been shown to improve outcomes.",
+                explanation: "When aspiration is witnessed, the oropharynx should be rapidly suctioned and the patient repositioned to a lateral decubitus or Trendelenburg position. The trachea should be intubated and suctioned, and positive-pressure ventilation with 100% FiO2 should be instituted. Bronchoscopy may be required to remove any obstructing particles. Prophylactic use of saline lavage, steroids, or antibiotics has not been shown to decrease mortality in pulmonary aspiration."
+            },
+            {
+                question: "42. Which of the following is a known independent predictor of postoperative cognitive decline (POCD)?",
+                options: { A: "Inhalational anesthesia", B: "Intraoperative hypotension", C: "High educational level", D: "Previous cerebrovascular accident", E: "Long intraoperative time" },
+                answer: "D",
+                keyPoints: "<strong>Key Exam Point:</strong> Independent predictors of POCD include advanced age, low educational level, and a history of cerebrovascular accident. The type of anesthesia or intraoperative hypotension have not been consistently shown to be independent predictors.",
+                explanation: "Although conclusive evidence is still uncertain, randomized controlled trials thus far have suggested that POCD is not associated with the inhalational agent used, fentanyl dosage, anesthetic depth, surgical procedure time, or intraoperative hypotension. Independent predictors of POCD have been identified as advanced age, low educational level, preoperative cognitive deficit, depression, history of cerebrovascular accident without deficit, and type of surgical procedure (especially cardiac and orthopedic surgery)."
+            },
+            {
+                question: "43. An 86-year-old woman experiences increased confusion and disorientation postoperatively. She complains of “seeing” deceased relatives visiting her room. Which of the following risk factors is NOT considered a risk factor for postoperative delirium?",
+                options: { A: "Visual impairment", B: "Female gender", C: "Sleep deprivation", D: "Immobility", E: "ICU admission" },
+                answer: "B",
+                keyPoints: "<strong>Key Exam Point:</strong> Risk factors for postoperative delirium are related to patient vulnerability ('brain reserve') and precipitating factors. Key risk factors include advanced age, male gender, sensory impairment, immobility, and polypharmacy. Female gender is not a risk factor.",
+                explanation: "Postoperative delirium is defined as an acute alteration of consciousness and cognition that is not due to preexisting dementia or another medical condition. It is theorized to be related to a lack of “brain reserve” in this vulnerable organ. Risk factors include advanced age, male gender, functional/immobility or sensory impairment, polypharmacy, pain, sleep deprivation, intensive care unit admission, decreased oral intake, high-risk or orthopedic surgery, and a history of cognitive impairment or depression."
+            },
+            {
+                question: "44. Intravenous administration of 1 liter of lactated Ringer’s at room temperature will decrease the body temperature of a 70-kg person by approximately",
+                options: { A: "5 degrees C", B: "2.5 degrees C", C: "1 degree C", D: "0.25 degree C", E: "0.025 degree C" },
+                answer: "D",
+                keyPoints: "<strong>Key Exam Point:</strong> One liter of room-temperature crystalloid or one unit of cold packed red cells decreases mean body temperature by approximately 0.25°C in a 70-kg adult.",
+                explanation: "One unit of cold blood or 1 L of room-temperature (20 degrees C) crystalloid or one unit of packed red cells at 4 degrees C has been found to decrease mean body temperature by approximately 0.25 degrees C. It takes 16 kcal to warm these fluids to body temperature. In a 70-kg person with a specific heat of 0.83 kcal/kg/degree C, the thermal shift is 70 kg × 0.83 kcal/kg/degree C = 58 kcal/degree C. Decrease in body temperature will be 16 kcal/58 kcal/degree C, or 0.28 degree C."
+            },
+            {
+                question: "45. The most significant cause of intraoperative heat loss is from",
+                options: { A: "Radiant loss", B: "Conductive loss", C: "Convective loss", D: "Evaporative loss", E: "Cold IV fluids" },
+                answer: "A",
+                keyPoints: "<strong>Key Exam Point:</strong> The primary mechanisms of heat loss in the OR are radiation (heat transfer to colder objects in the room) and convection (heat loss to moving air). Radiation is the most significant cause.",
+                explanation: "Intraoperative heat loss occurs in four main manners: radiation, convection, conduction, and evaporation. Of these, radiation and convection are the first and second major causes of intraoperative hypothermia. Although volatile agent-associated vasodilation is balanced by decreased metabolic rate, the initial phase of hypothermia is thought to be related to redistribution of core body heat to the periphery related to this vasodilation."
+            },
+            {
+                question: "46. Which of the following is NOT true regarding perioperative hypothermia?",
+                options: { A: "Hypothermia is associated with prolonged muscle relaxation.", B: "Hypothermia is associated with increased transfusion requirements.", C: "Postanesthesia care unit stay may be prolonged.", D: "Hypothermia is associated with a less favorable outcome in patients with traumatic brain injuries.", E: "Hypothermia is associated with an increased incidence of wound infections." },
+                answer: "D",
+                keyPoints: "<strong>Key Exam Point:</strong> Mild to moderate hypothermia is generally considered neuroprotective in traumatic brain injury by decreasing cerebral metabolic rate. It is associated with adverse outcomes like coagulopathy, wound infections, and prolonged drug effects.",
+                explanation: "Hypothermia has been found to be protective against cerebral ischemia and hypoxia, as well as for out-of-hospital arrest outcomes. However, perioperative complications of hypothermia can include coagulopathy/platelet dysfunction, increased intraoperative blood loss, wound infections, and subjective patient discomfort. If hypothermia is correctly applied (early, long and cool enough) in the optimal group of traumatic brain injury patients (young with elevated intracranial pressure), there seems to be no doubt that hypothermia is effective in improving both survival and neurologic outcome."
+            },
+            {
+                question: "47. A 49-year-old man complains of visual disturbance 3 days following a laminectomy fusion surgery. Ischemic optic neuropathy (ION) is suspected. Which of the following is NOT a risk factor for ION?",
+                options: { A: "Prone position", B: "Long duration of surgery", C: "Prolonged hypotension", D: "Significant intraoperative blood loss", E: "Baseline elevated intraocular pressure" },
+                answer: "E",
+                keyPoints: "<strong>Key Exam Point:</strong> Risk factors for postoperative ischemic optic neuropathy (ION) are primarily related to decreased perfusion of the optic nerve. These include prone positioning, prolonged surgery, hypotension, large blood loss, and anemia. Baseline elevated intraocular pressure (glaucoma) is not a primary risk factor for ION.",
+                explanation: "Postoperative vision loss has the highest incidence after prone spinal surgery. Risk factors for ischemic optic neuropathy (ION) may include long duration of prone surgery, prolonged hypotension, large blood loss and crystalloid use, anemia, and increased venous pressure from prone positioning. Eye perfusion pressure equals mean arterial pressure minus intraocular pressure. While a high baseline IOP could theoretically reduce perfusion pressure, the primary drivers in the perioperative setting are systemic factors like hypotension and anemia."
+            },
+            {
+                question: "48. A morbidly obese 57-year-old man complains of tingling of the fourth and fifth digits of the hand following open gastric bypass surgery. Which of the following minimizes the risk of this complication?",
+                options: { A: "Forearm pronation", B: "Forearm supination", C: "Large anatomic ulnar tubercle", D: "Elbow flexion", E: "Elbow extension" },
+                answer: "B",
+                keyPoints: "<strong>Key Exam Point:</strong> To prevent ulnar neuropathy, the most common perioperative nerve injury, the forearm should be kept in a neutral or supinated position to minimize pressure on the ulnar nerve in the cubital tunnel.",
+                explanation: "According to the ASA closed claims database, the ulnar nerve is the most commonly damaged nerve in the perioperative setting. Studies of nonsurgical patients also suggest risk with elbow flexion, which is thought to increase the pressure within the cubital tunnel. Supination of the forearm is believed to minimize pressure over the ulnar groove and increase the distance between an armboard/bed and the ulnar nerve."
+            },
+            {
+                question: "49. A 68-year-old man develops right hand weakness and right facial droop on postoperative day 1 following coronary artery bypass grafting (CABG). This phenomenon is most likely",
+                options: { A: "Hemorrhagic", B: "Thrombotic", C: "Hypoperfusion", D: "Embolic", E: "Positional nerve injury" },
+                answer: "D",
+                keyPoints: "<strong>Key Exam Point:</strong> The most common cause of stroke following cardiac surgery (CABG) is embolic, from sources like aortic plaque, clot, or fat dislodged during the procedure.",
+                explanation: "Central nervous system injury after cardiac surgery and bypass is thought to occur at a rate of approximately 6% overall and 4% for isolated CABG. Imaging-related studies have shown that the majority of postoperative cerebrovascular accidents are embolic in etiology. These emboli may originate from plaque, clot, or fat and may be arterial or paradoxical across a patent foramen ovale."
+            },
+            {
+                question: "50. A hypotonic infant with a history of central core disease presents for treatment of a dislocated hip. Which of the following anesthetic agents should be avoided?",
+                options: { A: "Nitrous oxide", B: "Cisatracurium", C: "Droperidol", D: "Sevoflurane", E: "Long-acting opioids" },
+                answer: "D",
+                keyPoints: "<strong>Key Exam Point:</strong> Central core disease is a myopathy strongly associated with malignant hyperthermia (MH). All potent volatile anesthetics (e.g., sevoflurane) and succinylcholine are known triggers for MH and must be avoided.",
+                explanation: "Malignant hyperthermia (MH) is associated with several diseases and clinical phenomena. Central core disease is a myopathy associated with MH. Other rare disorders seen among the pediatric population include King-Denborough syndrome. These patients typically receive nontriggering anesthetics without succinylcholine or volatile inhalational anesthetics."
+            },
+            {
+                question: "51. While undergoing surgery for a tonsillar bleed, a 7-year-old boy develops tachycardia, hypertension, and hypercarbia. He is treated with a 2-mg/kg bolus of dantrolene and the procedure is quickly finished. This treatment acts by facilitating",
+                options: { A: "Increased uptake of calcium into the sarcoplasmic reticulum", B: "Binding of extracellular calcium", C: "Decreased release of calcium from the sarcoplasmic reticulum", D: "Buffering of metabolic acidosis", E: "Antagonism with calcium at the neuromuscular junction" },
+                answer: "C",
+                keyPoints: "<strong>Key Exam Point:</strong> Dantrolene is the specific antidote for malignant hyperthermia. It works by binding to the ryanodine receptor (RyR1) on the sarcoplasmic reticulum, thereby inhibiting the release of calcium into the cytoplasm of skeletal muscle cells.",
+                explanation: "MH is linked to mutations in the skeletal muscle ryanodine receptor, which regulates release of calcium ions from the sarcoplasmic reticulum. Dantrolene is a muscle relaxant that diminishes calcium release from the skeletal muscle sarcoplasmic reticulum. During dantrolene treatment of an MH episode, supportive measures are instituted such as 100% oxygen hyperventilation, cooling, treatment of hyperkalemia, acidosis, or arrhythmia, and measurement of laboratory indices and urine output."
+            },
+            {
+                question: "52. A 61-year-old woman with a history of rheumatoid arthritis calls you with complaints of significant hoarse speech 2 days following a laparoscopic cholecystectomy. Two attempts were required for intubation. The most appropriate next step in management is",
+                options: { A: "Inform the patient that the hoarseness will resolve within one week.", B: "Ask the patient to present to the surgeon who performed the laparoscopic cholecystectomy.", C: "Instruct the patient to follow up with her rheumatologist.", D: "Send the patient to an interventional pulmonologist for foreign body workup.", E: "Arrange for otolaryngology consultation." },
+                answer: "E",
+                keyPoints: "<strong>Key Exam Point:</strong> Significant or persistent hoarseness after a difficult intubation should raise suspicion for laryngeal injury, such as arytenoid dislocation. Prompt diagnosis and management by an otolaryngologist (ENT) is critical to prevent long-term morbidity.",
+                explanation: "Arytenoid dislocation is a rare complication of endotracheal intubation. Although traumatic and blind airway manipulation may be associated with arytenoid dislocation or subluxation, this complication may also occur after uneventful laryngoscopy and intubation. The patient’s airway and respiratory status must be assessed due to possible laryngeal edema. Differential diagnosis also includes mechanical trauma to vocal cords or recurrent laryngeal nerve palsy due to a malpositioned endotracheal tube cuff. Early diagnosis is critical due to an increased risk of arytenoid fibrosis after 48 hours postdislocation, and the associated morbidity."
+            },
+            {
+                question: "53. A 43-year-old man with a BMI of 42 reports a “rough”-feeling tooth postoperatively. Which teeth are at highest risk for dental trauma during intubation?",
+                options: { A: "Maxillary central incisors", B: "Maxillary canines", C: "Mandibular central incisors", D: "Maxillary lateral incisors", E: "Mandibular lateral incisors" },
+                answer: "A",
+                keyPoints: "<strong>Key Exam Point:</strong> The maxillary (upper) central incisors are the teeth most frequently injured during laryngoscopy, as they can act as a fulcrum for the laryngoscope blade.",
+                explanation: "A history of dental disease or prior trauma should be elicited during preoperative evaluation. The teeth should be grossly inspected during airway examination. The upper front teeth, known as the maxillary central incisors, are the most frequently injured during anesthesia. Approximately half of dental injuries occur during laryngoscopy, 25% with extubation, 10% with emergence, and 5% during regional anesthesia."
+            },
+            {
+                question: "54. An otherwise healthy 39-year-old complains of altered speech and uncomfortable swallowing following a 3-hour orthopedic hand procedure with use of an LMA Classic. Cuff pressures were not measured intraoperatively. What injury is most likely?",
+                options: { A: "Vocal cord paralysis", B: "Subglottic stenosis", C: "Hypoglossal nerve palsy", D: "Superior laryngeal nerve palsy", E: "Uvula edema" },
+                answer: "C",
+                keyPoints: "<strong>Key Exam Point:</strong> Over-inflation of an LMA cuff can cause nerve palsies. Injury to the hypoglossal nerve (CN XII) results in tongue deviation to the affected side and can cause altered speech and swallowing difficulties.",
+                explanation: "The cuff of the laryngeal mask airway may induce palsy of the hypoglossal or lingual nerves. With hypoglossal nerve injury, the extended tongue deviates toward the ipsilateral side. Thorough neurologic evaluation (including imaging) is indicated to rule out other structural or infectious neurologic pathology."
+            },
+            {
+                question: "55. A 71-year-old man with a history of peripheral vascular disease undergoes posterior craniotomy in the beach-chair position with a right internal jugular central venous catheter and radial arterial line. Blood pressures intraoperatively were maintained at baseline, oxygen saturations were 99%, and blood gas findings were unremarkable. Twenty minutes postoperatively, the patient remains responsive only to painful stimuli. What etiology is most likely?",
+                options: { A: "Inadequate arterial perfusion pressure", B: "Hypoglycemia", C: "Hypernatremia", D: "Impaired venous return", E: "Intracranial hemorrhage" },
+                answer: "D",
+                keyPoints: "<strong>Key Exam Point:</strong> In the beach-chair position, extreme neck flexion or the presence of a large internal jugular catheter can impede cerebral venous return, leading to venous congestion, increased intracranial pressure, and delayed emergence from anesthesia.",
+                explanation: "Delayed emergence may be caused by many factors. Complications related to the surgical procedure or residual anesthetic drugs may occur. Neurologic etiologies such as stroke or seizure must be considered. Cerebral perfusion is dependent on arterial perfusion, intracranial pressure, and venous return. Neck flexion is possible in the beach-chair position, which impedes venous return. Jugular lines may also impede venous return."
+            },
+            {
+                question: "56. A patient under general endotracheal anesthesia with rocuronium and propofol TIVA for endoscopic sinus surgery has a rising end-tidal CO2 with increasing baseline. Ventilatory settings are unchanged. Gas flows are increased and the capnogram remains unchanged. An alarm alerts for “reversed flow.” The most likely etiology is",
+                options: { A: "Exhausted Baralyme absorbent", B: "Malfunctioning expiratory valve", C: "Malignant hyperthermia", D: "Malfunctioning inspiratory valve", E: "Normal finding in closed-circuit anesthesia" },
+                answer: "B",
+                keyPoints: "<strong>Key Exam Point:</strong> An incompetent (stuck open) expiratory valve in a circle breathing system allows exhaled, CO2-rich gas to be rebreathed during the next inspiration. This results in a rising end-tidal CO2 and an elevated inspiratory baseline that does not correct with increased fresh gas flow.",
+                explanation: "End-tidal CO2 may be seen with increased production (i.e., hypermetabolic state) or decreased removal (i.e., hypoventilation or rebreathing). The expiratory valve is a basic component of the circle breathing system. When stuck in the open position, a malfunctioning expiratory valve can result in rebreathing. Unlike rebreathing associated with exhausted adsorbent, end-tidal CO2 does not improve with increased flows."
+            },
+            {
+                question: "57. A positive-pressure leak test will NOT detect anesthesia machine leaks present in the",
+                options: { A: "Oxygen cylinder check valve", B: "Nitrous oxide cylinder pressure regulator", C: "Second-stage oxygen pressure regulator", D: "Vaporizer", E: "APL valve" },
+                answer: "D",
+                keyPoints: "<strong>Key Exam Point:</strong> The standard positive-pressure leak test (low-pressure system check) pressurizes the circuit downstream of the vaporizers. A leak within the vaporizer itself (e.g., a faulty O-ring at the manifold) will not be detected unless the vaporizer is turned on, allowing gas to flow through it.",
+                explanation: "Leaks within the vaporizer most commonly occur at the O-ring where the vaporizer connects to the circuit. This O-ring can become dried and cracked or break, causing a leak. Unless the vaporizer is turned on, no flow goes to the vaporizer when a positive-pressure leak test is performed. Thus, a faulty O-ring or other vaporizer leak would not routinely be identified during a high-pressure leak test."
+            },
+            {
+                question: "58. Which of the following will NOT raise intraocular pressure (IOP)?",
+                options: { A: "Etomidate", B: "Prone positioning", C: "Hypoxia", D: "Ketamine", E: "Succinylcholine" },
+                answer: "A",
+                keyPoints: "<strong>Key Exam Point:</strong> Etomidate, propofol, barbiturates, and volatile anesthetics decrease IOP. Succinylcholine, ketamine, hypoxia, hypercarbia, and coughing/straining all increase IOP.",
+                explanation: "IOP is affected by mechanical forces, venous drainage, and aqueous humour circulation. Prone positioning places the orbit in a dependent position and could impede venous drainage. Succinylcholine, hypercapnia, and hypoxemia are known to increase IOP. Ketamine has also been suspected to increase IOP. IOP is decreased with hypothermia, barbiturates, etomidate, and inhalational agents."
+            },
+            {
+                question: "59. A preoperative patient characteristic that may NOT increase the risk of postoperative ischemic optic neuropathy (ION) is",
+                options: { A: "Diabetes mellitus", B: "Hypertension", C: "Rheumatoid arthritis", D: "Coronary artery disease", E: "Cerebrovascular disease" },
+                answer: "C",
+                keyPoints: "<strong>Key Exam Point:</strong> Patient-related risk factors for ION are typically those associated with microvascular disease, such as diabetes, hypertension, coronary artery disease, and cerebrovascular disease. Rheumatoid arthritis is not considered a direct risk factor.",
+                explanation: "Among available case reports describing postoperative ION, many patients had comorbid diabetes, hypertension, coronary artery disease, and cerebrovascular disease. Intraoperatively, case reports describe high estimated blood losses and prolonged procedural times. Intraoperative hypotension and anemia have also been described, but not definitively linked to ION."
+            },
+            {
+                question: "60. Which approach to central venous cannulation is most likely to be associated with the complication of chylothorax?",
+                options: { A: "Right external jugular vein", B: "Left internal jugular vein", C: "Right internal jugular vein", D: "Left femoral vein", E: "Right subclavian vein" },
+                answer: "B",
+                keyPoints: "<strong>Key Exam Point:</strong> The thoracic duct, which carries chyle, typically drains into the venous system at the junction of the left subclavian and left internal jugular veins. Therefore, cannulation of the left internal jugular vein carries the highest risk of injuring the thoracic duct and causing a chylothorax.",
+                explanation: "The thoracic duct drains into the central circulation at the junction of the left internal jugular vein and left subclavian vein. The risk of thoracic duct trauma may be minimized by avoiding low approaches to the internal jugular vein on the left side."
+            },
+            {
+                question: "61. A patient with eczema and documented food allergy to avocado and kiwi develops hypotension and bronchospasm during knee arthroscopy under spinal anesthesia. What should be avoided intraoperatively?",
+                options: { A: "Iodine skin cleanser", B: "Latex gloves", C: "Cefazolin antibiotic prophylaxis", D: "Vecuronium", E: "Dextrane infusion" },
+                answer: "B",
+                keyPoints: "<strong>Key Exam Point:</strong> There is a well-known cross-reactivity between latex allergy and allergies to certain foods, including avocado, kiwi, banana, and chestnut. A patient with this history presenting with anaphylactic symptoms should be treated as having a latex allergy, and all latex products must be avoided.",
+                explanation: "Anaphylaxis is a type I hypersensitivity reaction. Patients are at risk after a primary exposure and development of antibodies to a rubber tree protein. Latex allergy has been associated with chronic exposure. Proteins in some fruits and nuts are known to cross-react via a similar epitope. Approximately 10% of patients with allergy to kiwi, melon, cherry, peach, banana, or pear will also display allergy to latex. Avocado and chestnut have also been implicated in cross-allergic phenomena."
+            },
+            {
+                question: "62. A spinal fusion patient is transfused in the postanesthesia care unit for acute blood loss anemia. Fifteen minutes following initiation of the packed red cells, she develops limited itching and hives, but remains otherwise stable. After stopping the transfusion, the most appropriate initial action is to administer",
+                options: { A: "Epinephrine", B: "Dexamethasone", C: "Diphenhydramine", D: "IV fluid bolus", E: "All of the above" },
+                answer: "C",
+                keyPoints: "<strong>Key Exam Point:</strong> A mild allergic transfusion reaction, characterized by isolated urticaria (hives and itching) without systemic symptoms, is treated by stopping the transfusion and administering an antihistamine like diphenhydramine. More severe anaphylactic reactions require epinephrine.",
+                explanation: "0.5% of transfused patients may develop limited urticaria, due to anaphylactoid release of histamine. This is caused directly by donor plasma proteins, without antibody intermediaries. An antihistamine such as diphenhydramine is appropriate. Plasma protein levels can be lowered by selecting “washed” packed red blood cells. Epinephrine and dexamethasone are reserved for anaphylactic reactions."
+            },
+            {
+                question: "63. A 15-year-old girl vomits on induction of anesthesia for an elective rhinoplasty. She was chewing gum on arrival to the hospital. What is her recommended fasting period?",
+                options: { A: "No fasting required", B: "2 hours", C: "4 hours", D: "6 hours", E: "8 hours" },
+                answer: "B",
+                keyPoints: "<strong>Key Exam Point:</strong> According to ASA guidelines, chewing gum stimulates gastric secretions. While studies are mixed, the consensus is to treat it like a clear liquid, requiring a 2-hour fasting period before elective anesthesia.",
+                explanation: "According to the American Society of Anesthesiologists practice guideline for preoperative fasting, patients of all ages should abstain from clear liquids for 2 hours, breast milk for 4 hours, and full liquids or solids for 6 hours. The activity of chewing and swallowing stimulates orogastric secretions. In children, 30 minutes of preoperative gum chewing was found to significantly increase gastric fluid volume and increase gastric fluid pH compared to children who followed the normal guidelines. Results of studies in adults have been mixed, but most practitioners adhere to the 2-hour NPO guideline."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let wrongAnswers = [];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const quizBody = document.getElementById('quiz-body');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const resultsScreen = document.getElementById('results-screen');
+        const scoreEl = document.getElementById('score');
+        const scorePercentageEl = document.getElementById('score-percentage');
+        const wrongAnswersContainer = document.getElementById('wrong-answers-container');
+        const noWrongAnswersEl = document.getElementById('no-wrong-answers');
+        const restartBtn = document.getElementById('restart-btn');
+        
+        // Modal elements
+        const feedbackModal = document.getElementById('feedback-modal');
+        const feedbackModalContent = document.getElementById('feedback-modal-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextQuestionBtn = document.getElementById('next-question-btn');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            selectedOption = null;
+            resultsScreen.classList.add('hidden');
+            quizBody.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            selectedOption = null;
+            submitBtn.disabled = true;
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.textContent = currentQuestion.question;
+            optionsContainer.innerHTML = '';
+
+            Object.entries(currentQuestion.options).forEach(([key, value]) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('quiz-option', 'p-4', 'border-2', 'border-slate-200', 'rounded-lg', 'cursor-pointer', 'hover:bg-slate-100');
+                optionElement.dataset.option = key;
+                optionElement.innerHTML = `<span class="font-bold mr-2">${key}.</span> ${value}`;
+                optionElement.addEventListener('click', () => selectOption(optionElement, key));
+                optionsContainer.appendChild(optionElement);
+            });
+
+            updateProgress();
+        }
+
+        function selectOption(optionElement, optionKey) {
+            const allOptions = document.querySelectorAll('.quiz-option');
+            allOptions.forEach(opt => opt.classList.remove('selected'));
+            optionElement.classList.add('selected');
+            selectedOption = optionKey;
+            submitBtn.disabled = false;
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+        }
+
+        function showFeedback(isCorrect) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            if (isCorrect) {
+                feedbackTitle.textContent = "Correct!";
+                feedbackTitle.className = "text-2xl font-bold mb-4 text-green-600";
+                feedbackContent.innerHTML = currentQuestion.keyPoints;
+            } else {
+                feedbackTitle.textContent = "Incorrect";
+                feedbackTitle.className = "text-2xl font-bold mb-4 text-red-600";
+                feedbackContent.innerHTML = `<p class="font-semibold">The correct answer was ${currentQuestion.answer}.</p><p class="mt-2"><strong>Explanation:</strong> ${currentQuestion.explanation}</p>`;
+            }
+            
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextQuestionBtn.textContent = "Show Results";
+            } else {
+                nextQuestionBtn.textContent = "Next Question";
+            }
+
+            feedbackModal.classList.remove('hidden');
+            setTimeout(() => {
+                feedbackModal.classList.remove('opacity-0');
+                feedbackModalContent.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function hideFeedback() {
+            feedbackModal.classList.add('opacity-0');
+            feedbackModalContent.classList.add('scale-95');
+            setTimeout(() => {
+                feedbackModal.classList.add('hidden');
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 250);
+        }
+
+        function showResults() {
+            quizBody.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            
+            const percentage = Math.round((score / quizData.length) * 100);
+            scoreEl.textContent = score;
+            scorePercentageEl.textContent = `${percentage}%`;
+
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersEl.classList.remove('hidden');
+                wrongAnswersContainer.innerHTML = '';
+            } else {
+                noWrongAnswersEl.classList.add('hidden');
+                wrongAnswersContainer.innerHTML = '';
+                wrongAnswers.forEach(item => {
+                    const wrongAnswerEl = document.createElement('div');
+                    wrongAnswerEl.classList.add('p-4', 'bg-slate-50', 'rounded-lg', 'border', 'border-slate-200');
+                    wrongAnswerEl.innerHTML = `
+                        <p class="font-semibold text-slate-800">${item.question}</p>
+                        <p class="mt-2 text-sm text-red-600">Your answer: ${item.userAnswer}. ${item.options[item.userAnswer]}</p>
+                        <p class="mt-1 text-sm text-green-600">Correct answer: ${item.answer}. ${item.options[item.answer]}</p>
+                        <p class="mt-2 text-sm text-slate-600"><strong>Explanation:</strong> ${item.explanation}</p>
+                    `;
+                    wrongAnswersContainer.appendChild(wrongAnswerEl);
+                });
+            }
+        }
+
+        submitBtn.addEventListener('click', () => {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.answer;
+            const selectedElement = document.querySelector(`.quiz-option[data-option="${selectedOption}"]`);
+            const correctElement = document.querySelector(`.quiz-option[data-option="${currentQuestion.answer}"]`);
+
+            if (isCorrect) {
+                score++;
+                selectedElement.classList.add('correct');
+            } else {
+                selectedElement.classList.add('incorrect');
+                correctElement.classList.add('correct');
+                wrongAnswers.push({ ...currentQuestion, userAnswer: selectedOption });
+            }
+            
+            // Disable further clicks
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.style.pointerEvents = 'none';
+            });
+            submitBtn.disabled = true;
+
+            setTimeout(() => showFeedback(isCorrect), 1000);
+        });
+        
+        nextQuestionBtn.addEventListener('click', hideFeedback);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Start the quiz on page load
+        startQuiz();
+    </script>
+</body>
+</html>

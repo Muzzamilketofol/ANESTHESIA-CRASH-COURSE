@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intensive Care Medicine Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option:hover {
+            background-color: #f0f9ff; /* light blue */
+            border-color: #3b82f6; /* blue */
+        }
+        .quiz-option.selected {
+            background-color: #dbeafe; /* lighter blue */
+            border-color: #2563eb; /* darker blue */
+            box-shadow: 0 0 0 2px #bfdbfe;
+        }
+        .quiz-option.correct {
+            background-color: #f0fdf4; /* light green */
+            border-color: #22c55e; /* green */
+        }
+        .quiz-option.incorrect {
+            background-color: #fef2f2; /* light red */
+            border-color: #ef4444; /* red */
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <main id="quiz-container" class="w-full max-w-4xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        
+        <!-- Quiz Start Screen -->
+        <div id="start-screen" class="text-center">
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">Intensive Care Medicine Quiz</h1>
+            <p class="text-slate-600 mb-8">Test your knowledge with 50 questions based on your provided material. Ready to begin?</p>
+            <button id="start-btn" class="w-full sm:w-auto bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors shadow-md">
+                Start Quiz
+            </button>
+        </div>
+
+        <!-- Quiz Active Screen -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Progress Bar and Counter -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xl font-bold text-slate-900">Question <span id="question-number"></span> of 50</h2>
+                    <span id="question-id" class="text-sm font-medium text-slate-500 bg-slate-100 py-1 px-3 rounded-full"></span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500"></div>
+                </div>
+            </div>
+
+            <!-- Question and Options -->
+            <div id="question-area">
+                <p id="question-text" class="text-lg font-semibold leading-relaxed mb-6"></p>
+                <div id="options-container" class="space-y-4"></div>
+            </div>
+
+            <!-- Feedback Area -->
+            <div id="feedback-area" class="mt-6 hidden">
+                <div id="correct-feedback" class="hidden p-4 border-l-4 border-green-500 bg-green-50 rounded-lg">
+                    <h3 class="text-lg font-bold text-green-800 mb-2">Correct!</h3>
+                    <p class="font-semibold text-green-700 mb-2">Key Exam Points:</p>
+                    <ul id="key-points" class="list-disc list-inside space-y-1 text-green-700"></ul>
+                </div>
+                <div id="incorrect-feedback" class="hidden p-4 border-l-4 border-red-500 bg-red-50 rounded-lg">
+                    <h3 class="text-lg font-bold text-red-800 mb-2">Incorrect</h3>
+                    <p class="text-red-700 mb-2">The correct answer is <strong id="correct-answer-text"></strong>.</p>
+                    <p class="font-semibold text-red-700 mb-2">Explanation:</p>
+                    <p id="explanation-text" class="text-red-700"></p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-8 flex justify-end">
+                <button id="submit-btn" class="bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors shadow-sm">Submit</button>
+                <button id="next-btn" class="hidden bg-slate-700 text-white font-semibold py-2 px-6 rounded-lg hover:bg-slate-800 transition-colors">Next Question</button>
+            </div>
+        </div>
+        
+        <!-- Quiz End Screen -->
+        <div id="end-screen" class="hidden">
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 mb-2 text-center">Quiz Complete!</h1>
+            <p class="text-center text-lg text-slate-600 mb-6">You scored <span id="final-score" class="font-bold"></span> out of 50.</p>
+            
+            <div id="summary-container">
+                <h2 class="text-2xl font-bold text-slate-800 mt-8 mb-4 border-b pb-2">Review of Incorrect Answers</h2>
+                <p id="no-wrong-answers" class="text-center text-green-600 bg-green-50 p-4 rounded-lg hidden">Congratulations! You answered all questions correctly.</p>
+                <p class="text-slate-600 mb-4">You answered the following questions incorrectly: <strong id="wrong-question-numbers"></strong></p>
+                <div id="wrong-answers-summary" class="space-y-6"></div>
+            </div>
+
+            <div class="text-center mt-8">
+                <button id="restart-btn" class="bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors shadow-md">
+                    Restart Quiz
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- QUIZ DATA ---
+        // This data is extracted *only* from the provided text.
+        const quizData = [
+            {
+                id: "A1",
+                question: "A 26-year-old psychiatric nurse presents with nausea, lethargy and fits. She is on no medication and is previously well. She is post-ictal with a GCS of 11 when you assess her. Routine bloods reveal a plasma sodium concentration of 113mmol/L. Which one of the following statements is TRUE:",
+                options: {
+                    a: "Urinary sodium concentration will be >20mmol/l.",
+                    b: "Conn’s syndrome is part of the differential diagnosis.",
+                    c: "If due to psychogenic polydipsia then fluid restriction will be sufficient treatment.",
+                    d: "A water deprivation test is indicated.",
+                    e: "SIADH may cause this picture."
+                },
+                correct: "e",
+                keyPoints: [
+                    "Syndrome of inappropriate antidiuretic hormone secretion (SIADH) is a key cause of severe hyponatraemia.",
+                    "Severe hyponatraemia can present with neurological symptoms like seizures.",
+                    "A water deprivation test is for diagnosing diabetes insipidus (which causes hypernatraemia), not hyponatraemia.",
+                    "Aggressive treatment is required to increase plasma sodium in a controlled fashion, potentially using diuretics and hypertonic saline."
+                ],
+                explanation: "The differential diagnosis of hyponatraemia is broad and includes syndrome of inappropriate antidiuretic hormone secretion (SIADH), drugs, GI tract losses, adrenocortical failure, diuretic therapy, renal, cardiac and hepatic failure and psychogenic polydipsia. A low plasma sodium value may be accompanied by a low or high urinary sodium value. A water deprivation test can help distinguish between diabetes insipidus and psychogenic polydipsia, but sodium of 113mmol/L on presentation effectively excludes the former which is a failure to reabsorb free water in the collecting ducts causing a very dilute diuresis and consequent hypernatraemia. Conn’s syndrome (primary hyperaldosteronism) is characterised by renal sodium and water retention and causes hypertension but not hyponatraemia. Nephrogenic diabetes insipidus may cause high plasma osmolality and sodium, and inappropriately dilute urine. Regardless of the cause this requires aggressive treatment to increase plasma sodium in a controlled fashion; this may include the judicious use of diuretics and hypertonic saline. A rise of 4-6mmol/L plasma sodium should be enough to prevent fitting, after which fluid restriction and gradual sodium increase may be sufficient."
+            },
+            {
+                id: "A2",
+                question: "A 44-year-old homeless alcoholic presents for detoxification in a generally debilitated state. After 4 days in hospital he is admitted to the high dependency area with progressive respiratory failure, tachycardia, diarrhoea, ataxia and progressive renal impairment. Blood tests show sodium 133mmol/L, potassium 5.1mmol/L, urea 14mmol/L (39mg/dL), creatinine 244μmol/L (2.76mg/dL), albumin 28g/L, phosphate 0.22mmol/L (0.68mg/dL), creatine kinase 2500U/L. Chest Xray shows upper lobe diversion consistent with mild pulmonary oedema. The MOST LIKELY unifying diagnosis is:",
+                options: {
+                    a: "Silent myocardial infarction.",
+                    b: "Wernicke’s encephalopathy.",
+                    c: "Gastroenteritis.",
+                    d: "Rhabdomyolysis.",
+                    e: "Refeeding syndrome."
+                },
+                correct: "e",
+                keyPoints: [
+                    "Refeeding syndrome occurs when a chronically malnourished patient receives re-nutrition.",
+                    "It is characterized by a low serum phosphate (hypophosphataemia).",
+                    "Clinical features include arrhythmias, cardiac failure, Wernicke’s encephalopathy, rhabdomyolysis, and renal failure.",
+                    "At-risk patients should receive a calorie and carbohydrate restricted diet with electrolyte monitoring and prophylactic thiamine."
+                ],
+                explanation: "The refeeding syndrome occurs when a chronically malnourished patient receives re-nutrition. It is characterised by a low serum phosphate with any of a variety of clinical features including arrhythmias and cardiac failure, Wernicke’s encephalopathy, leukocyte and platelet dysfunction, rhabdomyolysis, renal failure and myopathy. All abnormalities are secondary to hypophosphataemia, which is a consequence of elevated levels of insulin which are part of the switch from a starvation state to carbohydrate metabolism. It may occur with either enteral or parenteral nutrition. At risk patients should receive a calorie and carbohydrate restricted diet, with daily electrolyte monitoring, prophylactic thiamine and intravenous phosphate replacement if <0.5mmol/L or symptomatic."
+            },
+            {
+                id: "A3",
+                question: "A 65-year-old lady has an anterior myocardial infarction and develops complete heart block with a ventricular rate of 35bpm. She remains alert (GCS 15) and has a blood pressure of 135/82mmHg. Which statement is FALSE?",
+                options: {
+                    a: "Transvenous pacing is indicated.",
+                    b: "This rhythm is unlikely to resolve over the next few weeks.",
+                    c: "Atropine is likely to be useful as a temporising measure.",
+                    d: "The level of the block is probably below the atrioventricular node.",
+                    e: "Isoprenaline may be useful as a temporising measure."
+                },
+                correct: "c",
+                keyPoints: [
+                    "In complete heart block following an anterior MI, the block is typically infranodal (below the AV node).",
+                    "Atropine acts on the SA and AV nodes by removing vagal tone, so it is unlikely to be helpful for an infranodal block.",
+                    "Transvenous pacing is indicated for third-degree heart block with a heart rate <40 bpm.",
+                    "Isoprenaline has a chronotropic action independent of the AV node and may be used cautiously as a temporising measure."
+                ],
+                explanation: "Third degree heart block is an accepted indication for transvenous pacing even in the absence of symptoms if the heart rate is <40bpm. This rhythm may occur as a consequence of inferior or anterior myocardial infarction (MI). When third degree heart block is seen as a complication of inferior MI, occlusion in the right coronary artery territory affects the atrioventricular (AV) node; this is likely to be temporary. With anterior MI, the occlusion is in a branch of the left anterior descending artery and affects the infranodal conducting system and, therefore, removing vagal tone on the sino-atrial (SA) and AV nodes is unlikely to be helpful. Isoprenaline has a chronotrophic action independent of the AV node, however, and may increase heart rate, but also can precipitate cardiac ischaemia and should be used with caution."
+            },
+            {
+                id: "A4",
+                question: "The following are true of outcomes following cardiac arrest EXCEPT:",
+                options: {
+                    a: "There is level 1 evidence that tight glycaemic control improves outcome.",
+                    b: "Survival to hospital discharge is approximately 8% following out-of-hospital arrest.",
+                    c: "Patients having peri-operative cardiac arrest have a much better prognosis than other in-hospital cardiac arrests.",
+                    d: "Absence of a pupillary light reflex 24h post-arrest predicts poor neurological outcome with high specificity.",
+                    e: "The lower the pH in the first 24h post-arrest the higher the mortality."
+                },
+                correct: "a",
+                keyPoints: [
+                    "There is no level 1 evidence that tight glycaemic control improves outcome in comatose cardiac arrest survivors.",
+                    "Survival to discharge after out-of-hospital cardiac arrest is low (7-10%).",
+                    "Peri-operative in-hospital cardiac arrest has a much better survival rate (43.9%) than other in-hospital arrests.",
+                    "Absence of pupillary light reflexes at 24 hours is a specific predictor of poor neurological outcome."
+                ],
+                explanation: "Survival to discharge following out-of-hospital cardiac arrest (OHCA) is 7-10%. After in-hospital cardiac arrest (IHCA) it is 18%, although the subgroup of peri-operative IHCA patients has a 43.9% survival to discharge. The absence of pupillary light reflexes at 24h has been shown to be a specific predictor of poor neurological outcome. The lowest pH in the first 24h post-arrest correlates with mortality when it is below 7.25, presumably reflecting the duration of the arrest and the quality of organ function in the post-resuscitation phase. Although tight glucose control has been shown to improve outcome in surgical ICU patients, this has not been studied prospectively in comatose arrest survivors. However, observational studies indicate that the lowest mortality is associated with a lowest blood glucose concentration of 5-7mmol/L in the first 24h."
+            },
+            {
+                id: "A5",
+                question: "Regarding acute traumatic cardiac tamponade the following are true EXCEPT:",
+                options: {
+                    a: "It is more common in penetrating than blunt trauma.",
+                    b: "The jugular venous pressure may be normal.",
+                    c: "A fall of >10mmHg in systolic BP during inspiration defines pulsus paradoxus.",
+                    d: "An enlarged cardiac silhouette is seen on the chest X-ray.",
+                    e: "ECG findings of electrical alternans is pathognomonic of cardiac tamponade."
+                },
+                correct: "d",
+                keyPoints: [
+                    "In acute cardiac tamponade, the cardiac silhouette on chest X-ray is usually NOT enlarged because the pericardium is stiff and has not had time to stretch.",
+                    "Tamponade is more common in penetrating trauma.",
+                    "JVP may be low/normal if there is associated haemorrhage.",
+                    "Electrical alternans is a specific but insensitive sign of cardiac tamponade."
+                ],
+                explanation: "Cardiac tamponade is a rare complication of blunt trauma, but is relatively common in penetrating thoracic or upper abdominal trauma. It is the most common presentation of penetrating cardiac injury. Although the JVP is usually raised it may be low in the presence of associated haemorrhage outside the pericardial sac. In chronic cases of cardiac tamponade enlargement of the cardiac silhouette is usual, but not in acute cases where the low compliance of the pericardium leads to rapid tamponade. Electrical alternans is characterised by alternating levels of ECG voltage of the P wave, QRS complex, and T wave due to the heart swinging with a large effusion. It is a specific but insensitive sign."
+            },
+            {
+                id: "A6",
+                question: "Regarding the fluid resuscitation of the trauma patient which statement is FALSE?",
+                options: {
+                    a: "Resuscitation with large volumes of crystalloid increases the incidence of abdominal compartment syndrome.",
+                    b: "Hypertonic saline has been shown to increase survival compared with crystalloid.",
+                    c: "Arterial base deficit is a better indicator of adequacy of fluid resuscitation than urine output.",
+                    d: "Serum lactate is a better indicator of adequacy of fluid resuscitation than urine output.",
+                    e: "Rate of clearance of base deficit is correlated with survival."
+                },
+                correct: "b",
+                keyPoints: [
+                    "Evidence that hypertonic saline improves trauma survival rates compared with standard fluid resuscitation is lacking.",
+                    "Large volume crystalloid resuscitation is correlated with the development of abdominal compartment syndrome.",
+                    "Arterial base deficit and serum lactate are better indicators of resuscitation adequacy than clinical markers like urine output.",
+                    "Failure to normalize a base deficit within 2 days of injury is associated with a poor prognosis."
+                ],
+                explanation: "A correlation exists between the magnitude of crystalloid resuscitation and the development of the abdominal compartment syndrome. Although the use of hypertonic saline may reduce the chances of this complication, evidence that it improves trauma survival rates compared with standard fluid resuscitation is lacking. Both arterial base deficit and serum lactate are better indicators of the adequacy of volume resuscitation than clinical markers such as blood pressure and urine output. Both initial base deficit and rate of improvement of base deficit are correlated with survival - failure to normalise a base deficit within 2 days of injury is associated with a poor prognosis."
+            },
+            {
+                id: "A7",
+                question: "A 45-year-old man with diffuse axonal injury and a GCS of 7 on presentation has been sedated and ventilated on your ICU for the past 24h. He has no other injuries of note. Intracranial pressure monitoring has not been instituted. Which ONE of the following statements is TRUE?",
+                options: {
+                    a: "Positive end-expiratory pressure (PEEP) is contraindicated.",
+                    b: "PaCO2 should be maintained at 4-4.5kPa.",
+                    c: "Thiopentone is the sedative agent of choice.",
+                    d: "Plasma osmolality should be kept below 320mosm/L.",
+                    e: "Mean arterial pressure should not exceed 90mmHg."
+                },
+                correct: "d",
+                keyPoints: [
+                    "When using osmotic agents like mannitol or hypertonic saline to manage ICP, plasma osmolality should not exceed 320 mosm/l due to risks of neurological and renal side effects.",
+                    "PEEP is not contraindicated but should be used with care to avoid increasing ICP.",
+                    "PaCO2 should be maintained at a normal level (4.5-5kPa); hyperventilation can cause vasoconstriction and worsen perfusion.",
+                    "A high MAP may be a necessary response to raised ICP to maintain cerebral perfusion pressure (CPP)."
+                ],
+                explanation: "PEEP may be used especially in hypoxaemic patients, but care should be taken not to use excessive levels, since this could obstruct venous return and increase intracranial pressure (ICP). PaCO2 should be maintained at around 4.5-5kPa; lower levels may cause cerebral artery vasoconstriction and compromise cerebral perfusion. Thiopentone has a high fat solubility and a long elimination half-life, and may be associated with increased risk of nosocomial infections. It is not the first choice sedative although it remains a therapeutic option in cases of refractory raised ICP. A high mean arterial pressure (MAP) may be an appropriate response to raised ICP and should not be treated unless very high in the absence of ICP monitoring, since this may compromise cerebral perfusion pressure (CPP). Administration of mannitol or hypertonic saline are useful therapeutic manoeuvres in cases of raised ICP, but plasma osmolality should be measured and not exceed 320mosm/l, since this is associated with neurological and renal side effects."
+            },
+            {
+                id: "A8",
+                question: "Which of the following features is NOT typical of the neuroleptic malignant syndrome?",
+                options: {
+                    a: "Tachycardia.",
+                    b: "Hyperthermia.",
+                    c: "Autonomic instability.",
+                    d: "Extrapyramidal features.",
+                    e: "Rapid onset over a few hours."
+                },
+                correct: "e",
+                keyPoints: [
+                    "The onset of neuroleptic malignant syndrome (NMS) is typically over a few days, not a few hours.",
+                    "NMS is an idiosyncratic reaction to dopamine antagonists (antipsychotics).",
+                    "Key features include autonomic instability (tachycardia, labile BP), hyperthermia, and extrapyramidal symptoms.",
+                    "Mental state can range from drowsiness to coma."
+                ],
+                explanation: "The neuroleptic malignant syndrome is an idiosyncratic reaction to dopamine antagonists including all antipsychotics. It is characterised by autonomic instability, extrapyramidal neurological findings and altered mental state which may range from drowsiness to coma. Onset is typically over a few days. Although dantrolene is often used as part of the management of this condition, its efficacy is questionable."
+            },
+            {
+                id: "A9",
+                question: "The following ECG suggests:",
+                options: {
+                    a: "Wolff-Parkinson-White syndrome.",
+                    b: "Hyperkalaemia.",
+                    c: "Left bundle branch block.",
+                    d: "Pericarditis.",
+                    e: "Hypothermia."
+                },
+                correct: "e",
+                explanation: "The ECG is taken from a patient with hypothermia. J waves (Osborn waves) are seen especially in leads V2 to V5. The J wave is a convex positive deflection at the junction of the QRS complex and the ST segment (the J point). It is specific for hypothermia (though not sensitive), and appears at temperatures below 33°C. It represents abnormality in the earliest phase of ventricular repolarisation. While the height of the deflection correlates with the degree of hypothermia, this is of no prognostic value. Other ECG features of hypothermia include atrial fibrillation with slow ventricular response (shown here), a widened QRS complex, and a prolonged QT interval. Wolff-Parkinson-White syndrome is characterised by a short PR interval and a slurring of the upstroke of the QRS complex. Hyperkalaemia is suggested by tall, peaked T waves, a long PR interval or absent P wave, and a broadened QRS complex. Left bundle branch block features a wide QRS complex (>120ms) with an RSR pattern in V6 accompanied by T-wave inversion in the lateral leads. Pericarditis is associated in the acute stage with widespread ‘saddle shaped’ (concave-upwards) ST elevation across multiple chest leads.",
+                keyPoints: [
+                    "The ECG shows features of hypothermia.",
+                    "The key finding is the J wave (Osborn wave), a positive deflection at the J-point, which is specific for hypothermia.",
+                    "Other signs include atrial fibrillation with a slow ventricular response, widened QRS, and a prolonged QT interval.",
+                    "J waves typically appear at core temperatures below 33°C."
+                ]
+            },
+            {
+                id: "A10",
+                question: "Which statement regarding transfusion-related acute lung injury (TRALI) is TRUE?",
+                options: {
+                    a: "Volume overload is the principal problem.",
+                    b: "Mortality ranges from 5-25%.",
+                    c: "It is an immunological diagnosis.",
+                    d: "It is IgE mediated.",
+                    e: "TRALI is physiologically distinct from acute lung injury."
+                },
+                correct: "b",
+                keyPoints: [
+                    "The mortality rate for TRALI is significant, ranging from 5-25%.",
+                    "TRALI is a clinical diagnosis based on the timing of acute lung injury development (usually within 6 hours) after a transfusion.",
+                    "It is physiologically the same as other causes of acute lung injury, involving capillary leak and non-cardiogenic pulmonary oedema.",
+                    "It is not primarily a problem of volume overload."
+                ],
+                explanation: "It is a clinical diagnosis based on the temporal relationship between transfusion of blood products and the development of acute lung injury (usually developing within 6 hours of transfusion). The same mechanisms of capillary leak and non-cardiogenic pulmonary oedema underpin TRALI and other causes of acute lung injury."
+            },
+            {
+                id: "A11",
+                question: "A previously well 45-year-old man is assaulted with a baseball bat and sustains a left-sided subdural haematoma (SDH). On arrival in the Emergency Room his GCS is 5, and he undergoes an emergency craniotomy. Following evacuation of the haematoma he is transferred to the ICU. 12 hours later he has a brief tonic-clonic seizure which self-terminates. Which statement is FALSE?",
+                options: {
+                    a: "SDH carries an increased risk of seizures compared with diffuse axonal injury.",
+                    b: "Prophylactic phenytoin is effective in preventing early (<7 days) post-traumatic seizures (PTS).",
+                    c: "Prophylactic anticonvulsants do not reduce the incidence of late (>7 days) PTS.",
+                    d: "Prophylactic anticonvulsants improve outcome following traumatic brain injury.",
+                    e: "It is reasonable to start this patient on phenytoin."
+                },
+                correct: "d",
+                keyPoints: [
+                    "Prophylactic anticonvulsants have NOT been shown to improve overall outcome following traumatic brain injury, despite reducing early seizures.",
+                    "Prophylactic phenytoin or valproate effectively reduces the incidence of early post-traumatic seizures (within 7 days).",
+                    "Prophylaxis does not reduce the incidence of late seizures (after 7 days).",
+                    "Risk factors for post-traumatic seizures include low GCS, and subdural, extradural, or intracerebral haematomas."
+                ],
+                explanation: "Post-traumatic seizure (PTS) is classified as early (within 7 days of injury) or late (after 7 days). Risk factors for PTS include a GCS <10, subdural, extradural or intracerebral haematoma, depressed skull fracture and penetrating head injury. Both prophylactic phenytoin and valproate effectively reduce the incidence of early PTS, although this has not been shown to improve outcome despite the obvious potential for seizures to cause secondary brain injury. Prophylactic anticonvulsants have not been shown to reduce the incidence of late PTS. Routine seizure prophylaxis is reasonable in high-risk cases but should be stopped after 7 days unless a specific indication for continued therapy exists."
+            },
+            {
+                id: "A12",
+                question: "Regarding the administration of recombinant factor VIIa which ONE of the following options is TRUE:",
+                options: {
+                    a: "Its use is associated with a 1-2% incidence of thromboembolic complications.",
+                    b: "It has a half-life of 12-15 hours.",
+                    c: "It is given in physiological doses for the management of major haemorrhage.",
+                    d: "It is licensed for the treatment of major obstetric haemorrhage refractory to surgical management.",
+                    e: "Disseminated intravascular coagulation is a common complication of treatment."
+                },
+                correct: "a",
+                keyPoints: [
+                    "The use of rFVIIa is associated with a 1-2% incidence of thromboembolic complications.",
+                    "It has a short half-life, with a duration of action of only 2-3 hours, requiring repeat dosing.",
+                    "It is given in large, supra-physiological (pharmacological) doses for major haemorrhage, which is an off-label use.",
+                    "Its licensed indications are for bleeding in patients with haemophilia A or B with inhibitors, or acquired factor VII deficiency."
+                ],
+                explanation: "The incidence of thromboembolic problems in patients treated with rFVIIa is 1% in haemophiliacs, and 1.4% in cases of non-haemophilia coagulopathy. It has a short half-life; the duration of action is 2-3 hours so repeat dosing may be required. It is given in large, supra-physiological doses for major haemorrhage (an off-label indication). A suggested regimen is 200mg/kg followed by 100mg/kg at 1 and 3 hours after the first dose. Licensed indications for rFVIIa are prophylaxis and treatment of bleeding in patients with haemophilia A or B and inhibitory antibodies, or acquired factor VII deficiency. Disseminated intravascular coagulation is rare as a consequence of rFVIIa treatment."
+            },
+            {
+                id: "A13",
+                question: "Regarding nutrition of the patient with major burns which ONE of the following options is FALSE?",
+                options: {
+                    a: "Aggressive high calorie feeding (>200% of resting requirement) reduces mortality.",
+                    b: "Enteral feeding is preferred to parenteral.",
+                    c: "Protein requirement is 1.5-2g/kg/day.",
+                    d: "Nutritional supplementation with glutamine is of no proven benefit.",
+                    e: "Hyperglycaemia should be treated aggressively."
+                },
+                correct: "a",
+                keyPoints: [
+                    "Aggressive high calorie feeding has been shown to INCREASE mortality and does not increase lean body mass.",
+                    "Enteral feeding is preferred over parenteral feeding if the GI tract is functional.",
+                    "Burns patients have high protein requirements, typically 1.5-2g/kg/day.",
+                    "Immunonutrition with supplements like glutamine has not been shown to be of benefit in burns patients."
+                ],
+                explanation: "Aggressive high calorie feeding has been shown to increase mortality. Calorie intake over ~40% above resting energy expenditure does not increase lean body mass and increases complications such as fatty liver. Enteral feeding is preferable in the presence of a functioning GI tract, but if absorption is insufficient this may need to be supplemented with parenteral feed. Burns patients have an increased rate of oxidation of amino acids and require a high protein intake (1.5-2g/kg/day). Immunonutrition with supplements such as arginine and glutamine has not been shown to be of benefit in burns patients."
+            },
+            {
+                id: "A14",
+                question: "Regarding thyroid hormone the following are true statements EXCEPT:",
+                options: {
+                    a: "Thyroxine (T4) is 90% bound to plasma proteins.",
+                    b: "Tri-iodothyronine (T3) has greater biological activity than T4.",
+                    c: "Dopamine inhibits the secretion of thyrotrophin releasing hormone (TRH).",
+                    d: "Most T3 is produced by de-iodination of T4 in the periphery.",
+                    e: "No intravenous preparation of propylthiouracil is available."
+                },
+                correct: "a",
+                keyPoints: [
+                    "Thyroxine (T4) is very highly protein-bound, at 99.97%, not 90%.",
+                    "T3 is more biologically active than T4.",
+                    "Most T3 is produced from peripheral deiodination of T4, a process reduced in critical illness.",
+                    "Dopamine inhibits TRH release.",
+                    "Propylthiouracil is only available in an enteral form."
+                ],
+                explanation: "T4 is 99.97% protein-bound, T3 99.7%. T4 is produced exclusively in the thyroid gland, but most T3 is produced by peripheral deiodination of T4. This process is reduced in critical illness, fasting, malnutrition and by drugs including propylthiouracil, corticosteroids, propranolol and amiodarone. T3 has greater biological activity. Dopamine and somatostatin both inhibit TRH release, as do high circulating concentrations of thyroid hormone. Propylthiouracil exists only in enteral form."
+            },
+            {
+                id: "A15",
+                question: "Regarding extended spectrum ß-lactamase (ESBL)-producing organisms which one of the following statements is TRUE?",
+                options: {
+                    a: "Most are still sensitive to ceftriaxone.",
+                    b: "ESBL is ineffective against carbapenems.",
+                    c: "Antibiotic sensitivity in vitro always indicates a suitable antibiotic choice.",
+                    d: "ß-lactamase inhibitors are highly effective against ESBL-producers.",
+                    e: "Streptococcus pneumoniae is the commonest ESBL-producing organism."
+                },
+                correct: "b",
+                keyPoints: [
+                    "ESBL enzymes are ineffective against carbapenems, making them the treatment of choice for ESBL-producing organisms.",
+                    "ESBLs hydrolyse most ß-lactam antibiotics, including third-generation cephalosporins like ceftriaxone.",
+                    "In vitro sensitivity (especially for cephalosporins) does not always predict in vivo success.",
+                    "ESBL producers are gram-negative bacilli, with Klebsiella pneumoniae being the most common."
+                ],
+                explanation: "Extended spectrum ß-lactamase (of which there are many isoforms) is capable of hydrolysing the majority of ß-lactam antibiotics, including all third generation cephalosporins. ESBL is ineffective against carbapenems, which are the treatment of choice for ESBL-producing organisms. However, ESBL producers may also develop resistance to carbapenems by other mechanisms. In many cases an ESBL-producing organism proves resistant in vivo to treatment with an antibiotic (especially cephalosporins) to which it was susceptible in vitro. Although ß-lactam/ßlactamase inhibitor combinations such as piperacillin/tazobactam may be effective in vitro, they are often less effective in vivo, and should not be used as monotherapy for serious infections. ESBL producers are gram-negative bacilli, of which Klebsiella pneumoniae is the commonest."
+            },
+            {
+                id: "A16",
+                question: "A 58-year-old man is ventilated on the ICU following a Whipple’s pancreatoduodenectomy. He is hypotensive (BP 85/65mmHg) and tachycardic (HR 120bpm). Initial oesophageal Doppler measurements include a flow time corrected (FTc) of 290ms, which rises to 310ms following a 250ml fluid challenge. Which statement is TRUE?",
+                options: {
+                    a: "A low FTc invariably means more fluid is required.",
+                    b: "This patient has normal cardiac contractility.",
+                    c: "FTc is a marker of afterload.",
+                    d: "Fluid should be titrated to an FTc of 340ms.",
+                    e: "Dobutamine should be started at this point."
+                },
+                correct: "c",
+                keyPoints: [
+                    "Flow time corrected (FTc) is a marker of afterload; a low FTc indicates high afterload.",
+                    "Because hypovolaemia increases systemic vascular resistance (afterload), FTc is often used as an indirect marker of preload.",
+                    "A low FTc does not invariably mean more fluid is needed, as conditions like hypothermia or vasopressor use can also lower it.",
+                    "Trends are more important than absolute values; a significant increase in stroke volume after a fluid bolus suggests fluid responsiveness."
+                ],
+                explanation: "FTc is a marker of afterload (a low FTc indicates a high afterload). Since hypovolaemia causes an increase in systemic vascular resistance, FTc is also an indirect marker of preload and is often used for this purpose. However, other conditions such as hypothermia, cardiac failure and vasopressor therapy may similarly increase afterload (reducing FTc) despite adequate or excessive preload. Although an FTc of ~340ms is considered ‘normal’, this should not be a target of fluid therapy. As with all forms of cardiac output monitoring, trends are more important than absolute values. If a fluid bolus produces an increase in FTc and a significant (>10%) increase in stroke volume, this suggests that more volume is required. If there is little change, giving further fluid may be harmful. FTc gives no information regarding cardiac contractility (peak velocity is more useful in this respect)."
+            },
+            {
+                id: "A17",
+                question: "Which of the following is the LEAST USEFUL marker of the adequacy of the circulation?",
+                options: {
+                    a: "Arterial lactate.",
+                    b: "Base deficit.",
+                    c: "Central venous oxygen saturation.",
+                    d: "Pulmonary artery occlusion pressure.",
+                    e: "Venous lactate."
+                },
+                correct: "d",
+                keyPoints: [
+                    "Pulmonary artery occlusion pressure (PAOP) is a poor predictor of circulating volume adequacy and tissue perfusion.",
+                    "Lactate (arterial or venous), base deficit, and central/mixed venous oxygen saturation are useful markers of tissue underperfusion.",
+                    "Failure of an elevated lactate to fall is correlated with worse outcomes.",
+                    "A low venous oxygen saturation (<60-80%) indicates an inadequate circulation."
+                ],
+                explanation: "Raised lactate (arterial or venous) is a useful marker of tissue underperfusion, and failure of elevated lactate to fall has been correlated with worse outcome in numerous studies. Both mixed and central venous oxygenation indicate inadequate circulation if low (<60-80% for mixed ScvO2). While a low pulmonary artery occlusion pressure may indicate hypovolaemia, it is a poor predictor of the adequacy of circulating volume, and bears little relation to the adequacy of tissue perfusion."
+            },
+            {
+                id: "A18",
+                question: "A 55-year-old woman is ventilated on the ICU for hospital-acquired pneumonia following aggressive goal-directed fluid therapy in the Emergency Room. She is sedated with propofol 200mg/hour, but remains agitated. The nurses are keen to start a fentanyl infusion. Her BP is 185/105mmHg and HR is 125bpm (sinus rhythm). Which one of the following statements is TRUE?",
+                options: {
+                    a: "Significant pain requiring opiates is unlikely.",
+                    b: "Her observations indicate she must be in pain.",
+                    c: "Problematic hypotension on starting a fentanyl infusion is unlikely in this patient.",
+d: "Fentanyl is useful in the ICU because of its very short context-sensitive half-life.",
+                    e: "μ-2 receptor agonism is desirable from an analgesic perspective."
+                },
+                correct: "c",
+                keyPoints: [
+                    "Because this patient has been aggressively fluid-resuscitated, she is unlikely to develop significant hypotension from an opiate infusion.",
+                    "Opiate-induced hypotension is a problem when sympathetic tone is maintaining blood pressure in an under-resuscitated patient.",
+                    "Fentanyl has a long context-sensitive half-life after prolonged infusion, similar to morphine after 24 hours.",
+                    "Analgesia is mediated by μ-1 receptors; μ-2 receptors mediate side effects like respiratory depression."
+                ],
+                explanation: "Intensive care patients may experience pain from a variety of sources even in the absence of obvious causes such as trauma or surgery. Tracheal suction, invasive monitoring, prolonged immobility and the presence of an endotracheal tube are all potential causes of significant pain. Although her hypertension and tachycardia are consistent with pain, agitation or vasoactive medication could give rise to the same observations. Hypotension is a problem with opiates when patients have been inadequately fluid-resuscitated, since the sympathetic tone maintaining blood pressure is damped by their administration. This lady has been aggressively fluid-resuscitated and is unlikely to develop significant hypotension as a result of a fentanyl infusion. Although fentanyl has a short offset following a bolus dose, it has a much longer context-sensitive half-life (around 300 minutes after an 8-hour infusion, and a similar offset time to morphine after infusion for 24 hours). Opiate analgesia is mediated mainly through m-1 receptor agonism. m-2 receptors mediate respiratory depression, nausea, vomiting, constipation and euphoria. No commercially available m-1 selective drugs exist."
+            },
+            {
+                id: "A19",
+                question: "A 66-year-old man is electively ventilated on the ICU following pancreatoduodenectomy. He has a fall in cardiac output shown by oesophageal Doppler monitoring on the first postoperative day, and the possibility of cardiac ischaemia is considered. The pre-operative resting ECG was normal. No ST changes are visible on lead II. Which one of the following statements is TRUE?",
+                options: {
+                    a: "Significant coronary artery disease is effectively ruled out by the normal resting ECG.",
+                    b: "Lead II is a sensitive lead for the detection of myocardial ischaemia.",
+                    c: "Lead CM5 cannot be obtained with a 3-cable system.",
+                    d: "ST segment changes have a low positive predictive value for true ischaemia.",
+                    e: "Inferior ischaemia is best monitored with an oesophageal lead."
+                },
+                correct: "d",
+                keyPoints: [
+                    "ST segment monitoring has a low positive predictive value for true ischaemia (around 35%).",
+                    "A normal resting ECG does not rule out significant coronary artery disease.",
+                    "Lead V5 is the most sensitive lead for detecting left ventricular ischaemia; Lead II is insensitive for ischaemia but good for rhythm monitoring.",
+                    "Lead CM5 is a sensitive alternative to V5 and can be obtained with a three-lead system.",
+                    "Posterior ischaemia is best detected with an oesophageal lead."
+                ],
+                explanation: "A normal resting ECG is no guarantee of normal coronary circulation. In one study of vascular patients, 30% of those with a normal resting 12-lead ECG had >75% stenosis of a major coronary vessel. Lead II is the best lead for monitoring rhythm disturbances since its axis parallels the electrical axis of the heart, giving the best visualisation of the P wave. It is an insensitive detector of ischaemia however. Lead V5 is the most sensitive detector of left ventricular ischaemia (75%, increased to 90% with the addition of V4). This requires formal 12-lead monitoring, but most cardiac monitors use a three- or five-lead system. CM5 is a more sensitive detector of ischaemia than lead II, detecting around 90% of ST changes due to left ventricular ischaemia. CM5 can be obtained with a three-lead system (right arm lead over manubrium, left arm over V5, left leg anywhere but traditionally clavicle). The positive predictive value of ST segment monitoring is around 35% (although this will vary with the patient population, e.g. higher in vascular patients, lower in young patients). An oesophageal lead is used in the detection of posterior ischaemia."
+            },
+            {
+                id: "A20",
+                question: "Regarding diagnosis of pulmonary embolism (PE) which ONE of the following is TRUE?",
+                options: {
+                    a: "The S1Q3T3 ECG pattern is found in 50% of patients with pulmonary embolism (PE).",
+                    b: "A low probability V/Q scan effectively rules out a PE.",
+                    c: "Spiral CT is the gold standard investigation.",
+                    d: "Spiral CT has a sensitivity of >90% for detecting lobar or segmental PE.",
+                    e: "Transthoracic echocardiography is sensitive for detection of subsegmental PE."
+                },
+                correct: "d",
+                keyPoints: [
+                    "Spiral CT (CTPA) is highly sensitive (>90%) for detecting lobar or segmental pulmonary emboli.",
+                    "The classic S1Q3T3 ECG pattern is found in only 20% of PE patients.",
+                    "A low probability V/Q scan does NOT rule out a PE, especially if clinical probability is high. A normal scan does.",
+                    "Pulmonary angiography is the gold standard, though less commonly used now.",
+                    "Echocardiography is not sensitive for subsegmental PE but is useful for assessing right ventricular strain in shocked patients."
+                ],
+                explanation: "The S1Q3T3 pattern is found in only 20% of patients with pulmonary embolism (PE). Imaging investigations must be interpreted in the light of the pretest probability of PE, which can be determined using scoring systems such as the Revised Geneva Score. V/Q scans are reported as high, intermediate, low probability or normal. While a normal scan reliably excludes a PE, a low probability scan does not and requires further imaging unless the clinical probability is also low. Although pulmonary angiography is the gold standard, spiral CT is highly sensitive for lobar or segmental PE; it may miss subsegmental PE however. Echocardiography is useful in the assessment of the shocked ICU patient in whom PE is being considered as the cause of the haemodynamic disturbance. In such patients, the absence of right ventricular dysfunction or overload virtually excludes the diagnosis. Echocardiography is not sensitive for detecting subsegmental PE however."
+            },
+            {
+                id: "A21",
+                question: "A 34-year-old woman with acute lymphoblastic leukaemia, inflammatory bowel disease and asthma develops a productive cough on the medical ward. On examination her RR is 18 breaths per minute, HR is 85bpm, oxygen saturation is 97% on 4L/min oxygen by facemask. Laboratory arterial blood gas analysis shows a PaO2 of 3.7kPa (28 mmHg), and the intensive care team is called. The clinical picture is best explained by:",
+                options: {
+                    a: "Carbon monoxide poisoning.",
+                    b: "Inadequate heparinisation of the blood gas sample.",
+                    c: "Extreme left shift of the oxygen dissociation curve.",
+                    d: "Artefact caused by an air bubble in the sample.",
+                    e: "Pseudohypoxaemia."
+                },
+                correct: "e",
+                keyPoints: [
+                    "This is pseudohypoxaemia, or 'leukocyte larceny'.",
+                    "It is a spurious low PaO2 in an arterial blood gas sample caused by a very high white cell count (as in leukaemia).",
+                    "The metabolically active leukaemic cells consume the dissolved oxygen in the sample after it has been drawn.",
+                    "The patient's clinical picture (SaO2 97%) is inconsistent with the profound hypoxaemia reported in the lab result.",
+                    "Immediate analysis of a sample placed on ice can mitigate this effect."
+                ],
+                explanation: "Pseudohypoxaemia or ‘leukocyte larceny’ is the term given to a spuriously low partial pressure of oxygen (PaO2) in the arterial blood gas sample of patients with a very high white cell count. This is due to the consumption of dissolved oxygen in the sample by the metabolically active leukoblasts. Immediate analysis of a sample placed on ice will give a higher and more representative PaO2. Carbon monoxide poisoning does not lower PaO2 and is not suggested by the history. Heparin is added to the blood gas sample to reduce protein deposition on the pH electrode used in the blood gas analyser, as well as to prevent clotting in transit. Inadequate heparinisation will not affect the PaO2 however. Even a significant left shift in the oxyhaemoglobin dissociation curve would be insufficient to achieve 97% oxygen saturation at such a low PaO2. The presence of an air bubble in the sample has a varying effect on PaO2 depending on the patient’s true value, since the dissolved oxygen in the sample equilibrates with the partial pressure of oxygen in the air bubble (21kPa, 160mmHg). A very hypoxaemic patient would therefore have a falsely elevated PaO2, whereas a hyperoxic patient would have a reduced PaO2 which would not fall below 21kPa (160mmHg)."
+            },
+            {
+                id: "A22",
+                question: "Regarding intracranial pressure monitoring devices the following are true EXCEPT:",
+                options: {
+                    a: "An intraventricular catheter is the gold standard.",
+                    b: "A Camino bolt cannot be re-zeroed once sited.",
+                    c: "Infection rates are low with intraparenchymal strain gauge monitors.",
+                    d: "The pressure transducer for an intraventricular catheter should be kept at the height of the right atrium.",
+                    e: "Parenchymal intracranial pressure monitoring is more accurate than subdural, extradural and subarachnoid monitoring."
+                },
+                correct: "d",
+                keyPoints: [
+                    "The external transducer for an intraventricular catheter should be zeroed at the level of the foramen of Monro (approximated by the external auditory meatus or tragus), not the right atrium.",
+                    "The intraventricular catheter is the gold standard as it allows for CSF drainage as well as pressure monitoring.",
+                    "Fibreoptic strain-gauge devices (e.g., Camino) cannot be re-zeroed after insertion.",
+                    "Intraparenchymal monitors are more accurate than those in the subdural, subarachnoid or extradural spaces."
+                ],
+                explanation: "The intraventricular catheter is the gold standard and allows pressure to be transduced with reference to atmospheric pressure by means of a fluid column (as for invasive vascular pressure measurement). The pressure transducer should be kept at the level of the foramen of Munro. This system can be recalibrated as required; cerebrospinal fluid can also be drained to reduce intracranial pressure. Infection is a concern, especially if the intraventricular catheter is in place for >5 days. Strain-gauge devices such as the Camino system can be placed intraparenchymally or intraventricularly, and fibreoptic technology used to transduce pressure. They provide a less damped trace than fluid-filled catheter systems, but cannot be recalibrated once inserted, and are subject to a small amount of drift. Intraparenchymal monitors are more accurate than subdural, subarachnoid or extradural systems, have low infection rates and can be used for extended periods if required."
+            },
+            {
+                id: "A23",
+                question: "Regarding the critical care management of patients with cystic fibrosis which one of the following is TRUE?",
+                options: {
+                    a: "The outcome for respiratory failure requiring mechanical ventilation is poor even in younger patients.",
+                    b: "Burkholderia cepacia is easily eradicated with intravenous antibiotics.",
+                    c: "Clinically significant liver disease is usually present.",
+                    d: "Massive haemoptysis in these patients is almost always fatal.",
+                    e: "Loperamide prophylaxis is useful to reduce gastrointestinal sodium losses."
+                },
+                correct: "a",
+                keyPoints: [
+                    "The outcome for cystic fibrosis patients requiring mechanical ventilation for respiratory failure is generally poor, with low long-term survival.",
+                    "Burkholderia cepacia is typically multidrug-resistant and extremely difficult to eradicate.",
+                    "While abnormal LFTs are common (25%), clinically significant liver disease is found in only 5% of patients.",
+                    "Massive haemoptysis can often be effectively treated with bronchial artery embolisation.",
+                    "Constipating drugs like loperamide should be avoided due to the risk of distal intestinal obstruction syndrome."
+                ],
+                explanation: "The outcome of patients requiring mechanical ventilation for respiratory failure is usually poor. In one UK case series, 5 of 13 admissions survived to discharge, but only two were alive at 6 months. Burkholderia cepacia is usually multidrug resistant and extremely difficult to eradicate, but may be sensitive to chloramphenicol, co-trimoxazole or meropenem. Liver disease is common, and is found in 25% when defined by abnormal liver function tests (mildly elevated alkaline phosphatase and g-glutamyl-transpeptidase levels are common). Clinically significant liver disease is found in only 5%, however, and may cause ascites, oesophageal varices, secondary hyperaldosteronism or coagulopathy. Massive haemoptysis may be precipitated by infection, but outcomes are relatively good in patients who do not require mechanical ventilation; bronchial artery embolisation is an effective treatment. Cystic fibrosis patients are prone to the distal intestinal obstruction syndrome. Care should be taken to maintain good hydration and avoid the use of constipating drugs (including opiates) where possible. Gastrograffin enema, intestinal lavage and rectal N-acetylcysteine are non-surgical treatment options in selected cases."
+            },
+            {
+                id: "A24",
+                question: "Which one of the following drugs is NOT suitable for administration via the endotracheal tube during cardiopulmonary resuscitation?",
+                options: {
+                    a: "Epinephrine.",
+                    b: "Sodium bicarbonate.",
+                    c: "Atropine.",
+                    d: "Naloxone.",
+                    e: "Lidocaine."
+                },
+                correct: "b",
+                keyPoints: [
+                    "Sodium bicarbonate is not suitable for endotracheal administration.",
+                    "A useful mnemonic for drugs that can be given via ETT is NAVEL: Naloxone, Atropine, Vasopressin (no longer in standard ALS), Epinephrine, Lidocaine.",
+                    "When given via ETT, the dose should be at least three times the IV dose.",
+                    "The drug should be diluted in 10-20ml of water or normal saline."
+                ],
+                explanation: "Epinephrine (adrenaline), lidocaine (lignocaine), atropine and naloxone can be given endotracheally if no IV access is obtainable. At least three times the intravenous dose should be given, diluted in 10-20ml of water or normal saline."
+            },
+            {
+                id: "A25",
+                question: "Which of the following has been shown as a routine measure to reduce the incidence of ventilator-associated pneumonia?",
+                options: {
+                    a: "Semi-recumbent posture.",
+                    b: "Regular chest physiotherapy.",
+                    c: "Closed tracheal suction.",
+                    d: "Prophylactic antibiotics.",
+                    e: "Routine endotracheal tube change."
+                },
+                correct: "a",
+                keyPoints: [
+                    "Semi-recumbent positioning (head of bed elevated) of ventilated patients has been shown in an RCT to reduce the incidence of VAP.",
+                    "The supine position is an independent risk factor for mortality in patients with VAP.",
+                    "There is no good evidence to support routine use of the other listed strategies for VAP prevention.",
+                    "Other recommended measures include good hand hygiene and avoiding gastric over-distension."
+                ],
+                explanation: "Semi-recumbent positioning of ventilated patients has been shown to reduce the incidence of ventilator-associated pneumonia (VAP) in a randomised controlled trial, while the supine position was an independent risk factor for mortality in patients with VAP. There is no good evidence to support the other strategies listed. Hand washing and avoidance of gastric over-distension are other measures recommended by the European Taskforce on ventilator-associated pneumonia."
+            },
+            {
+                id: "A26",
+                question: "A 58-year-old woman sustains a head injury and is rendered unconscious. A CT scan confirms a diffuse intracerebral haematoma not amenable to neurosurgical operation. Over the next 5 days, despite optimal management, her neurological condition fails to improve. She is maintained on pressure support ventilation, and flexes to painful stimuli only. After discussion with the family it is decided to stop artificial ventilation. This is best described as:",
+                options: {
+                    a: "Euthanasia.",
+                    b: "Assisted suicide.",
+                    c: "Withholding of ventilation.",
+                    d: "Withdrawal of ventilation.",
+                    e: "Murder."
+                },
+                correct: "d",
+                keyPoints: [
+                    "This is an act of withdrawal of ventilation, as the treatment (artificial ventilation) had already been started.",
+                    "If ventilation had not yet been started, it would be 'withholding'.",
+                    "The action is justified when treatment is considered futile and/or burdensome.",
+                    "This is distinct from euthanasia, where the primary aim is to hasten death."
+                ],
+                explanation: "Since the treatment has already been started, D is the correct term. In this case the treatment (artificial ventilation) can be considered both futile and burdensome for the patient, and may therefore be withheld, even if death may be hastened in doing so (the ‘doctrine of double effect’). If the primary aim of the doctor withholding this treatment were to hasten the death of the patient, however, this might constitute euthanasia and would be considered unlawful in the United Kingdom and most other countries. ‘Assisted suicide’ would require the patient’s own ideation which is not present. In the UK, the General Medical Council issues guidance regarding end of life decisions."
+            },
+            {
+                id: "A27",
+                question: "A 56-year-old woman with a history of COPD is admitted to hospital with respiratory deterioration. On the medical ward she is tiring despite maximal medical treatment including nebulised salbutamol, intravenous aminophylline and corticosteroids. She has a RR of 30 breaths per minute and is alert. Arterial blood gas analysis shows: pH 7.17, PaCO2 9.8kPa (67mmHg) and PaO2 8.4kPa (64mmHg) on 40% oxygen. Mechanical ventilation is being considered. Which of the following statements is FALSE?",
+                options: {
+                    a: "Ventilated COPD patients have lower ICU survival rates than most other medical ICU patients.",
+                    b: "Survival is better in the absence of a precipitating cause such as infection.",
+                    c: "Non-invasive ventilation is appropriate for this patient.",
+                    d: "PaCO2 is a better predictor of the need for mechanical ventilation than PaO2.",
+                    e: "Pre-admission health status is an important determinant of survival."
+                },
+                correct: "a",
+                keyPoints: [
+                    "Short-term survival rates for ventilated COPD patients are 63-86%, which is BETTER than most other categories of unplanned medical admissions.",
+                    "Survival is surprisingly better in the absence of a major precipitating cause like pneumonia.",
+                    "Non-invasive ventilation (NIV) is appropriate for this patient (alert, no contraindications) and has superior outcomes.",
+                    "PaCO2 and pH are better predictors of the need for ventilation than PaO2."
+                ],
+                explanation: "Survival depends on many factors including the presence of comorbidities, previous lung function and pre-admission health status. Overall, short-term survival rates for ventilated COPD patients are 63-86%, which is better than most other categories of unplanned medical admissions. Surprisingly, survival following mechanical ventilation in COPD is better in the absence of a major precipitating cause such as pneumonia. This may be explained by the fact that patients with such a cause may require protracted periods of ventilation which expose them to other complications. PaCO2 and pH are better predictors of the need for mechanical ventilation than PaO2, although they are insufficiently sensitive and specific to allow accurate prediction on an individual basis. Non-invasive ventilation has a superior outcome in this group of patients and is appropriate in the absence of contraindications such as a low GCS, excessive secretions, or cardiovascular instability."
+            },
+            {
+                id: "A28",
+                question: "The flow-volume loop of a 40-year-old man shown below is best described by a diagnosis of:",
+                options: {
+                    a: "Variable intrathoracic obstruction.",
+                    b: "Obstructive airways disease.",
+                    c: "Restrictive disease.",
+                    d: "Variable extrathoracic obstruction.",
+                    e: "Normal spirometry."
+                },
+                correct: "c",
+                keyPoints: [
+                    "The flow-volume loop shows a restrictive pattern.",
+                    "The key feature is a greatly reduced vital capacity (volume on the x-axis is ~3.5L vs. normal of ~6L).",
+                    "The shape of the expiratory limb is essentially normal (not 'scooped out' as in obstruction).",
+                    "A flattened expiratory limb suggests intrathoracic obstruction; a flattened inspiratory limb suggests extrathoracic obstruction."
+                ],
+                explanation: "The expiratory flow rate and shape of the loop are essentially normal but the vital capacity is greatly reduced. In the flow-volume loop shown it is about 3.5L, whereas the normal value for a man of this age should be around 6L. A variable intrathoracic obstruction (e.g. tumour in the lower trachea) would have a flattened expiratory limb. Obstructive airways disease would have a ‘scooped out’ appearance to the expiratory limb. A variable extrathoracic obstruction (e.g. laryngeal tumour) would have a flattened inspiratory limb."
+            },
+            {
+                id: "A29",
+                question: "The following volume/time graphic on a mechanical ventilator suggests which one of the following?",
+                options: {
+                    a: "A progressively increasing tidal volume is being delivered.",
+                    b: "The set PEEP level has been increased.",
+                    c: "The set inflation pressure has been increased.",
+                    d: "Functional residual capacity is increasing with each breath.",
+                    e: "Dynamic hyperinflation is occurring."
+                },
+                correct: "e",
+                keyPoints: [
+                    "The graphic shows dynamic hyperinflation (auto-PEEP or gas trapping).",
+                    "The key feature is that the volume waveform does not return to the baseline before the next breath begins.",
+                    "This indicates that not all gas is exhaled with each breath, leading to a progressive increase in end-expiratory lung volume.",
+                    "This is common in asthma or COPD and can be remedied by increasing the expiratory time."
+                ],
+                explanation: "The height of each waveform is constant, indicating that a constant tidal volume is being delivered. However, the waveform does not return to baseline on each occasion, and becomes progressively higher. This indicates that not all the gas entering the lungs with each breath is exhaled. Such dynamic hyperinflation is a common occurrence in asthma or chronic obstructive airways disease and can be remedied by increasing the expiratory time. Disconnection of the breathing circuit for a few seconds allows trapped gas to escape returning the waveform to baseline. The functional residual capacity is a property of the patient’s lungs and is represented by the baseline of the volume/time curve when gas trapping has been eliminated."
+            },
+            {
+                id: "A30",
+                question: "The following are true of the management of atrial fibrillation EXCEPT:",
+                options: {
+                    a: "The risk of thromboembolic complications is similar with electrical or chemical cardioversion.",
+                    b: "Rhythm control has a proven long-term mortality benefit compared with rate control.",
+                    c: "Digoxin is an ineffective rate control agent in the critically ill patient.",
+                    d: "Successful cardioversion is more likely in atrial fibrillation of short duration.",
+                    e: "Beta-blockers should not be used as first-line therapy in patients with decompensated heart failure."
+                },
+                correct: "b",
+                keyPoints: [
+                    "Large studies have failed to show a long-term mortality benefit for a rhythm control strategy over a rate control strategy (with anticoagulation).",
+                    "The risk of thromboembolism is similar for both electrical and chemical cardioversion.",
+                    "Digoxin is ineffective for rate control in hyperadrenergic states, such as critical illness.",
+                    "Beta-blockers have a negative inotropic effect and should be used with caution or avoided in decompensated heart failure."
+                ],
+                explanation: "The risk of thromboembolic complications is similar regardless of the mechanism of cardioversion. If atrial fibrillation has been present for >48 hours it should be assumed that thrombus may have formed in the atria and therapeutic anticoagulation should be instituted for 3 weeks before attempting cardioversion if the patient remains haemodynamically stable. Since the atria take some time to return to full function even with the restoration of sinus rhythm (‘atrial stunning’), anticoagulation should be maintained for 4 weeks post-cardioversion. Although rhythm control is intuitively a more attractive option than rate control, several large studies have failed to show a long-term mortality benefit over rate control with anticoagulation. In patients with longstanding atrial fibrillation successful cardioversion is unlikely. Although beta-blockers should be used with caution in patients with heart failure, they are not contraindicated in stable patients. In those with decompensated heart failure, however, other agents such as amiodarone have less negative inotropic effect. Digoxin is relatively ineffective in hyperadrenergic states, and is therefore not suitable as monotherapy for the rate control of atrial fibrillation in critically ill patients."
+            },
+            {
+                id: "A31",
+                question: "Which ONE of the following confers the greatest mortality benefit when used appropriately in the management of an acute ST-elevation myocardial infarction (STEMI)?",
+                options: {
+                    a: "Aspirin.",
+                    b: "Gylceryl trinitrate.",
+                    c: "Atenolol.",
+                    d: "Oxygen.",
+                    e: "Thrombolysis."
+                },
+                correct: "a",
+                keyPoints: [
+                    "Aspirin confers the greatest mortality benefit in STEMI.",
+                    "The ISIS-2 trial showed aspirin reduced 35-day mortality by 23% (absolute reduction 2.4%).",
+                    "Fibrinolytic therapy (thrombolysis) also provides a significant mortality benefit, reducing 35-day mortality by 18% (absolute reduction 1.9%).",
+                    "Nitrates and beta-blockers offer only small or equivocal mortality benefits, while oxygen has not been shown to have a mortality benefit."
+                ],
+                explanation: "A pooled analysis of 22 trials with over 80,000 patients showed only a small mortality benefit from the use of intravenous or sublingual nitrates (absolute mortality reduction from 7.7% to 7.4%). A mortality benefit from the routine administration of supplemental oxygen or morphine has not been shown. In older trials beta-blockers were shown to confer a modest mortality benefit in STEMI patients who did not receive thrombolysis (absolute reduction ~0.6%), but evidence for a clear mortality benefit is equivocal when administered with thrombolytic therapy in the modern era. Analysis of pooled data from nine trials of fibrinolytic therapy shows an overall relative reduction in 35-day mortality of 18% (from 11.5% to 9.6%). The second International Study of Infarct Survival (ISIS-2) trial showed a relative reduction in the 35-day mortality of 23% (absolute reduction 2.4%) with the administration of aspirin in a dose of 162-325mg. This should be given within 24 hours of STEMI, but has not been shown to be as time-critical as thrombolysis."
+            },
+            {
+                id: "A32",
+                question: "The following waveform is a representation of:",
+                options: {
+                    a: "The central venous pressure waveform in tricuspid regurgitation.",
+                    b: "Pulmonary artery pressure waveform in atrial fibrillation.",
+                    c: "Arterial pressure waveform with intra-aortic balloon counterpulsation.",
+                    d: "Arterial pressure waveform with premature atrial ectopic beats.",
+                    e: "ECG recording of torsades de pointes."
+                },
+                correct: "c",
+                keyPoints: [
+                    "The waveform shows an arterial pressure trace with intra-aortic balloon pump (IABP) counterpulsation at a 1:2 ratio.",
+                    "The IABP inflates at the start of diastole (dicrotic notch), augmenting diastolic pressure and coronary perfusion.",
+                    "It deflates just before systole, reducing afterload and cardiac work.",
+                    "The waveform shows one augmented beat for every two native beats."
+                ],
+                explanation: "The waveform shown is the arterial pressure wave caused by an intraaortic balloon pump. The cylindrical balloon sits distal to the left subclavian artery and inflates at the start of diastole, gauged by the dicrotic notch on the arterial trace. It remains inflated throughout diastole, the augmented pressure wave increasing coronary perfusion pressure. It deflates during isovolumetric contraction, before ejection of blood from the left ventricle begins. The fall in afterload produced by this deflation reduces cardiac work and oxygen consumption. Typically a modest increase in cardiac output is seen. The waveform shows intra-aortic balloon counterpulsation with a 1:2 ratio."
+            },
+            {
+                id: "A33",
+                question: "Regarding the use of thrombolysis for acute ischaemic stroke which ONE of the following is TRUE?",
+                options: {
+                    a: "It should not delay the administration of aspirin.",
+                    b: "It must be administered by endovascular catheter at the site of the occluded artery.",
+                    c: "A blood pressure of 200/120mmHg is a contraindication.",
+                    d: "An immediate improvement in neurological status is usually seen.",
+                    e: "A ‘door to needle time’ of 30 minutes should not be exceeded."
+                },
+                correct: "c",
+                keyPoints: [
+                    "A blood pressure of >185/110 mmHg is a contraindication to thrombolysis for ischaemic stroke, so 200/120 mmHg is definitely a contraindication.",
+                    "Antiplatelet drugs like aspirin should be avoided in patients eligible for thrombolysis due to increased bleeding risk.",
+                    "Thrombolysis is most commonly administered peripherally (IV).",
+                    "Neurological improvement is typically not immediate; benefit is seen at 3 months.",
+                    "The time window for administration is within 3 hours of symptom onset for maximum benefit."
+                ],
+                explanation: "Aspirin should be given to all ischaemic stroke patients who are not candidates for thrombolysis. The risk of intracranial haemorrhage is significantly increased by thrombolysis, however, and in eligible patients antiplatelet drugs should be avoided. Thrombolysis may be administered by an interventional radiologist directly into the blocked artery, but is more commonly administered peripherally as in ST-elevation myocardial infarction. The consensus upper limits of blood pressure are 185mmHg systolic and 110mmHg diastolic; higher levels may increase the risk of haemorrhagic transformation. Acute reduction of elevated blood pressure in stroke patients risks worsening intracerebral perfusion and should be done with caution if required. The National Institute of Neurological Disorders and Stroke (NINDS) rt-PA study 1 showed no difference in neurological improvement between thrombolysis and control groups at 24 hours, although lower death and dependency rates were shown at 3 months. Thrombolysis should be administered in the first 3 hours following onset of symptoms for maximum benefit."
+            },
+            {
+                id: "A34",
+                question: "A patient is referred to the ICU with respiratory failure and bulbar weakness. A diagnosis of myasthenia gravis is under consideration. The following findings would suggest an alternative diagnosis EXCEPT:",
+                options: {
+                    a: "Raised serum creatinine kinase.",
+                    b: "Diplopia.",
+                    c: "A sensory level.",
+                    d: "An incremental increase in compound muscle action potential with electromyelographic studies.",
+                    e: "Fasciculations."
+                },
+                correct: "b",
+                keyPoints: [
+                    "Diplopia (double vision) and ptosis are common ocular symptoms of myasthenia gravis, present in 90% of patients.",
+                    "A raised CK suggests myopathy.",
+                    "A sensory level suggests spinal cord pathology.",
+                    "An incremental EMG response suggests Lambert-Eaton myasthenic syndrome.",
+                    "Fasciculations suggest lower motor neurone pathology (e.g., motor neurone disease)."
+                ],
+                explanation: "The differential diagnosis of myasthenia gravis (MG) is broad, and in a first presentation other diseases must be ruled out. A raised serum creatine kinase would suggest some form of myopathy. Cervical myelopathy may mimic the motor weakness of MG, and may have a sensory level which suggests spinal cord pathology rather than a neuromuscular junction problem. Fasciculations are characteristic of lower motor neurone pathology and are classically seen in patients with motor neurone disease. Electromyelography showing an incremental increase in compound muscle action potential response with high rates of repetitive stimulation is in keeping with the Lambert-Eaton myasthenic syndrome. Ocular symptoms are present in 90% of MG patients, including diplopia and ptosis."
+            },
+            {
+                id: "A35",
+                question: "A patient with abdominal sepsis develops progressive uraemia and oliguria after 5 days on the ICU. He requires renal replacement therapy, and continuous veno-venous haemofiltration is instituted. The following are appropriate initial settings EXCEPT:",
+                options: {
+                    a: "Flow rate of 20ml/min.",
+                    b: "Ultrafiltration rate of 35ml/kg/h.",
+                    c: "A lactate-buffered replacement fluid.",
+                    d: "Replacement solution added to blood before passage through the filter.",
+                    e: "A heparin loading dose of 10U/kg."
+                },
+                correct: "a",
+                keyPoints: [
+                    "A blood flow rate of 20ml/min is too low; a typical flow rate would be much higher, around 120ml/min, to prevent filter clotting and ensure efficient clearance.",
+                    "An ultrafiltration (dose) of 35-45ml/kg/h has been shown to improve survival.",
+                    "Lactate-buffered fluid is standard unless the patient has liver failure.",
+                    "Pre-dilution (adding replacement fluid pre-filter) is a valid option.",
+                    "A heparin loading dose of 5-15 U/kg is a usual starting point."
+                ],
+                explanation: "A typical flow rate would be 120ml/min; very low flow rates increase the likelihood of the filter clotting and provide inefficient clearance of solutes. Ultrafiltration rates of 35-45ml/kg/h have been shown to improve ICU survival compared with 20ml/kg/h 1. A lactate-buffered replacement solution is standard, since bicarbonate-buffered solutions have a short shelf life. In cases of hepatic failure, however, the liver is unable to metabolise the lactate to bicarbonate, and in such patients lactate-free solution should be used. The replacement solution can be added to the circuit pre- or post-filter. Some evidence suggests that the former prolongs the life of the filter, at the expense of less efficient clearance of solutes 2. Various anticoagulation options exist, but heparin is the commonest. A loading dose of 5-15U/kg is usual, followed by an infusion titrated to the measured activated partial thromboplastin time (APTT) of the post-filtration blood to maintain an APTT ratio of 1.5-2. Coagulopathic or uraemic patients may not require additional anticoagulation."
+            },
+            {
+                id: "A36",
+                question: "Which of the following is the most useful measure in the early management of a patient with rhabdomyolysis following a crush injury?",
+                options: {
+                    a: "Intravenous crystalloid.",
+                    b: "Acetazolamide.",
+                    c: "Mannitol.",
+                    d: "Sodium bicarbonate.",
+                    e: "Pentoxyphylline."
+                },
+                correct: "a",
+                keyPoints: [
+                    "Vigorous intravenous fluid administration (crystalloid) is the most important early measure and has been shown to reduce the incidence of acute renal failure in rhabdomyolysis.",
+                    "Mannitol has theoretical benefits but has not been shown to improve outcomes compared to fluids alone.",
+                    "Urine alkalinisation with bicarbonate or acetazolamide has not been shown to confer benefit over fluid resuscitation alone.",
+                    "Free radical scavengers like pentoxyphylline have theoretical but unproven benefits."
+                ],
+                explanation: "Retrospective analysis has shown that vigorous intravenous fluid administration is associated with a reduced incidence of acute renal failure in patients with rhabdomyolysis. While mannitol has several theoretically useful properties in the management of rhabdomyolysis, including a free radical-scavenging action, improved renal blood rheology and a ‘flushing out’ effect on the renal tubules, it has not been shown to improve outcome compared with fluids alone in a large retrospective study 1. Bicarbonate or acetazolamide are often given to alkalinise the urine, allowing more (acidic) myoglobin to be dissolved and excreted. However, bicarbonate may have deleterious effects including worsening systemic hypocalcaemia, and has not been shown to confer any benefit over fluid resuscitation alone. Pentoxyphylline is one of several free radical scavengers which have theoretical but largely unproven benefits in the management of this condition."
+            },
+            {
+                id: "A37",
+                question: "The following are major risk factors for the development of stress-related mucosal damage EXCEPT:",
+                options: {
+                    a: "Mechanical ventilation.",
+                    b: "Diabetes mellitus.",
+                    c: "Burns.",
+                    d: "Coagulopathy.",
+                    e: "Hypotension."
+                },
+                correct: "b",
+                keyPoints: [
+                    "Diabetes mellitus is not a major risk factor for stress ulcer bleeding in the ICU population.",
+                    "The two independent risk factors most strongly associated with clinically significant stress ulcer bleeding are mechanical ventilation for >48h and coagulopathy.",
+                    "Other well-recognised risk factors include major burns, major trauma, hypotension, renal failure, and hepatic failure."
+                ],
+                explanation: "In a prospective survey of ICU patients 1 the two risk factors independently associated with increased risk of clinically significant stress ulcer bleeding were mechanical ventilation for >48h and the presence of a coagulopathy. Several other associations are well recognised, including burns, major trauma, renal failure and hepatic failure. Diabetes mellitus is not a risk factor in this population."
+            },
+            {
+                id: "A38",
+                question: "An 85-year-old nursing home resident is admitted to the hospital with a painful, swollen right knee joint. The most appropriate empirical intravenous antibiotic therapy would be:",
+                options: {
+                    a: "Flucloxacillin.",
+                    b: "Flucloxacillin + gentamicin.",
+                    c: "Vancomycin + cefuroxime.",
+                    d: "Ceftriaxone.",
+                    e: "Clindamycin."
+                },
+                correct: "c",
+                keyPoints: [
+                    "For suspected septic arthritis in a nursing home resident, empirical therapy must cover for MRSA.",
+                    "Vancomycin covers MRSA and other Gram-positives.",
+                    "A second or third-generation cephalosporin (like cefuroxime or ceftriaxone) is added to cover Gram-negatives.",
+                    "Flucloxacillin would be appropriate for a patient with no special risk factors (covering MSSA and streptococci)."
+                ],
+                explanation: "In patients with no special risk factors, S. aureus and streptococci are the commonest pathogens, and will be covered with flucloxacillin and gentamicin. Patients at risk of MRSA including nursing home residents and recent inpatients should be treated with vancomycin and a second or third generation cephalosporin. Patients at risk of Gram-negative sepsis such as those with recurrent urinary tract infections or recent abdominal surgery should be treated with a second or third generation cephalosporin. The incidence of gonococcal arthritis is falling, and specific cover for this is not required unless clinically indicated by the sexual history or examination findings (skin pustules may be present). Empirical therapy should be started immediately following joint aspiration, and should be guided by local microbiological advice."
+            },
+            {
+                id: "A39",
+                question: "A 44-year-old patient with known oesophageal varices has a massive upper gastrointestinal haemorrhage. Skilled endoscopic assistance is unavailable, and bleeding persists despite appropriate pharmacological therapy. With regard to balloon tamponade with a Sengstaken or Minnesota tube which one of the following statements is TRUE?",
+                options: {
+                    a: "Acute bleeding is likely to be successfully controlled.",
+                    b: "The tube should be inserted to 30cm before inflation of the gastric balloon.",
+                    c: "The gastric balloon is inflated with 50-100ml water.",
+                    d: "Maximum traction should not exceed 5kg.",
+                    e: "The Sengstaken tube does not have a gastric lumen."
+                },
+                correct: "a",
+                keyPoints: [
+                    "Balloon tamponade is highly effective at controlling acute variceal bleeding, with success rates of 90%.",
+                    "The tube must be inserted to at least 45cm to ensure the gastric balloon is in the stomach before inflation.",
+                    "The gastric balloon is inflated with a large volume (300-500ml) of fluid.",
+                    "Traction should not usually exceed 1kg.",
+                    "Both Sengstaken-Blakemore and Minnesota tubes have a gastric lumen."
+                ],
+                explanation: "Acute bleeding is controlled in 90% of cases, although further bleeding is common following balloon deflation (50% of cases). The tube should be inserted to at least 45cm before inflation of the gastric balloon to prevent inflation in the oesophagus. A volume of 300-500ml fluid is required to fully inflate the gastric balloon. Once inflated a pulley system can be used to maintain traction not usually exceeding 1kg. A 250-500ml bag of fluid is an appropriate weight for initial traction. If bleeding continues, the oesophageal balloon may be inflated to the lowest pressure required to stop bleeding (this may be 30mmHg). The oesophageal balloon should be deflated for 5 minutes every hour to prevent mucosal pressure necrosis. Both the Sengstaken and Minnesota tubes have a gastric lumen and two balloons; the Minnesota tube has a fourth lumen for oesophageal aspiration."
+            },
+            {
+                id: "A40",
+                question: "A 55-year-old man is admitted to the ICU with community-acquired pneumonia. He develops multiple organ failure, becomes anuric and requires continuous renal replacement therapy (CRRT). The following patient medications will have significantly increased clearance with CRRT compared with the anuric state EXCEPT:",
+                options: {
+                    a: "Vancomycin.",
+                    b: "Gentamicin.",
+                    c: "Atenolol.",
+                    d: "Amiodarone.",
+                    e: "Lithium."
+                },
+                correct: "d",
+                keyPoints: [
+                    "Amiodarone is not significantly cleared by CRRT.",
+                    "Drugs significantly cleared by CRRT typically have low protein binding, a low volume of distribution (Vd), and low non-renal clearance.",
+                    "Amiodarone has a very large Vd, is highly protein-bound, and is eliminated in bile.",
+                    "Vancomycin, gentamicin, atenolol, and lithium are all examples of drugs that are significantly cleared by CRRT."
+                ],
+                explanation: "For a drug to be significantly cleared by renal replacement therapy, it must have low protein binding (only the free fraction is filtered). It must have a low non-renal clearance (otherwise the contribution of the renal replacement to removal of the drug will be irrelevant). It must have a low volume of distribution (Vd) for a significant elimination to occur (haemofiltration may clear 3L/hour of ultrafiltrate, but this is of little importance to the clearance of a drug with a 500L Vd). Amiodarone has a very large Vd, is eliminated in bile and is highly protein-bound and is therefore not significantly eliminated by renal replacement therapy."
+            },
+            {
+                id: "A41",
+                question: "A 22-year-old man is brought to the Emergency Room following ingestion of six ‘ecstasy’ tablets 8 hours ago. He has been dancing at a nightclub since then, but is now alternately violently agitated and listless. On examination he has a tachycardia (140bpm), and is hypertensive (185/115mmHg). His rectal temperature is 40.3°C. Initial blood tests include a sodium of 114mmol/L (114mEq/L). Appropriate initial measures would include all of the following EXCEPT:",
+                options: {
+                    a: "Active cooling.",
+                    b: "Administration of sodium-containing fluid.",
+                    c: "Arterial blood gas analysis.",
+                    d: "Gastric lavage to empty the stomach.",
+                    e: "Intravenous benzodiazepine administration."
+                },
+                correct: "d",
+                keyPoints: [
+                    "Gastric lavage is of no use as ingestion was 8 hours ago (it's only useful within ~1 hour).",
+                    "Active cooling is critical for hyperthermia >40°C.",
+                    "Cautious administration of sodium-containing fluid (normal or hypertonic saline) is indicated for symptomatic severe hyponatraemia.",
+                    "Arterial blood gas analysis is essential to check for metabolic acidosis.",
+                    "IV benzodiazepines are appropriate for treating agitation and tachyarrhythmias."
+                ],
+                explanation: "Active cooling should be initiated if the core temperature exceeds 40°C. Dantrolene has been used for the treatment of hyperthermia in this setting, but its role is unclear and it may cause hepatotoxicity (also a risk of ecstasy poisoning). For mild hyponatraemia simple fluid restriction might be sufficient, but this patient has a very low sodium and is symptomatic. Cautious infusion of normal or hypertonic saline is indicated with careful electrolyte monitoring to avoid rapid increases which could lead to central pontine myelinosis. Gastric lavage is of no use in terms of reducing absorption of the drug unless ingestion occurred within the previous hour, although gastric lavage with ice cold saline would be one option to lower the core temperature. Metabolic acidosis secondary to hypermetabolism or acute renal failure is common and blood gas analysis is an essential investigation. Tachyarrhythmias and agitation may be treated with benzodiazepines or butyrophenones (e.g. haloperidol). Profound hypertension and tachycardia may require a combination of alpha- and beta-blockade; pure beta-blockade is best avoided since unopposed alpha stimulation may cause increased hypertension and cardiovascular collapse."
+            },
+            {
+                id: "A42",
+                question: "Which of the following is NOT one of the criteria to fulfil the standard definition of systemic inflammatory response syndrome (SIRS)?",
+                options: {
+                    a: "Temperature >38°C or <36°C.",
+                    b: "Blood pressure <90mmHg systolic.",
+                    c: "Heart rate >90bpm.",
+                    d: "Respiratory rate >20breaths/min.",
+                    e: "PaCO2 <4.3kPa (32mmHg)."
+                },
+                correct: "b",
+                keyPoints: [
+                    "Hypotension (systolic BP <90 mmHg) is NOT part of the definition of SIRS.",
+                    "Hypotension is a criterion for severe sepsis or septic shock.",
+                    "The four SIRS criteria are: 1. Temperature (>38°C or <36°C), 2. Heart rate (>90bpm), 3. Respiratory rate (>20/min) or PaCO2 <4.3kPa, 4. White cell count (>12 or <4 or >10% bands).",
+                    "SIRS requires two or more of these criteria."
+                ],
+                explanation: "Standardised definitions of the systemic inflammatory response syndrome (SIRS), sepsis, severe sepsis and septic shock were proposed by the American College of Chest Physicians/Society of Critical Care Medicine consensus conference in 1992. Although non-specific, these provide a framework useful for patient diagnosis, and as a research classification tool. Hypotension does not form part of the criteria for SIRS. An increased minute volume may be suggested by a respiratory rate of >20 breaths/min, or by a respiratory alkalosis."
+            },
+            {
+                id: "A43",
+                question: "A 36-week pregnant woman is admitted to hospital with nausea and vomiting. She is hypertensive (BP 160/100mmHg) but has no headache, visual disturbance or hyperreflexia. Blood test abnormalities include: bilirubin 160μmol/L (9.35mg/dL), aspartate aminotransferase 650IU/L, prothrombin time 24 seconds, fibrinogen 0.5g/L (50mg/dL). Plasma glucose is 2.1mmol/L (38mg/dL). The most likely diagnosis is:",
+                options: {
+                    a: "Viral hepatitis.",
+                    b: "HELLP syndrome.",
+                    c: "Fatty liver of pregnancy.",
+                    d: "Cholestasis of pregnancy.",
+                    e: "Ruptured liver haematoma."
+                },
+                correct: "c",
+                keyPoints: [
+                    "The most likely diagnosis is acute fatty liver of pregnancy (AFLP).",
+                    "Key features differentiating AFLP from HELLP syndrome are the presence of significant jaundice (high bilirubin), severe coagulopathy (high PT, low fibrinogen), and hypoglycaemia.",
+                    "AFLP is a rare third-trimester condition with high mortality, caused by a defect in fatty acid oxidation.",
+                    "Transaminases are elevated but not usually >1000 IU/L."
+                ],
+                explanation: "Acute fatty liver of pregnancy (AFLP) is a rare condition with a high mortality (18% maternal, 23% foetal). It occurs in the third trimester and is caused by an enzymatic defect in fatty acid oxidation which causes a microvesicular fatty infiltration of hepatocytes in the absence of significant inflammation or necrosis. It may co-exist with pre-eclampsia, and is characterised by a slowly developing jaundice, elevated transaminases (not usually exceeding 1000IU/L) and derangement of coagulation (elevated prothrombin time, thromboplastin time and decreased fibrinogen). Hypoglycaemia is common, and hepatic encephalopathy may supervene in severe cases. There may be significant clinical overlap with the Haemolysis, Elevated Liver enzymes and Low Platelets (HELLP) syndrome, but marked elevations of bilirubin, hypoglycaemia and severe clotting derangement in AFLP help differentiate the two. Acute right upper quadrant pain and haemodynamic instability would suggest liver haematoma, which could be ruled out by an ultrasound scan. Cholestasis of pregnancy rarely causes a bilirubin level of >100mmol/L (6mg/dL), and does not cause a coagulopathy. Viral hepatitis is always a possibility, but would be associated with higher transaminase levels and does not fit with the clinical history of hypertension in pregnancy."
+            },
+            {
+                id: "A44",
+                question: "Regarding the pharmacology of morphine which of the following statements is TRUE?",
+                options: {
+                    a: "It undergoes minimal first pass metabolism.",
+                    b: "It is metabolised to weakly active metabolites in the liver.",
+                    c: "It inhibits neurotransmission in the central nervous system.",
+                    d: "Peak effect is reached within 5 minutes of intravenous injection.",
+                    e: "Respiratory depression manifests mainly as a reduction in tidal volume."
+                },
+                correct: "c",
+                keyPoints: [
+                    "Morphine acts on presynaptic nerve terminals in the CNS, causing potassium influx, hyperpolarisation, and inhibition of neurotransmission.",
+                    "It undergoes extensive first-pass metabolism (only 25-30% bioavailability).",
+                    "It is metabolised to active metabolites, including morphine-6-glucuronide, which is more potent than morphine itself.",
+                    "Peak effect after IV injection takes 10-30 minutes.",
+                    "Respiratory depression manifests mainly as a fall in respiratory rate."
+                ],
+                explanation: "Morphine undergoes extensive first pass metabolism such that only 25-30% of an oral dose reaches the systemic circulation. It is metabolised in the liver to morphine 3-glucuronide and morphine 6-glucuronide; the latter has a potency over ten-fold greater than morphine. These metabolites are renally excreted. Morphine acts as a ligand for Gi (inhibitory) proteins on presynaptic nerve terminals in the brain and spinal cord. This causes potassium influx into the neurone, hyperpolarisation and inhibition of neurotransmission. Inhibition of GABA-ergic transmission in this way may ‘release the brakes’ on descending inhibitory pain pathways in the midbrain among other actions. Peak effect takes 10-30 minutes from the time of intravenous injection. Respiratory depression manifests predominantly as a fall in respiratory rate rather than tidal volume."
+            },
+            {
+                id: "A45",
+                question: "Which one of the following statements regarding amiodarone is FALSE?",
+                options: {
+                    a: "It is 98% protein-bound.",
+                    b: "It does not require dose adjustment in renal failure.",
+                    c: "It has no effect on heart rate if the patient is in sinus rhythm.",
+                    d: "It has a volume of distribution greater than 2L/kg.",
+                    e: "It potentiates the effect of warfarin."
+                },
+                correct: "c",
+                keyPoints: [
+                    "Amiodarone slows diastolic depolarisation of the sinus node and causes a ~15% reduction in heart rate in patients in sinus rhythm.",
+                    "It is highly protein-bound and has a very large volume of distribution.",
+                    "It is metabolised by the liver and does not require dose adjustment in renal failure.",
+                    "It displaces other drugs like warfarin and digoxin from plasma proteins, potentiating their effects."
+                ],
+                explanation: "Amiodarone is highly protein-bound and has a large volume of distribution (up to 70L/kg). It slows diastolic depolarisation of sinus node ‘pacemaker’ cells and causes a 15% reduction in heart rate of patients in sinus rhythm. It displaces many drugs from their binding sites on plasma proteins, including digoxin and warfarin. It is metabolised by the liver to an active metabolite, desethylamiodarone, which is excreted in bile; no dose adjustment is required in renal failure."
+            },
+            {
+                id: "A46",
+                question: "Three dose-response curves are plotted on the graph below. Which ONE of the following statements is TRUE?",
+                options: {
+                    a: "If A and B are two drugs acting on the same receptor they have equal efficacy.",
+                    b: "A is a partial agonist.",
+                    c: "If A and B are two drugs acting on the same receptor then B is more potent than A.",
+                    d: "C may represent competitive antagonism of A.",
+                    e: "A may represent competitive antagonism of B."
+                },
+                correct: "a",
+                keyPoints: [
+                    "Drugs A and B have equal efficacy because they both reach the same maximal response.",
+                    "Efficacy is the maximal effect a drug can produce.",
+                    "Drug A is more potent than drug B because it produces the maximal effect at a lower dose.",
+                    "Curve B could represent competitive antagonism of drug A, as the antagonism is overcome by a higher dose of A.",
+                    "Curve C represents either a partial agonist or non-competitive antagonism of A."
+                ],
+                explanation: "A full agonist is able to elicit a maximal response when bound to a receptor system in sufficient concentration (high intrinsic activity or efficacy). Both lines A and B might represent full agonists of equal efficacy. Drug A, however, would be more potent than drug B since it causes maximal response at a lower dose. A partial agonist is a drug which has less than 100% intrinsic activity; even if it has high affinity for the receptor in question it cannot achieve maximal response regardless of dose. C might represent such a drug, but might also represent non-competitive antagonism of drug A. B might represent competitive antagonism of drug A, meaning that antagonism can be overcome and maximal effect achieved by sufficiently increasing the concentration of the agonist."
+            },
+            {
+                id: "A47",
+                question: "The following ventilator graphic is best described by which ONE of the following statements?",
+                options: {
+                    a: "Pressure-controlled ventilation with pressure support.",
+                    b: "Volume-controlled ventilation with pressure support.",
+                    c: "Significant auto-PEEP.",
+                    d: "Bronchospasm.",
+                    e: "Ineffective patient triggering of the ventilator."
+                },
+                correct: "b",
+                keyPoints: [
+                    "The graphic shows a mix of volume-controlled breaths and pressure-supported breaths.",
+                    "The first and last breaths have a square inspiratory flow waveform, which is typical of volume-controlled ventilation (VCV).",
+                    "The middle two breaths have a decelerating ramp waveform with a rapid peak flow, which is typical of pressure support ventilation (PSV).",
+                    "There is no evidence of auto-PEEP as the expiratory flow returns to zero before the next inspiration."
+                ],
+                explanation: "The flow-time graphic can give useful information about the adequacy of mechanical ventilation. In the example shown, the first and last breaths are volume-controlled (with the typical square inspiratory flow waveform). The middle two breaths are pressure-supported with a rapid peak flow achieved to generate the set level of pressure support. Since the expiratory flow reaches zero prior to the next inspiration, there is no evidence of auto-PEEP in the graphic shown. Bronchospasm might be suggested by a long expiratory time during pressure-support ventilation or a failure of expiratory flow to return to baseline prior to the next breath (i.e. evidence of auto-PEEP). Ineffective patient triggering of the ventilator would mean a spontaneous breathing effort not accompanied by a mechanically supported breath. The flow-volume graphic would display an abrupt and transient increase or decrease in flow, depending on whether the patient effort occurred during mechanical inspiration (increase in positive flow) or expiration (decrease in negative flow)."
+            },
+            {
+                id: "A48",
+                question: "The following are true concerning the use of replacement fluids in continuous veno-venous haemofiltration (CVVH) EXCEPT:",
+                options: {
+                    a: "Bicarbonate-buffered solutions have a short shelf-life.",
+                    b: "Excessive infusion of lactate-buffered solution may cause metabolic alkalosis.",
+                    c: "Pre-dilution reduces the risk of filter clotting.",
+                    d: "Replacement fluids should have a potassium concentration of 1-2mmol/L.",
+                    e: "Lactate-buffered solutions are usually avoided in liver failure."
+                },
+                correct: "d",
+                keyPoints: [
+                    "Replacement fluid should have a normal potassium concentration (e.g., ~4 mmol/L) unless the patient is extremely hyperkalaemic.",
+                    "The aim is to replace lost plasma water with a physiologically normal fluid.",
+                    "Lactate-buffered solutions can cause a metabolic alkalosis if the liver is functioning normally and metabolises the lactate to bicarbonate.",
+                    "Lactate-buffered solutions are avoided in liver failure as lactate can accumulate.",
+                    "Pre-dilution (adding fluid before the filter) reduces haematocrit and can reduce filter clotting."
+                ],
+                explanation: "Replacement fluids usually contain lactate which is metabolised by the liver to bicarbonate, replacing the endogenous bicarbonate ion that is freely filtered during CVVH (as are all molecules <20kDa molecular weight). Excessive lactate administration may therefore lead to metabolic alkalosis assuming the liver is functioning normally. If there is liver failure the lactate is not metabolised and may accumulate. Pre-dilution (adding replacement fluid prior to passage through the filter) reduces the haematocrit of the filtered blood and may reduce filter clotting, but at the expense of less efficient solute clearance. Replacement fluid should have a normal potassium concentration unless extreme hyperkalaemia is present, since the aim of haemofiltration is to discard plasma containing unwanted solutes (e.g. urea) and replace it with a similar volume of physiologically normal replacement fluid."
+            },
+            {
+                id: "A49",
+                question: "A ventilated patient requires transfer to another hospital due to bed shortages in your ICU. Which of the following is NOT a mandatory monitoring requirement during the transfer?",
+                options: {
+                    a: "Continuous electrocardiography.",
+                    b: "Pulse oximetry.",
+                    c: "Central venous pressure measurement.",
+                    d: "Non-invasive blood pressure measurement.",
+                    e: "Continuous presence of appropriately trained staff."
+                },
+                correct: "c",
+                keyPoints: [
+                    "Central venous pressure (CVP) monitoring is not a mandatory requirement for inter-hospital transfer, though it may be useful.",
+                    "Mandatory monitoring includes continuous ECG, pulse oximetry, and non-invasive blood pressure.",
+                    "Invasive blood pressure is highly desirable.",
+                    "Capnography is also considered a minimum standard for ventilated patients.",
+                    "The patient must be accompanied by at least two appropriately trained staff members at all times."
+                ],
+                explanation: "Minimum standards of monitoring are detailed in guidelines produced by the Intensive Care Society (UK) and the American College of Critical Care Medicine (USA). Patients should be monitored to the same basic standard that would be expected on the ICU. Continuous ECG, pulse oximetry and non-invasive blood pressure measurement are mandatory. Invasive blood pressure measurement is desirable given the unreliability of non-invasive measurement in a moving ambulance, and should be considered in the vast majority of critically ill patients undergoing inter-hospital transfer. Central venous pressure monitoring may be of use in optimising volume status, but is not mandatory. Capnography is also considered by the Intensive Care Society (ICS) to be a minimum standard of monitoring in ventilated patients. Two appropriately trained staff must accompany the patient at all times; the ICS specifies an ‘appropriately trained medical practitioner’, while the ACCCM specifies a physician or nurse with appropriate training."
+            },
+            {
+                id: "A50",
+                question: "A 23-year-old man has been ventilated on the ICU for 3 months following a traumatic brain injury. He has received no sedative medication for the last 5 weeks, and has had a full metabolic screen which is unremarkable. A CT brain scan is unremarkable. On examination, the patient has spontaneous eye opening during waking hours. Cranial nerve reflexes are intact. He shows no recognition of his surroundings. He flexes to painful stimuli (sternal rub) but will not follow a command. He shows no social smiling or apparent recognition of his relatives. His condition is best described as:",
+                options: {
+                    a: "Persistent vegetative state.",
+                    b: "Minimally conscious state.",
+                    c: "Coma.",
+                    d: "Brainstem dead.",
+                    e: "Locked-in syndrome."
+                },
+                correct: "a",
+                keyPoints: [
+                    "This patient is in a persistent vegetative state (PVS).",
+                    "The key features are 'wakefulness without awareness': spontaneous eye opening (sleep-wake cycles) but no purposeful interaction or recognition of the environment.",
+                    "The term 'persistent' is used as the features have been present for over one month.",
+                    "This is distinct from a minimally conscious state, where there is some degree of awareness (e.g., ability to follow a simple command).",
+                    "It is not coma (eyes-closed unconsciousness) or brainstem death (loss of all brainstem reflexes)."
+                ],
+                explanation: "A variety of outcomes are possible following either traumatic or nontraumatic brain injury. A vegetative state is characterised by a patient who is ‘wakeful without awareness’. Such patients show eye opening and closing mirroring the sleep-wake cycle, have cardiorespiratory stability and exhibit a range of non-purposeful movements, but have no capacity to recognise or interact with the world. This is thought to be explained by severe disruption to the cerebral cortex, but with intact brainstem and thalamic function. The presence of the above features for over 1 month allows the term ‘persistent vegetative state’ to be used, but this is a diagnostic rather than a prognostic label. The prognosis is influenced by the precipitating event; traumatic causes of brain injury have a better outcome than ischaemic or metabolic causes. The probability of recovery of awareness is less than 1% after 3 months in a non-traumatic vegetative state, and after 12 months in a traumatic vegetative state; the term ‘permanent vegetative state’ may be used after 12 months, and implies minimal likelihood of improvement 1. A minimally conscious state is a variant of the persistent vegetative state. Such patients retain some degree of awareness; they may be able to obey a simple command and have limited interaction with their environment (e.g. social smiling, mood disturbance). Coma is a pathological state of eyes-closed unconsciousness from which patients cannot be aroused to wakefulness by stimuli. It is usually temporary (rarely lasting more than a month in the absence of ongoing causes), and may progress to full recovery, death or persistent vegetative state. Brainstem death is characterised by loss of all cranial nerve reflexes, and loss of cardio-respiratory homeostasis. It is assumed that all higher mental function has ceased also; such patients are neither wakeful nor aware. Awareness is preserved in the locked-in syndrome, which may be caused by an insult at the level of the midbrain, such as central pontine myelinosis or basilar artery thrombosis. Quadriplegia and loss of function of the lower cranial nerves may leave the patient almost totally void of means of interaction with the world, despite full awareness. Vertical eye movements and blinking may be preserved."
+            }
+        ];
+
+        // --- DOM Elements ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionIdEl = document.getElementById('question-id');
+        const progressBar = document.getElementById('progress-bar');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const feedbackArea = document.getElementById('feedback-area');
+        const correctFeedback = document.getElementById('correct-feedback');
+        const incorrectFeedback = document.getElementById('incorrect-feedback');
+        const keyPointsList = document.getElementById('key-points');
+        const explanationText = document.getElementById('explanation-text');
+        const correctAnswerText = document.getElementById('correct-answer-text');
+        const finalScoreEl = document.getElementById('final-score');
+        const wrongAnswersSummary = document.getElementById('wrong-answers-summary');
+        const wrongQuestionNumbersEl = document.getElementById('wrong-question-numbers');
+        const noWrongAnswersEl = document.getElementById('no-wrong-answers');
+
+        // --- Quiz State ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+        let selectedOption = null;
+
+        // --- Functions ---
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state from previous question
+            selectedOption = null;
+            optionsContainer.innerHTML = '';
+            feedbackArea.classList.add('hidden');
+            correctFeedback.classList.add('hidden');
+            incorrectFeedback.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            submitBtn.disabled = true;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update UI elements
+            questionNumberEl.textContent = currentQuestionIndex + 1;
+            questionIdEl.textContent = currentQuestion.id;
+            questionTextEl.innerHTML = currentQuestion.question.replace(/\n/g, '<br>');
+            progressBar.style.width = `${((currentQuestionIndex + 1) / quizData.length) * 100}%`;
+
+            // Create option buttons
+            for (const key in currentQuestion.options) {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'quiz-option border-2 border-slate-300 p-4 rounded-lg cursor-pointer';
+                optionDiv.dataset.key = key;
+
+                const optionInput = document.createElement('input');
+                optionInput.type = 'radio';
+                optionInput.name = 'option';
+                optionInput.id = `option-${key}`;
+                optionInput.className = 'hidden';
+                
+                const optionLabel = document.createElement('label');
+                optionLabel.htmlFor = `option-${key}`;
+                optionLabel.className = 'flex items-center cursor-pointer';
+                
+                const customRadio = document.createElement('span');
+                customRadio.className = 'w-5 h-5 inline-block mr-4 border-2 border-slate-400 rounded-full flex-shrink-0';
+                
+                const optionText = document.createElement('span');
+                optionText.textContent = `${key.toUpperCase()}. ${currentQuestion.options[key]}`;
+                optionText.className = 'text-slate-700';
+                
+                optionLabel.appendChild(customRadio);
+                optionLabel.appendChild(optionText);
+                optionDiv.appendChild(optionInput);
+                optionDiv.appendChild(optionLabel);
+
+                optionDiv.addEventListener('click', () => handleOptionSelect(optionDiv, key));
+                optionsContainer.appendChild(optionDiv);
+            }
+        }
+
+        function handleOptionSelect(optionDiv, key) {
+            // Remove 'selected' class from all options
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('selected');
+                opt.querySelector('label span:first-child').classList.remove('bg-blue-600');
+            });
+            // Add 'selected' class to the clicked option
+            optionDiv.classList.add('selected');
+            optionDiv.querySelector('label span:first-child').classList.add('bg-blue-600');
+            selectedOption = key;
+            submitBtn.disabled = false;
+        }
+
+        function handleSubmit() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.correct;
+            
+            // Disable all options
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.style.pointerEvents = 'none';
+            });
+
+            const selectedDiv = document.querySelector(`.quiz-option[data-key="${selectedOption}"]`);
+            const correctDiv = document.querySelector(`.quiz-option[data-key="${currentQuestion.correct}"]`);
+
+            if (isCorrect) {
+                score++;
+                selectedDiv.classList.add('correct');
+                correctFeedback.classList.remove('hidden');
+                keyPointsList.innerHTML = '';
+                currentQuestion.keyPoints.forEach(point => {
+                    const li = document.createElement('li');
+                    li.textContent = point;
+                    keyPointsList.appendChild(li);
+                });
+            } else {
+                selectedDiv.classList.add('incorrect');
+                correctDiv.classList.add('correct');
+                incorrectFeedback.classList.remove('hidden');
+                correctAnswerText.textContent = `${currentQuestion.correct.toUpperCase()}`;
+                explanationText.textContent = currentQuestion.explanation;
+                wrongAnswers.push(currentQuestion);
+            }
+
+            feedbackArea.classList.remove('hidden');
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+            
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = 'Show Results';
+            }
+        }
+
+        function handleNext() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            quizScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+            finalScoreEl.textContent = `${score}`;
+            
+            wrongAnswersSummary.innerHTML = '';
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersEl.classList.remove('hidden');
+                document.getElementById('summary-container').classList.add('hidden');
+            } else {
+                noWrongAnswersEl.classList.add('hidden');
+                document.getElementById('summary-container').classList.remove('hidden');
+                const wrongIds = wrongAnswers.map(q => q.id).join(', ');
+                wrongQuestionNumbersEl.textContent = wrongIds;
+
+                wrongAnswers.forEach(q => {
+                    const summaryItem = document.createElement('div');
+                    summaryItem.className = 'p-4 bg-slate-50 border border-slate-200 rounded-lg';
+                    
+                    summaryItem.innerHTML = `
+                        <p class="font-bold text-slate-800 mb-2">Question ${q.id}</p>
+                        <p class="text-slate-600 mb-2">${q.question}</p>
+                        <p class="font-semibold text-green-700">Correct Answer: ${q.correct.toUpperCase()}. ${q.options[q.correct]}</p>
+                        <details class="mt-2 text-sm">
+                            <summary class="cursor-pointer font-medium text-blue-600 hover:underline">Show Explanation</summary>
+                            <p class="mt-2 text-slate-600">${q.explanation}</p>
+                        </details>
+                    `;
+                    wrongAnswersSummary.appendChild(summaryItem);
+                });
+            }
+        }
+
+        // --- Event Listeners ---
+        startBtn.addEventListener('click', startQuiz);
+        submitBtn.addEventListener('click', handleSubmit);
+        nextBtn.addEventListener('click', handleNext);
+        restartBtn.addEventListener('click', startQuiz);
+
+    </script>
+</body>
+</html>

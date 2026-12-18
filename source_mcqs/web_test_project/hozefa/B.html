@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRCA Practice Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+        }
+        .correct {
+            background-color: #10B981 !important;
+            color: white !important;
+            border-color: #059669 !important;
+        }
+        .incorrect {
+            background-color: #EF4444 !important;
+            color: white !important;
+            border-color: #DC2626 !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-2xl shadow-xl p-6 md:p-8">
+        <div id="quiz-header">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 text-center mb-4">FRCA Practice Quiz</h1>
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <div id="question-counter" class="text-center text-gray-500 font-medium mb-4"></div>
+        </div>
+
+        <div id="question-area">
+            <p id="question-text" class="text-lg text-gray-700 mb-6 leading-relaxed"></p>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <div id="results-area" class="hidden">
+            <h2 class="text-2xl font-bold text-center text-gray-800 mb-4">Quiz Complete!</h2>
+            <p id="score-text" class="text-xl text-center text-gray-600 mb-8"></p>
+            
+            <div id="wrong-answers-summary" class="space-y-6">
+                 <h3 class="text-xl font-semibold text-gray-800 border-b pb-2">Review of Incorrect Answers</h3>
+                 <p id="no-wrong-answers" class="text-center text-green-600 font-medium hidden">Congratulations! You answered all questions correctly.</p>
+                 <div id="wrong-questions-list" class="space-y-6"></div>
+                 <div id="wrong-questions-serials" class="mt-8">
+                    <h4 class="font-semibold text-gray-700">Serial numbers of questions answered incorrectly:</h4>
+                    <p id="serial-numbers-list" class="text-red-600 font-mono"></p>
+                 </div>
+            </div>
+
+            <div class="text-center mt-8">
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">
+                    Restart Quiz
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedback-modal" class="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-lg shadow-2xl p-8 max-w-2xl w-full">
+            <h3 id="feedback-title" class="text-2xl font-bold mb-4"></h3>
+            <div id="feedback-content" class="text-gray-700 space-y-3 max-h-[60vh] overflow-y-auto pr-2"></div>
+            <div class="text-right mt-6">
+                <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">
+                    Next
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: "B1",
+                question: "A 45-year-old male returns from theatre after quadruple bypass surgery. He has a pulmonary artery catheter in situ and develops a sustained ventricular tachycardia as you attempt to float the catheter. The most appropriate step in management would be:",
+                options: [
+                    "a. Administration of intravenous amiodarone",
+                    "b. Electrical cardioversion",
+                    "c. Removal of the catheter tip from the right ventricle",
+                    "d. Correction of electrolytes",
+                    "e. Administration of intravenous lidocaine"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "The flow-directed pulmonary artery catheter (PAC) can cause ventricular arrhythmias during insertion.",
+                    "Transient ventricular ectopics are common and usually resolve once the catheter reaches the pulmonary artery.",
+                    "Sustained ventricular tachycardia requires prompt removal of the catheter from the Right Ventricle (RV).",
+                    "Minimizing insertion time and ensuring the balloon is fully inflated can prevent sustained dysrhythmias.",
+                    "Lidocaine is a second-line treatment if the dysrhythmia persists after catheter withdrawal."
+                ],
+                explanation: "The development of brief, transient ventricular ectopics is common during passage of the catheter through the right ventricle (RV) and usually subsides once the catheter reaches the pulmonary artery (PA). Sustained ventricular dysrhythmias can be prevented by assuring that the balloon is fully inflated during passage of the catheter from the right atrium (RA) to the PA and by minimizing the insertion time. Treatment of sustained ventricular tachycardia includes prompt removal of the catheter from the RV (either out to the PA or back to the RA) and administration of lidocaine, if the dysrhythmia persists. The development of ventricular fibrillation requires defibrillation."
+            },
+            {
+                id: "B2",
+                question: "A 38-year-old alcoholic male is admitted with severe upper abdominal pain of 24 hours’ duration. Infected peri-pancreatic necrosis is confirmed on a computed tomography scan. The most appropriate initial management is:",
+                options: [
+                    "a. Immediate laparotomy and pancreatic resection",
+                    "b. Percutaneous drainage of necrotic tissue",
+                    "c. Endoscopic retrograde cholangiopancreatography (ERCP)",
+                    "d. Conservative treatment with broad spectrum antibacterials",
+                    "e. Minimally invasive retroperitoneal approach to pancreatic resection"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "In infected peri-pancreatic necrosis, a delayed surgical approach generally leads to better outcomes than immediate surgery.",
+                    "Initial management should be conservative, focusing on supportive care and broad-spectrum antibiotics.",
+                    "Source control interventions like laparotomy carry significant risks (organ damage, fistula, hemorrhage) and are reserved for later.",
+                    "Percutaneous drainage is often ineffective due to drains becoming blocked with necrotic tissue.",
+                    "A minimally invasive retroperitoneal approach may be considered later but is not the initial step."
+                ],
+                explanation: "A randomized controlled trial by Mier et al. comparing early vs. delayed surgical intervention in peri-pancreatic necrosis showed better outcomes with a delayed approach. The selection of the most appropriate method for source control must weigh up the risks and benefits of the proposed procedure. Source control interventions, such as laparotomy, can themselves result in further complications such as organ damage, fistula formation and haemorrhage. Percutaneous drainage of necrotic pancreatic tissue has been attempted, but is not reliably effective due to the tendency for drains to become blocked. There is some evidence that a minimally invasive retroperitoneal surgical approach may offer advantages in terms of improved outcome, compared with open laparotomy. ERCP would not be effective unless the cause was due to gallstones."
+            },
+            {
+                id: "B3",
+                question: "A 55-year-old female with previous mitral valve replacement (mechanical valve) for rheumatic heart disease presents with a 3-week history of increasing lethargy and intermittent febrile episodes. Blood cultures have grown Staphylococcus aureus and she has been commenced on flucloxacillin. A transthoracic echocardiogram performed on admission demonstrated a normal-looking mitral valve prosthesis. Following a period of initial improvement, she becomes more unwell, developing increasing dyspnoea, tachycardia (heart rate 130 and irregular) and embolic phenomena such as peripheral vasculitic lesions. What is the next best step?",
+                options: [
+                    "a. Consent for mitral valve repair",
+                    "b. Consent for mitral valve replacement",
+                    "c. Repeat blood cultures to detect the emergence of multi-resistant organisms",
+                    "d. Arrange for a repeat transthoracic echocardiogram",
+                    "e. Arrange for a transoesphageal echocardiogram"
+                ],
+                answer: "e",
+                keyPoints: [
+                    "The clinical picture is highly suggestive of prosthetic valve subacute bacterial endocarditis (SBE).",
+                    "Transthoracic echocardiogram (TTE) has limited sensitivity for prosthetic valve vegetations.",
+                    "Transoesophageal echocardiogram (TOE) has far greater sensitivity than TTE for diagnosing endocarditis, especially on prosthetic valves.",
+                    "TOE is the best investigation to confirm the diagnosis and assess for complications like abscesses or valve dehiscence.",
+                    "While surgery (MVR) is likely, a definitive diagnosis and full assessment with TOE is required first."
+                ],
+                explanation: "The clinical picture is highly suggestive of prosthetic valve SBE. The best investigation to confirm the diagnosis is TOE whose sensitivity is far greater than TTE, particularly with the mitral valve. Although she is likely to require an emergent MVR, other valvular lesions and the presence of any intracardiac shunts should be sought. In the likely event of needing urgent surgery, the finessing of antimicrobial therapy is less pressing."
+            },
+            {
+                id: "B4",
+                question: "A 78-year-old female has undergone an aortic valve replacement 6 hours previously. She is hypotensive with increasing vasopressor requirements and her central venous pressures are elevated. She develops a severe bradycardia and you are unable to feel a carotid pulse. There is no response to 3 mg of atropine administered via a central line or to epicardial pacing. The next most appropriate step would be:",
+                options: [
+                    "a. Increase epicardial pacing output",
+                    "b. Administration of isoprenaline",
+                    "c. Administration of fluid challenge",
+                    "d. Emergency resternotomy",
+                    "e. Correction of electrolytes"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "In a post-cardiac surgery patient, pulseless electrical activity (PEA) or asystole is most commonly caused by reversible conditions.",
+                    "The most likely causes are cardiac tamponade, tension pneumothorax, or severe hypovolaemia.",
+                    "Elevated CVP with hypotension strongly suggests cardiac tamponade.",
+                    "When atropine and pacing fail, immediate action is required to address the underlying cause.",
+                    "Emergency resternotomy is the definitive treatment for cardiac tamponade in this setting and can be life-saving."
+                ],
+                explanation: "Cardiac surgical patients who present with a non-VF/VT rhythm are most likely to have a tamponade, tension pneumothorax or severe hypovolaemia. Prompt treatment is associated with an excellent outcome in comparison with non-cardiac surgical patients. Once atropine and pacemaker intervention are found to be ineffective, emergency resternotomy should be undertaken. Cardiac tamponade requires resternotomy and is the commonest cause of non-VF/VT arrest after cardiac surgery. Tension pneumothorax may be diagnosed by assessment of breathing during basic life support, but it will be promptly relieved during emergency resternotomy if undetected clinically. Hypovolaemia, which causes the patient to suffer a cardiac arrest, will invariably need resternotomy for control of bleeding."
+            },
+            {
+                id: "B5",
+                question: "You are called to the emergency department to see a 45-year-old male who has been found in his garage with his car engine running. His face is a cherry-red colour in appearance, he has a GCS of 12 and the pulse oximeter reads 100% whilst breathing room air. Your initial priority would be to:",
+                options: [
+                    "a. Intubate and ventilate the patient",
+                    "b. Make arrangements for transfer to a facility capable of providing hyperbaric oxygen therapy",
+                    "c. Deliver high flow (15 litres/minute) oxygen via a non-rebreathe mask",
+                    "d. Check blood glucose level",
+                    "e. Administer intravenous steroids to reduce airway oedema"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "Pulse oximetry is unreliable in carbon monoxide (CO) poisoning as it cannot differentiate between oxyhaemoglobin and carboxyhaemoglobin (COHb).",
+                    "The half-life of COHb is significantly reduced by administering 100% oxygen.",
+                    "The immediate priority is to displace CO from haemoglobin by providing the highest possible concentration of inspired oxygen.",
+                    "The half-life of COHb is ~240 mins in air, ~40 mins on 100% O2, and ~23 mins with hyperbaric O2.",
+                    "While hyperbaric oxygen is effective, it is not the immediate first step and may not be necessary or practical in all cases."
+                ],
+                explanation: "The diagnosis of carbon monoxide (CO) poisoning is made by a history of exposure and direct measurement of carboxyhaemoglobin (COHb) in the blood. CO and O2 both bind to the α-chain of the haemoglobin molecule, but CO has 250 times the affinity for the ferrous iron complex compared with O2. Competitive dissociation of CO from haem binding sites and provision of dissolved oxygen to the tissues is believed to combine to reduce the sequelae of CO poisoning. The half-life of COHb is significantly reduced with high-flow oxygen. It can be seen from these figures that simply administering high flow (100% O2) will increase the speed of CO removal significantly. Hyperbaric oxygen therapy, which can provide nearly all the body’s oxygen needs through dissolved oxygen, is often impractical and not necessary in such cases. Since the patient’s GCS is 12, there is no immediate need to intubate him."
+            },
+            {
+                id: "B6",
+                question: "You are called to the emergency department to see a 30-year-old male who has a history of intravenous drug use. He has been found semiconscious on the floor at home. His friend states that he is unsure how long he had been lying on the floor. His creatinine kinase result is 5000 units/l. The arterial blood gas shows pH 7.28, pO2 13.5 kPa, pCO2 3.3 kPa and K+ 5.5mmol/l. The initial most appropriate management step would be to:",
+                options: [
+                    "a. Administer 50 ml 50% glucose with 10 iu insulin",
+                    "b. Administer 100 mmol of 8.4% sodium bicarbonate",
+                    "c. Administer 100 mg iv furosemide",
+                    "d. Increase fluid administration to maintain a urine output of >100 ml/hour",
+                    "e. Start renal replacement therapy"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "The patient has rhabdomyolysis, likely from a prolonged lie, leading to acute kidney injury (AKI).",
+                    "The cornerstone of initial management for rhabdomyolysis is vigorous intravenous fluid resuscitation with isotonic crystalloid.",
+                    "Aggressive hydration increases glomerular filtration rate, helps flush out myoglobin, and dilutes renal tubular toxins.",
+                    "Injured myocytes sequester large volumes of fluid, so fluid requirements can be very high.",
+                    "Other measures like diuretics or urinary alkalinization are secondary and should only be considered after adequate volume resuscitation."
+                ],
+                explanation: "Vigorous hydration with isotonic crystalloid is the cornerstone of therapy for rhabdomyolysis. Support of the intravascular volume increases the glomerular filtration rate and oxygen delivery as well as diluting myoglobin and other renal tubular toxins. Injured myocytes can sequester large volumes of extracellular fluid and so crystalloid requirements may be surprisingly high. Mannitol can be given to maintain a diuresis once intravascular fluid volume is adequate. Furosemide has been used in this way to maintain a diuresis, but it can acidify the urine. Urinary alkalinization with sodium bicarbonate helps to increase the solubility of myoglobin. With ongoing renal failure, renal support may be necessary in the form of renal replacement therapy."
+            },
+            {
+                id: "B7",
+                question: "A previously well 9-year-old boy presents to the emergency department with diabetic ketoacidosis. His initial pH was 7.1 with a pCO2 <2 kPa and lactate 1. He is initially treated with insulin and fluid replacement. He receives 40 ml/kg of 0.9% saline over 3 hours. You are called to review because he has become increasingly drowsy. What is the most likely cause of his deterioration?",
+                options: [
+                    "a. Hypoglycaemia",
+                    "b. Cerebral oedema",
+                    "c. Hypernatraemia",
+                    "d. Hypokalaemia",
+                    "e. Exhaustion"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "Cerebral oedema is a rare but devastating complication of paediatric diabetic ketoacidosis (DKA).",
+                    "It accounts for 60-90% of all DKA-related deaths in children.",
+                    "Risk factors include young age, new diagnosis, severe acidosis (pH < 7.1), and rapid fluid administration (>40 ml/kg in the first 4 hours).",
+                    "A deteriorating level of consciousness during DKA treatment should raise immediate suspicion of cerebral oedema.",
+                    "Treatment should be initiated immediately with mannitol or hypertonic saline if cerebral oedema is suspected."
+                ],
+                explanation: "Management of paediatric diabetic ketoacidosis (DKA) is broadly similar to that in adults, namely administration of insulin, fluids and replacement of electrolytes. The key differences are that children often present with greater severity and they have a greater predilection to develop cerebral oedema. Cerebral oedema occurs in up to 1% of all paediatric DKA episodes and accounts for 60%–90% of all DKA deaths. Risk factors include: young age, newly diagnosed diabetes, raised serum urea, initial pH<7.1, extreme hypocapnia (pCO2<2 kPA) and >40 ml/kg total fluid given in the first 4 hours. If cerebral oedema is suspected, then treatment should start immediately with either hypertonic saline 3% or mannitol and an urgent head CT should be arranged."
+            },
+            {
+                id: "B8",
+                question: "While on-call for the labour ward, you attend a cardiac arrest of a 33-year-old woman. Thirty minutes earlier, you inserted an epidural for labour analgesia. On arrival, CPR is in progress, it appears that the epidural-giving set has been mistakenly connected to the patient’s peripheral cannula. Which of the following would be considered correct in this patient’s management?",
+                options: [
+                    "a. 2% lipid emulsion, given as an initial bolus of 1.5 ml/kg, with a maximum of four repeat boluses",
+                    "b. 2% lipid emulsion, given as an initial bolus of 1.5 ml/kg over 1 minute, with repeat doses not exceeding 15 ml/kg per hour",
+                    "c. 2% lipid emulsion, given as an initial bolus of 1.5 ml/kg over 1 minute, followed by an infusion at 30 ml/kg per hour",
+                    "d. 20% lipid emulsion, given as an initial bolus of 1.5 ml/kg over 1 minute, followed by an infusion at 15 ml/kg per hour",
+                    "e. 20% lipid emulsion, given as an initial bolus of 1.5 ml over 1 minute, with a maximum of three further repeat boluses"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "This scenario describes Local Anaesthetic Systemic Toxicity (LAST).",
+                    "The correct treatment is intravenous 20% lipid emulsion (e.g., Intralipid).",
+                    "The AAGBI guideline specifies an initial bolus of 1.5 ml/kg of 20% lipid emulsion over 1 minute.",
+                    "This is followed by an infusion at 15 ml/kg/hour.",
+                    "Up to two repeat boluses can be given if cardiovascular stability is not restored."
+                ],
+                explanation: "Guidelines for the management of severe local anaesthetic toxicity have been published by the AAGBI. The correct regimen is: Give an initial intravenous bolus injection of 20% lipid emulsion 1.5 ml/kg over 1 min. Start an intravenous infusion of 20% lipid emulsion at 15 ml/kg/h. Give a maximum of two repeat boluses (same dose) if cardiovascular stability has not been restored or an adequate circulation deteriorates. Leave 5 min between boluses. Continue infusion until stable and adequate circulation restored or maximum dose of lipid emulsion given. Do not exceed a maximum cumulative dose of 12 ml/kg."
+            },
+            {
+                id: "B9",
+                question: "All anaesthetic drugs are associated with cardiovascular changes. Optimizing patient outcomes requires knowledge of the effects of particular agents, how to offset them and when they might be advantageous. Regarding anaesthetic agents, which statement is most correct?",
+                options: [
+                    "a. At three times the MAC, all anaesthetic vapours cause coronary steal",
+                    "b. Anaesthetic preconditioning reduces postoperative myocardial infarction",
+                    "c. All anaesthetic vapours cause a degree of myocardial damage",
+                    "d. All anaesthetic vapours are cardioprotective",
+                    "e. All opioids are cardioprotective"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "Volatile anaesthetic agents offer a dose-dependent cardioprotective effect, known as anaesthetic preconditioning.",
+                    "This protective effect is beneficial even at low concentrations and extends to ischaemic tissues.",
+                    "The maximal benefit is thought to occur around 1.5-2 MAC.",
+                    "Anaesthetic preconditioning leads to better cardiac indices and shorter hospital stays, but has not been shown to reduce postoperative MI.",
+                    "Cardioprotection from opioids is mediated by the delta opioid receptor and is not a property of all opioids."
+                ],
+                explanation: "All anaesthetic vapours are beneficial and cardioprotective at even relatively low concentrations with this effect also including ischaemic tissues. The maximal benefit is thought to occur at around 1.5–2 MAC. Anaestheic preconditioning results in lower inotrope requirements, better cardiac indices and shorter hospital stays, but has no effect on postoperative MI. Morphine is known to be cardioprotective, but the effect is mediated by the delta opioid receptor and is not common to all opioids."
+            },
+            {
+                id: "B10",
+                question: "You are assessing a 39-year-old male in your chronic pain management clinic. He gives you a 6-month history of pain in his lower back. There is no history of trauma and he is otherwise well. Your examination is unremarkable. He takes regular paracetamol and ibuprofen, which slightly ease the pain. After discussing analgesic options, what would be the next step in your management of this patient?",
+                options: [
+                    "a. Offer a course of physical therapy",
+                    "b. Offer transcutaneous electrical nerve stimulation (TENS)",
+                    "c. Prescribe gabapentin",
+                    "d. Request a lumbar spine MRI",
+                    "e. Request a lumbar spine X-ray"
+                ],
+                answer: "a",
+                keyPoints: [
+                    "This patient has non-specific low back pain (no identifiable cause or red flags).",
+                    "NICE guidelines recommend non-pharmacological therapies as the next step after simple analgesia.",
+                    "Recommended options include a structured exercise programme, manual therapy (e.g., spinal manipulation), or acupuncture.",
+                    "Imaging (X-ray, MRI) is not indicated in the absence of 'red flag' symptoms.",
+                    "Anti-neuropathic medications like gabapentin are not first-line for non-specific back pain."
+                ],
+                explanation: "Non-specific low back pain refers to back pain with symptoms such as stiffness and soreness for which it is not possible to find a cause of the pain. The National Institute for Health and Clinical Excellence (NICE) issued guidelines in 2009 relating to the management of non-specific lower back pain of between 6 weeks’ and 12 months’ duration. Their guidelines were as follows: Offer one of the following: A structured exercise programme tailored to the person; A course of manual therapy, e.g. spinal manipulation; Acupuncture. The use of imaging in the absence of red flags is inappropriate as would be starting an anti-neuropathic pain medication."
+            },
+            {
+                id: "B11",
+                question: "With regard to intraoperative cell salvage (ICS), which of the following statements is true?",
+                options: [
+                    "a. Malignant disease is an absolute contraindication to the use of ICS",
+                    "b. NICE have not approved the use of ICS during obstetric haemorrhage",
+                    "c. It is not safe to aspirate iodine into the ICS system",
+                    "d. It is safe to aspirate all antibiotics into the ICS system",
+                    "e. Jehovah’s Witnesses will not accept transfusion with ICS blood"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "Certain substances should not be aspirated into the cell salvage system as they can be harmful if re-infused.",
+                    "These substances include iodine, topical clotting agents, orthopaedic cement, and antibiotics not licensed for IV use.",
+                    "The use of ICS in malignancy is a relative, not absolute, contraindication and depends on the specific case.",
+                    "NICE has approved the use of ICS in obstetrics, as there are no proven cases of amniotic fluid embolism from its use.",
+                    "Acceptance of ICS by Jehovah's Witnesses varies; some will accept it if the blood remains in a continuous circuit with their body."
+                ],
+                explanation: "Substances that should not be aspirated into the ICS system include: antibiotics not licensed for iv use; iodine; topical clotting agents; orthopaedic cement. ICS has been approved for use in urological malignancies. There are no proven cases of amniotic fluid embolus as a result of ICS and so it has been approved by NICE in obstetrics. Some Jehovah’s witnesses will accept salvaged blood."
+            },
+            {
+                id: "B12",
+                question: "Acromegaly is an important anaesthetic consideration. Which of the following statements regarding acromegaly is most accurate?",
+                options: [
+                    "a. It is caused by excessive growth hormone secretion before fusion of the epiphysial plates at puberty",
+                    "b. It is associated with hypoglycaemia due to the effects of growth hormone on the beta cells of the pancreas",
+                    "c. Upper airway obstruction is unusual because the structures of the oropharynx are larger than normal",
+                    "d. Supplemental thyroxine may be required because TSH release is reduced.",
+                    "e. Treatment is by hypophysectomy but care must be taken to avoid giving steroids intraoperatively as the adrenals are hypertrophied in these individuals."
+                ],
+                answer: "d",
+                keyPoints: [
+                    "Acromegaly is caused by excess growth hormone (GH) after fusion of the epiphyseal plates.",
+                    "The pituitary tumour causing acromegaly can compress surrounding pituitary tissue, leading to deficiencies in other hormones like TSH and ACTH.",
+                    "Reduced TSH can lead to secondary hypothyroidism, requiring thyroxine supplementation.",
+                    "Acromegaly is associated with hyperglycaemia and diabetes mellitus, not hypoglycaemia.",
+                    "Difficult airway is a major concern due to macroglossia, pharyngeal tissue hypertrophy, and laryngeal narrowing."
+                ],
+                explanation: "Acromegaly is caused by secretion of growth hormone from eosinophil tumours of the anterior pituitary. If this occurs before fusion of the epiphysial plates, then the result is gigantism. Both thyroid and adrenal function may be impaired due to decreased TSH and ACTH production in the pituitary. Patients may require assessment by an endocrinologist preoperatively to ensure they are as close to euthyroid as possible and to optimize their steroid treatment. Acromegaly tends to be associated with hyperglycaemia. Upper airway obstruction may result from macrognathia, macroglossia, hypertrophy of pharyngeal tissues, epiglottic hypertrophy and narrowing of the laryngeal lumen."
+            },
+            {
+                id: "B13",
+                question: "Cardioplegia solutions are primarily used to arrest myocardial contraction and facilitate cardiac surgery. They have a number of other important properties, and knowledge of the type of cardioplegia to be used along with the delivery method can influence anaesthetic delivery. Which of the following is the most accurate statement?",
+                options: [
+                    "a. Retrograde cardioplegia delivery requires a competent aortic valve",
+                    "b. Cardioplegia should be slightly hypo-osmolar",
+                    "c. Anterograde cardioplegia delivery produces more rapid cardiac arrest than retrograde",
+                    "d. Cold cardioplegia reduces reperfusion injury",
+                    "e. Cardioplegia requires around 12mmol/l of potassium"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "Anterograde cardioplegia is delivered into the aortic root and flows directly into the coronary ostia, leading to rapid and uniform distribution.",
+                    "Retrograde cardioplegia is delivered via the coronary sinus and relies on retrograde flow, which is slower and less uniform.",
+                    "Anterograde delivery requires a competent aortic valve to prevent left ventricular distension.",
+                    "Cardioplegia solutions should be slightly hyperosmolar to prevent myocardial oedema.",
+                    "Cold cardioplegia is associated with greater reperfusion injury, whereas warm cardioplegia carries a risk of warm ischaemic injury."
+                ],
+                explanation: "Anterograde cardioplegia is delivered by pumping the solution into the aortic root proximal to the cross clamp. It requires a competent aortic valve to prevent LV dilation and to ensure the fluid perfuses the coronary arteries. Retrograde delivery can be accomplished without a fully functional aortic valve, but cardiac arrest is less rapid. Cold cardioplegia solutions are associated with greater reperfusion injury, but warm solutions are associated with warm ischaemic injury if flow is intermittent. Cardioplegia requires around 20mmol/l of potassium to achieve cardiac arrest and should be slightly hyperosmolar to prevent myocardial oedema."
+            },
+            {
+                id: "B14",
+                question: "During an emergency repair of an abdominal aortic aneurysm, your strategy to reduce the risk of postoperative renal impairment involves:",
+                options: [
+                    "a. Maintaining an adequate extracellular fluid volume and perfusion pressure",
+                    "b. A dose of 40 mg of furosemide just before the aortic clamp goes on",
+                    "c. A dose of mannitol of 0.25 mg/kg after induction",
+                    "d. Dopamine at 3 μg/kg/min",
+                    "e. Maintaining a central venous pressure of 4–7mmHg"
+                ],
+                answer: "a",
+                keyPoints: [
+                    "The primary cause of postoperative renal impairment after AAA repair is renal ischaemia from aortic cross-clamping, compounded by pre-existing hypovolaemia and hypotension.",
+                    "The most effective and evidence-based strategy to protect the kidneys is to ensure adequate renal perfusion.",
+                    "This is achieved by maintaining euvolaemia (adequate extracellular fluid volume) and a sufficient mean arterial pressure.",
+                    "There is no strong evidence that prophylactic diuretics (furosemide, mannitol) or low-dose dopamine improve renal outcomes.",
+                    "A specific CVP target is less important than a comprehensive assessment of fluid status and perfusion."
+                ],
+                explanation: "Preoperative hypotension and hypovolaemia in combination with renal ischaemia from aortic cross-clamping increases the risk of postoperative renal impairment. There is no strong evidence to suggest that any of the mentioned strategies have any benefit to renal function above the maintenance of an adequate extracellular volume and adequate perfusion pressure."
+            },
+            {
+                id: "B15",
+                question: "You are asked to see a lady in the recovery area. She has a history of hyperthyroidism and has just undergone a knee arthroscopy under general anaesthesia. She had to undergo a rapid sequence induction for gastro-oesophageal reflux disease. She is tachycardic, hypertensive, has a temperature of 40 °C and is agitated. Her muscle tone is flaccid and she is also vomiting. The mainstay of your management plan is:",
+                options: [
+                    "a. Administration of analgesia and an antiemetic, as she may be in pain",
+                    "b. Administration of 2–3 mg/kg of dantrolene sodium IV, as this may be malignant hyperthermia",
+                    "c. Re-intubation and sedation until the cause of the problem can be ascertained",
+                    "d. Propranolol in 1-mg increments, hydrocortisone and propylthiouracil, as this may be a thyroid storm",
+                    "e. Administration of 50 μg/kg of neostigmine, as she may be inadequately reversed"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "The combination of hyperthermia, tachycardia, hypertension, and agitation in a patient with a history of hyperthyroidism is highly suggestive of a thyroid storm.",
+                    "Thyroid storm is a life-threatening endocrine emergency that can be precipitated by surgery or stress.",
+                    "Malignant hyperthermia is less likely given the flaccid muscle tone (MH is characterized by rigidity).",
+                    "Management involves blocking the peripheral effects of thyroid hormone (propranolol), reducing hormone synthesis (propylthiouracil), and providing steroid cover (hydrocortisone).",
+                    "Pain or inadequate reversal would not typically cause such a high fever."
+                ],
+                explanation: "Pain and postoperative residual curarization would not account for the pyrexia, and malignant hyperthermia is characterized by muscle rigidity. This is most likely a thyroid storm, which usually occurs 6–24 hours postoperatively, but can occur sooner or intraoperatively. The mainstay of management is propranolol, hydrocortisone and propylthiouracil."
+            },
+            {
+                id: "B16",
+                question: "You are asked to review a child who has undergone a tonsillectomy two hours ago. Which of the following statements is most accurate, with regards to a post-tonsillectomy bleed?",
+                options: [
+                    "a. Primary haemorrhage is often due to NSAID use",
+                    "b. Secondary haemorrhage is more likely to result in hypovolaemic shock than primary haemorrhage",
+                    "c. If the patient was intubated without difficulty at their first anaesthetic it is unlikely that the airway will present difficulty now",
+                    "d. Gas induction with sevoflurane is reasonable despite the presence of blood in the stomach",
+                    "e. Rapid sequence induction is mandatory because the patient cannot be adequately starved"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "Primary post-tonsillectomy haemorrhage (within 24 hours) is due to failure of haemostasis.",
+                    "The patient is considered to have a full stomach due to swallowed blood, posing an aspiration risk.",
+                    "Airway management can be very challenging due to blood in the oropharynx and potential laryngeal oedema.",
+                    "Rapid Sequence Induction (RSI) carries the risk of cardiovascular collapse if the child is hypovolaemic.",
+                    "Inhalational (gas) induction with sevoflurane in the left lateral position is a permissible alternative to RSI, balancing aspiration risk against haemodynamic stability."
+                ],
+                explanation: "Primary haemorrhage after tonsillectomy is due to failure of haemostasis. The danger of pulmonary aspiration of regurgitated swallowed blood must be borne in mind. The danger of regurgitation must be balanced against the possibility of cardiovascular collapse on induction as hypovolaemia is unmasked. The increased difficulty of intubation at the second anaesthetic may also be of concern if rapid sequence induction is to be employed. If these problems are thought potentially significant, then gas induction in the left lateral position is permissible using sevoflurane in oxygen. It is important not to over-anaesthetize the patient during a gas induction."
+            },
+            {
+                id: "B17",
+                question: "You are asked to assess a patient in the obstetric clinic who has von Willebrand’s disease. She is keen to have an epidural for labour if required. There are several types of this disease. Which type commonly gets better during pregnancy?",
+                options: [
+                    "a. Type 1",
+                    "b. Type 2A",
+                    "c. Type 2B",
+                    "d. Type 2M",
+                    "e. Type 3"
+                ],
+                answer: "a",
+                keyPoints: [
+                    "von Willebrand's disease (vWD) is the most common inherited bleeding disorder.",
+                    "von Willebrand Factor (vWF) is an acute phase reactant, and its levels increase during pregnancy.",
+                    "In Type 1 vWD, there is a quantitative deficiency of functionally normal vWF.",
+                    "The physiological increase in vWF during pregnancy often normalizes levels in Type 1 patients, allowing for safe neuraxial anaesthesia.",
+                    "This improvement is not seen in Type 2 (qualitative defect) or Type 3 (severe deficiency) vWD."
+                ],
+                explanation: "von Willebrand’s disease is inherited in an autosomal dominant manner. It is the commonest inherited bleeding disorder. von Willebrand’s factor (vWF) is stored in platelets and acts as an adhesive bridge between platelets and damaged subendothelium at the site of vascular injury (primary haemostasis). It also functions as the carrier protein for factor VIII. There are three main types: Type 1 (most common) has reduced amount of a functionally normal vWF. Symptoms are usually mild. During pregnancy, levels of vWF and factor VIII rise, often correcting the defect in Type 1 disease."
+            },
+            {
+                id: "B18",
+                question: "The anhepatic phase of liver transplantation is associated with many physiological derangements. Which of the following best describes these derangements and the subsequent management?",
+                options: [
+                    "a. Hypocalcaemia with myocardial depression may develop secondary to the citrate load from blood products and the inability to metabolize it. This can be treated with calcium administration",
+                    "b. A low cardiac output, which should be corrected with aggressive fluid management",
+                    "c. A progressive metabolic alkalaemia, treated with acetozolamide",
+                    "d. Fibrinolysis, which is prevented by administration of antifibrinolytic drugs",
+                    "e. The absence of production of clotting factors, which necessitates immediate administration of FFP"
+                ],
+                answer: "a",
+                keyPoints: [
+                    "The anhepatic phase is the period between the native liver's removal and the new liver's reperfusion.",
+                    "During this phase, the body cannot metabolize the citrate from transfused blood products.",
+                    "Citrate chelates calcium, leading to significant hypocalcaemia.",
+                    "Hypocalcaemia can cause myocardial depression, hypotension, and coagulopathy.",
+                    "This is managed by frequent monitoring of ionized calcium and administration of intravenous calcium."
+                ],
+                explanation: "The anhepatic phase begins when the native liver is excised. It ends when venous clamps are released and the new donor liver is perfused. During this phase, the large citrate load from blood products cannot be metabolized, leading to hypocalcaemia. Myocardial depression occurs secondary to this. While a low cardiac output occurs, overzealous fluid administration may result in an engorged liver and intestines, making the surgery technically more difficult during the reperfusion phase. Acidaemia, not alkalaemia, occurs during the anhepatic phase."
+            },
+            {
+                id: "B19",
+                question: "A 23-year-old, female, ex-intravenous drug user attends the pain clinic with a 3-month history of lower back pain, which does not radiate down the lower limbs. There is no history of trauma, nor are there any features of cauda equina syndrome. What should be done next?",
+                options: [
+                    "a. Advise physiotherapy",
+                    "b. Offer a TENS machine",
+                    "c. Start on amitriptyline 10 mg po nocte",
+                    "d. Arrange an MRI scan of the lumbar spine",
+                    "e. Refer for pain management programme"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "The patient's history contains 'red flags' that suggest a potential serious underlying cause for her back pain.",
+                    "Red flags in this case include age <20 and a history of intravenous drug use.",
+                    "A history of IV drug use increases the risk of serious spinal pathology, such as discitis or epidural abscess.",
+                    "In the presence of red flags, further investigation is mandatory before starting standard management for mechanical back pain.",
+                    "An MRI scan is the most appropriate next step to rule out serious spinal pathology."
+                ],
+                explanation: "Red flags are potential serious organic causes of back pain, which must be ruled out before embarking on standard mechanical lower back pain management. These red flags include: Presentation <20 or >55 years old; Past history of cancer, steroids, HIV, intravenous drug abuse; Weight loss or systemically unwell. A history of intravenous drug use represents a red flag and should be investigated in this young woman to rule out a cause such as osteomyelitis. An MRI scan of her lumbar spine and routine blood tests should be done in the first instance."
+            },
+            {
+                id: "B20",
+                question: "An unwell 17-year-old girl with a Fontan circulation is listed for an appendicectomy for suspected perforated appendicitis. Which of the following is contraindicated in the management of this patient?",
+                options: [
+                    "a. Giving 10 ml/kg fluid bolus pre-operatively",
+                    "b. Maintaining a heart rate of less than 60 bpm",
+                    "c. Antibiotics prophylaxis",
+                    "d. Intubation and mechanical ventilation during surgery",
+                    "e. Rapid sequence induction"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "In a Fontan circulation, pulmonary blood flow is passive and depends on central venous pressure being higher than pulmonary artery pressure.",
+                    "Cardiac output is highly dependent on heart rate and preload.",
+                    "Bradycardia (HR < 60 bpm) is poorly tolerated as it significantly reduces cardiac output.",
+                    "Management goals are to maintain adequate preload, avoid increases in pulmonary vascular resistance, and maintain a normal to high heart rate.",
+                    "Therefore, allowing the heart rate to drop below 60 bpm is contraindicated."
+                ],
+                explanation: "Patients with a Fontan circulation have a passive circulation from venous system to pulmonary system. It is important to ensure that the patient does not become bradycardic or hypotensive and to reduce any increase in pulmonary vascular resistance. Nausea and vomiting may be symptoms of hypoperfusion. It is important to ensure the physiological parameters are maintained within normal limits for this patient. Although spontaneous ventilation is preferred, in this scenario, it is important to ensure she does not aspirate."
+            },
+            {
+                id: "B21",
+                question: "The diagnostic criteria of acute lung injury (ALI) and acute respiratory distress syndrome (ARDS) differ when describing:",
+                options: [
+                    "a. The rate of onset",
+                    "b. The chest X-ray appearance",
+                    "c. The pulmonary artery wedge pressure",
+                    "d. The PaO2/FiO2 ratio",
+                    "e. The presence of fever"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "ALI and ARDS share most diagnostic criteria (Berlin Definition).",
+                    "Both require an acute onset (within 1 week of a known insult).",
+                    "Both require bilateral opacities on chest imaging not fully explained by effusions, atelectasis, or nodules.",
+                    "Both require that the respiratory failure is not fully explained by cardiac failure or fluid overload.",
+                    "The sole difference is the severity of hypoxaemia, defined by the PaO2/FiO2 ratio: ARDS is the more severe form."
+                ],
+                explanation: "ARDS is the severe form of ALI. The diagnostic criteria for ALI are as follows: Acute onset; Bilateral diffuse infiltrates on CXR; Pulmonary wedge pressure ≤18mmHg or absence of clinical evidence of left atrial hypertension; Hypoxaemia with PaO2/FIO2 < 40 kPa (300 mmHg). The diagnostic criteria for ARDS differ from ALI only in the PaO2/FIO2 ratio; < 27 kPa (200 mmHg)."
+            },
+            {
+                id: "B22",
+                question: "Delirium is a frequent complication of intensive care that prolongs ICU and hospital stay. It can be caused by, or worsened by, drugs, pathology or situational factors. Which statement is most accurate?",
+                options: [
+                    "a. Delirium is defined as a change in consciousness developing over a short time period",
+                    "b. In patients who cannot take haloperidol, benzodiazepines are the first line treatment of delirium",
+                    "c. Patients with delirium related to acute illness are at high risk of developing a chronic cognitive deficit",
+                    "d. Patients who smoke 20 or more cigarettes per day have a reduced risk of delirium related to sedation in the ICU",
+                    "e. Delirium and schizophrenia share diagnostic features and are treated in the same way, but occur over different time scales"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "Delirium in the ICU is not a benign, transient state; it is associated with significant long-term consequences.",
+                    "Episodes of delirium during critical illness are a strong independent predictor of long-term cognitive impairment, similar to mild traumatic brain injury.",
+                    "Delirium is defined as an acute change in mental status and a fluctuating course, with inattention and either disorganized thinking or an altered level of consciousness.",
+                    "Benzodiazepines are a major risk factor for delirium and can worsen symptoms; they are not a first-line treatment.",
+                    "Smoking is a risk factor for, not protective against, delirium."
+                ],
+                explanation: "Dementia is a cognitive impairment developing slowly over a number of years. In contrast, delirium is an acutely developing cognitive impairment together with a change in consciousness. Patients with delirium related to acute illness are at high risk of developing a chronic cognitive deficit. In patients who require treatment, the first-line therapy is haloperidol. Benzodiazepines have a strong association with delirium and can worsen symptoms. Smoking is one of several patient risk factors for delirium in the ICU."
+            },
+            {
+                id: "B23",
+                question: "Intrathecal opioids have proven extremely useful in both prolonging the duration of spinal anaesthesia and in reducing total doses of local anaesthetics. Which of the following is most accurate?",
+                options: [
+                    "a. Intrathecal morphine is associated with respiratory depression after discharge from recovery",
+                    "b. Intrathecal phenylpiperidine derivatives are not associated with pruritus",
+                    "c. Morphine has a high volume of distribution within the CSF and is therefore more dilute with a lower side effect profile than more lipophilic opioids.",
+                    "d. Pethidine is hypobaric and can be used as a sole agent as long as the patient is placed in the Trendelenburg position",
+                    "e. 5–10 micrograms of fentanyl are required to provide reliable anaesthesia for Caesarean section"
+                ],
+                answer: "a",
+                keyPoints: [
+                    "The risk of respiratory depression from intrathecal opioids is related to their lipid solubility.",
+                    "Hydrophilic (water-soluble) opioids like morphine remain in the CSF for longer and can spread rostrally (towards the head).",
+                    "This cephalad spread can reach the respiratory centers in the brainstem, causing delayed respiratory depression, which can occur hours after administration.",
+                    "Lipophilic opioids like fentanyl are rapidly absorbed into the spinal cord, limiting their rostral spread and risk of delayed respiratory depression.",
+                    "All opioids can cause pruritus."
+                ],
+                explanation: "More hydrophilic opioids have a tendency to spread cephalad and cause late-onset respiratory depression. Fentanyl is the least hydrophilic and causes the least depression. Morphine is very hydrophilic and binds very poorly to non-receptor sites such as myelin. The result is that morphine has a very low volume of distribution within the CSF and an accompanying increase in the likelihood of late-onset respiratory depression even at low doses. All opioids, including the phenylpiperidine derivatives, are associated with pruritus."
+            },
+            {
+                id: "B24",
+                question: "A 9-year-old patient is fitting. The nurse says the patient is recovering from a chest infection, but is also known to have epilepsy. The drug chart at the end of the bed shows that the patient is on phenytoin and levetirecetam. The nurse applies high-flow oxygen. There is no iv access in situ. Which of the following is the most appropriate course of action (assuming seizure activity continues)?",
+                options: [
+                    "a. Spend up to 5 minutes gaining iv/io access, give iv/io lorazepam 0.1 mg/kg, give iv phenytoin 20 mg/kg",
+                    "b. Spend up to 5 minutes gaining iv/io access, give iv lorazepam 0.1 mg/kg, give iv phenobarbitone 20 mg/kg",
+                    "c. Give rectal diazepam 0.5 mg/kg, gain iv/io access, give iv lorazepam 0.1 mg/kg, give iv phenytoin 20 mg/kg",
+                    "d. Give rectal diazepam 0.5 mg/kg, gain iv/io access, give iv lorazepam 0.1 mg/kg, give iv phenytoin 20 mg/kg",
+                    "e. Give buccal midazolam, 0.5 mg/kg, gain iv/io access, give iv lorazepam 0.1 mg/kg, give iv phenytoin 20 mg/kg"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "This question tests the APLS algorithm for status epilepticus.",
+                    "First-line treatment is a benzodiazepine. IV/IO access should be attempted for up to 5 minutes to give IV lorazepam.",
+                    "If access fails, non-IV routes (buccal midazolam, rectal diazepam) are used.",
+                    "Second-line treatment is an anti-epileptic drug loading dose.",
+                    "The standard second-line drug is phenytoin. However, if the patient is already on phenytoin, phenobarbitone should be used instead."
+                ],
+                explanation: "This question tests knowledge of the status epilepticus algorithm contained in the Advanced Paediatric Life Support Course. The first-line treatment is a benzodiazepine (IV lorazepam if access is available). The second-line drug is typically phenytoin 20 mg/kg. However, a key aspect of the algorithm is that if the patient is already on phenytoin, then phenobarbitone 20 mg/kg should be given as the second-line agent."
+            },
+            {
+                id: "B25",
+                question: "A 19-year-old male patient with known sickle cell disease presents for urgent humeral nailing after falling off his bicycle. Full blood count reveals an Hb of 6.9 g/dl. The orthopaedic team decides to resuscitate him by transfusing with two units of packed red blood cells prior to surgery. The patient becomes tachycardic, and complains of difficulty breathing, but denies chest pain. The most likely cause is:",
+                options: [
+                    "a. Sickle chest syndrome",
+                    "b. Transfusion-related acute lung injury (TRALI)",
+                    "c. Acute haemolytic transfusion reaction",
+                    "d. Acute pulmonary oedema following transfusion-associated circulatory overload (TACO)",
+                    "e. Fat embolism syndrome"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "Patients with sickle cell disease are often chronically anaemic and have adapted to a low haemoglobin level.",
+                    "Their intravascular volume is often normal or expanded, and their cardiac function may be compromised.",
+                    "Rapid transfusion in a normovolemic patient can easily lead to circulatory overload.",
+                    "Transfusion-Associated Circulatory Overload (TACO) presents with signs of acute pulmonary oedema like dyspnoea and tachycardia.",
+                    "While other options are possible, TACO is the most likely diagnosis given the rapid onset of symptoms during transfusion in this specific patient population."
+                ],
+                explanation: "Most patients with sickle cell disease have a chronically low Hb and the above situation may not necessitate a transfusion. Any of the answers could possibly be correct. However, TRALI and acute haemolytic reactions are rare, sickle chest syndrome commonly presents with chest pain, and fat embolism would also be unlikely from a humeral fracture. Transfusion-associated circulatory overload (TACO) is a common transfusion reaction in which pulmonary edema develops due to volume excess or circulatory overload. Patients with chronic anaemia are particularly at risk."
+            },
+            {
+                id: "B26",
+                question: "You are managing a 30-year-old male admitted to ICU 2 hours ago due to polytrauma following a road traffic collision. He had a prolonged extraction time and his CK is 20 000 u/l. His urine output has been <30 ml/h for the last 2 hours. Your first action would be:",
+                options: [
+                    "a. Give frusemide 80 mg iv",
+                    "b. Resuscitation with 0.9% saline and check his plasma potassium",
+                    "c. Institute alkalinization of the urine by infusion of 1.26% sodium bicarbonate",
+                    "d. Insert a vascath and commence haemodiafiltration",
+                    "e. Give mannitol"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "The patient has severe rhabdomyolysis (CK 20,000) and is developing acute kidney injury (oliguria).",
+                    "The immediate priority is to correct hypovolaemia, which worsens renal damage from myoglobin.",
+                    "Aggressive fluid resuscitation with isotonic crystalloid (e.g., 0.9% saline) is the first and most critical action.",
+                    "Rhabdomyolysis causes release of potassium from damaged muscle cells, leading to potentially life-threatening hyperkalaemia, which must be checked.",
+                    "Diuretics, bicarbonate, and renal replacement therapy are all secondary considerations after fluid resuscitation has commenced."
+                ],
+                explanation: "This patient has rhabdomyolysis and acute renal failure. Goal-directed fluid resuscitation with non-potassium containing fluids is vital as hypovolaemia worsens any renal damage caused by myoglobin. Alkalinization of the urine will help as it increases the solubility of the Tamm–Horsfall protein (THP) and myoglobin complex. Urinary pH should be maintained at levels >7. Diuretics can be used, but it is controversial. Despite treatment, ARF can occur and renal replacement therapy is indicated if there is persisting oliguria and metabolic abnormalities."
+            },
+            {
+                id: "B27",
+                question: "A non-diabetic patient attends pre-assessment clinic after being listed for spinal surgery. He informs the nurse that he has been diagnosed with neuropathic pain in his left leg for which he currently takes co-codamol; two tablets four times a day. His symptoms are not controlled and you are phoned for advice. Which of the following drugs is the most appropriate first-line treatment?",
+                options: [
+                    "a. Tramadol",
+                    "b. Amitriptyline",
+                    "c. Oxycodone",
+                    "d. Lidocaine patches",
+                    "e. Duloxetine"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "This question tests knowledge of NICE guidelines for neuropathic pain management.",
+                    "For non-diabetic neuropathic pain in a non-specialist setting, the first-line pharmacological treatments are amitriptyline or pregabalin.",
+                    "Co-codamol is not an effective treatment for neuropathic pain.",
+                    "Duloxetine is a first-line option specifically for painful diabetic neuropathy.",
+                    "Opioids like tramadol and oxycodone are considered third-line options after failure of first and second-line agents."
+                ],
+                explanation: "NICE guidelines published in March 2010 have recommended the following in the management of neuropathic pain in the non-specialist setting: In non-diabetic neuropathy the use of oral amitriptyline or pregabalin is indicated. For painful diabetic neuropathy, oral duloxetine is the first-line treatment. If first-line treatment was with amitriptyline, switch to or combine with oral pregabalin. Third-line treatment includes referral to a specialist pain service and consideration of oral tramadol."
+            },
+            {
+                id: "B28",
+                question: "A previously fit and well 50-year-old male underwent a decompressive craniectomy for an acute subdural haematoma following a traumatic head injury 24 hours ago. He is now on the neurosurgical intensive care unit and remains intubated and ventilated. You have been asked to review his urine output, which is recorded as 800 ml over the last 2 hours, despite appropriate intravenous fluid administration. You suspect neurogenic diabetes insipidus. Which of the following features would support your diagnosis?",
+                options: [
+                    "a. Urine specific gravity >1.005",
+                    "b. Serum Na+ <135 mmol/l",
+                    "c. Urine osmolality <350 mmol/kg",
+                    "d. Serum osmolality <295mmol/kg",
+                    "e. Serum creatinine 200 mmol/l"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "Neurogenic (cranial) diabetes insipidus (DI) is caused by a failure of ADH release after brain injury.",
+                    "The lack of ADH leads to an inability to concentrate urine, resulting in polyuria (large volumes of dilute urine).",
+                    "The hallmark of DI is the excretion of inappropriately dilute urine in the presence of high serum osmolality and hypernatraemia.",
+                    "A low urine osmolality (<350 mmol/kg) or low specific gravity (<1.005) is a key diagnostic feature.",
+                    "In DI, serum sodium and serum osmolality would be high, not low."
+                ],
+                explanation: "Neurogenic diabetes insipidus (DI) occurs as a result of failure of ADH release from the hypothalamic–pituitary axis. This leads to the production of large volumes of dilute urine (as the body is unable to concentrate the urine) and inappropriate loss of water. The patient becomes clinically dehydrated and hypernatraemic. In the context of brain injury, the diagnosis of DI is made in the presence of: Increased urine volume; High serum sodium (>145 mmol/l); High serum osmolality (>305mmol/kg); Abnormally low urine osmolality (<350 mmol/kg); Urine specific gravity <1.005 in presence of other features is suggestive."
+            },
+            {
+                id: "B29",
+                question: "Transversus abdominis plane (TAP) blocks have recently gained popularity for the provision of analgesia after a range of surgical procedures. A 70-kg patient is listed for a total abdominal hysterectomy, for whom a TAP block is planned. Which of the following is most accurate?",
+                options: [
+                    "a. The aim of a TAP block is to place local anaesthetic between the peritoneum and the transversus abdominis muscle",
+                    "b. 40 ml of local anaesthetic is required for each side",
+                    "c. A spinal needle is used to perform the block",
+                    "d. The triangle of Petit is bounded inferiorly by the iliac crest",
+                    "e. Analgesia can be achieved from T6 to L1 with a single injection"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "The TAP block targets the nerves of the anterolateral abdominal wall located in the plane between the internal oblique and transversus abdominis muscles.",
+                    "The triangle of Petit is a key landmark for the posterior approach to the TAP block.",
+                    "The boundaries of the triangle of Petit are the iliac crest (inferiorly), latissimus dorsi (posteriorly), and external oblique (anteriorly).",
+                    "A typical volume for an adult is 20 ml of local anaesthetic per side, not 40 ml.",
+                    "A single injection typically provides analgesia from T10 to L1."
+                ],
+                explanation: "In 2001 Rafi described palpating the triangle of Petit, which can be found below the costal margin, above the iliac crest and between the lattisimus dorsi and the external oblique. The block is performed with a short, blunted needle. It is unlikely that the block will extend further than T10 – L1 with a single injection. In an adult 20 ml of 0.5% bupivacaine is required for each side to provide a reliable block."
+            },
+            {
+                id: "B30",
+                question: "A 24-year-old known asthmatic presents to the emergency department with an acute asthma attack. She has received two boluses of 5 mg of salbutamol via a nebulizer, nebulized ipratropium bromide and hydrocortisone. Despite these measures, she has failed to improve. You are called to assist in her management. Your examination reveals a respiratory rate of 35 min−1, heart rate of 100 min−1, inability to complete one sentence and diffuse wheeze. Which of the following is the most appropriate management?",
+                options: [
+                    "a. Continuous nebulized salbutamol",
+                    "b. Nebulized adrenaline",
+                    "c. Intravenous salbutamol",
+                    "d. Increased bolus dose nebulized salbutamol (10 mg)",
+                    "e. Combined nebulized and intravenous salbutamol."
+                ],
+                answer: "a",
+                keyPoints: [
+                    "The patient has features of a severe acute asthma attack that is not responding to initial bolus nebulizer therapy.",
+                    "According to British Thoracic Society guidelines, the next step in management for patients with a poor response to initial bolus therapy is continuous nebulization of a β2 agonist.",
+                    "Inhaled β2 agonists are generally preferred over intravenous administration due to a better side-effect profile and equal efficacy.",
+                    "IV salbutamol is reserved for cases where the inhaled route cannot be reliably used.",
+                    "Nebulized adrenaline is not recommended as it offers no significant benefit over salbutamol."
+                ],
+                explanation: "The majority of cases of acute asthma will respond adequately to bolus nebulization of β2 agonists; with the use of continuous nebulization of β2 agonists indicated for those patients with a poor response to initial bolus therapy. Inhaled β2 agonists are as efficacious as and preferable to intravenous β2 agonists, with the latter being reserved for those circumstances where the inhaled route cannot be reliably used. The use of adrenaline is not recommended as it does not have significant benefit over salbutamol or terbutaline."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const questionArea = document.getElementById('question-area');
+        const resultsArea = document.getElementById('results-area');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreText = document.getElementById('score-text');
+        const wrongAnswersSummary = document.getElementById('wrong-answers-summary');
+        const wrongQuestionsList = document.getElementById('wrong-questions-list');
+        const serialNumbersList = document.getElementById('serial-numbers-list');
+        const noWrongAnswersMsg = document.getElementById('no-wrong-answers');
+        const restartBtn = document.getElementById('restart-btn');
+        const feedbackModal = document.getElementById('feedback-modal');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            resultsArea.classList.add('hidden');
+            questionArea.style.display = 'block';
+            document.getElementById('quiz-header').style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.innerHTML = `<span class="font-semibold text-gray-600">${currentQuestion.id}:</span> ${currentQuestion.question}`;
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-gray-300', 'rounded-lg', 'hover:bg-gray-100', 'hover:border-blue-500');
+                button.dataset.answer = option.charAt(0);
+                button.addEventListener('click', () => selectAnswer(button));
+                optionsContainer.appendChild(button);
+            });
+
+            updateProgressBar();
+        }
+
+        function resetState() {
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+        
+        function selectAnswer(selectedButton) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const selectedAnswer = selectedButton.dataset.answer;
+            const correctAnswer = currentQuestion.answer;
+
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                if (button.dataset.answer === correctAnswer) {
+                    button.classList.add('correct');
+                }
+            });
+
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                showFeedback(true, currentQuestion.keyPoints);
+            } else {
+                selectedButton.classList.add('incorrect');
+                wrongAnswers.push(currentQuestion);
+                showFeedback(false, [currentQuestion.explanation]);
+            }
+        }
+
+        function showFeedback(isCorrect, contentArray) {
+            if (isCorrect) {
+                feedbackTitle.textContent = 'Correct!';
+                feedbackTitle.className = 'text-2xl font-bold mb-4 text-green-600';
+                let pointsHTML = '<p class="font-semibold mb-2">Key Exam Points:</p><ul class="list-disc list-inside space-y-2">';
+                contentArray.forEach(point => {
+                    pointsHTML += `<li>${point}</li>`;
+                });
+                pointsHTML += '</ul>';
+                feedbackContent.innerHTML = pointsHTML;
+            } else {
+                feedbackTitle.textContent = 'Incorrect';
+                feedbackTitle.className = 'text-2xl font-bold mb-4 text-red-600';
+                feedbackContent.innerHTML = `<p class="font-semibold mb-2">Explanation:</p><p>${contentArray[0]}</p>`;
+            }
+            feedbackModal.classList.remove('hidden');
+        }
+
+        function handleNextQuestion() {
+            feedbackModal.classList.add('hidden');
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgressBar() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+
+        function showResults() {
+            questionArea.style.display = 'none';
+            document.getElementById('quiz-header').style.display = 'none';
+            resultsArea.classList.remove('hidden');
+
+            scoreText.textContent = `You scored ${score} out of ${quizData.length}`;
+            
+            wrongQuestionsList.innerHTML = '';
+            serialNumbersList.textContent = '';
+
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersMsg.classList.remove('hidden');
+                document.getElementById('wrong-questions-serials').classList.add('hidden');
+            } else {
+                noWrongAnswersMsg.classList.add('hidden');
+                document.getElementById('wrong-questions-serials').classList.remove('hidden');
+                const serials = [];
+                wrongAnswers.forEach(q => {
+                    const questionElement = document.createElement('div');
+                    questionElement.className = 'p-4 border rounded-lg bg-red-50 border-red-200';
+                    questionElement.innerHTML = `
+                        <p class="font-bold text-gray-800 mb-2">${q.id}: ${q.question}</p>
+                        <p class="text-green-700 font-semibold mb-2">Correct Answer: ${q.options.find(opt => opt.startsWith(q.answer + '.'))}</p>
+                        <p class="text-gray-600"><span class="font-semibold">Explanation:</span> ${q.explanation}</p>
+                    `;
+                    wrongQuestionsList.appendChild(questionElement);
+                    serials.push(q.id);
+                });
+                serialNumbersList.textContent = serials.join(', ');
+            }
+        }
+
+        nextBtn.addEventListener('click', handleNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        startQuiz();
+    </script>
+</body>
+</html>

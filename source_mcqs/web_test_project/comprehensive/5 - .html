@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pediatric Anesthesia Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option {
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .quiz-option:hover {
+            background-color: #f0f9ff; /* light blue */
+            border-color: #3b82f6; /* blue */
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* light green */
+            border-color: #22c55e !important; /* green */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* light red */
+            border-color: #ef4444 !important; /* red */
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Pediatric Anesthesia Quiz</h1>
+            <p class="text-slate-600 mb-6">Test your knowledge with these board review questions.</p>
+        </div>
+
+        <!-- Progress Bar and Counter -->
+        <div id="progress-section" class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-medium text-slate-700">Progress</span>
+                <span id="question-counter" class="text-sm font-medium text-slate-700">Question 1 / 47</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 2%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area" class="mb-6">
+            <h2 id="question-text" class="text-lg font-semibold text-slate-800 leading-relaxed"></h2>
+        </div>
+
+        <!-- Options Area -->
+        <div id="options-container" class="grid grid-cols-1 gap-4">
+            <!-- Options will be dynamically inserted here -->
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden"></div>
+
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors hidden">Next Question</button>
+        </div>
+
+        <!-- Summary Screen -->
+        <div id="summary-screen" class="hidden">
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Quiz Complete!</h2>
+            <p class="text-lg text-slate-700 mb-2">Your score: <span id="final-score" class="font-bold"></span></p>
+            <div id="wrong-questions-summary" class="mt-8">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 border-b pb-2">Review Your Incorrect Answers</h3>
+                <p id="all-correct-msg" class="text-green-600 font-medium hidden">Congratulations! You answered all questions correctly.</p>
+                <div id="wrong-questions-list"></div>
+                <h3 id="wrong-serial-header" class="text-xl font-bold text-slate-800 mt-8 mb-4 border-b pb-2">Incorrect Question Numbers:</h3>
+                <p id="wrong-serial-numbers" class="text-red-600 font-semibold text-lg"></p>
+            </div>
+            <div class="mt-8 text-center">
+                <button onclick="location.reload()" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors">Take Quiz Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: 1,
+                question: "A 14-kg, 3-year-old boy is scheduled for bilateral inguinal herniorrhaphy. With which of the following coexisting diseases would a total intravenous anesthetic technique be most appropriate?",
+                options: ["Duchenne muscular dystrophy", "Central core disease", "Mitochondrial myopathy", "Becker muscular dystrophy", "Myotonia congenita"],
+                answer: "B",
+                examPoints: [
+                    "Central core disease and King-Denborough syndrome have a high concordance with Malignant Hyperthermia (MH).",
+                    "Volatile anesthetics and/or succinylcholine are triggers for MH.",
+                    "Duchenne muscular dystrophy is associated with rhabdomyolysis after volatile anesthetic exposure, but not true MH."
+                ],
+                explanation: "Malignant hyperthermia (MH) is a rare hypermetabolic complication of exposure to any of the volatile anesthetics and/or succinylcholine. Rhabdomyolysis, lactic acidosis, hyperthermia, DIC, and fatal arrhythmias may develop precipitously unless treatment with dantrolene (2.5 mg/kg) is promptly initiated. Susceptibility to MH is usually the result of an inherited mutation in the ryanodine receptor, which regulates calcium release from myocyte sarcoplasmic reticulum. The only two coexisting diseases that have a high concordance with MH are central core disease and King-Denborough syndrome. Less convincingly, Evans myopathy has also been associated. Duchenne muscular dystrophy has been associated with rhabdomyolysis after volatile anesthetic exposure due to skeletal muscle instability rather than true MH. A nontriggering technique is easily justified to avoid this risk, and succinylcholine is absolutely contraindicated due to the risk of life-threatening hyperkalemia. Mitochondrial myopathies and myotonia congenita are not associated with susceptibility to MH. Becker muscular dystrophy is related to Duchenne muscular dystrophy but symptoms are generally milder. There is no increased risk of MH."
+            },
+            {
+                id: 2,
+                question: "A 1-month-old boy is brought to the emergency room with projectile nonbilious vomiting. An olive-shaped mass is palpated in the epigastrium and the diagnosis of pyloric stenosis is confirmed with ultrasonography. Which of the following electrolyte disturbances would be LEAST likely?",
+                options: ["Hyperchloremia", "Metabolic alkalosis", "Hyponatremia", "Hypokalemia", "Hypoglycemia"],
+                answer: "A",
+                examPoints: [
+                    "Pyloric stenosis causes loss of gastric fluids (H+, Cl-, Na+, K+).",
+                    "The classic electrolyte disturbance is hypochloremic, hypokalemic, hyponatremic metabolic alkalosis.",
+                    "Surgical correction (pyloromyotomy) should only occur after fluid and electrolyte resuscitation."
+                ],
+                explanation: "Pyloric stenosis typically presents between 2 and 6 weeks of age with an incidence of 1:500 live births, affecting more male than female infants. The hypertrophied pylorus can often be palpated as an olive-shaped mass between the midline and right upper quadrant. The gastric obstruction leads to projectile, nonbilious vomiting and electrolyte imbalance from loss of gastric fluids containing hydrogen, chloride, sodium, and potassium. The renal response to vomiting is to retain hydrogen ions in exchange for potassium. Further depletion of sodium and potassium leads to the secretion of acidic urine, worsening the metabolic alkalosis. The classic metabolic acid–base disturbance is a hypochloremic, hypokalemic, hyponatremic metabolic alkalosis with a compensatory respiratory acidosis. With further fluid loss prerenal azotemia may lead to severe dehydration, hypovolemic shock, and metabolic acidosis. Hypoglycemia may be present due to malnutrition."
+            },
+            {
+                id: 3,
+                question: "For which of the following patients with a history of recent oral intake would ASA fasting guidelines recommend delaying the start of surgery?",
+                options: ["6-year-old for tonsillectomy who drank apple juice 2 hours ago", "1-month-old for circumcision who had breast milk 4 hours ago", "14-year-old with testicular torsion who ate a turkey sandwich 4 hours ago", "6-month-old for cleft lip repair who had infant formula 4 hours ago", "16-year-old for anterior cruciate ligament reconstruction who ate a light breakfast 6 hours ago"],
+                answer: "D",
+                examPoints: [
+                    "ASA Fasting Guidelines: Clear liquids (2 hrs), Breast milk (4 hrs), Infant formula/light meal (6 hrs), Solids (8 hrs).",
+                    "Infant formula requires a 6-hour fast.",
+                    "Emergency surgery (e.g., testicular torsion) proceeds regardless of NPO status."
+                ],
+                explanation: "Fasting recommendations prior to surgery and anesthesia aim to balance the risk of aspiration during induction against the potential of dehydration, discomfort, and hypoglycemia. In the past, long periods of preoperative fasting were recommended, but recently it has been demonstrated that clear liquids are rapidly eliminated from the stomach and actually stimulate peristalsis, thereby decreasing gastric volume and acidity. Emergency surgery, as for testicular torsion, demands emergent anesthesia regardless of NPO status. Infant formula requires a 6-hour fast."
+            },
+            {
+                id: 4,
+                question: "On a per-kilogram basis, which of the following respiratory parameters remains unchanged in transitioning from infant to adult?",
+                options: ["Oxygen consumption", "Alveolar ventilation", "Closing capacity", "Tidal volume"],
+                answer: "D",
+                examPoints: [
+                    "Tidal volume (mL/kg) is consistent throughout life (approx. 7 mL/kg).",
+                    "Oxygen consumption and alveolar ventilation are about twice as high in infants compared to adults on a per-kg basis.",
+                    "Functional residual capacity (FRC) in mL/kg also remains relatively unchanged."
+                ],
+                explanation: "Oxygen consumption and alveolar ventilation are twice as high in infancy than adulthood. The closing capacity is approximately half of TLC in infancy (and may be higher than FRC) but decreases to a third of TLC in adulthood before increasing again. FRC and tidal volume are unchanged throughout life, but the mechanics of maintaining FRC are different in infants in comparison to adults."
+            },
+            {
+                id: 5,
+                question: "Which of the following characteristics is more typical of the infant rather than adult airway?",
+                options: ["Larynx that is located more caudad in the neck", "Smaller tongue relative to the oral cavity", "Narrowest portion of the airway is at the level of the vocal cords.", "Vocal cords have a more caudad anterior attachment.", "Epiglottis is relatively broader."],
+                answer: "D",
+                examPoints: [
+                    "Infant larynx is more cephalad (C3-4 vs C4-5 in adults).",
+                    "The narrowest part of the infant airway is the cricoid cartilage (funnel-shaped).",
+                    "Infant vocal cords have a more caudad anterior attachment, which can cause an ETT to get 'hung up' anteriorly during intubation."
+                ],
+                explanation: "An infant’s larynx is more cephalad in the neck, at the level of C3–4 (vs. C4–5), making airway obstruction by the relatively larger tongue more likely. The narrowest part of the infant airway is at the level of the cricoid cartilage as opposed to the rima glottidis in adults. The epiglottis of an infant is narrower and stiffer than that of an adult, and omega-shaped. The vocal cords have a more caudad attachment anteriorly, whereas in adults they are perpendicular to the trachea. This makes it more likely that an endotracheal tube gets “hung up” on the anterior wall of the trachea during intubation. Rotating the tube often overcomes this problem."
+            },
+            {
+                id: 6,
+                question: "Which of the following syndromes is most likely associated with difficult airway management on the basis of mandibular hypoplasia?",
+                options: ["Apert syndrome", "Klippel-Feil syndrome", "Pierre-Robin sequence", "Beckwith-Wiedemann syndrome", "Hurler syndrome"],
+                answer: "C",
+                examPoints: [
+                    "Pierre-Robin sequence is characterized by micrognathia (mandibular hypoplasia), glossoptosis, and cleft palate.",
+                    "Mandibular hypoplasia results in a small anterior mandibular space, making laryngoscopy and mask ventilation difficult.",
+                    "Other syndromes listed cause difficult airways for different reasons (e.g., Klippel-Feil: fused cervical vertebrae; Beckwith-Wiedemann: large tongue)."
+                ],
+                explanation: "Difficulty with mask ventilation and/or endotracheal intubation may occur due to distortion of anatomic relationships in the airway. Under normal conditions the tongue and soft tissue are displaced into the anterior mandibular space, allowing direct visualization of the laryngeal inlet. Mandibular hypoplasia, as occurs in the Pierre-Robin sequence (micrognathia, glossoptosis, cleft palate), may easily result in airway obstruction and difficult intubation due to a small anterior mandibular space. Glossoptosis refers to abnormal posterior displacement or retraction of the tongue."
+            },
+            {
+                id: 7,
+                question: "A newborn is delivered at 28 weeks gestation via cesarean section to a 16-year-old G1P0 mother with severe preeclampsia. One minute after delivery the baby is limp and cyanotic with irregular respirations, unresponsive to stimulation, with a pulse of 80. What is the initial Apgar score in this patient?",
+                options: ["1", "2", "3", "4", "5"],
+                answer: "B",
+                examPoints: [
+                    "Appearance (cyanotic) = 0",
+                    "Pulse (80 bpm) = 1",
+                    "Grimace (unresponsive) = 0",
+                    "Activity (limp) = 0",
+                    "Respiration (irregular) = 1",
+                    "Total Apgar Score = 0 + 1 + 0 + 0 + 1 = 2."
+                ],
+                explanation: "The Apgar score is a widely used assessment of neonatal well-being immediately after delivery. There are five categories, and a score of 0 to 2 may be given in each. For this patient: Appearance (cyanotic all over) = 0; Pulse (<100) = 1; Grimace (no response) = 0; Activity (limp) = 0; Respiration (irregular) = 1. Total score = 2."
+            },
+            {
+                id: 8,
+                question: "Which of the following does NOT increase the risk of postoperative vomiting in a prepubescent child?",
+                options: ["Female gender", "Strabismus surgery", "Age 3 or more", "Duration of surgery 30 minutes or longer", "History of postoperative vomiting in parents or siblings"],
+                answer: "A",
+                examPoints: [
+                    "Gender differences in postoperative vomiting risk are not a major factor until after puberty.",
+                    "Major risk factors for pediatric POV are: strabismus surgery, age ≥ 3, duration of surgery ≥ 30 mins, and history of POV.",
+                    "Strabismus surgery independently confers the greatest risk."
+                ],
+                explanation: "The risk factors for postoperative vomiting (postoperative nausea is not well studied in pediatrics) are different than in adults. Gender differences have not been shown to be a major factor until after puberty. Based on a large observational study, a pediatric risk score for vomiting has been validated. The presence of zero, one, two, three, or four risk factors (choices B–E) was associated with incidences of 9%, 10%, 30%, and 55%. Strabismus surgery independently conferred the greatest risk."
+            },
+            {
+                id: 9,
+                question: "Which of the following represents an advantage gained by using an uncuffed rather than a cuffed endotracheal tube in a pediatric patient less than 8 years old?",
+                options: ["Less likely to change tube size to achieve appropriate fit", "Ability to use lower fresh gas flow", "Decreased OR contamination", "Relatively larger internal diameter may be used.", "Ability to ventilate with higher pressures"],
+                answer: "D",
+                examPoints: [
+                    "For a given outer diameter, an uncuffed ETT has a larger internal diameter than a cuffed ETT.",
+                    "A larger internal diameter decreases airway resistance.",
+                    "Modern cuffed tubes (high volume, low pressure) have not shown increased complications and offer advantages like lower gas flows and reduced OR contamination."
+                ],
+                explanation: "Uncuffed endotracheal tubes have historically been used in children due to the theoretical risk of pressure injury and resultant edema of the tracheal mucosa with cuffed tubes. Comparative studies using modern cuffed tubes (high volume, low pressure) have not shown a difference in postoperative complications, although cuffed tubes must be slightly smaller due to the volume occupied by the cuff. This means for a given outer diameter that fits the airway, the uncuffed tube will have a relatively larger internal diameter. Uncuffed tubes make it more likely to need to change tube size to achieve an appropriate fit (leak at 20 to 25 cm H2O). They require higher fresh gas flows and contribute to OR contamination from anesthetic gas. Controlled ventilation is limited by the inspiratory pressure at which the leak occurs."
+            },
+            {
+                id: 10,
+                question: "A 3-month-old born at 32 weeks gestational age requires surgical repair of an inguinal hernia. Preoperative hemoglobin is 9 g/dL. Which of the following recommendations for this patient’s perioperative care would be LEAST appropriate?",
+                options: ["Postpone surgery until postconceptual age of at least 54 weeks.", "Administer caffeine.", "Use a regional rather than general anesthetic technique.", "Refer to a tertiary-care center.", "Transfuse packed red blood cells prior to surgery."],
+                answer: "E",
+                examPoints: [
+                    "Former preterm infants (<37 weeks) are at high risk for postoperative apnea.",
+                    "Risk factors for apnea include postconceptual age (PCA) < 54-60 weeks and anemia (Hb < 10 g/dL).",
+                    "While anemia is a risk factor, there is no evidence that preemptive transfusion lowers the risk of apnea."
+                ],
+                explanation: "The former preterm infant (gestation age less than 37 weeks) is at risk for postoperative respiratory depression and apnea after anesthesia. Elective surgery should be postponed whenever possible until after 54–60 weeks postconceptual age (PCA), at which point respiratory control is mature. If surgery must be performed, referral to a tertiary-care center for close postoperative monitoring is prudent. IV caffeine, 10 mg/kg, has been shown to be an effective prophylactic. A regional anesthetic technique (spinal, caudal) avoids the need for muscle relaxation and opioids, agents thought to be associated with postoperative apnea. Anemia (Hb less than 10 g/dL), independent of PCA, has also been shown to increase the risk of apnea but there is no evidence to suggest that preemptive transfusion of packed red blood cells lowers that risk."
+            },
+            {
+                id: 11,
+                question: "Which of the following is more typical of gastroschisis rather than omphalocele?",
+                options: ["Higher incidence", "Coexisting congenital anomalies", "Lateral abdominal wall defect", "Prematurity", "Peritoneal covering"],
+                answer: "C",
+                examPoints: [
+                    "Gastroschisis is a defect lateral to the umbilicus (usually right) with no peritoneal covering.",
+                    "Omphalocele is a midline defect covered by a peritoneal sac and has a higher association with other congenital anomalies.",
+                    "Omphalocele is more common than gastroschisis."
+                ],
+                explanation: "Both omphalocele and gastroschisis are abdominal wall defects. Omphalocele is about twice as common and occurs more frequently in premature infants. Associated anomalies (cardiac, gastrointestinal, genitourinary, Beckwith-Wiedemann syndrome) are more often found in conjunction with omphalocele. Gastroschisis results from occlusion of the omphalomesenteric artery during gestation, causing herniation of uncovered viscera through an abdominal wall defect lateral to the midline."
+            },
+            {
+                id: 12,
+                question: "A 2-day-old, 2.5-kg boy was born at 38 weeks gestation with a congenital diaphragmatic hernia (CDH). The patient was intubated after birth, has a nasogastric tube, arterial and venous access, and is awaiting corrective surgery. Which of the following ventilatory strategies is most appropriate?",
+                options: ["Spontaneous ventilation, pressure support with PIP < 25, to minimize barotrauma", "Spontaneous ventilation, pressure support with PIP < 25, to avoid hypercapnia", "Spontaneous ventilation, pressure support with PIP > 25, to avoid hypercapnia", "Controlled ventilation, pressure control with PIP > 25, to avoid hypercapnia", "Controlled ventilation, pressure control with PIP < 25, to minimize barotrauma"],
+                answer: "A",
+                explanation: "CDH occurs in 1/2,500 births and is usually left-sided. Morbidity and mortality result from pulmonary hypoplasia and associated pulmonary vascular disease. Corrective surgery is often delayed in order to stabilize the patient in the neonatal ICU. Ventilatory and inotropic support is frequently required. “Gentle” ventilation strategies that preserve spontaneous ventilation with low inspiratory pressure support (less than 25 cm H2O) minimize lung distention and barotrauma and correlate with improved survival. High inspiratory peak pressures can lead to pneumothorax of the contralateral lung. Despite increasing pulmonary vascular resistance, permissive hypercapnia is considered acceptable as long as the pH remains greater than 7.25 and PaCO2 is less than 60 mm Hg. Rescue strategies such as high-frequency oscillatory ventilation (HFOV) and extracorporeal membrane oxygenation (ECMO) with or without inhaled nitric oxide (iNO) may be required if this approach fails.",
+                examPoints: [
+                    "The primary issue in CDH is pulmonary hypoplasia and pulmonary hypertension.",
+                    "A 'gentle' ventilation strategy is key: low peak inspiratory pressures (PIP < 25 cm H2O) to minimize barotrauma to the contralateral lung.",
+                    "Permissive hypercapnia (PaCO2 < 60, pH > 7.25) is an acceptable part of this strategy."
+                ]
+            },
+            {
+                id: 13,
+                question: "Which of the following descriptions of tracheoesophageal fistula (TEF) represents the vast majority of cases?",
+                options: ["Esophageal atresia without fistula", "Esophageal atresia with proximal fistula", "Esophageal atresia with distal fistula", "Esophageal atresia with proximal and distal fistula", "Tracheoesophageal fistula without esophageal atresia (H-type)"],
+                answer: "C",
+                explanation: "TEF occurs in 1 in 4,000 births. 85% of cases are Gross type C (i.e., esophageal atresia with distal fistula). The diagnosis may be suspected prenatally by the presence of polyhydramnios. Clinical features occur early and include excessive salivation, coughing, choking, and cyanosis with feeding. Aspiration of gastric contents can cause pneumonitis and respiratory distress. Associated congenital anomalies are common, particularly cardiac (tetralogy of Fallot, ventricular septal defect, atrial septal defect, patent ductus arteriosus). Other potential anomalies are found in the acronym VACTERL (vertebral, anal, cardiac, TEF, renal, limb).",
+                examPoints: [
+                    "The most common type of TEF (85% of cases) is esophageal atresia with a distal fistula (Type C).",
+                    "This anatomy allows air to enter the stomach from the trachea, causing gastric distention with positive pressure ventilation.",
+                    "It is often associated with other anomalies (VACTERL)."
+                ]
+            },
+            {
+                id: 14,
+                question: "A 3-day-old, 3-kg neonate with type C tracheoesophageal fistula (TEF) presents to the OR for primary repair. After suctioning the upper esophageal pouch and placing the patient in a semi-upright position, which of the following induction techniques is most appropriate?",
+                options: ["Rapid-sequence intubation with propofol and succinylcholine", "Inhalation induction with sevoflurane", "Awake tracheostomy under local anesthesia", "Awake fiberoptic intubation", "IV induction with propofol and pancuronium"],
+                answer: "B",
+                explanation: "Airway management for the patient with TEF must take into account the high risk of inadvertently ventilating the fistula, causing massive gastric distention as well as ineffective alveolar ventilation and hypoxia. Muscle relaxants should probably be avoided until the endotracheal tube is properly positioned below the fistula. A technique that maintains spontaneous ventilation is ideal. Awake intubation is a viable alternative but may be relatively difficult.",
+                examPoints: [
+                    "The primary goal during induction for TEF repair is to avoid positive pressure ventilation into the fistula, which causes gastric distention and compromises ventilation.",
+                    "An inhalation induction that maintains spontaneous ventilation is ideal.",
+                    "Muscle relaxants should be avoided until the airway is secured and the ETT is confirmed to be positioned below the fistula."
+                ]
+
+            },
+            {
+                id: 15,
+                question: "A 4-month-old born at 28 weeks gestational age requires surgery to repair an inguinal hernia. A spinal anesthetic is planned. Compared to a healthy adult, which of the following is true regarding spinal anesthesia in this patient?",
+                options: ["The spinal cord terminates higher relative to the spinal column.", "The dural sac terminates higher relative to the spinal column.", "There is a greater risk of bradycardia.", "The duration of surgical anesthesia is shorter.", "There is a greater risk of hypotension."],
+                answer: "D",
+                explanation: "Spinal anesthesia is an excellent alternative to general anesthesia for select surgical procedures. It may have particular application in preterm infants (e.g., for inguinal hernia repair) to minimize the risk of postoperative apnea to which these patients are prone. Infants have a higher CSF volume (4 mL/kg) than adults (2 mL/kg) and for this reason require relatively higher doses of local anesthetic for an equivalent block. The rates of CSF production and absorption are also higher in infants that contributes to the shorter duration. Hemodynamic stability is typical of infant spinals, and there are no reports in the literature of significant hypotension or bradycardia in children under 5 years of age. The spinal cord terminates at the level of L3 at birth and reaches its permanent position at L1 by 1 year of age. The dural sac likewise terminates lower at S3 and then migrates to S1 in later years.",
+                examPoints: [
+                    "Infants have a higher CSF volume (4 mL/kg vs 2 mL/kg in adults) and higher CSF turnover, leading to a shorter duration of spinal anesthesia.",
+                    "Infants require a higher dose of local anesthetic (on a mg/kg basis) for spinal anesthesia.",
+                    "Unlike adults, infants rarely experience significant hypotension or bradycardia with spinal anesthesia."
+                ]
+            },
+            {
+                id: 16,
+                question: "Which of the following events in early life is the LEAST significant in making the transition from a fetal to a neonatal circulation?",
+                options: ["Decrease in pulmonary vascular resistance (PVR)", "Initiation of alveolar ventilation", "Closure of the ductus arteriosus", "Closure of the foramen ovale", "Closure of the ductus venosus"],
+                answer: "E",
+                explanation: "Fetal circulation is characterized by a parallel circuit in which both ventricles supply blood to the systemic circulation. Oxygenated blood returns to the fetus from the placenta via the umbilical vein. Half that blood bypasses the liver via the ductus venosus to reach the inferior vena cava (SO2 = 70%), where it is preferentially directed across the foramen ovale from the right to the left atrium. Venous blood from the head and upper body (SO2 = 40%) returns to the right atrium via the superior vena cava, enters the RV, and is ejected out the PA, 90% of which is shunted across the ductus arteriosus to the aorta. At birth, the initiation of alveolar ventilation has the effect of increasing PaO2, reducing PVR, and functionally closing the ductus arteriosus. LA pressure increases above RA pressure, effectively closing the foramen ovale. Closure of the ductus venosus occurs by 1 week but is not significant for establishing neonatal circulation.",
+                examPoints: [
+                    "The most critical event in transitioning to neonatal circulation is the dramatic decrease in pulmonary vascular resistance (PVR) caused by the initiation of ventilation.",
+                    "This drop in PVR leads to functional closure of the foramen ovale and ductus arteriosus.",
+                    "Closure of the ductus venosus, which shunts blood past the liver, is less hemodynamically significant for the immediate transition."
+                ]
+            },
+            {
+                id: 17,
+                question: "A 3-month-old infant with uncorrected tetrology of Fallot (TOF) is awaiting surgical repair. While his diaper is being changed, the baby starts crying and breathing rapidly. The infant becomes cyanotic and a code is called. Vital signs are P 160, BP 50/30, SpO2 60%. Which of the following interventions would be LEAST appropriate at this time?",
+                options: ["Administering sodium bicarbonate", "Administering morphine", "Administering epinephrine", "Administering phenylephrine", "Administering esmolol"],
+                answer: "C",
+                explanation: "“Tet spells” in the patient with uncorrected TOF are life-threatening and require immediate intervention. Infundibular spasm worsens an already compromised right ventricular outflow tract (RVOT), resulting in right-to-left shunting, hypoxia, and cyanosis. Paroxysmal hyperpnea is the initial finding and compounds the problem. Hyperpnea increases oxygen consumption, causing hypoxia and acidosis, which decrease SVR. Treatment consists of administering 100% oxygen and compressing the femoral arteries by placing the patient in a knee–chest position so as to increase SVR and reduce the magnitude of the shunt. A crystalloid bolus will raise preload. Bicarbonate is effective at temporarily correcting the severe metabolic acidosis and normalizing SVR. Phenylephrine increases SVR and reduces shunt magnitude. Esmolol or propranolol may reduce infundibular spasm by decreasing contractility and allow for improved filling with a slower heart rate. Epinephrine, like other beta agonists, is a poor choice as it will increase contractility, further narrowing the already compromised RVOT.",
+                examPoints: [
+                    "A 'Tet spell' is caused by infundibular spasm, worsening the right ventricular outflow tract (RVOT) obstruction and increasing right-to-left shunting.",
+                    "Treatment aims to: increase SVR (phenylephrine, knee-chest position), decrease infundibular spasm (esmolol, propranolol), and correct acidosis (bicarbonate).",
+                    "Epinephrine is contraindicated as its beta-agonist effects will increase contractility and worsen the RVOT obstruction."
+                ]
+            },
+            {
+                id: 18,
+                question: "A 2-week-old neonate born at 26 weeks gestation weighs 1.5 kg. Which of the following is the best estimate of circulating blood volume?",
+                options: ["105 mL", "120 mL", "135 mL", "150 mL", "200 mL"],
+                answer: "D",
+                explanation: "Circulating blood volume increases on an mL/kg basis with decreasing age and is highest in low-birth-weight, preterm, and critically ill infants. An accurate estimation of circulating blood volume is of critical importance when the potential for blood loss is high. For a preterm infant, the estimated blood volume is 100 mL/kg. Therefore, for a 1.5 kg infant, the total blood volume is 1.5 kg * 100 mL/kg = 150 mL.",
+                examPoints: [
+                    "Estimated Blood Volume (EBV) varies with age: Preterm infant (100 mL/kg), Full-term neonate (90 mL/kg), Infant (80 mL/kg), Adult (70 mL/kg).",
+                    "For this 1.5 kg preterm neonate, EBV = 1.5 kg * 100 mL/kg = 150 mL."
+                ]
+            },
+            {
+                id: 19,
+                question: "A 3-year-old is undergoing strabismus surgery. Anesthesia is induced with sevoflurane and nitrous oxide, a peripheral IV is placed, rocuronium is given, and the patient is intubated. While applying traction to the lateral rectus muscle, the patient develops junctional bradycardia at 30 bpm. Which of the following neuromuscular structures did NOT contribute to the bradycardia?",
+                options: ["Abducens nerve", "Trigeminal nerve", "Vagus nerve", "Long ciliary nerve", "Lateral rectus muscle"],
+                answer: "A",
+                explanation: "The oculocardiac reflex (OCR) may occur during ophthalmologic surgery when traction on the extrinsic ocular muscles causes a trigeminovagal reflex resulting in sinus or junctional bradycardia, AV block, or even asystole. The afferent pathway is the ophthalmic branch of the trigeminal nerve (via the long and short ciliary nerves). The efferent pathway is the vagus nerve (X) which releases acetylcholine at the SA node. The abducens nerve provides motor innervation to the lateral rectus muscle but contains no sensory fibers.",
+                examPoints: [
+                    "The oculocardiac reflex (OCR) is a trigeminovagal reflex.",
+                    "Afferent limb: Trigeminal nerve (CN V), via ciliary nerves.",
+                    "Efferent limb: Vagus nerve (CN X).",
+                    "The abducens nerve (CN VI) is the motor nerve to the lateral rectus muscle and is not part of the reflex arc."
+                ]
+            },
+            {
+                id: 20,
+                question: "Compared to a healthy adult, which of the following best describes the use of succinylcholine in a healthy 1-year-old?",
+                options: ["The intubating dose is unchanged.", "Fasciculations are more pronounced.", "It should not be administered routinely.", "It should not be administered intramuscularly.", "The duration of action is longer."],
+                answer: "C",
+                explanation: "According to the FDA, the use of succinylcholine in infants and children should be reserved for emergency intubation and instances where immediate securing of the airway is necessary, such as laryngospasm, a difficult airway, or a full stomach, or for intramuscular use when a suitable vein is inaccessible. These recommendations were made because of the risk of fatal hyperkalemic arrest in young boys with undiagnosed muscular dystrophy. The intubating dose is higher in infants (2 mg/kg) owing to its rapid distribution into a relatively larger extracellular fluid (ECF) volume. Fasciculations may be absent. Despite the fact that infants less than 6 months old have half the level of pseudocholinesterase, the duration of action is not prolonged (6–8 minutes).",
+                examPoints: [
+                    "FDA recommends against routine use of succinylcholine in children due to the risk of fatal hyperkalemic arrest in those with undiagnosed muscular dystrophy.",
+                    "Its use should be reserved for emergencies (e.g., laryngospasm, full stomach).",
+                    "The intubating dose is higher in infants (2 mg/kg) due to a larger volume of distribution (ECF)."
+                ]
+            },
+            {
+                id: 21,
+                question: "A 2-week-old born at 32 weeks comes to the operating room for ligation of a patent ductus arteriosus (PDA). Which of the following BEST explains why uptake of sevoflurane with an inhalation induction is more rapid in this patient than in a healthy 6-year-old?",
+                options: ["Right-to-left shunting", "Left-to-right shunting", "Higher alveolar ventilation to FRC ratio", "Lower blood-gas partition coefficient of sevoflurane", "Lower proportion of vessel-rich tissues"],
+                answer: "C",
+                explanation: "Uptake of volatile agents (FA/FI) is faster in infants than older children and adults due to the higher ratio of alveolar ventilation to FRC. This ratio is 5:1 in neonates compared with 1.5:1 in adults. A PDA typically causes left-to-right shunting, which would have minimal effect on uptake. A right-to-left shunt would slow uptake as pulmonary venous blood is diluted with systemic venous blood. The blood-gas partition coefficient is slightly lower in neonates for halothane and isoflurane but is unchanged for sevoflurane. Infants have a larger proportion of vessel-rich tissues such as brain, liver, and heart, which also contributes to a more rapid uptake.",
+                examPoints: [
+                    "Infants have a much higher ratio of alveolar ventilation to functional residual capacity (FRC) (5:1 vs 1.5:1 in adults).",
+                    "This high ratio leads to a more rapid increase in the alveolar concentration (FA) of an inhaled anesthetic, resulting in faster induction.",
+                    "A larger proportion of cardiac output going to vessel-rich groups also contributes to faster uptake."
+                ]
+            },
+            {
+                id: 22,
+                question: "A 2-week-old (birth weight 1.2 kg) born at 28 weeks gestation develops lethargy, fever, vomiting, and bloody stools while in the NICU. The abdomen is distended and tender but there is no evidence of perforation on the abdominal radiograph. Vital signs are BP 59/32, P 168, R 35, T 38.6, SpO2 93% on room air. The diagnosis of necrotizing enterocolitis is suspected. Which of the following measures would be LEAST appropriate at this time?",
+                options: ["Administer broad-spectrum antibiotics.", "Explore the bowel in the OR.", "Discontinue enteral feedings.", "Nasogastric decompression", "Administer IV fluids."],
+                answer: "B",
+                explanation: "Necrotizing enterocolitis occurs most often in premature neonates. Hypoperfusion of an immature gut and premature oral feeding are contributory. Early signs include feeding problems, lethargy, hyperglycemia, bloody stools, and fever. Medical management and stabilization is the mainstay of treatment in the absence of intestinal perforation or refractory sepsis. Cardiovascular status should be optimized with fluid, blood products, and vasopressors as necessary. Enteral feeds should be discontinued and the abdomen decompressed. Broad-spectrum antibiotics should be started to cover enterococci, staphylococci, and coliforms. If surgery is necessary (approximately 50% of cases), one should anticipate a critically ill patient with varying degrees of hypotension, anemia, thrombocytopenia, coagulopathy, and lactic acidosis. However, immediate surgical exploration is typically reserved for cases with evidence of intestinal perforation.",
+                examPoints: [
+                    "Necrotizing enterocolitis (NEC) is a medical emergency in premature neonates.",
+                    "Initial management is medical: bowel rest (discontinue feeds), NG decompression, IV fluids, and broad-spectrum antibiotics.",
+                    "Surgical exploration is indicated for intestinal perforation or failure of medical management, not as an initial step."
+                ]
+            },
+            {
+                id: 23,
+                question: "Compared to a healthy adult, which of the following hematologic findings is most likely in a healthy term neonate?",
+                options: ["Lower concentration of fetal hemoglobin (HbF)", "Higher concentration of 2,3-diphosphoglycerate", "Right-shifted hemoglobin-oxygen dissociation curve", "Suppressed erythropoiesis", "Increased red blood cell life span"],
+                answer: "D",
+                explanation: "There are significant differences in hematologic parameters between neonates and older children or adults. Fetal hemoglobin (HbF) is synthesized principally in the fetal liver and remains the predominant type of hemoglobin at birth, representing 70% to 80% of hemoglobin. The level of 2,3-DPG is low at birth. Both fetal hemoglobin (more avid oxygen binding) and a low 2,3-DPG level contribute to a relatively left-shifted hemoglobin-oxygen dissociation curve. Erythropoiesis is suppressed after birth due to the sudden increase in oxygenation, and together with a reduced red blood cell life span (60 vs. 120 days) gives rise to a physiologic anemia of infancy that reaches a nadir at 8 to 12 weeks.",
+                examPoints: [
+                    "After birth, the dramatic increase in oxygenation suppresses erythropoietin production, leading to suppressed erythropoiesis.",
+                    "This contributes to the 'physiologic anemia of infancy', which nadirs at 8-12 weeks.",
+                    "Neonates have high levels of HbF and low levels of 2,3-DPG, causing a left-shifted oxyhemoglobin curve."
+                ]
+            },
+            {
+                id: 24,
+                question: "Which of the following studies is most important in the preoperative evaluation of a 14-year-old child with Duchenne muscular dystrophy and scoliosis scheduled for posterior spinal fusion?",
+                options: ["In vitro contracture testing", "Echocardiogram", "Pulmonary function tests", "Liver function tests", "Chest x-ray"],
+                answer: "B",
+                explanation: "Duchenne muscular dystrophy is an X-linked recessive genetic disorder characterized by rapidly progressive muscle weakness and wasting. There is a high incidence of scoliosis, which together with respiratory muscle weakness puts these patients at high risk for respiratory failure and pneumonia. Cardiomyopathy is the major cause of death and an echocardiogram is essential for evaluating the degree of cardiac failure. There is no association with malignant hyperthermia (MH), but there is a risk of anesthetic-induced rhabdomyolysis (AIR) and a nontriggering technique is justifiable.",
+                examPoints: [
+                    "Cardiomyopathy is the major cause of morbidity and mortality in patients with Duchenne muscular dystrophy (DMD).",
+                    "An echocardiogram is essential to evaluate cardiac function and assess the risk of anesthesia.",
+                    "While PFTs are also important due to restrictive lung disease, cardiac failure is the primary concern."
+                ]
+            },
+            {
+                id: 25,
+                question: "Which of the following muscle relaxants, when given as a standard intubating dose, is most likely to have a prolonged duration of action in infants compared to adults?",
+                options: ["Succinylcholine, 1 to 2 mg/kg", "Pancuronium, 0.1 mg/kg", "Cisatracurium, 0.2 mg/kg", "Rocuronium, 0.6 mg/kg", "Vecuronium, 0.1 mg/kg"],
+                answer: "E",
+                explanation: "There are significant differences in the pharmacokinetics of muscle relaxants in infants versus adults. The duration of action of both rocuronium and vecuronium is prolonged in infants, but the effect is more significant with vecuronium. A standard intubating dose of 0.1 mg/kg produces a more than 90% block that lasts an hour in neonates compared with only 18 minutes in children.",
+                examPoints: [
+                    "The duration of action of vecuronium is significantly prolonged in infants.",
+                    "A standard intubating dose of vecuronium (0.1 mg/kg) can last up to an hour in a neonate.",
+                    "This is due to differences in body composition (larger ECF volume) and immature hepatic function."
+                ]
+            },
+            {
+                id: 26,
+                question: "Which of the following blood gases is most likely to have originated from the umbilical vein?",
+                options: ["pH 7.35, pCO2 40, PO2 30", "pH 7.28, pCO2 50, PO2 20", "pH 7.35, pCO2 40, PO2 80", "pH 7.28, pCO2 50, PO2 60", "pH 7.40, pCO2 40, PO2 80"],
+                answer: "A",
+                explanation: "The normal umbilical cord has two arteries (carrying deoxygenated blood from fetus to placenta) and one vein (carrying oxygenated blood from placenta to fetus). The vein can be identified by its larger size and thinner wall. Umbilical venous blood is the 'best' blood the fetus receives, but it is still relatively desaturated compared to adult arterial blood. Typical umbilical vein values are pH ~7.35, pCO2 ~40, and pO2 ~30. Umbilical artery values reflect fetal metabolism and are typically pH ~7.28, pCO2 ~50, and pO2 ~20.",
+                examPoints: [
+                    "The umbilical vein carries oxygenated blood from the placenta to the fetus.",
+                    "The umbilical arteries carry deoxygenated blood from the fetus to the placenta.",
+                    "Typical umbilical VEIN gas values are: pH 7.35, pCO2 40, pO2 30.",
+                    "Typical umbilical ARTERY gas values are: pH 7.28, pCO2 50, pO2 20."
+                ]
+            },
+            {
+                id: 27,
+                question: "A 2-month-old, 4-kg infant with a nonrestrictive ventricular septal defect is brought to the OR for surgical repair. Which of the following perioperative interventions will most likely precipitate hypotension?",
+                options: ["Pulmonary artery banding", "Hypoventilation to an ET CO2 of 45", "Decreasing the FiO2 to 21%", "Inhalation induction with 8% sevoflurane", "50 mcg/kg of fentanyl prior to incision"],
+                answer: "D",
+                explanation: "A large nonrestrictive VSD causes significant left-to-right shunting with ensuing right-sided volume overload and congestive heart failure. Anesthetic management must focus on minimizing left-to-right shunting. Interventions that increase pulmonary vascular resistance (PVR) such as PA banding and hypoventilation will favorably reduce the shunt. Maintaining a low FiO2 will also minimize any decrease in PVR. A high-dose narcotic technique is frequently utilized because of its favorable hemodynamic profile. Inhalation with 8% sevoflurane is unadvisable in patients with a large VSD. These patients may have very limited cardiac reserve owing to RV volume overload, and the myocardial depressant effect of high-concentration sevoflurane may precipitate overt heart failure and hypotension.",
+                examPoints: [
+                    "Patients with a large VSD have right ventricular volume overload and may have limited cardiac reserve.",
+                    "High concentrations of volatile anesthetics (like 8% sevoflurane) are potent myocardial depressants.",
+                    "The myocardial depression can precipitate heart failure and profound hypotension in this patient population."
+                ]
+            },
+            {
+                id: 28,
+                question: "A 3-year-old child is scheduled for removal of a benign skin growth on her left forearm. On preoperative evaluation her mother tells you she has had a cold for the past week. She describes symptoms of rhinorrhea, nasal congestion, and nonproductive cough. Which of the following is most likely to DECREASE the risk of perioperative respiratory complications?",
+                options: ["Inhalation induction with sevoflurane", "Delaying the case 2 weeks", "Using an LMA for airway management", "Removing the airway device deep", "Pretreatment with albuterol"],
+                answer: "C",
+                explanation: "A large prospective study has confirmed that children with an active or recent URI (within 4 weeks) are at higher risk for adverse perioperative respiratory complications. Independent risk factors include copious secretions, use of an endotracheal tube (ETT) in a child less than 5, history of prematurity, nasal congestion, parental smoking, and surgery involving the airway. Use of the ETT is associated with the highest risk (particularly in younger children) and is best avoided to minimize stimulation of the airway. Using a less stimulating device like an LMA can decrease the risk.",
+                examPoints: [
+                    "Children with a recent or active URI are at increased risk for perioperative respiratory adverse events (laryngospasm, bronchospasm).",
+                    "Endotracheal intubation is a major independent risk factor for these complications.",
+                    "Using a less stimulating airway device, such as an LMA instead of an ETT, can decrease the risk."
+                ]
+            },
+            {
+                id: 29,
+                question: "A 4-year-old girl presents to the emergency room with inspiratory stridor. Which of the following findings is most consistent with a diagnosis of acute epiglottitis?",
+                options: ["Gradual onset over days", "Steeple sign on chest x-ray", "Dysphagia and drooling", "Barking cough", "Low-grade fever"],
+                answer: "C",
+                explanation: "Acute epiglottitis, by contrast to croup, is much less common but potentially fatal. The causative organism is typically Haemophilus influenzae type B. Onset is abrupt, with high fevers, severe sore throat, dysphagia, and drooling (because of pain on swallowing) in a toxic-appearing child. Because the edema is supraglottic, the usual presentation is of a child sitting up, leaning forward with the mouth open and tongue protruding so as to improve airflow. Croup presents with a gradual onset, barking cough, low-grade fever, and a steeple sign on x-ray.",
+                examPoints: [
+                    "Acute epiglottitis has a rapid onset and is a true airway emergency.",
+                    "Classic signs are the '4 D's': Dysphagia, Drooling, Dysphonia, and Distress.",
+                    "Patients often assume a 'tripod' position to maintain their airway. A barking cough and steeple sign are characteristic of croup."
+                ]
+            },
+            {
+                id: 30,
+                question: "A 2-year-old child with a history of congenital heart disease requires dental extraction. Which of the following conditions necessitates the use of antibiotic prophylaxis for infective endocarditis?",
+                options: ["Unrepaired ventricular septal defect (VSD)", "VSD, surgically closed 4 months ago", "Atrial septal defect (ASD), closed with a device in the cardiac cath lab 8 months ago", "Unrepaired aortic stenosis", "Dextro-transposition of the great arteries status post arterial switch operation in infancy"],
+                answer: "B",
+                explanation: "The indications for infective endocarditis (IE) prophylaxis have become more restricted. The following cardiac conditions warrant prophylaxis: Prosthetic cardiac valve; Previous IE; Unrepaired cyanotic CHD; Completely repaired congenital heart defect with prosthetic material or device, whether placed by surgery or by catheter intervention, during the first 6 months after the procedure; Repaired CHD with residual defects at the site of a prosthetic patch; Cardiac transplantation recipients who develop cardiac valvulopathy. A VSD closed 4 months ago falls into the category of a repaired defect with prosthetic material within the first 6 months.",
+                examPoints: [
+                    "Infective endocarditis (IE) prophylaxis is indicated for any repaired congenital heart defect with prosthetic material for the first 6 months after the procedure.",
+                    "This patient, with a VSD closed 4 months ago, fits this criterion.",
+                    "Unrepaired VSD and aortic stenosis do not require prophylaxis for dental procedures under current guidelines."
+                ]
+            },
+            {
+                id: 31,
+                question: "A 6-year-old boy with cerebral palsy and spastic quadriplegia presents to the OR for lower-extremity contracture release. Which of the following perioperative considerations is most likely in this patient?",
+                options: ["Hyperkalemia after succinylcholine", "Intraoperative hypothermia", "Higher anesthetic requirements", "Coagulopathy", "Improved ability to assess postoperative pain"],
+                answer: "B",
+                explanation: "Patients with CP are particularly susceptible to intraoperative hypothermia due to hypothalamic dysfunction and disordered temperature regulation as well as reduced muscle bulk. Anesthetic requirements are lower than in healthy children. Succinylcholine does not cause hyperkalemia because the muscles were never denervated (it's an upper motor neuron lesion). Coagulopathy is not typically present, and postoperative pain assessment may be challenging.",
+                examPoints: [
+                    "Patients with cerebral palsy (CP) are at high risk for intraoperative hypothermia.",
+                    "This is due to disordered central temperature regulation, reduced muscle mass, and spasticity that increases surface area for heat loss.",
+                    "Anesthetic requirements are generally lower in patients with CP."
+                ]
+            },
+            {
+                id: 32,
+                question: "A full-term 3-kg neonate is born with a myelomeningocele. Corrective surgery is planned to reduce the risk of infection and further neurologic injury. Which of the following conditions is LEAST likely to be present (or later develop) in this patient?",
+                options: ["Latex allergy", "Arnold-Chiari malformation", "Congenital heart disease", "Hydrocephalus", "Bladder dysfunction"],
+                answer: "C",
+                explanation: "Patients with myelomeningocele have a primary failure of neural tube closure. The majority of defects occur in the lumbosacral area and may cause neurologic injury below the defect (bowel, bladder, neuromuscular dysfunction). The Arnold-Chiari malformation (downward displacement of the cerebellar tonsils and medulla) is identified in most infants with this lesion, creating the potential for hydrocephalus. Because many of these patients require frequent catheterization, they are at high risk for developing a latex allergy. There is no specific association with congenital heart disease.",
+                examPoints: [
+                    "Myelomeningocele is strongly associated with Arnold-Chiari II malformation, hydrocephalus, and neurogenic bladder dysfunction.",
+                    "Due to repeated exposure to latex-containing medical products (e.g., catheters), these patients have a high incidence of latex allergy.",
+                    "There is no specific increased incidence of congenital heart disease with myelomeningocele."
+                ]
+            },
+            {
+                id: 33,
+                question: "A 12-year-old boy with obstructive sleep apnea underwent adenotonsillectomy 8 hours ago. He is restless, agitated, and spitting up blood. The ENT surgeon wants to take him back emergently to the operating room. Which of the following maneuvers would be LEAST appropriate for this anesthetic?",
+                options: ["Awake fiberoptic intubation", "Aggressive volume resuscitation prior to induction", "Rapid-sequence induction", "Orogastric aspiration prior to extubation", "Awake extubation"],
+                answer: "A",
+                explanation: "Bleeding following tonsillectomy is an emergency. These patients are often hypovolemic and have a stomach full of blood, putting them at high risk for aspiration. Aggressive volume resuscitation prior to induction is crucial to prevent cardiovascular collapse. A rapid-sequence induction is most often utilized. The stomach should be emptied prior to conclusion, and the patient should be fully awake before extubation. An awake fiberoptic intubation would be a poor choice because the patient is already uncooperative and agitated, the view will likely be obscured with blood, and there is an urgency to secure the airway so that bleeding may be controlled surgically.",
+                examPoints: [
+                    "Post-tonsillectomy bleed is an emergency requiring a 'full stomach' precaution.",
+                    "Key steps are aggressive resuscitation, rapid-sequence induction, and awake extubation.",
+                    "Awake fiberoptic intubation is inappropriate due to an uncooperative patient and a bloody airway, which would obscure the view."
+                ]
+            },
+            {
+                id: 34,
+                question: "A 5-year-old girl with sickle cell disease presents to the OR for laparoscopic cholecystectomy. She has a history of recurrent bone and abdominal pain. Her preoperative hemoglobin level is 7.4 g/dL. Which of the following is most likely to increase the risk of postoperative complications in this patient?",
+                options: ["Blood transfusion", "Respiratory alkalosis", "Ventilation with 100% FiO2", "Epidural analgesia", "Minimizing IV fluids"],
+                answer: "E",
+                explanation: "Sickle cell disease is the result of homozygous expression of the SS gene. Hemoglobin S (HbS) polymerizes under conditions that promote deoxygenation (hypoxia, acidosis) or poor perfusion (dehydration, hypothermia), deforming red blood cells and compromising microcirculation causing organ infarction. Maintaining adequate hydration is a cornerstone of perioperative management to prevent sickling. Minimizing IV fluids would lead to dehydration, increasing blood viscosity and the risk of a vaso-occlusive crisis.",
+                examPoints: [
+                    "The main perioperative goals for a patient with sickle cell disease are to avoid hypoxia, acidosis, hypothermia, and dehydration.",
+                    "Dehydration increases blood viscosity and promotes red blood cell sickling.",
+                    "Minimizing IV fluids would be dangerous and significantly increase the risk of a postoperative vaso-occlusive crisis."
+                ]
+            },
+            {
+                id: 35,
+                question: "A 1-week-old, 4-kg neonate born full term presents to the operating room for duodenal atresia repair. Preoperative hematocrit is 38%. At the end of the surgery you estimate an intraoperative blood loss of 75 mL. Assuming maintenance of euvolemia, what is the likely postoperative hematocrit?",
+                options: ["34%", "30%", "26%", "22%", "18%"],
+                answer: "B",
+                explanation: "First, calculate the estimated blood volume (EBV). For a full-term neonate, EBV is ~90 mL/kg. So, EBV = 4 kg * 90 mL/kg = 360 mL. The blood loss of 75 mL represents 75/360 = ~20.8% of the total blood volume. Therefore, the hematocrit will decrease by approximately the same percentage. New Hct = 38% * (1 - 0.208) = 38% * 0.792 = 30.1%. The closest answer is 30%.",
+                examPoints: [
+                    "Step 1: Calculate Estimated Blood Volume (EBV). For a term neonate, EBV is 90 mL/kg. EBV = 4 kg * 90 mL/kg = 360 mL.",
+                    "Step 2: Calculate the percentage of blood volume lost. % Lost = (75 mL / 360 mL) * 100 ≈ 21%.",
+                    "Step 3: Calculate the new hematocrit. New Hct ≈ Initial Hct * (1 - % Lost) = 38 * (1 - 0.21) ≈ 30%."
+                ]
+            },
+            {
+                id: 36,
+                question: "A 31-year-old G1P0 delivers vaginally at 39 weeks. The newborn comes out limp and cyanotic with agonal respirations. The heart rate is 80 bpm. After moving the child to a radiant heat source, suctioning the airway, and drying and stimulating the baby, which of the following is the most appropriate next step?",
+                options: ["Provide chest compressions.", "Endotracheal intubation and tracheal suctioning", "Administer IM epinephrine.", "Obtain IV access and administer 10 cc/kg crystalloid.", "Provide positive-pressure ventilation."],
+                answer: "E",
+                explanation: "Neonatal resuscitation guidelines outline the methodology for assessment and initial resuscitation. After the initial steps (warmth, clearing airway, drying, stimulating), the next assessment is of respiratory effort and heart rate. If the baby has inadequate respirations (agonal) or a heart rate below 100 bpm, positive-pressure ventilation is the most important next step. Chest compressions are initiated only if the heart rate remains below 60 bpm despite 30 seconds of effective positive-pressure ventilation.",
+                examPoints: [
+                    "The single most important and effective step in neonatal resuscitation is ventilation of the lungs.",
+                    "If a newborn has a heart rate < 100 bpm or has apnea/gasping respirations after initial steps, positive-pressure ventilation (PPV) should be started immediately.",
+                    "Chest compressions are only indicated if the heart rate is < 60 bpm after 30 seconds of effective PPV."
+                ]
+            },
+            {
+                id: 37,
+                question: "Which of the following physiologic parameters is lower in a healthy 3-month-old compared to an adult (normalized for weight)?",
+                options: ["MAC for sevoflurane", "Oxygen consumption", "Glomerular filtration rate (GFR)", "Blood volume", "Total body water"],
+                answer: "C",
+                explanation: "GFR is low at birth but increases rapidly in the first few months of life. It reaches normal adult-indexed values by 2 years of age. Oxygen consumption is twice that of an adult. MAC for sevoflurane is at a maximum between 1 and 6 months and then decreases with age. Blood volume is highest in preterm infants, then decreases with age. Total body water is 75% of total body weight in infants compared to 50% to 60% in adults.",
+                examPoints: [
+                    "Glomerular filtration rate (GFR) is significantly lower in infants compared to adults when normalized for body surface area.",
+                    "Infant GFR reaches adult values by approximately 2 years of age.",
+                    "Oxygen consumption, MAC, blood volume (mL/kg), and total body water (%) are all higher in a 3-month-old than an adult."
+                ]
+            },
+            {
+                id: 38,
+                question: "Which of the following mechanisms best explains why infants, relative to adults, are more predisposed to hypothermia?",
+                options: ["Lower skin surface area to body mass ratio", "Increased keratin content in skin", "Higher thermoneutral temperature", "More effective thermoregulatory response", "Diminished metabolism of brown fat"],
+                answer: "C",
+                explanation: "Infants are at greater risk for perioperative hypothermia. They have a higher body surface area to mass ratio. The thermoneutral temperature is the ambient temperature at which oxygen demand (and heat production) is minimal. That temperature is 28 degrees C for an unclothed adult but 32 degrees C for a neonate and 34 degrees C for a preterm infant. Because operating rooms are kept much cooler than this, infants must increase their metabolic rate to maintain body temperature, making them more predisposed to hypothermia. They generate heat via nonshivering thermogenesis (metabolism of brown fat).",
+                examPoints: [
+                    "The thermoneutral temperature (ambient temperature where metabolic rate is minimal) is much higher for infants (32-34°C) than for adults (28°C).",
+                    "A standard cool operating room environment places a much greater metabolic stress on an infant to maintain temperature.",
+                    "Infants also have a higher surface area to body mass ratio, leading to greater radiant heat loss."
+                ]
+            },
+            {
+                id: 39,
+                question: "Which of the following complications of prematurity is minimized by maintaining a low-normal oxygen saturation (i.e., 80% to 90%)?",
+                options: ["Necrotizing enterocolitis", "Respiratory distress syndrome", "Patent ductus arteriosus", "Intraventricular hemorrhage", "Retinopathy"],
+                answer: "E",
+                explanation: "Retinopathy of prematurity occurs only in premature infants, and the severity of disease is inversely proportional to birth weight and gestational age. Supplemental oxygen has been implicated as one iatrogenic factor that can increase the likelihood of disease occurrence or progression. Both hyperoxia itself and fluctuations in oxygen saturation appear to be causative. It has been demonstrated that targeting a SpO2 of 80% to 90% decreases the incidence of severe retinopathy in premature infants. The risk decreases after 44 weeks postconceptual age.",
+                examPoints: [
+                    "Retinopathy of prematurity (ROP) is a vasoproliferative disease of the retina in premature infants.",
+                    "Hyperoxia is a major risk factor, as high oxygen levels can cause retinal vasoconstriction and subsequent abnormal vessel growth.",
+                    "Maintaining lower target oxygen saturations (e.g., 88-92%) has been shown to reduce the incidence and severity of ROP."
+                ]
+            },
+            {
+                id: 40,
+                question: "While you are on a medical mission trip to a country with limited resources for surgery, a 5-year-old boy with an isolated cleft palate presents to the operating room for primary closure. Which of the following is most accurate for this patient?",
+                options: ["Isolated cleft palate is more common than cleft lip.", "Speech is unlikely to be affected.", "The patient should be evaluated for cardiac abnormalities.", "Airway obstruction is more likely now than it would have been at 6 months.", "Infiltration with local anesthesia is usually sufficient for analgesia."],
+                answer: "C",
+                explanation: "Coexisting congenital anomalies and syndromes are common in patients with isolated cleft palate. The most frequently associated syndrome is the velocardiofacial syndrome (VCFS), in which cardiac anomalies occur in conjunction with airway malformations and developmental delay. Preoperative assessment must include identification of cardiac abnormalities (to the extent resources exist). Cleft lip (with or without cleft palate) is more common than isolated cleft palate. Speech is significantly affected. Airway obstruction from micrognathia tends to improve with age.",
+                examPoints: [
+                    "Isolated cleft palate has a high association with other congenital anomalies and syndromes.",
+                    "Velocardiofacial syndrome (VCFS), which includes cardiac defects, is frequently associated with cleft palate.",
+                    "Therefore, any child with an isolated cleft palate should be carefully evaluated for cardiac abnormalities."
+                ]
+            },
+            {
+                id: 41,
+                question: "Which of the following findings is most likely to be encountered in a neonate with persistent pulmonary hypertension of the newborn (PPHN)?",
+                options: ["Left-to-right shunt through the patent ductus arteriosus (PDA)", "Differential cyanosis", "Low PVR", "Reverse differential cyanosis", "Metabolic alkalosis"],
+                answer: "B",
+                explanation: "In a neonate with persistent pulmonary hypertension, there is elevated pulmonary arterial pressure and elevated right atrial pressure, and therefore deoxygenated blood shunts right to left through the PDA. This deoxygenated blood flows to the lower body, while the upper body (pre-ductal) receives better-oxygenated blood from the left ventricle. This results in cyanosis of the lower but not upper body, which is known as differential cyanosis.",
+                examPoints: [
+                    "In PPHN, pulmonary vascular resistance (PVR) remains high, causing right-sided pressures to exceed left-sided pressures.",
+                    "This leads to a right-to-left shunt of deoxygenated blood across the foramen ovale and ductus arteriosus.",
+                    "The shunted blood from the PDA enters the descending aorta, causing lower oxygen saturation in the lower extremities compared to the upper extremities (differential cyanosis)."
+                ]
+            },
+            {
+                id: 42,
+                question: "A 6-year-old boy with Down syndrome presents to the OR for tonsillectomy and adenoidectomy. Which of the following coexisting conditions is LEAST likely in this patient?",
+                options: ["Chronic kidney disease", "Cardiac defects", "Airway obstruction", "Atlanto-axial instability", "Subglottic stenosis"],
+                answer: "A",
+                explanation: "Children with Down syndrome are at higher risk during general anesthesia. Multiple organ systems may be involved. Airway concerns relate to the relatively large tongue, which predisposes to obstruction. In addition, the larynx and cricoid cartilage are relatively small (subglottic stenosis). Atlanto-axial instability occurs in 12% to 32% of cases. Cardiac defects are common (40% to 50%) and include AV septal defects, VSD, and tetralogy of Fallot. Renal anomalies are unusual.",
+                examPoints: [
+                    "Down syndrome is associated with numerous comorbidities relevant to anesthesia.",
+                    "Common issues include cardiac defects (AV canal), airway obstruction (large tongue, small airway), subglottic stenosis, and atlanto-axial instability.",
+                    "Chronic kidney disease is not a commonly associated condition."
+                ]
+            },
+            {
+                id: 43,
+                question: "A 4-year-old boy with midshaft hypospadias is scheduled for repair. As part of the anesthetic, a single-shot caudal will be administered after induction, but prior to incision. Which of the following is most accurate with respect to this neuraxial block?",
+                options: ["Significant hypotension is likely in the absence of fluid loading.", "Test dosing with epinephrine is highly sensitive for intravascular placement.", "The cephalad extent of the block is influenced primarily by local anesthetic concentration.", "The sacrococcygeal ligament must be punctured.", "The dural sac terminates at S3–4."],
+                answer: "D",
+                explanation: "The caudal epidural block is the most commonly performed regional block in children. The sacral hiatus is identified by palpation of the sacral cornua. Puncture of the sacrococcygeal ligament signifies entry of the catheter or needle tip into the epidural space. The cephalad extent of the block depends primarily on the volume of local anesthetic. Hypotension is much less likely in children. Test dosing with epinephrine is not a sensitive detection method for intravascular injection in anesthetized children. The dural sac terminates at S3–4 in young infants, but by age 1 it terminates at S1–2 as in adults.",
+                examPoints: [
+                    "To perform a caudal block, the needle must pass through the sacral hiatus, which is covered by the sacrococcygeal ligament.",
+                    "The spread (cephalad extent) of a caudal block is primarily determined by the volume of local anesthetic injected, not the concentration.",
+                    "Significant hypotension is rare in children following a caudal block."
+                ]
+            },
+            {
+                id: 44,
+                question: "A 3-month-old patient with congenital methemoglobinemia presents to the OR for direct laryngoscopy and rigid bronchoscopy for evaluation of stridor. Which of the following local anesthetics is contraindicated?",
+                options: ["Bupivacaine", "Ropivacaine", "Lidocaine", "Mepivacaine", "Prilocaine"],
+                answer: "E",
+                explanation: "While unavailable in the United States as an injected local anesthetic, prilocaine together with lidocaine make up EMLA cream. Hepatic metabolism of prilocaine yields o-toluidine, which can produce methemoglobinemia. Neonates are particularly susceptible due to decreased activity of methemoglobin reductase. It is contraindicated in children with congenital methemoglobinemia.",
+                examPoints: [
+                    "Prilocaine is metabolized to o-toluidine, an oxidizing agent that can convert hemoglobin to methemoglobin.",
+                    "This can induce methemoglobinemia, which is particularly dangerous in a patient who already has a congenital form of the disease.",
+                    "Benzocaine is another local anesthetic known to cause methemoglobinemia."
+                ]
+            },
+            {
+                id: 45,
+                question: "A 7-year-old girl presents to the OR for biopsy of an anterior mediastinal mass. She has had progressive dyspnea over the past 2 weeks and 3 days of worsening swelling of her arms and face. She also has a history of gastroesophageal reflux disease, for which she is maintained on pantoprazole. You are told that biopsy under local anesthesia is not feasible. Which of the following considerations for induction of general anesthesia is LEAST appropriate?",
+                options: ["Availability of rigid bronchoscopy", "Availability of cardiopulmonary bypass", "Rapid-sequence intubation", "Availability of help to turn the patient lateral or prone", "Intubation without the use of muscle relaxants"],
+                answer: "C",
+                explanation: "Anterior mediastinal masses may cause airway and vascular compression. Symptoms such as dyspnea or superior vena cava syndrome (swelling of face/arms) are ominous signs. If general anesthesia is required, maintenance of spontaneous ventilation with an inhalation induction is crucial. Intubation should be undertaken without muscle relaxants under deep anesthesia. If airway or vascular compression occurs, the patient should be rapidly turned on her side or prone. Rigid bronchoscopy and even cardiopulmonary bypass may be needed in severe circumstances. Rapid sequence induction should be avoided, as the loss of spontaneous ventilation and muscle tone can lead to complete and irreversible airway collapse.",
+                examPoints: [
+                    "Anterior mediastinal masses can cause life-threatening compression of the trachea, bronchi, or great vessels upon induction of anesthesia.",
+                    "The cornerstone of management is maintaining spontaneous ventilation to preserve airway tone.",
+                    "Rapid-sequence intubation with paralysis is extremely dangerous and should be avoided, as it can lead to catastrophic airway collapse ('can't intubate, can't ventilate')."
+                ]
+            },
+            {
+                id: 46,
+                question: "Which of the following statements about the functional residual capacity (FRC) of a spontaneously breathing awake neonate is true?",
+                options: ["On a mL/kg basis, it is smaller than that of an adult.", "It is reliably greater than the closing capacity.", "It represents the volume at which chest wall recoil equals lung recoil.", "It is determined by dynamic rather than passive factors.", "It is equivalent to the residual volume plus tidal volume."],
+                answer: "D",
+                explanation: "The FRC of a neonate is nearly identical on a mL/kg basis (30 mL/kg) to that of an adult, but the mechanical factors on which it is based differ considerably. In adults FRC is the passive volume at which chest wall recoil is equal and opposite to lung elastic recoil. In neonates and infants, the chest wall compliance is so high that if a recoil equilibrium were reached it would be very low. In infants, FRC is dynamically rather than passively maintained by a cessation of exhalation at a lung volume in excess of its relaxation volume (laryngeal braking). FRC may be less than closing capacity in young infants, predisposing to small airway collapse.",
+                examPoints: [
+                    "An infant's chest wall is extremely compliant (floppy).",
+                    "If breathing were passive, their lungs would collapse to a very small volume at the end of expiration.",
+                    "Infants dynamically maintain their FRC by actively braking at the end of expiration (e.g., laryngeal braking, post-inspiratory diaphragmatic activity) to prevent atelectasis."
+                ]
+            },
+            {
+                id: 47,
+                question: "Which of the following diseases is associated with resistance to depolarizing neuromuscular blockade?",
+                options: ["Myasthenic syndrome", "Myasthenia gravis", "Myotonic dystrophy", "Duchenne muscular dystrophy", "Multiple sclerosis"],
+                answer: "B",
+                explanation: "Myasthenia gravis is an autoimmune disorder where antibodies block or destroy acetylcholine receptors at the neuromuscular junction. This results in a reduction of the number of functional receptors. A resistance (decreased potency) is observed with the use of depolarizing muscle relaxants like succinylcholine because the number of available receptors for it to act upon at the endplate is reduced. Conversely, these patients are highly sensitive to non-depolarizing muscle relaxants.",
+                examPoints: [
+                    "Myasthenia gravis is characterized by a decreased number of functional postsynaptic acetylcholine receptors.",
+                    "Succinylcholine (a depolarizing agent) requires these receptors to work. With fewer receptors available, a larger dose is needed to achieve the same effect, demonstrating resistance.",
+                    "Conversely, patients with myasthenia gravis are very sensitive to non-depolarizing blockers."
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const feedbackAreaEl = document.getElementById('feedback-area');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizData.length) {
+                showSummary();
+                return;
+            }
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionTextEl.innerText = `${currentQuestion.id}. ${currentQuestion.question}`;
+            optionsContainerEl.innerHTML = '';
+            
+            const optionLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-2">${optionLetters[index]}.</span> ${option}`;
+                button.classList.add('quiz-option', 'w-full', 'text-left', 'p-4', 'border-2', 'border-slate-300', 'rounded-lg', 'hover:bg-blue-50', 'hover:border-blue-500', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400');
+                button.dataset.answer = optionLetters[index];
+                button.addEventListener('click', selectAnswer);
+                optionsContainerEl.appendChild(button);
+            });
+
+            updateProgress();
+            feedbackAreaEl.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            questionCounter.innerText = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+        }
+
+        function selectAnswer(e) {
+            const selectedButton = e.currentTarget;
+            const selectedAnswer = selectedButton.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const correctAnswer = currentQuestion.answer;
+
+            // Disable all buttons
+            const allOptions = optionsContainerEl.querySelectorAll('button');
+            allOptions.forEach(button => {
+                button.disabled = true;
+                if (button.dataset.answer === correctAnswer) {
+                    button.classList.add('correct');
+                }
+            });
+
+            feedbackAreaEl.classList.remove('hidden');
+
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                selectedButton.classList.add('correct');
+                feedbackAreaEl.innerHTML = `
+                    <h3 class="font-bold text-lg text-green-700 mb-2">Correct!</h3>
+                    <p class="font-semibold text-slate-800 mb-2">Key Exam Points:</p>
+                    <ul class="list-disc list-inside text-slate-700 space-y-1">
+                        ${currentQuestion.examPoints.map(point => `<li>${point}</li>`).join('')}
+                    </ul>
+                `;
+                feedbackAreaEl.className = 'mt-6 p-4 rounded-lg bg-green-50 border border-green-200';
+            } else {
+                selectedButton.classList.add('incorrect');
+                wrongAnswers.push(currentQuestion);
+                feedbackAreaEl.innerHTML = `
+                    <h3 class="font-bold text-lg text-red-700 mb-2">Incorrect</h3>
+                    <p class="font-semibold text-slate-800 mb-2">Explanation:</p>
+                    <p class="text-slate-700">${currentQuestion.explanation}</p>
+                `;
+                feedbackAreaEl.className = 'mt-6 p-4 rounded-lg bg-red-50 border border-red-200';
+            }
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showSummary() {
+            document.getElementById('quiz-header').classList.add('hidden');
+            document.getElementById('progress-section').classList.add('hidden');
+            document.getElementById('question-area').classList.add('hidden');
+            optionsContainerEl.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            feedbackAreaEl.classList.add('hidden');
+
+            const summaryScreen = document.getElementById('summary-screen');
+            summaryScreen.classList.remove('hidden');
+
+            const finalScoreEl = document.getElementById('final-score');
+            finalScoreEl.innerText = `${score} / ${quizData.length} (${Math.round((score/quizData.length)*100)}%)`;
+
+            const wrongQuestionsList = document.getElementById('wrong-questions-list');
+            const wrongSerialNumbers = document.getElementById('wrong-serial-numbers');
+            const wrongSerialHeader = document.getElementById('wrong-serial-header');
+            
+            if (wrongAnswers.length === 0) {
+                document.getElementById('all-correct-msg').classList.remove('hidden');
+                document.getElementById('wrong-questions-summary').classList.add('hidden');
+                wrongSerialHeader.classList.add('hidden');
+            } else {
+                wrongAnswers.forEach(q => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.classList.add('mb-6', 'p-4', 'bg-slate-100', 'rounded-lg', 'border', 'border-slate-200');
+                    const correctOptionText = q.options[['A', 'B', 'C', 'D', 'E'].indexOf(q.answer)];
+                    questionDiv.innerHTML = `
+                        <p class="font-bold text-slate-800 mb-2">Q${q.id}: ${q.question}</p>
+                        <p class="text-green-600 font-semibold mb-2">Correct Answer: ${q.answer}. ${correctOptionText}</p>
+                        <p class="text-sm text-slate-600"><span class="font-semibold">Explanation:</span> ${q.explanation}</p>
+                    `;
+                    wrongQuestionsList.appendChild(questionDiv);
+                });
+                wrongSerialNumbers.innerText = wrongAnswers.map(q => q.id).join(', ');
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            loadQuestion();
+        });
+
+        // Initial load
+        loadQuestion();
+    </script>
+</body>
+</html>

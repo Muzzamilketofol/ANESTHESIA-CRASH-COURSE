@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Knowledge Quiz</title>
+    <script src="https://cdn.tailwindcss.com">
+
+        function decodeHTMLEntities(str) {
+            if (!str) return '';
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+        .option-btn {
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+        }
+        .correct {
+            background-color: #d1fae5 !important;
+            border-color: #10b981 !important;
+            color: #065f46 !important;
+        }
+        .incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+        .progress-bar-fill {
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div id="quiz-app" class="quiz-container p-4 sm:p-8 bg-white rounded-2xl shadow-lg">
+        
+        <!-- Progress Bar and Counter -->
+        <div id="progress-section" class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <h2 class="text-xl font-bold text-gray-700">Quiz Progress</h2>
+                <p id="question-counter" class="text-sm font-medium text-gray-500"></p>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full progress-bar-fill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Section -->
+        <div id="question-container" class="mb-6">
+            <p id="question-text" class="text-lg font-semibold leading-relaxed"></p>
+        </div>
+
+        <!-- Options Section -->
+        <div id="options-container" class="grid grid-cols-1 gap-4">
+            <!-- Options will be dynamically inserted here -->
+        </div>
+
+        <!-- Feedback Section -->
+        <div id="feedback-container" class="mt-6 p-4 rounded-lg hidden">
+            <h3 id="feedback-title" class="font-bold text-lg mb-2"></h3>
+            <div id="feedback-content" class="text-sm"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 flex justify-end">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors duration-300 hidden">Next</button>
+        </div>
+
+        <!-- Summary Section -->
+        <div id="summary-container" class="hidden">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-4">Quiz Complete!</h2>
+            <p id="score-text" class="text-xl text-center text-gray-600 mb-8"></p>
+            
+            <div id="wrong-answers-summary">
+                <h3 class="text-2xl font-semibold border-b-2 border-gray-200 pb-2 mb-4">Review Your Incorrect Answers</h3>
+                <p id="wrong-questions-list" class="mb-6 text-gray-700"></p>
+                <div id="wrong-answers-details" class="space-y-6">
+                    <!-- Incorrect answers will be detailed here -->
+                </div>
+            </div>
+             <div class="mt-8 flex justify-center">
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors duration-300">Restart Quiz</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "1. The chemoreceptors in the carotid body detect changes in the composition of blood to activate the respiratory centre in the medulla. Which one of the following changes leads to the greatest stimulation of carotid body chemoreceptors?",
+                options: ["Oxygen saturation of haemoglobin.", "Partial pressure of oxygen.", "Oxygen content of blood.", "pH of blood.", "Partial pressure of CO2."],
+                answer: "Partial pressure of oxygen.",
+                keyPoints: [
+                    "The carotid body primarily functions as a sensor for the partial pressure of arterial oxygen (PaO2).",
+                    "Its output is low when PaO2 is above 100mmHg but increases rapidly as PaO2 falls below this level.",
+                    "The mechanism involves oxygen-sensitive potassium channels in glomus cells.",
+                    "While it also senses changes in CO2 and pH, its sensitivity to hypoxia (low PaO2) is its most critical function."
+                ],
+                explanation: "The carotid body detects changes in the composition of arterial blood flowing through it, mainly the partial pressure of oxygen, but also of CO2, pH, and temperature. The carotid body contains the most vascular tissue in the human body and functions as a sensor. It responds to a stimulus, primarily the partial pressure of oxygen, which is detected by type I (glomus) cells, and triggers an action potential in an afferent nerve fibre. The carotid body also senses increases in the partial pressure of CO2 and decreases in arterial pH, but to a lesser degree than for partial pressure of oxygen. The output of carotid bodies is low at an oxygen partial pressure above approximately 100mmHg (13.3kPa), but below this the activity of type I cells increases rapidly."
+            },
+            {
+                question: "2. Urea plays an important role in the counter-current mechanism in the kidney. In which part of the nephron is urea reabsorbed maximally?",
+                options: ["Proximal tubule in the cortex.", "Distal tubule in the cortex.", "Collecting duct.", "Proximal tubule in the medulla.", "Distal tubule in the medulla."],
+                answer: "Proximal tubule in the medulla.",
+                keyPoints: [
+                    "About 40-50% of the filtered urea is reabsorbed passively in the proximal convoluted tubules.",
+                    "Urea is secreted into the descending loop of Henle.",
+                    "The medullary collecting ducts are also a site of urea re-absorption.",
+                    "This urea recycling is crucial for maintaining the high osmotic gradient in the kidney's medulla, which is essential for concentrating urine."
+                ],
+                explanation: "40-50% of filtered urea is reabsorbed through passive diffusion in the proximal convoluted tubules. The Loop of Henle, distal convoluted tubules and cortical collecting ducts are impermeable to urea, but secretion of urea occurs in the descending loop of Henle. This helps to maintain the osmotic gradient in the medulla of the kidney. There is also re-absorption of urea in the medullary collecting ducts."
+            },
+            {
+                question: "3. During the cardiac cycle, which one of the following leads to most of the ventricular filling?",
+                options: ["Atrial electrical systole.", "Passive flow of the blood from atrium to ventricle.", "Atrial mechanical systole.", "Rise in pulmonary artery pressure.", "Drop in intrathoracic pressure."],
+                answer: "Passive flow of the blood from atrium to ventricle.",
+                keyPoints: [
+                    "Approximately 80% of ventricular filling occurs passively as blood flows from the atria into the relaxed ventricles.",
+                    "Atrial contraction (atrial systole or 'atrial kick') contributes the remaining 20% of ventricular filling.",
+                    "This passive filling phase is a key part of diastole.",
+                    "In conditions like atrial fibrillation, the loss of the 'atrial kick' reduces ventricular filling and can decrease cardiac output."
+                ],
+                explanation: "Normally, both atria contract at the same time. Electrical systole is the electrical activity that stimulates the chambers of the heart to make them contract. This is soon followed by mechanical systole, which is the contraction of the heart. As the atria contract, the pressure in each atrium increases, forcing additional blood into the ventricles. 80% of the blood flows passively down to the ventricles, so the atria do not have to contract a great amount. The remaining filling of the ventricle is due to atrial contraction, which is absent if there is loss of normal electrical conduction in the heart, such as in atrial fibrillation."
+            },
+            {
+                question: "4. Calcium homeostasis is essential for normal function of the human body. Which one of the following has the most important role in the regulation of the serum calcium level?",
+                options: ["Active vitamin D.", "Parathyroid hormone.", "Calcitonin.", "Renal tubular absorption.", "Dietary calcium level."],
+                answer: "Parathyroid hormone.",
+                keyPoints: [
+                    "Parathyroid hormone (PTH) is the most potent and primary regulator of plasma calcium.",
+                    "PTH increases calcium levels by promoting its release from bone, increasing reabsorption in the kidneys, and stimulating the conversion of vitamin D to its active form.",
+                    "Active vitamin D is crucial but its production is controlled by PTH.",
+                    "Calcitonin has a much smaller role, acting to lower calcium levels in response to hypercalcemia."
+                ],
+                explanation: "Calcium is the most abundant mineral in the human body. The serum level of calcium is closely regulated. Primarily, calcium is regulated by the actions of parathyroid hormone (PTH), active vitamin D, calcitonin and direct exchange with the bone matrix. PTH is a very potent regulator of plasma calcium, and controls the conversion of vitamin D into its active form in the kidney. The parafollicular cells of the thyroid produce calcitonin in response to high calcium levels, but its significance is much smaller than that of PTH."
+            },
+            {
+                question: "5. Which one of the following statements on the composition of cerebrospinal fluid (CSF) is most accurate?",
+                options: ["The partial pressure of CO2 is 42mmHg.", "Concentration of protein is very low as compared to that in plasma.", "Glucose concentration is the same as that in plasma.", "The pH of CSF is slightly higher than 7.4.", "Cholesterol concentration is higher than that in plasma."],
+                answer: "Concentration of protein is very low as compared to that in plasma.",
+                keyPoints: [
+                    "CSF has a significantly lower protein content (e.g., 0.2 g/L) compared to plasma, which results in a low buffering capacity.",
+                    "The PCO2 in CSF is higher (around 50mmHg) than in arterial blood, making its pH slightly lower (around 7.33).",
+                    "Glucose concentration in CSF is lower than in plasma (about 2/3 of plasma level).",
+                    "Chloride concentration is higher in CSF than in plasma."
+                ],
+                explanation: "The composition of CSF is different from plasma. The major differences from plasma are: the PCO2 is higher (50mmHg), resulting in a lower CSF pH (7.33), the protein content is normally very low (0.2g/L) resulting in a low buffering capacity, the glucose concentration is lower, the chloride concentration is higher, and the cholesterol content is very low."
+            },
+            {
+                question: "6. A 64-year-old woman is admitted to intensive care with severe septicaemia. She is treated with a multitude of antibiotics. A few days later she develops diarrhoea and the stool sample analysis confirms Clostridium difficile infection. Which one of the following would be the most appropriate in the treatment of diarrhoea?",
+                options: ["Intravenous clarithromycin.", "Oral metronidazole.", "Intravenous metronidazole.", "Oral vancomycin.", "Intravenous teicoplanin."],
+                answer: "Oral metronidazole.",
+                keyPoints: [
+                    "Oral metronidazole is the first-line treatment of choice for mild to moderate Clostridium difficile infection.",
+                    "The infection is caused by exotoxins produced by the bacteria, which damage the colonic mucosa.",
+                    "Treatment must be delivered orally to act within the gut lumen where the infection resides.",
+                    "Oral vancomycin is also effective but is typically reserved for severe cases or when metronidazole fails, due to cost and concerns about promoting vancomycin-resistant bacteria."
+                ],
+                explanation: "Clostridium difficile infection is associated with broad-spectrum antibiotic therapy. The first step in management is to discontinue the antibiotic that caused diarrhoea. If diarrhoea and colitis are severe or persistent, oral metronidazole is the treatment of choice. Oral vancomycin is also effective, but it is more expensive than metronidazole and its widespread use may encourage the proliferation of vancomycin-resistant nosocomial bacteria. IV metronidazole may be appropriate for cases of pseudomembranous colitis. Glycopeptide antibiotics such as teicoplanin and vancomycin are reserved for patients who cannot tolerate metronidazole or who do not respond to treatment with it."
+            },
+            {
+                question: "7. A 32-year-old male is admitted to intensive care following a severe chest infection. He is intubated and ventilated. He is sedated with an intravenous infusion of propofol and to facilitate positive pressure ventilation, an atracurium infusion was started 12 hours ago. His other medications include rifampicin, amoxicillin and clarithromycin. A few days later his urine appeared greenish. Which of the following is the most likely cause for urine discolouration?",
+                options: ["Atracurium infusion.", "Sepsis.", "Propofol infusion.", "Severe septicaemia.", "Rifampicin."],
+                answer: "Propofol infusion.",
+                keyPoints: [
+                    "Green discoloration of urine is a known, benign side effect of prolonged propofol infusion.",
+                    "It is caused by the presence of phenolic metabolites of propofol that are excreted in the urine.",
+                    "Other medications can also cause urine discoloration (e.g., rifampicin causes reddish urine), but green is characteristic of propofol.",
+                    "The discoloration is harmless and resolves after the infusion is stopped."
+                ],
+                explanation: "The most likely cause for urine discolouration is medications. Propofol is metabolized in the liver and excreted in urine predominantly as glucuronide and sulfate conjugates of 2,6-diisopropyl-1,4 quinol. Green discolouration of urine is attributed to the presence of these phenolic metabolites. Rifampicin causes a reddish discolouration of the urine. Klebsiella and Pseudomonas infection may cause colour changes in the urine. Amitryptilline, triamterene, methocarbamol and methylene blue may also cause greenish urine discolouration."
+            },
+            {
+                question: "8. A 26-year-old lady had an epidural analgesia for labour. She has a past history of cardiac arrhythmias; however, pregnancy has been uneventful. Following delivery she complains of severe headache, which is relieved on lying down. Which one of the following would be the most appropriate next step in the management of headache?",
+                options: ["Epidural blood patch.", "Oral fluids and paracetamol.", "Synthetic ACTH.", "Caffeine 300mg.", "Desmopressin 4g."],
+                answer: "Oral fluids and paracetamol.",
+                keyPoints: [
+                    "The headache described (postural, relieved by lying down) is characteristic of a post-dural puncture headache (PDPH).",
+                    "Initial management is conservative and includes hydration (oral fluids), simple analgesics like paracetamol, and bed rest.",
+                    "Caffeine can be helpful but should be used with caution in patients with cardiac arrhythmias.",
+                    "An epidural blood patch is an effective treatment but is typically reserved for severe, persistent headaches that do not respond to conservative management after 24-48 hours."
+                ],
+                explanation: "The history is highly suggestive of postdural puncture headache. She needs to be encouraged to have oral fluids (IV fluids if oral fluids are not tolerated) and simple analgesics (paracetamol) need to be prescribed. If unresponsive, opioids may be prescribed. Caffeine would help by causing vasoconstriction. However, a therapeutic dose may cause atrial fibrillation. Desmopressin and caffeine should be avoided in patients with cardiac disease. An epidural blood patch is usually performed for postdural puncture headaches which are unresponsive to conservative management after 24 to 48 hours."
+            },
+            {
+                question: "9. A 40-year-old male is admitted to coronary care following a history of palpitations and syncope. On admission, his heart rate is 140/minute and blood pressure is 110/78mmHg. A twelve-lead ECG shows regular narrow complex tachycardia. P waves are clearly noted on the ECG. Carotid sinus massage and adenosine 6mg have been tried, with failure to control the heart rate. Which one of the following would be the most appropriate next step in management?",
+                options: ["Verapamil 10mg IV.", "Repeat adenosine 6mg IV.", "Amiodarone 300mg IV.", "Repeat adenosine 12mg IV.", "Electrical cardioversion."],
+                answer: "Repeat adenosine 12mg IV.",
+                keyPoints: [
+                    "The patient is hemodynamically stable with a regular narrow complex tachycardia, likely supraventricular tachycardia (SVT).",
+                    "The standard algorithm for stable SVT is vagal maneuvers, followed by an initial dose of adenosine 6mg IV.",
+                    "If the first dose is ineffective, a second, larger dose of adenosine 12mg IV should be administered.",
+                    "Electrical cardioversion is reserved for hemodynamically unstable patients."
+                ],
+                explanation: "Treatment of supraventricular tachycardia in the absence of adverse features includes vagal manoeuvres, followed by adenosine 6mg. In the absence of a satisfactory response, adenosine may be repeated as a 12mg bolus followed by another 12mg. Since this patient is haemodynamically stable, he does not need electrical cardioversion. Verapamil and adenosine are both effective treatments of supraventricular tachycardia, although some studies have shown that adenosine has a higher success rate and is safer."
+            },
+            {
+                question: "10. A 34-year-old man weighing 96kg has undergone an appendicectomy. He has been prescribed oral morphine for postoperative pain relief on the ward. Considering the bioavailability of morphine, which one of the following would be the effective dose at target site after oral ingestion of 10mg morphine?",
+                options: ["1mg of morphine.", "3mg of morphine.", "6mg of morphine.", "5mg of morphine.", "10mg of morphine."],
+                answer: "3mg of morphine.",
+                keyPoints: [
+                    "Oral morphine has a low bioavailability due to extensive first-pass metabolism in the liver.",
+                    "Only about 30% of an oral dose reaches the systemic circulation to exert its effect.",
+                    "Therefore, an oral dose of 10mg results in an effective dose of approximately 3mg.",
+                    "The oral-to-parenteral potency ratio for morphine is generally considered to be 3:1."
+                ],
+                explanation: "Morphine is a weak base, therefore, it is ionised in the acidic gastric environment. This would delay its absorption until it reaches the alkaline environment of the small bowel. Peak levels after oral administration are much lower than after parenteral routes, since it undergoes extensive first pass metabolism and only approximately 30% reaches the systemic circulation. With repeated administration, the oral-parenteral relative potency ratio is 1:3."
+            },
+            {
+                question: "11. A 78-year-old patient, weighing 68kg is anaesthetised for a hernia repair. He is breathing spontaneously through a laryngeal mask airway. Anaesthesia is maintained with 1.5 MAC of isoflurane and nitrous oxide (60%) and oxygen (40%) using a fresh gas flow of 0.8L/minute. Analgesia is provided with incremental boluses of fentanyl. His heart rate is 58 bpm, oxygen saturation is 95% and EtCO2 is 8kPa. Which of the following is the most likely cause for the raised EtCO2?",
+                options: ["Malignant hyperthermia.", "Exhausted sodalime.", "Malfunction of inspiratory unidirectional valve of circle system.", "Malfunction of expiratory unidirectional valve of circle system.", "Hypoventilation."],
+                answer: "Hypoventilation.",
+                keyPoints: [
+                    "The combination of a potent inhalational agent (isoflurane), nitrous oxide, and an opioid (fentanyl) causes significant respiratory depression.",
+                    "In a spontaneously breathing patient, this respiratory depression leads to hypoventilation (reduced respiratory rate and/or tidal volume).",
+                    "Hypoventilation results in inadequate elimination of CO2, causing hypercapnia (raised EtCO2).",
+                    "The low oxygen saturation (95%) further supports the diagnosis of hypoventilation."
+                ],
+                explanation: "This patient is breathing spontaneously through a laryngeal mask airway. In an elderly patient, 1.5 MAC of isoflurane along with intermittent boluses of fentanyl is likely to result in hypoventilation. This is further supported by low oxygen saturation. Malignant hyperthermia is characterised by an unexplained rise in EtCO2, tachycardia, hyperthermia, acidosis and muscle rigidity. Malfunction of inspiratory and expiratory unidirectional valves and exhausted sodalime will result in rebreathing of exhaled CO2. In this case, the clinical scenario is suggestive of increased depth of anaesthesia."
+            },
+            {
+                question: "12. A 45-year-old male patient is undergoing a mastoidectomy under general anaesthesia. He is ventilated using a circle absorber system and low-flow anaesthesia. Which of the following is the single most important factor in preventing a critical incident related to a breathing system disconnection?",
+                options: ["Pulse oximeter.", "Capnography.", "Electronic airway pressure monitor.", "Vigilant anaesthetist continuously monitoring chest wall excursion.", "Spirometry."],
+                answer: "Vigilant anaesthetist continuously monitoring chest wall excursion.",
+                keyPoints: [
+                    "While monitoring devices are essential, they are supplements to, not replacements for, clinical observation.",
+                    "The vigilant anaesthetist is the ultimate monitor, integrating information from all sources (clinical signs and devices) to detect and manage problems.",
+                    "Capnography is the best electronic monitor for detecting a disconnection (loss of EtCO2 waveform), but the anaesthetist's vigilance is paramount.",
+                    "Direct observation of chest wall movement and listening for breath sounds are fundamental clinical skills."
+                ],
+                explanation: "Monitoring devices supplement clinical observation. A vigilant anaesthetist is the vital link interpreting the monitoring and acting immediately to appropriately manage the critical incident. There are several disconnection monitors used in clinical practice. However, the most important monitor is a vigilant anaesthetist who can interpret the physiological and mechanical monitors. Monitoring EtCO2 is probably the best monitor in revealing patient disconnections. However, there may still be an EtCO2 reading with a partial disconnection."
+            },
+            {
+                question: "13. A 56-year-old female patient is scheduled for a posterior fossa craniotomy in the sitting position. Which of the following is the most sensitive monitor in detecting intra-operative venous air embolism?",
+                options: ["Oesophageal stethoscope.", "Transoesophageal echocardiography.", "Right atrial pressure monitoring.", "Precordial Doppler.", "End-tidal CO2 monitoring."],
+                answer: "Transoesophageal echocardiography.",
+                keyPoints: [
+                    "Transoesophageal echocardiography (TOE) is the most sensitive monitor for detecting venous air embolism (VAE).",
+                    "TOE can visualize air bubbles directly in the heart chambers even before significant hemodynamic changes occur.",
+                    "Precordial Doppler is also very sensitive but less so than TOE.",
+                    "Other monitors like capnography (sudden drop in EtCO2) and pulmonary artery pressure monitoring are less sensitive and detect VAE later."
+                ],
+                explanation: "Venous air embolism (VAE) is a recognised complication of surgery in the sitting position. The monitoring techniques in order of decreasing sensitivity include: transoesophageal echocardiography, precordial Doppler, pulmonary artery pressure measurement, end-tidal CO2 monitoring, right atrial pressure measurement and oesophageal stethoscope. During posterior fossa surgery in the sitting position, VAE has been detectable by precordial Doppler in approximately 40% of patients and by transoesophageal echocardiography in 76% of patients."
+            },
+            {
+                question: "14. You are planning to administer a volatile anaesthetic using a completely closed breathing system where all the exhaled gases are re-breathed after absorption of CO2. Which of the following monitoring is the most essential?",
+                options: ["Monitoring inspired oxygen concentration using a fuel cell at the common gas outlet.", "Monitoring inspired oxygen concentration very close to the endotracheal tube.", "Monitoring inspired CO2 concentration to detect hypercapnia.", "Monitoring inspired concentration of volatile anaesthetic agent at the common gas outlet.", "Monitoring end-tidal CO2 concentration."],
+                answer: "Monitoring inspired oxygen concentration very close to the endotracheal tube.",
+                keyPoints: [
+                    "In a closed system, the fresh gas flow is very low, and the patient consumes oxygen from the circuit.",
+                    "The oxygen concentration in the circuit can fall to hypoxic levels if not monitored and supplemented appropriately.",
+                    "Monitoring the inspired oxygen concentration (FiO2) at the patient end (close to the ETT) is essential to ensure a safe, non-hypoxic mixture is being delivered.",
+                    "Monitoring at the common gas outlet would not reflect the actual concentration in the circuit after mixing with exhaled gases."
+                ],
+                explanation: "In a completely closed system all the exhaled gases are rebreathed except for CO2 which is absorbed by the sodalime. The oxygen concentration in the exhaled gas mixture depends on the inspired oxygen concentration and alveolar oxygen extraction. The initial concentration of oxygen measured at the common gas outlet is diluted in the circle system. The oxygen concentration gradually decreases over time due to the dilution effect from exhaled gases. Therefore, it is essential to monitor the inspired oxygen concentration close to the endotracheal tube."
+            },
+            {
+                question: "15. A 50-year-old male patient is ready to be transferred from a district general hospital to a neurosurgical centre by ambulance. He is mechanically ventilated to achieve a minute volume of 5L/minute, using a portable ventilator, which consumes 5L/minute of oxygen to drive the ventilator. The total journey time is about 45 minutes. The ventilator requires 20 bar of pressure to operate. How many E-sized oxygen cylinders would be needed to complete the journey?",
+                options: ["One.", "Two.", "Three.", "Four.", "Five."],
+                answer: "One.",
+                keyPoints: [
+                    "Total oxygen consumption is 10 L/min (5 L/min for the patient + 5 L/min to drive the ventilator).",
+                    "Total oxygen needed for a 45-minute journey is 10 L/min * 45 min = 450 L.",
+                    "A full E-size cylinder contains about 680 L at 137 bar.",
+                    "The ventilator stops at 20 bar, so the available pressure is 137 - 20 = 117 bar. The available volume is (117/137) * 680 L ≈ 580 L.",
+                    "Since 580 L is more than the required 450 L, one cylinder is sufficient. (Good practice is to always carry a spare)."
+                ],
+                explanation: "The pressure in the full oxygen cylinder is 137 bar and the volume of the cylinder is 5L. A full size E oxygen cylinder contains 685L (137 x 5) of oxygen. Since the ventilator requires 20 bar of pressure to operate, it will stop operating when the cylinder pressure reaches 20 bar. Therefore, the available oxygen for clinical use is 580L (117 x 5 = 585, minus a small residual). The total oxygen consumption is 10L per minute (5L for patient, 5L for ventilator). So the cylinder should last for 58 minutes. Therefore, one full cylinder of oxygen is required for the journey. However, in practical terms, one should ensure that double the amount of calculated oxygen is available."
+            },
+            {
+                question: "16. Narcosis due to deep sea diving is a well-known phenomenon. Which one of the following gases is least likely to cause narcosis during deep sea diving?",
+                options: ["Nitrogen.", "Oxygen.", "Neon.", "Carbon dioxide.", "Helium."],
+                answer: "Helium.",
+                keyPoints: [
+                    "Inert gas narcosis is a state similar to alcohol intoxication caused by breathing gases under high pressure.",
+                    "The narcotic potency of a gas is related to its lipid solubility (Meyer-Overton rule).",
+                    "Helium has very low lipid solubility and is therefore the least narcotic of the breathable gases.",
+                    "This is why helium-oxygen mixtures (heliox) are used for very deep diving to avoid the narcotic effects of nitrogen."
+                ],
+                explanation: "Nitrogen narcosis while diving is a reversible alteration in consciousness that occurs while scuba diving at depth. Apart from helium, and probably neon, all gases that can be breathed have a narcotic effect, which is greater as the lipid solubility of the gas increases. The condition is completely reversed by ascending to a shallower depth. Diving beyond 40m (130ft) is generally considered outside the scope of recreational diving as narcosis becomes a critical factor, and specialist training is required in the use of various gas mixtures such as heliox."
+            },
+            {
+                question: "17. The hepatic acinus is roughly divided into three zones that correspond to distance from the arterial blood supply. Which of the following zones is likely to be damaged as a result of paracetamol overdose?",
+                options: ["Zone 1.", "Zone 2.", "Zone 3.", "All zones.", "Zone 1 and zone 3 only."],
+                answer: "Zone 1.",
+                keyPoints: [
+                    "The hepatic acinus is the functional unit of the liver, organized around the afferent blood supply.",
+                    "Zone 1 is closest to the portal triad (portal vein, hepatic artery, bile duct) and receives the most oxygenated blood.",
+                    "Zone 3 is furthest from the portal triad and closest to the central vein, receiving the least oxygenated blood.",
+                    "Zone 1 cells are the first to be exposed to blood-borne toxins absorbed from the gut, making them most vulnerable to toxins like paracetamol."
+                ],
+                explanation: "The hepatic acinus is the functional unit of the liver, oriented around the afferent vascular system. The acinus is roughly divided into zones that correspond to distance from the arterial blood supply: those hepatocytes closest to the arterioles (zone 1) are the best oxygenated, while those farthest from the arterioles have the poorest supply of oxygen. This arrangement also means that cells in the center of the acinus (zone 1) are the first to be exposed to blood-borne toxins absorbed into portal blood from the small intestine. The net result is that a variety of pathologic processes lead to lesions that reflect acinar structure."
+            },
+            {
+                question: "18. As part of human thermoregulation, at an environmental temperature of 39°C, which one of the following is the most effective process in maintaining normal body temperature?",
+                options: ["Radiation.", "Conduction.", "Convection.", "Evaporation.", "Radiation and convection."],
+                answer: "Evaporation.",
+                keyPoints: [
+                    "Heat can be lost via radiation, conduction, and convection only when the environmental temperature is lower than body temperature.",
+                    "When the environmental temperature is higher than body temperature (e.g., 39°C vs normal ~37°C), the body gains heat through these mechanisms.",
+                    "In this situation, evaporation (of sweat) is the only mechanism by which the body can effectively lose heat.",
+                    "High humidity impairs heat loss by reducing the rate of evaporation."
+                ],
+                explanation: "There are four mechanisms of heat loss: convection, conduction, radiation, and evaporation. If body temperature is greater than that of the surroundings, the body can lose heat by radiation and conduction. But if the temperature of the surroundings is greater than that of the skin, the body actually gains heat by radiation and conduction. In such conditions, the only means by which the body can rid itself of heat is by evaporation. During sports activities, evaporation becomes the main avenue of heat loss. Humidity affects thermoregulation by limiting sweat evaporation and thus heat loss."
+            },
+            {
+                question: "19. A number of factors affect cerebral blood flow. In which of the following factors will a small change (in percentage terms) result in the greatest change in cerebral blood flow?",
+                options: ["Partial pressure of oxygen.", "Partial pressure of CO2.", "Intracranial pressure.", "Body temperature.", "Blood pressure."],
+                answer: "Partial pressure of CO2.",
+                keyPoints: [
+                    "Carbon dioxide is the most potent regulator of cerebral blood flow (CBF).",
+                    "CBF is directly and linearly related to the partial pressure of arterial CO2 (PaCO2) within the physiological range.",
+                    "Hypercapnia (high PaCO2) is a powerful cerebral vasodilator, increasing CBF.",
+                    "Hypocapnia (low PaCO2) is a cerebral vasoconstrictor, decreasing CBF. Even small changes in PaCO2 have a significant impact on CBF."
+                ],
+                explanation: "Cerebral blood flow (CBF) is tightly regulated. CBF is determined by a number of factors, such as viscosity of blood, vasodilatation or vasoconstriction of cerebral vessels and cerebral perfusion pressure (CPP). Cerebral arterioles constrict and dilate in response to different chemical concentrations. Carbon dioxide is a potent vasodilator of cerebral blood vessels and the slightest change in PCO2 affects the CBF. Changes in intracranial pressure, blood pressure, temperature, and partial pressure of oxygen need to be significant, when compared to PCO2, to affect CBF."
+            },
+            {
+                question: "20. Blood pressure regulation is multi-factorial. Which one of the following is the least likely to cause sustained hypertension in a 41-year-old female?",
+                options: ["Long-term use of oral contraceptives.", "Sustained increase in the secretion of hormones in the zona glomerulosa in the adrenal cortex.", "Sustained increase in the secretion of hormones in the zona fasciculata and zona reticularis in the adrenal cortex.", "Sustained increase in the secretion of hormones in the posterior pituitary gland.", "Sustained increase in the secretion of hormones in the adrenal medulla."],
+                answer: "Sustained increase in the secretion of hormones in the posterior pituitary gland.",
+                keyPoints: [
+                    "The posterior pituitary secretes ADH (vasopressin) and oxytocin. While ADH has a role in water balance and can affect blood pressure, it's not a primary cause of sustained hypertension compared to other options.",
+                    "Oral contraceptives (estrogen) can cause hypertension by increasing angiotensinogen.",
+                    "Zona glomerulosa (aldosterone) causes sodium/water retention (Conn's syndrome).",
+                    "Zona fasciculata/reticularis (cortisol) can cause hypertension (Cushing's syndrome).",
+                    "Adrenal medulla (catecholamines) causes hypertension (pheochromocytoma)."
+                ],
+                explanation: "Chronically increased blood pressure can be caused by a sustained increase in the secretion of hormones of the adrenal medulla such as aldosterone and glucocorticoids. Long-term treatment with oral contraceptives which contain oestrogens can cause significant hypertension in some women. This is due to an oestrogen-induced increase in circulating levels of angiotensinogen. The hormones secreted by the posterior pituitary have no role in regulation of blood pressure and, therefore, a sustained increase in their secretion does not cause hypertension."
+            },
+            {
+                question: "21. A 72-year-old male is listed for a laparoscopic cholecystectomy. He has severe rheumatoid arthritis, well-controlled atrial fibrillation and polymyalgia rheumatica. He has been on amiodarone, methotrexate, and leflunomide for the last 12 years. On the basis of the above information, which one of the following would be the most appropriate pre-operative investigation?",
+                options: ["Transoesophageal echocardiogram.", "Pulmonary function tests.", "Coagulation screen.", "Electromyogram.", "Muscle biopsy."],
+                answer: "Pulmonary function tests.",
+                keyPoints: [
+                    "The patient has multiple risk factors for pulmonary fibrosis and restrictive lung disease.",
+                    "Severe rheumatoid arthritis itself can cause interstitial lung disease.",
+                    "Methotrexate, amiodarone, and leflunomide are all known to have pulmonary toxicity, including causing fibrosis.",
+                    "Therefore, assessing baseline lung function with pulmonary function tests (PFTs) is the most critical investigation among the choices."
+                ],
+                explanation: "Patients with severe rheumatoid arthritis can have restrictive lung disease. This patient is also on methotrexate, amiodarone and leflunamide - all these drugs can cause pulmonary fibrosis. Pulmonary function testing would be the most appropriate special investigation of all the investigations mentioned. A transoesophageal echocardiogram (TOE) is not indicated as a first-line investigation. An electromyogram or muscle biopsy is not indicated in confirming the diagnosis of polymyalgia rheumatica."
+            },
+            {
+                question: "22. A 40-year-old male is due to undergo a maxillary reconstruction procedure. During induction of general anaesthesia, thiopentone is accidentally injected into the arterial cannula port. This is noticed immediately and further injection stopped. 4ml of 2.5% thiopentone has been injected through the arterial cannula. What should be the most appropriate next step in managing this situation?",
+                options: ["Leave the arterial line in situ, inject procaine and perform a stellate ganglion block.", "Leave the arterial line in situ, administer intravenous heparin and perform a stellate ganglion block.", "Leave the arterial line in situ, administer a therapeutic dose of LMWH and postpone surgery.", "Flush the cannula with heparin, and remove immediately.", "Flush the cannula with saline, remove immediately, and perform a stellate ganglion block."],
+                answer: "Leave the arterial line in situ, inject procaine and perform a stellate ganglion block.",
+                keyPoints: [
+                    "Intra-arterial injection of thiopental causes intense vasospasm, pain, and potential thrombosis, leading to tissue necrosis.",
+                    "The arterial cannula should be left in situ to allow for the administration of vasodilators and local anesthetics directly to the site.",
+                    "Injecting a local anesthetic like procaine provides analgesia and some vasodilation.",
+                    "A sympathetic block (stellate ganglion block for the arm) is crucial to relieve the vasospasm and improve blood flow.",
+                    "Systemic heparin should be withheld until after the block to reduce bleeding risk."
+                ],
+                explanation: "Following intra-arterial injection of thiopentone, the cannula is preferably left in situ as the artery would be in severe spasm. Heparin, procaine (for analgesia), papaverine or tolazoline (for vasodilatation) may be injected into the artery. A sympathetic block should be performed to overcome vasospasm - either a stellate ganglion block or brachial plexus block. Although administration of intravenous heparin is likely to reduce the arterial thrombosis, it should be withheld until the stellate ganglion block has been performed to reduce the risk of bleeding."
+            },
+            {
+                question: "23. A 42-year-old male with severe pneumonia is intubated and ventilated for more than a week in the intensive care unit. He has now been transferred to the operating theatre for placement of a nasojejunal tube under endoscopic guidance in view of establishing enteral feeding. Which one of the following would be the most appropriate drug to facilitate enteral feeding?",
+                options: ["Prochlorperazine.", "Erythromycin.", "Dexamethasone.", "Cyclizine.", "Ondansetron."],
+                answer: "Erythromycin.",
+                keyPoints: [
+                    "Critically ill patients often have delayed gastric emptying (gastroparesis), which hinders enteral feeding.",
+                    "Erythromycin, a macrolide antibiotic, acts as a motilin receptor agonist at low doses.",
+                    "This action makes it a potent prokinetic agent, stimulating gastric and small bowel motility.",
+                    "It is used to improve tolerance to enteral feeding and facilitate the placement of post-pyloric feeding tubes.",
+                    "The other listed drugs are anti-emetics and do not have significant prokinetic effects."
+                ],
+                explanation: "Gastrointestinal promotility agents increase contractile force and accelerate intraluminal transit. They may improve tolerance to enteral nutrition. Erythromycin is a macrolide antibiotic, which at low doses acts as a prokinetic drug. Erythromycin acts on motilin receptors, which are present on enteric nerves and smooth muscle, to increase antral activity with caudal migration of peristaltic waves. The other drugs - ondansetron, prochlorperazine, dexamethasone, cyclizine - do not have any prokinetic action. They are used as anti-emetic drugs."
+            },
+            {
+                question: "24. A 28-year-old gravida 4 para 3 is undergoing a category 2 Caesarean section. The baby has been delivered, two boluses of oxytocin 5U have already been administered followed by an infusion of 40U of oxytocin in 500ml normal saline at 125ml/hour. The obstetrician says the uterine tone is poor. Which one of the following would be the most appropriate step?",
+                options: ["20U oxytocin intravenous bolus.", "Inhaled salbutamol.", "Intramuscular oxytocin and ergometrine.", "Intravenous prostaglandin F.", "Intravenous prostaglandin E."],
+                answer: "Intramuscular oxytocin and ergometrine.",
+                keyPoints: [
+                    "The patient has uterine atony despite receiving standard first-line treatment with oxytocin.",
+                    "The next step is to add a second-line uterotonic agent.",
+                    "A combination of oxytocin and ergometrine (Syntometrine®) given intramuscularly is a standard and effective second-line treatment.",
+                    "Ergometrine provides a sustained uterotonic effect, complementing the rapid action of oxytocin.",
+                    "Large IV boluses of oxytocin can cause severe hypotension, and salbutamol is a tocolytic (relaxes the uterus)."
+                ],
+                explanation: "Ergometrine is usually administered intramuscularly together with oxytocin (Syntometrine® contains 5U of Syntocinon® and 500g of ergometrine). Syntometrine® combines the rapid action of Syntocinon® with the sustained uterotonic effect of ergometrine. 20U of oxytocin, if administered as an intravenous bolus, would result in significant haemodynamic effects. Salbutamol is a tocolytic and is contraindicated at this stage. Prostaglandin F or E may be used but they should not be given intravenously for uterine contraction at this stage."
+            },
+            {
+                question: "25. A 79-year-old male patient with type 2 diabetes and chronic renal impairment is scheduled for incision and drainage of a peri-anal abscess. His regular medication includes enalapril, spironolactone, gliclazide and simvastatin. On the ward he has been prescribed diclofenac and co-codamol for his pain. On investigating his renal parameters, which one of the following electrolyte abnormalities is most likely to present?",
+                options: ["Hyperkalaemia.", "Hypokalaemia.", "Hypernatraemia.", "Hypomagnesaemia.", "Hypocalcaemia."],
+                answer: "Hyperkalaemia.",
+                keyPoints: [
+                    "The patient has multiple risk factors for hyperkalemia (high potassium).",
+                    "Chronic renal impairment reduces the kidney's ability to excrete potassium.",
+                    "Enalapril (an ACE inhibitor) reduces aldosterone secretion, leading to potassium retention.",
+                    "Spironolactone is a potassium-sparing diuretic.",
+                    "Diclofenac (an NSAID) can worsen renal function and further impair potassium excretion. This combination is highly likely to cause hyperkalemia."
+                ],
+                explanation: "Hyperkalaemia is common in patients with renal impairment. Angiotensin-converting enzyme inhibitors (ACE-I) (enalapril) and potassium-sparing diuretics (spironolactone) further predispose to hyperkalaemia. This approach should be avoided in patients with renal insufficiency and in those receiving angiotensin antagonists such as ACE-Is, as life-threatening hyperkalaemia can develop in response to potassium-sparing diuretics."
+            },
+            {
+                question: "26. A 76-year-old female patient with ischaemic heart disease is undergoing a laparotomy for a small bowel resection. Invasive arterial blood pressure is being monitored through a 20-gauge arterial cannula in the left radial artery. The transducer system is secured on a drip stand and zeroed with reference to the mid-axillary point. On request from the surgeon, the table is lowered by 10cm and the recorded mean arterial pressure (MAP) is 70mmHg. Which of the following is the true blood pressure at this time?",
+                options: ["75mmHg.", "80mmHg.", "60mmHg.", "62.4mmHg.", "77.6mmHg."],
+                answer: "77.6mmHg.",
+                keyPoints: [
+                    "The reference point for arterial pressure measurement is typically the level of the heart (mid-axillary line).",
+                    "When the patient is lowered by 10cm, the transducer (which remained stationary) is now 10cm higher relative to the patient's heart.",
+                    "A transducer positioned above the reference point will underestimate the true pressure.",
+                    "The pressure difference is equivalent to a 10cm column of water (10 cmH2O). 1 mmHg ≈ 1.36 cmH2O. So, 10 cmH2O ≈ 7.4 mmHg. The text uses a conversion of 7.6mmHg.",
+                    "The true MAP is the measured MAP plus the error: 70 mmHg + 7.6 mmHg = 77.6 mmHg."
+                ],
+                explanation: "The transducer system is zeroed with the reference point of the transducer at the level of the aortic root to eliminate the effect of the fluid column of the system on blood pressure readings. Once zeroed, the transducer should be maintained at the same reference point. Since the table is lowered by 10cm, the transducer is now 10cm higher than the original reference point. Therefore, it underestimates blood pressure by 10cm H2O which is equivalent to 7.6mmHg. The true blood pressure is 70 + 7.6 = 77.6mmHg."
+            },
+            {
+                question: "27. Which of the following is the most common complication of direct laryngoscopy and tracheal intubation?",
+                options: ["Dental trauma.", "Oesophageal intubation.", "Pulmonary aspiration.", "Subglottic stenosis.", "Laryngospasm."],
+                answer: "Dental trauma.",
+                keyPoints: [
+                    "Dental trauma (chipped, loosened, or avulsed teeth) is the most frequently reported complication associated with laryngoscopy and intubation.",
+                    "It often occurs when the laryngoscope blade is used to lever against the upper incisors.",
+                    "While other complications like esophageal intubation or aspiration are more severe, they are less common than minor dental damage.",
+                    "Pre-operative assessment of dentition is important to identify and mitigate this risk."
+                ],
+                explanation: "The most frequent complication associated with direct laryngscopy and tracheal intubation is dental trauma. Should dental trauma occur, one should immediately consult a dentist for further advice. Although claims related to dental damage are numerically high, financially they contribute to a proportionally low total claim."
+            },
+            {
+                question: "28. Which of the following properties of ultrasound is most useful in diagnostic imaging techniques?",
+                options: ["Frequency of ultrasound wave.", "Speed of propagation of ultrasound wave.", "Absorption of ultrasound by tissues.", "Reflection of ultrasound beam at tissue interfaces.", "Wavelength of ultrasound wave."],
+                answer: "Reflection of ultrasound beam at tissue interfaces.",
+                keyPoints: [
+                    "Ultrasound imaging is based on the principle of echolocation.",
+                    "A transducer sends out high-frequency sound waves, which travel through tissues.",
+                    "When these waves encounter a boundary between tissues of different acoustic impedance (density), some waves are reflected back to the transducer.",
+                    "The machine measures the time it takes for these echoes to return and their intensity, and uses this information to construct a real-time image of the underlying structures."
+                ],
+                explanation: "When the ultrasound waves reach the tissue boundary (at the junction of two tissue planes of different density), part of the ultrasound is reflected and part of the wave is transmitted. The magnitude of the reflected beam depends on the difference between the two impedances. The impedance depends on the speed of ultrasound in the tissue and density of the tissue. As the same transducer is used to transmit and receive the ultrasound waves, the time taken for the ultrasound wave to travel and return enables measurement of the depth of boundary from the surface."
+            },
+            {
+                question: "29. During an elective ophthalmic procedure you have been using an atracurium infusion with neuromuscular monitoring. At the end of the procedure, which of the following train-of-four (TOF) responses best suggests administration of neostigmine and glycopyrrolate for reversing the block?",
+                options: ["One twitch on TOF stimulation.", "Two twitches on TOF stimulation.", "Train-of-four ratio >0.4.", "Four twitches on TOF response.", "Three twitches on TOF response."],
+                answer: "Three twitches on TOF response.",
+                keyPoints: [
+                    "Train-of-four (TOF) stimulation is used to assess the depth of neuromuscular blockade.",
+                    "Reversal with an anticholinesterase like neostigmine should not be attempted when the block is too deep, as it may be ineffective or lead to complications.",
+                    "A general guideline is to wait until there is some evidence of spontaneous recovery.",
+                    "The presence of at least two, and ideally three or four, twitches on the TOF response indicates that the block is shallow enough to be safely and effectively reversed."
+                ],
+                explanation: "Depth of neuromuscular blockade can be measured using several modes of stimulation. Train-of-four is more commonly used. It involves stimulating the nerve with four supra-maximal twitch stimuli with a frequency of 2Hz. If non-depolarizing blockade is present, there will be a loss of twitch height and number, which will indicate the degree of blockade. The presence of no twitches in the TOF response indicates deep muscle blockade. At least three twitches should be present prior to administration of reversal agent. To ensure satisfactory recovery from neuromuscular blockade, the TOF ratio should be >0.9 at extubation."
+            },
+            {
+                question: "30. A 67-year-old male patient is undergoing a total hip replacement under general anaesthesia. The airway is secured with a tracheal tube, and anaesthesia is maintained with sevoflurane (3%) and nitrous oxide (60%), and oxygen (40%) using a fresh gas flow of 0.3L/minute. Although the sevoflurane dial is set at 3%, the agent analyser indicates an inspired sevoflurane concentration of 1.8%. Which of the following is the most appropriate explanation for the difference between the dial setting and the inspired concentration?",
+                options: ["Malfunctioning vaporiser.", "Malfunctioning agent analyser.", "Ventilator malfunction.", "Increased uptake of volatile agent by the patient.", "The dilutional effect of rebreathing."],
+                answer: "The dilutional effect of rebreathing.",
+                keyPoints: [
+                    "The patient is on very low-flow anesthesia (fresh gas flow of 0.3 L/min).",
+                    "In low-flow anesthesia, a large portion of the patient's exhaled gas is rebreathed after CO2 is removed.",
+                    "The fresh gas from the vaporizer (containing 3% sevoflurane) is diluted by this large volume of rebreathed gas, which contains a lower concentration of sevoflurane (due to patient uptake).",
+                    "This dilution effect is the primary reason why the inspired concentration at the patient's airway is lower than the vaporizer dial setting."
+                ],
+                explanation: "This is a common clinical observation during low-flow anaesthesia. The dilutional effect of rebreathing contributes to the difference between the dial setting and inspired concentration. The dial setting on the vaporiser reflects the concentration delivered to the breathing system. The inspired concentration detected by the agent analyser reflects the concentration of anaesthetic agent at the tracheal tube end. In low-flow anaesthesia, exhaled gases are recirculated. The minute volume is composed of the fresh gas flow (FGF) and the recirculated gases. As FGF is decreased, the exhaled patient gases contribute a more significant portion of the minute volume. The most likely reason for the difference is a dilution effect of the rebreathed gases."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        const questionContainer = document.getElementById('question-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const summaryContainer = document.getElementById('summary-container');
+        const scoreText = document.getElementById('score-text');
+        const wrongAnswersSummary = document.getElementById('wrong-answers-summary');
+        const wrongAnswersDetails = document.getElementById('wrong-answers-details');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        const progressSection = document.getElementById('progress-section');
+        const restartBtn = document.getElementById('restart-btn');
+        const wrongQuestionsList = document.getElementById('wrong-questions-list');
+
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryContainer.classList.add('hidden');
+            progressSection.classList.remove('hidden');
+            questionContainer.classList.remove('hidden');
+            optionsContainer.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            feedbackContainer.classList.add('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = questions[currentQuestionIndex];
+            const questionNumber = currentQuestionIndex + 1;
+            
+            // Update Progress
+            const progressPercentage = (questionNumber / questions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            questionCounter.innerText = `Question ${questionNumber} of ${questions.length}`;
+
+            questionText.innerText = currentQuestion.question;
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerText = option;
+                button.classList.add('w-full', 'text-left', 'p-4', 'border-2', 'border-gray-300', 'rounded-lg', 'hover:bg-gray-100', 'hover:border-blue-500', 'option-btn');
+                button.addEventListener('click', () => selectAnswer(button, option));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextBtn.classList.add('hidden');
+            feedbackContainer.classList.add('hidden');
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        function selectAnswer(button, selectedOption) {
+            const currentQuestion = questions[currentQuestionIndex];
+            const correct = selectedOption === currentQuestion.answer;
+
+            if (correct) {
+                score++;
+                feedbackTitle.innerText = 'Correct!';
+                feedbackTitle.className = 'font-bold text-lg mb-2 text-green-700';
+                const keyPointsHTML = currentQuestion.keyPoints.map(point => `<li>${point}</li>`).join('');
+                feedbackContent.innerHTML = `<p class="font-semibold mb-2">Key Exam Points:</p><ul class="list-disc list-inside space-y-1">${keyPointsHTML}</ul>`;
+                feedbackContainer.className = 'mt-6 p-4 rounded-lg bg-green-50 border border-green-200';
+            } else {
+                wrongAnswers.push({ ...currentQuestion, questionNumber: currentQuestionIndex + 1 });
+                feedbackTitle.innerText = 'Incorrect';
+                feedbackTitle.className = 'font-bold text-lg mb-2 text-red-700';
+                feedbackContent.innerHTML = `<p class="font-semibold mb-2">Explanation:</p><p>${currentQuestion.explanation}</p>`;
+                feedbackContainer.className = 'mt-6 p-4 rounded-lg bg-red-50 border border-red-200';
+                button.classList.add('incorrect');
+            }
+
+            Array.from(optionsContainer.children).forEach(btn => {
+                if (decodeHTMLEntities(btn.innerText) === decodeHTMLEntities(String(currentQuestion.answer))) {
+                    btn.classList.add('correct');
+                }
+                btn.disabled = true;
+            });
+            
+            feedbackContainer.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showSummary() {
+            progressSection.classList.add('hidden');
+            questionContainer.classList.add('hidden');
+            optionsContainer.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            feedbackContainer.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            scoreText.innerText = `You scored ${score} out of ${questions.length}.`;
+
+            if (wrongAnswers.length > 0) {
+                wrongAnswersSummary.classList.remove('hidden');
+                wrongAnswersDetails.innerHTML = '';
+                const wrongQuestionNumbers = wrongAnswers.map(q => q.questionNumber).join(', ');
+                wrongQuestionsList.innerHTML = `<span class="font-semibold">Questions answered wrong:</span> ${wrongQuestionNumbers}`;
+
+                wrongAnswers.forEach(item => {
+                    const div = document.createElement('div');
+                    div.classList.add('p-4', 'bg-gray-50', 'rounded-lg', 'border');
+                    div.innerHTML = `
+                        <p class="font-bold text-gray-800 mb-2">${item.question}</p>
+                        <p class="text-green-700 font-semibold mb-2"><span class="text-gray-600 font-normal">Correct Answer:</span> ${item.answer}</p>
+                        <p class="text-sm text-gray-600"><span class="font-semibold">Explanation:</span> ${item.explanation}</p>
+                    `;
+                    wrongAnswersDetails.appendChild(div);
+                });
+            } else {
+                wrongAnswersSummary.classList.add('hidden');
+                wrongAnswersDetails.innerHTML = '<p class="text-center text-green-600 font-semibold">Congratulations! You answered all questions correctly.</p>';
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        });
+        
+        restartBtn.addEventListener('click', startQuiz);
+
+        startQuiz();
+    </script>
+</body>
+</html>

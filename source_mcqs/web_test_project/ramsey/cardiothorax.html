@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardiothoracics Quiz</title>
+    <script src="https://cdn.tailwindcss.com">
+
+        function decodeHTMLEntities(str) {
+            if (!str) return '';
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        .correct {
+            background-color: #22c55e !important; /* green-500 */
+            color: white !important;
+            border-color: #16a34a !important; /* green-600 */
+        }
+        .incorrect {
+            background-color: #ef4444 !important; /* red-500 */
+            color: white !important;
+            border-color: #dc2626 !important; /* red-600 */
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        
+        <!-- Progress Bar -->
+        <div id="progress-section">
+            <div class="flex justify-between mb-1 text-sm font-medium text-slate-600">
+                <span>Progress</span>
+                <span id="progress-text">Question 1 / 20</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 5%"></div>
+            </div>
+        </div>
+
+        <!-- Question Section -->
+        <div id="question-section" class="mt-8">
+            <p class="text-lg sm:text-xl font-semibold text-slate-800 leading-relaxed" id="question-text"></p>
+            <div id="options-container" class="mt-6 grid grid-cols-1 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+        
+        <!-- Feedback Section -->
+        <div id="feedback-section" class="mt-6 p-5 rounded-lg hidden">
+            <h3 id="feedback-title" class="text-lg font-bold mb-2"></h3>
+            <div id="feedback-content" class="text-slate-700 space-y-2"></div>
+        </div>
+
+        <!-- Navigation Button -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors duration-300 hidden">Next Question</button>
+        </div>
+        
+        <!-- Summary Section -->
+        <div id="summary-section" class="hidden">
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 text-center">Quiz Complete!</h2>
+            <p id="score-text" class="text-center text-lg text-slate-600 mt-2"></p>
+            
+            <div id="wrong-answers-summary" class="mt-8">
+                <h3 class="text-xl font-bold text-slate-800 mb-4">Review Your Incorrect Answers:</h3>
+                <p id="no-wrong-answers" class="text-slate-500 hidden">Great job! You answered all questions correctly.</p>
+                <div id="wrong-answers-list" class="space-y-6">
+                    <!-- Incorrect answers will be listed here -->
+                </div>
+                 <div id="wrong-question-numbers" class="mt-8 p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <h4 class="font-bold text-red-800">Serial numbers of questions answered wrong:</h4>
+                    <p id="wrong-numbers-list" class="text-red-700 mt-2"></p>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                <button onclick="location.reload()" class="bg-blue-600 text-white font-bold py-2 px-8 rounded-lg hover:bg-blue-700 transition-colors duration-300">Try Again</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "1. Regarding the measurement of blood pressure in an adult with a sphygmomanometer, the systolic and diastolic pressures respectively are best indicated by which Korotkov sounds?",
+                options: ["A. I and II", "B. I and IV", "C. I and V", "D. II and IV", "E. II and V"],
+                answer: "C. I and V",
+                keyPoints: [
+                    "<b>Korotkov Phase I:</b> The first appearance of sound indicates the systolic pressure.",
+                    "<b>Korotkov Phase V:</b> The point of silence is now the standard for diastolic pressure.",
+                    "<b>Reproducibility:</b> Phase V is more reproducible and has less inter-observer variation compared to Phase IV (muffling of sounds)."
+                ],
+                explanation: "Phase I is the first appearance of sound which indicates the systolic. Phase IV is the abrupt muffling of sounds that was previously used for estimation of the diastolic. More recently there has been a move towards using phase V (silence) instead to indicate the diastolic as this is more reproducible and less amenable to interobserver variation."
+            },
+            {
+                question: "2. A 62- year- old man is managed in cardiac intensive care with cardiogenic shock following acute myocardial infarction. He has oliguria, raised lactate, and altered mental status. Which of the following is an absolute contraindication to the use of an intra- aortic balloon pump?",
+                options: ["A. Aortic regurgitation", "B. Uncontrolled sepsis", "C. Tachyarrhythmia", "D. Peripheral vascular disease", "E. Abdominal aortic aneurysm"],
+                answer: "A. Aortic regurgitation",
+                keyPoints: [
+                    "<b>Absolute Contraindication:</b> Aortic regurgitation is the only absolute contraindication for an Intra-Aortic Balloon Pump (IABP).",
+                    "<b>Mechanism:</b> The IABP inflates during diastole, which would worsen the volume of blood regurgitating back into the left ventricle.",
+                    "<b>Clinical Impact:</b> This is particularly undesirable when the left ventricle is already failing, as in cardiogenic shock."
+                ],
+                explanation: "Aortic regurgitation is the only absolute contraindication as the presence of the IABP worsens the magnitude of regurgitation, particularly undesirable when the left ventricle is failing."
+            },
+            {
+                question: "3. The most accurate means of measuring cardiac output is:",
+                options: ["A. Pulse contour analysis LiDCO", "B. Echocardiography", "C. Thoracic bio- impedance", "D. Oesophageal Doppler", "E. Pulmonary artery catheter"],
+                answer: "E. Pulmonary artery catheter",
+                keyPoints: [
+                    "<b>Gold Standard:</b> A pulmonary artery catheter (PAC) with thermodilution is considered the gold standard for measuring cardiac output.",
+                    "<b>Benchmark:</b> A PAC remains the standard against which other less invasive cardiac output monitors are measured and validated.",
+                    "<b>Usage:</b> Its use is now less common outside of specialist centers due to the skill required and risk of complications."
+                ],
+                explanation: "A pulmonary artery catheter (PAC) with thermodilution is the gold standard monitor to measure cardiac output. It is currently out of favour outside specialist centres due to the skill required for correct positioning and the increased risk of major complications. A search for less or non- invasive cardiac output monitoring has led to the advent of many new devices. However they are subject to varied areas of error/ estimation leading to potential problems with accuracy. A PAC remains the standard against which other less invasive monitors are measured."
+            },
+            {
+                question: "4. Regarding paravertebral block, the most common complication is:",
+                options: ["A. Pneumothorax", "B. Hypotension", "C. Vascular puncture", "D. Dural puncture", "E. Block failure"],
+                answer: "E. Block failure",
+                keyPoints: [
+                    "<b>Most Common Complication:</b> Block failure is the most common issue with paravertebral blocks.",
+                    "<b>Failure Rate:</b> The failure rate is quoted between 6.8% and 10% even in experienced hands, which is similar to epidural failure rates.",
+                    "<b>Other Complications:</b> While serious complications like pneumothorax can occur, they are less frequent than block failure."
+                ],
+                explanation: "The failure rate of paravertebral block in experienced hands is quoted between 6.8% and 10% which his broadly similar to epidural failure rates. Specifically reported complications include hypotension 4.6%, vascular puncture 3.8%, pleural puncture 1.1%, and pneumothorax 0.5%. The risk of complications resulting in long- term morbidity are exceedingly low."
+            },
+            {
+                question: "5. A 68- year- old lady presents for an emergency laparotomy for a suspected viscus perforation. She has chronic moderate mitral regurgitation. What is the most important haemodynamic goal in her perioperative management?",
+                options: ["A. Keep pulmonary vascular resistance as low as possible", "B. Maintain forward flow through the heart", "C. Aim to reduce preload to the heart", "D. Aim for a slow normal heart rate", "E. Use vasoconstrictors to increase systemic vascular resistance"],
+                answer: "B. Maintain forward flow through the heart",
+                keyPoints: [
+                    "<b>Primary Goal:</b> For regurgitant lesions like mitral regurgitation, the primary goal is to maintain forward flow.",
+                    "<b>Haemodynamic Mantra:</b> The management goals are often summarized as 'full, fast, and forward'.",
+                    "<b>Supporting Goals:</b> This is achieved by maintaining adequate preload (staying 'full'), a high-normal heart rate ('fast' - 80-100 bpm to reduce regurgitant time), and reducing afterload to promote 'forward' flow."
+                ],
+                explanation: "For regurgitant lesions the haemodynamic goals are ‘full, fast, and forward’. Keeping pulmonary vascular resistance as low as possible will help this but can only be achieved by avoiding hypoxia, hypercarbia, and acidosis. Decreased arterial pressure should be treated with fluids and elevating the heart rate. A high normal heart rate of 80–100 reduces filling time of left ventricle reducing ventricular overload and encouraging forward flow. Keeping the patient well filled also promotes forward flow. Vasoconstrictors can be used with care."
+            },
+            {
+                question: "6. You anaesthetize a 60- year- old lady for a coronary artery bypass graft. She is on aspirin and clopidogrel following a myocardial infarction three months ago. You intend to monitor her coagulation status using thromboelastography. Which of these statements most accurately describes the use of a viscoelastic point- of care device?",
+                options: ["A. It will reflect the effects of hypothermia", "B. It will demonstrate the effects of aspirin", "C. It will demonstrate the effects of clopidogrel", "D. It can guide the administration of specific blood products", "E. It is more cost effective than conventional laboratory tests"],
+                answer: "D. It can guide the administration of specific blood products",
+                keyPoints: [
+                    "<b>Primary Use:</b> Viscoelastic tests like TEG or ROTEM provide a rapid, overall assessment of a patient's coagulation status.",
+                    "<b>Guided Therapy:</b> The derived parameters from the tracing can specifically guide the administration of blood products like FFP, cryoprecipitate, or platelets.",
+                    "<b>Limitations:</b> These tests are insensitive to the effects of antiplatelet agents like aspirin and clopidogrel, and are performed at 37°C, so they do not reflect hypothermia."
+                ],
+                explanation: "Thromboelastography (TEG) and rotational thromboelastometry (ROTEM) are visco- elastic point-of-care devices providing rapid bedside assessment of the overall coagulation status of the patient. Derived parameters can guide the administration of specific blood products. Their tracings are insensitive to aspirin and clopidogrel and are poor at detecting conditions affecting platelet adhesion such as Von Willebrand’s disease. It will not reflect the effects of hypothermia as the measurement is undertaken at 37°C. It is currently more expensive that conventional testing."
+            },
+            {
+                question: "7. A 28- year- old man is in the Emergency Department resuscitation room. He was the driver of a car involved in a head on collision at 40 mph. He has no significant past medical history. You carry out the primary survey. Which potential injury on primary survey is the most immediately life threatening?",
+                options: ["A. Myocardial contusion", "B. Pulmonary contusion", "C. Massive haemothorax", "D. Diaphragmatic rupture", "E. Traumatic aortic injury"],
+                answer: "C. Massive haemothorax",
+                keyPoints: [
+                    "<b>Primary Survey (ABCDE):</b> The primary survey focuses on immediately life-threatening injuries.",
+                    "<b>ATOM-FC Acronym:</b> Immediate threats include Airway obstruction, Tension pneumothorax, Open pneumothorax, Massive haemothorax, Flail chest, and Cardiac tamponade.",
+                    "<b>Most Immediate Threat:</b> Among the options, massive haemothorax is identified during the 'Breathing' and 'Circulation' parts of the primary survey and requires immediate chest drain insertion and potential thoracotomy."
+                ],
+                explanation: "The brief description indicates a high energy impact which raises suspicion of significant injury. Principles of management are in keeping with the advanced trauma life support doctrine of primary and secondary surveys with definitive management. The primary survey focuses on the airway, breathing, circulation, disability, and exposure (ABCDE) principle. This is conducted simultaneously with resuscitation of vital functions as set out in the Advanced Trauma Life Support Manual. The immediately life- threatening injuries identified and treated on primary survey are in the left- hand column in Table 8.1 and are indicated by the acronym ATOM- FC. All of these injuries are severe and in keeping with major thoracic blunt force trauma. The most immediate life- threatening injury is massive haemothorax requiring chest drain insertion and thoracotomy if persistent."
+            },
+            {
+                question: "8. A 59- year- old man is in Intensive Care with severe cardiogenic shock following a massive myocardial infarction. He has not responded to initial treatment with inotropes so an intra- aortic balloon pump (IABP) is inserted. What is the most common side effect of IABP insertion?",
+                options: ["A. Aortic dissection", "B. Iliac dissection", "C. Infective endocarditis", "D. Aortic perforation", "E. Limb ischaemia"],
+                answer: "E. Limb ischaemia",
+                keyPoints: [
+                    "<b>Most Common Complication:</b> Limb ischaemia is the most common side effect of IABP insertion.",
+                    "<b>Cause:</b> It is caused by the large catheter occluding blood flow in the femoral or iliac arteries.",
+                    "<b>Management:</b> It can often be resolved by repositioning or, if necessary, removing the balloon pump."
+                ],
+                explanation: "All of the above are possible complications but limb ischaemia is the most common. Limb ischaemia can usually be resolved by repositioning or removal of the balloon."
+            },
+            {
+                question: "9. A two- year- old child undergoes elective cardiac surgery to correct a large ventricular septal defect (VSD). Intravenous induction of anaesthesia commences with fentanyl, propofol, and pancuronium. The child is intubated correctly and uneventfully but becomes cyanotic soon after induction despite high concentrations of oxygen. What is the most appropriate initial action?",
+                options: ["A. Hyperventilation, phenylephrine bolus", "B. Hyperventilation, propofol bolus", "C. Hypoventilation, increase positive end- expiratory pressure (PEEP), 8% sevoflurane", "D. Hyperventilation, increase PEEP, propofol bolus", "E. Hypoventilation, phenylephrine bolus"],
+                answer: "A. Hyperventilation, phenylephrine bolus",
+                keyPoints: [
+                    "<b>Shunt Physiology:</b> In a large VSD, blood flow is balanced between pulmonary (PVR) and systemic (SVR) vascular resistance.",
+                    "<b>Problem:</b> Propofol profoundly decreases SVR, causing the shunt to reverse (right-to-left), reducing pulmonary blood flow and causing cyanosis.",
+                    "<b>Solution:</b> Hyperventilation reduces PVR (by blowing off CO2), and phenylephrine increases SVR. Both actions favor a left-to-right shunt, improving pulmonary blood flow and resolving cyanosis."
+                ],
+                explanation: "Blood flow to the lungs and body is a balance between systemic vascular resistance (SVR) and pulmonary vascular resistance (PVR). Examples of children with balanced circulation physiology who may present to local hospitals are infants with a large unrepaired atrioventricular septal defect or VSD. These infants have predominantly left- to- right shunt flow. High concentrations of oxygen will increase pulmonary blood flow (PBF) and reduce systemic perfusion; conversely, large doses of induction agent may reduce SVR so much that shunt flow is reversed causing reduced PBF, worsened shunt, and desaturation. Propofol profoundly decreases SVR and MAP, which alters shunt dynamics to favour right to left flow and cyanosis. Hyperventilation reduces PVR by removing CO2 and phenylephrine increases SVR, favouring a left to right shunt, improving pulmonary blood flow and reducing cyanosis. PEEP increases PVR."
+            },
+            {
+                question: "10. A 59- year- old man with dilated cardiomyopathy presents as an emergency with an incarcerated inguinal hernia. His medication incudes carvedilol, lisinopril, and furosemide. He reports shortness of breath on exertion and ankle swelling. What is the most important cardiovascular goal in the anaesthetic management of this patient?",
+                options: ["A. Increase afterload", "B. Avoid inotropes", "C. Avoid bradycardia", "D. Maintain sinus rhythm", "E. Increase preload"],
+                answer: "D. Maintain sinus rhythm",
+                keyPoints: [
+                    "<b>Key Goal:</b> In dilated cardiomyopathy, maintaining sinus rhythm is a critical anaesthetic goal.",
+                    "<b>Other Goals:</b> Other important aims include avoiding tachycardia (which reduces filling time) and avoiding increases in afterload (which the failing ventricle cannot overcome).",
+                    "<b>Fluid Management:</b> Preload should be maintained, but with cautious, goal-directed fluid therapy to avoid overload."
+                ],
+                explanation: "Dilated cardiomyopathy results in impaired ventricular function secondary to progressive dilatation. Patients present with symptoms of chronic heart failure, embolic events, or arrhythmias. The important anaesthetic management aims are to maintain sinus rhythm, avoid tachycardia, and reduce or avoid increases in afterload. Cautious fluid management is important and should be goal directed. Preload should be maintained especially in the presence of elevated left ventricular end diastolic pressure, but fluid overload should be avoided."
+            },
+            {
+                question: "11. You assess a 70- year- old lady for a left total knee replacement. She has hypertension, osteoarthritis, and a pacemaker. Her pacemaker card confirms the pacemaker is DDD. Which of the following best explains what DDD means?",
+                options: ["A. Direct pacing of ventricle with dual response", "B. Direct pacing of atrium with dual response", "C. Direct sensing of the atrium with ventricular pacing", "D. Direct pacing of both atrium and ventricle with antitachycardia function", "E. Pacing and sensing of both atrium and ventricle with dual response"],
+                answer: "E. Pacing and sensing of both atrium and ventricle with dual response",
+                keyPoints: [
+                    "<b>Position I (Pacing):</b> The first letter denotes the chamber(s) paced. D = Dual (Atrium and Ventricle).",
+                    "<b>Position II (Sensing):</b> The second letter denotes the chamber(s) sensed. D = Dual (Atrium and Ventricle).",
+                    "<b>Position III (Response):</b> The third letter denotes the response to a sensed event. D = Dual (can be Triggered or Inhibited)."
+                ],
+                explanation: "Pacemakers are coded as per a standard international system. The first letter denotes chamber paced (V, ventricle; A, atrium; D, dual). The second is chamber sensed (V, A, D). The third is the mode of response (T, triggered; I, inhibited; D, dual). The fourth letter denotes any programmable functions. The fifth letter refers to special antitachycardia factors."
+            },
+            {
+                question: "12. A 70- year- old man has been diagnosed with bronchial cancer in his left lower lobe. He is being investigated and pre- assessed for a lobectomy. Which result from his investigations would indicate he is potentially unsuitable for surgery?",
+                options: ["A. An FEV1 of 1.1 L", "B. VO2max of 25 mL/ kg/ min", "C. Predicted postoperative FEV1 of 50%", "D. Arterial PaCO2 of 6.5 kPA", "E. Oxygen saturation on room air of 91%"],
+                answer: "A. An FEV1 of 1.1 L",
+                keyPoints: [
+                    "<b>FEV1 Cut-off:</b> A preoperative FEV1 of ≥1.5 L generally indicates suitability for lobectomy.",
+                    "<b>Unsuitability:</b> An FEV1 less than 1.5 L (like 1.1 L) would require further investigation and may preclude surgery.",
+                    "<b>Postoperative Prediction:</b> A predicted postoperative FEV1 of ≥40% is generally considered safe to proceed."
+                ],
+                explanation: "A preoperative FEV1 of ≥1.5 L generally indicates suitability for lobectomy. Less than this would require further investigation and may preclude surgery. If qualitative lung function tests confirm a predicted postoperative FEV1 ≥40% and a predicted postoperative TLCO ≥40%, it would be safe to proceed to surgery. Arterial PaCO2 ≥6 kPa does not appear to be an independent predictor of poor outcome. Oxygen saturation ≤90% has been associated with an increased risk of complications."
+            },
+            {
+                question: "13. You anaesthetize a 62- year- old man for a laparoscopic hernia repair. He had a cardiac transplant three years ago and has been stable since then. During the procedure, his heart rate drops to 37 bpm and his blood pressure falls to 81/ 56 mmHg. This does not improve despite the surgeon deflating the pneumo- peritoneum. What is the most appropriate management?",
+                options: ["A. Administer ephedrine", "B. Administer glycopyrrolate", "C. Administer atropine", "D. Administer metaraminol", "E. Administer hydralazine"],
+                answer: "A. Administer ephedrine",
+                keyPoints: [
+                    "<b>Denervated Heart:</b> A transplanted heart lacks autonomic (vagal) innervation.",
+                    "<b>Ineffective Drugs:</b> Vagolytics like atropine and glycopyrrolate will have no effect on heart rate.",
+                    "<b>Effective Drugs:</b> Directly acting sympathomimetics are needed. Ephedrine, adrenaline, and isoprenaline can be used to provide positive chronotropy (increase heart rate), but must be used cautiously due to potential denervation hypersensitivity."
+                ],
+                explanation: "The transplanted heart has no autonomic innervation and the resting heart rate will sit around 100 bpm due to loss of vagal tone. This denervation also alters the pharmacological response to some commonly used anaesthetic drugs. Vagolytics such as atropine and glycopyrrolate have no effect on a denervated heart. Metaraminol would not treat the bradycardia. Ephedrine, adrenaline (epinephrine), and isoprenaline could all be used to give positive chronotropy but they should be used cautiously as there may be an exaggerated response. Adenosine also demonstrates denervation hypersensivity and should be used in smaller doses."
+            },
+            {
+                question: "14. A 58- year- old man requires elective left thoracotomy for lung resection. He is a smoker with moderate COPD. He has no other significant past medical history. His platelet count and coagulation screen are normal. What is the best choice of postoperative pain relief?",
+                options: ["A. Paravertebral block", "B. Multimodal analgesia", "C. Thoracic epidural", "D. IV opioids", "E. Intercostal nerve blocks"],
+                answer: "B. Multimodal analgesia",
+                keyPoints: [
+                    "<b>Synergistic Approach:</b> The best approach to severe pain, like that from a thoracotomy, is a balanced, multimodal analgesia strategy.",
+                    "<b>Combining Techniques:</b> This involves combining a regional technique (like an epidural or paravertebral block) with systemic analgesics.",
+                    "<b>Systemic Options:</b> Good choices for systemic analgesia include regular paracetamol, NSAIDs (if appropriate), and parenteral or oral opioids."
+                ],
+                explanation: "Wherever possible, use should be made of synergistic, balanced, multimodal analgesia. Thoracotomy is notoriously painful postoperatively and creates a challenging acute postoperative pain management issue. Additionally, good acute pain management in thoracotomy may reduce the incidence of chronic neuropathic pain. The decision as to which technique to use for a particular patient is usually a matter of the anaesthetist’s preference and local unit practices. Regional and neuraxial methods have obvious advantages but are associated with patchy coverage and a significant failure rate. Some afferent routes will not be blocked by the techniques described above (for example diaphragmatic irritation via the phrenic nerve) and many patients will also have chest drains inserted. If additional systemic analgesics can be administered, global analgesia will be improved. Regular paracetamol, NSAIDs where appropriate, parenteral or oral opioids are good choices in addition to a regional technique, embracing the doctrine of balanced multimodal analgesia."
+            },
+            {
+                question: "15. A 72- year- old man presents for a coronary artery bypass graft. You use the EURO Score II to determine his operative risk during your preassessment. Which of these factors conveys the highest risk?",
+                options: ["A. Emergency surgery", "B. Ejection fraction <20%", "C. Age >60", "D. Chronic lung disease", "E. A myocardial infarction 70 days ago"],
+                answer: "B. Ejection fraction <20%",
+                keyPoints: [
+                    "<b>Risk Stratification:</b> The EuroSCORE is a widely used tool to predict operative mortality in cardiac surgery.",
+                    "<b>Highest Risk Factor:</b> Of the options listed, a severely impaired left ventricular ejection fraction (<20%) contributes the largest number of points to the score.",
+                    "<b>Significance:</b> This indicates that poor cardiac function is the most significant predictor of mortality among these choices."
+                ],
+                explanation: "EURO Score is a commonly used worldwide risk stratification for patients undergoing cardiac surgery. It scores patient- , cardiac- , and operation- related factors to predict operative mortality. All answers are scored but an ejection fraction of <20% conveys the biggest score and therefore conveys the greatest risk."
+            },
+            {
+                question: "16. A 54- year- old man is undergoing bronchoscopy and biopsy of bronchial tumour. During the procedure haemorrhage occurs and results in an emergency thoracotomy. You had consented him for postoperative patient- controlled analgesia (PCA) morphine in your preoperative assessment. The best action would be to:",
+                options: ["A. Perform thoracic epidural at the end of the operation while still under general anaesthesia (GA)", "B. Perform thoracic epidural at the end of the operation once patient awake", "C. Perform a paravertebral block in addition to the PCA morphine", "D. Give PCA morphine only as per preoperative plan", "E. Keep sedated and ventilated on Intensive Care"],
+                answer: "D. Give PCA morphine only as per preoperative plan",
+                keyPoints: [
+                    "<b>Informed Consent:</b> The patient has not been consented for the risks and benefits of a thoracic epidural or paravertebral block.",
+                    "<b>Ethical/Legal Principle:</b> Performing a regional technique without specific consent is not appropriate, especially as the clinical situation has changed emergently.",
+                    "<b>Safest Option:</b> The safest and most appropriate action is to proceed with the analgesic plan for which consent was obtained (PCA morphine), which is an acceptable and safe method for post-thoracotomy pain."
+                ],
+                explanation: "The patient has not given informed consent; there has been no discussion about the risks and benefits for either an epidural or a paravertebral block, therefore these are not appropriate, especially at ST3/ 4 stage. The patient does not necessarily require to be kept asleep in ICU. PCA morphine would be an acceptable and safe method of providing analgesia."
+            },
+            {
+                question: "17. A 55- year- old patient requires an elective left pneumonectomy for primary lung malignancy. What is the best choice of endotracheal tube?",
+                options: ["A. Uncut standard endotracheal tube", "B. Cut standard endotracheal tube and bronchial blocker", "C. Left- sided double lumen tube", "D. Right- sided double lumen tube", "E. Reinforced endotracheal tube"],
+                answer: "D. Right- sided double lumen tube",
+                keyPoints: [
+                    "<b>Surgical Consideration:</b> For a left pneumonectomy, the surgical staple line will be across the left main bronchus.",
+                    "<b>Tube Choice Rationale:</b> A left-sided double lumen tube (DLT) or a bronchial blocker in the left bronchus would interfere with or be damaged by the surgical stapler.",
+                    "<b>Best Option:</b> A right-sided DLT is the best choice as it allows for lung isolation without interfering with the surgical field on the left side."
+                ],
+                explanation: "A left- sided double lumen tube should be avoided as the staple line for pneumonectomy will be across the tube position. The same applies to using a bronchial blocker. All the others are possible but right sided is the best choice as it provides ready ability to isolate/ suction as necessary."
+            },
+            {
+                question: "18. A 55- year- old man presents to A&E with sudden onset pleuritic chest pain and reduced air entry in his right hemithorax. He has no shortness of breath, all vital signs are normal, and he appears otherwise well. He has no other past medical history. He is a current smoker of 20 cigarettes/ day for the last 15 years. A 1.5- cm pneumothorax rim is diagnosed on chest X- ray. The recommended management is:",
+                options: ["A. Insert chest drain", "B. Inpatient observation only", "C. High flow oxygen therapy and inpatient observation", "D. Aspirate pneumothorax", "E. Discharge with advice to return if symptomatic"],
+                answer: "D. Aspirate pneumothorax",
+                keyPoints: [
+                    "<b>Diagnosis:</b> This is a secondary spontaneous pneumothorax (age >50 and smoker).",
+                    "<b>Management Guideline (BTS):</b> For a small (<2cm) secondary pneumothorax in a patient who is not breathless, the recommended initial management is aspiration.",
+                    "<b>Next Steps:</b> If aspiration is successful (removes <2.5L and pneumothorax <1cm), the patient is admitted for 24-hour observation. If it fails, a chest drain is required."
+                ],
+                explanation: "The patient can be assumed to have a secondary spontaneous pneumothorax due to his age >50 years and significant smoking history. However, the pneumothorax is small based on the chest X- ray measurement and there are no obvious signs of current respiratory compromise. Therefore, an initial attempt can be made at aspirating air with a 16– 18G cannula. The volume should be less than 2.5 L and the attempt at aspiration should abruptly cease indicating an expanded lung with no ongoing air leaks. A follow- up chest X- ray should demonstrate an improvement in pneumothorax size (<1 cm), otherwise a chest drain will subsequently be required. If a secondary pneumothorax is larger (>2 cm) or the patient is breathless, then chest drain insertion is the correct initial action. All patients with a secondary pneumothorax should be admitted, commenced on oxygen therapy, and observed for 24 hours."
+            },
+            {
+                question: "19. You anaesthetize a 68- year- old man for open left- sided pneumonectomy. He is positioned in the right lateral position. Before the start of the procedure you notice a sudden increase in airway pressure from 25 cmH2O to 45 cmH2O. The best action to take is:",
+                options: ["A. Pass a suction catheter down the endotracheal tube", "B. Check muscle relaxation with peripheral nerve stimulator", "C. Observe capnography trace", "D. Check the tube position with a fibrescope", "E. Auscultate the chest"],
+                answer: "D. Check the tube position with a fibrescope",
+                keyPoints: [
+                    "<b>Context is Key:</b> The sudden change in airway pressure occurred immediately after repositioning the patient.",
+                    "<b>Most Likely Cause:</b> Repositioning can easily cause the endotracheal tube (especially a DLT) to move, potentially into a main bronchus or occluding a lobar bronchus.",
+                    "<b>Definitive Action:</b> The most reliable and definitive action to confirm and correct tube position is to use a fibreoptic scope."
+                ],
+                explanation: "Changes in airway pressures occur commonly during thoracic procedures. The clue as to their cause is often related to the most recent intervention. This should be considered as well as general differential diagnoses. In this case the patient has just been turned onto their side and even slight movement of the endotracheal tube can change airway pressures significantly if, for example, the tube moves further into a main bronchus or occludes a lobar bronchus. Positioning of the tube should be reconfirmed each time the patient position is changed. Auscultation of the chest may reveal areas without air entry or reduced air entry but this is less reliable due to transmitted sounds and ambient noise in theatre. If the patient is thought to be coughing, then suctioning of mucous and ensuring adequate muscle relaxation would be relevant. The capnography trace may confirm an obstructive pattern of air flow but may also be normal. It does not help to identify the cause of the problem."
+            },
+            {
+                question: "20. You are comparing pressure– volume curves in asthmatic patients during an acute asthma attack and comparing it with healthy subjects. Which of the following observed differences is the best indicator of the increased work of breathing in the patients with asthma?",
+                options: ["A. Larger hysteresis loop", "B. Longer expiratory time", "C. Pressure– volume curve starts at a higher end- expiratory pressure", "D. Slope of the inspiratory limb is initially less steep", "E. Tidal volume is smaller"],
+                answer: "A. Larger hysteresis loop",
+                keyPoints: [
+                    "<b>Work of Breathing:</b> On a pressure-volume curve, the work of breathing is represented by the area within the hysteresis loop.",
+                    "<b>Hysteresis:</b> Hysteresis is the difference between the inspiratory and expiratory curves, representing the energy lost to overcome resistance.",
+                    "<b>Asthma:</b> In obstructive diseases like asthma, more work is needed to overcome airway resistance, resulting in a larger area within the loop."
+                ],
+                explanation: "The work of breathing is the work required to move the lungs both in inspiration and in expiration. During inspiration the work is to overcome airway resistance and during expiration it is to overcome compliance. On a pressure– volume curve the work of breathing is best indicated by the area within the hysteresis loop. Hysteresis means that the curves in inspiration and expiration are different. In obstructive ventilation disorders such as asthma, more work is needed to overcome the flow resistance, particularly if positive intrapleural pressures are generated in expiration and this will be reflected in a larger hysteresis loop on the curve."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackSectionEl = document.getElementById('feedback-section');
+        const feedbackTitleEl = document.getElementById('feedback-title');
+        const feedbackContentEl = document.getElementById('feedback-content');
+        const nextBtnEl = document.getElementById('next-btn');
+        const progressBarEl = document.getElementById('progress-bar');
+        const progressTextEl = document.getElementById('progress-text');
+        const quizContainerEl = document.getElementById('quiz-container');
+        const summarySectionEl = document.getElementById('summary-section');
+        const scoreTextEl = document.getElementById('score-text');
+        const wrongAnswersListEl = document.getElementById('wrong-answers-list');
+        const noWrongAnswersEl = document.getElementById('no-wrong-answers');
+        const wrongNumbersListEl = document.getElementById('wrong-numbers-list');
+        const wrongQuestionNumbersEl = document.getElementById('wrong-question-numbers');
+
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionTextEl.innerHTML = currentQuestion.question;
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border', 'border-slate-300', 'rounded-lg', 'transition-all', 'duration-300', 'bg-slate-50', 'hover:bg-slate-200', 'hover:border-slate-400');
+                button.addEventListener('click', selectAnswer);
+                optionsContainerEl.appendChild(button);
+            });
+            
+            updateProgress();
+        }
+        
+        function resetState() {
+            nextBtnEl.classList.add('hidden');
+            feedbackSectionEl.classList.add('hidden');
+            while (optionsContainerEl.firstChild) {
+                optionsContainerEl.removeChild(optionsContainerEl.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const isCorrect = decodeHTMLEntities(selectedBtn.innerText) === decodeHTMLEntities(String(quizData[currentQuestionIndex].answer));
+
+            if (isCorrect) {
+                score++;
+                feedbackTitleEl.textContent = 'Correct!';
+                feedbackTitleEl.className = 'text-lg font-bold mb-2 text-green-600';
+                feedbackContentEl.innerHTML = quizData[currentQuestionIndex].keyPoints.map(p => `<p>${p}</p>`).join('');
+                feedbackSectionEl.className = 'mt-6 p-5 rounded-lg bg-green-50 border border-green-200';
+            } else {
+                wrongAnswers.push(currentQuestionIndex);
+                feedbackTitleEl.textContent = 'Incorrect';
+                feedbackTitleEl.className = 'text-lg font-bold mb-2 text-red-600';
+                feedbackContentEl.innerHTML = `<p><b>Correct Answer:</b> ${quizData[currentQuestionIndex].answer}</p><p class="mt-2"><b>Explanation:</b> ${quizData[currentQuestionIndex].explanation}</p>`;
+                feedbackSectionEl.className = 'mt-6 p-5 rounded-lg bg-red-50 border border-red-200';
+            }
+            
+            feedbackSectionEl.classList.remove('hidden');
+
+            Array.from(optionsContainerEl.children).forEach(button => {
+                if (decodeHTMLEntities(button.innerText) === decodeHTMLEntities(String(quizData[currentQuestionIndex].answer))) {
+                    button.classList.add('correct');
+                } else if (button === selectedBtn) {
+                     button.classList.add('incorrect');
+                }
+                button.disabled = true;
+            });
+            
+            if (quizData.length > currentQuestionIndex + 1) {
+                nextBtnEl.classList.remove('hidden');
+            } else {
+                // Last question, show summary button
+                nextBtnEl.innerText = 'Show Summary';
+                nextBtnEl.classList.remove('hidden');
+                // nextBtnEl.onclick = showSummary; /* fixed duplicate listener */
+            }
+        }
+        
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBarEl.style.width = `${progressPercentage}%`;
+            progressTextEl.innerText = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+        }
+
+        function showSummary() {
+            document.getElementById('progress-section').classList.add('hidden');
+            document.getElementById('question-section').classList.add('hidden');
+            feedbackSectionEl.classList.add('hidden');
+            nextBtnEl.classList.add('hidden');
+            summarySectionEl.classList.remove('hidden');
+
+            scoreTextEl.innerText = `You scored ${score} out of ${quizData.length}.`;
+            
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersEl.classList.remove('hidden');
+                wrongQuestionNumbersEl.classList.add('hidden');
+            } else {
+                const wrongQuestionSerials = [];
+                wrongAnswers.forEach(index => {
+                    const question = quizData[index];
+                    wrongQuestionSerials.push(question.question.split('.')[0]);
+                    const questionEl = document.createElement('div');
+                    questionEl.classList.add('p-4', 'border', 'border-slate-200', 'rounded-lg', 'bg-slate-50');
+                    questionEl.innerHTML = `
+                        <p class="font-bold text-slate-800">${question.question}</p>
+                        <p class="mt-2 text-red-600"><b>Your Answer Was Incorrect.</b></p>
+                        <p class="mt-1 text-green-600"><b>Correct Answer:</b> ${question.answer}</p>
+                        <p class="mt-2 text-slate-600"><b>Explanation:</b> ${question.explanation}</p>
+                    `;
+                    wrongAnswersListEl.appendChild(questionEl);
+                });
+                wrongNumbersListEl.textContent = wrongQuestionSerials.join(', ');
+            }
+        }
+
+        nextBtnEl.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        startQuiz();
+    </script>
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regional Anesthesia Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .feedback-correct {
+            border-left: 4px solid #22c55e; /* green-500 */
+        }
+        .feedback-incorrect {
+            border-left: 4px solid #ef4444; /* red-500 */
+        }
+        .btn-option:disabled {
+            cursor: not-allowed;
+        }
+        .btn-correct {
+            background-color: #22c55e !important;
+            color: white !important;
+            border-color: #16a34a !important;
+        }
+        .btn-incorrect {
+            background-color: #ef4444 !important;
+            color: white !important;
+            border-color: #dc2626 !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Quiz Header -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2 text-slate-600">
+                <p class="text-sm font-medium">Question <span id="question-number">1</span> of <span id="total-questions">25</span></p>
+                <p id="score" class="text-sm font-medium">Score: 0</p>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question and Options -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-xl font-semibold text-slate-800 mb-6">Question text goes here...</h2>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 p-4 rounded-lg bg-slate-50 hidden">
+            <h3 id="feedback-title" class="font-bold text-lg mb-2"></h3>
+            <p id="feedback-text" class="text-slate-700"></p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors hidden">Next</button>
+        </div>
+    </div>
+
+    <!-- Summary Screen -->
+    <div id="summary-container" class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg hidden">
+        <h2 class="text-3xl font-bold text-slate-800 mb-2 text-center">Quiz Complete!</h2>
+        <p class="text-center text-slate-600 mb-6">You scored <span id="final-score" class="font-bold">0</span> out of <span id="summary-total">25</span>.</p>
+        
+        <div id="wrong-answers-summary">
+            <h3 class="text-xl font-semibold text-slate-800 mb-4 border-b pb-2">Review of Incorrect Answers</h3>
+            <p id="no-wrong-answers" class="text-slate-500 hidden">Great job! You answered all questions correctly.</p>
+            <div id="wrong-answers-list" class="space-y-6">
+                <!-- Incorrect answers will be dynamically inserted here -->
+            </div>
+        </div>
+         <div id="wrong-questions-serials" class="mt-6">
+            <h3 class="text-xl font-semibold text-slate-800 mb-2">Incorrect Question Numbers:</h3>
+            <p id="wrong-serial-numbers" class="text-slate-600"></p>
+        </div>
+    </div>
+
+
+    <script>
+        const quizData = [
+            {
+                question: "1. Compared to opiate-only epidural infusion, use of a combination of local anesthetic and opioid epidural infusion leads to:",
+                options: ["A. Increased incidence of motor blockade", "B. Increased incidence of pruritus", "C. Increased incidence of breakthrough pain", "D. Decreased incidence of hypotension", "E. Increased incidence of respiratory depression"],
+                answer: "A. Increased incidence of motor blockade",
+                keyPoints: "Combining local anesthetic with an opioid in an epidural infusion decreases the opioid requirement, reducing side effects like pruritus and respiratory depression. However, the local anesthetic itself can cause motor blockade and hypotension.",
+                explanation: "By adding a local anesthetic to the opiate in the epidural infusion, there is a decreased requirement of the opioid concentration, which will lead to overall decreased opioid use. Th is leads to decreased opiate side eff ects such as pruritus, nausea, and respiratory depression. Th e local anesthetic, on the other hand, can cause motor blockage and sympathectomy, which leads to an increased incidence of hypotension. Motor blockade and sympathectomy are not seen with opiate-only epidural infusion. Finally, the combination of opiates and local anesthetics leads to superior analgesia, including improved dynamic pain relief, leading to decreased breakthrough pain."
+            },
+            {
+                question: "2. The perioperative use of a thoracic epidural with a local anesthetic solution is associated with",
+                options: ["A. The spinal reflex inhibition of the gastrointestinal (GI) tract remaining unaffected", "B. Similar pulmonary complications as intrapleural and intercostal block", "C. Attenuating spinal reflex inhibition of diaphragmatic function", "D. No effect in size of myocardial infarction compared to lumbar epidural", "E. No change in coronary blood flow"],
+                answer: "C. Attenuating spinal reflex inhibition of diaphragmatic function",
+                keyPoints: "Thoracic epidural analgesia with local anesthetic improves GI motility, reduces pulmonary complications compared to other blocks, and lessens the inhibition of diaphragmatic function. It also has cardioprotective effects, reducing infarct size and improving coronary blood flow.",
+                explanation: "By inhibiting sympathetic outfl ow and attenuating spinal refl ex inhibition of the GI tract, epidural analgesia can facilitate the return of GI tract motility. It has been shown that thoracic epidural analgesia with a local anesthetic decreases the incidence of pulmonary infections and complications compared with epidural opioids alone, wound infi ltration with local anesthetic, intercostal blocks, and intrapleural analgesia. Th oracic epidural analgesia reduces splinting behavior and attenuates the spinal refl ex inhibition of diaphragmatic function. It also decreases the severity and size of myocardial infarction, as well as attenuation of sympathetically mediated coronary vasoconstriction and improvement in coronary blood fl ow to areas at risk."
+            },
+            {
+                question: "3. A 58-year-old woman with a recent diagnosis of endstage renal disease is scheduled for creation of an upperextremity fi stula just proximal to the elbow. Her medical history includes insulin-dependent diabetes, hypertension, and a 80 pack-year history of smoking. Which of the following is TRUE?",
+                options: ["A. An axillary block would be the best option since it has least likelihood of complications, including pneumothorax.", "B. An interscalene block would be best to cover all sensory nerves to the upper arm, including the intercostobrachial nerve.", "C. A supraclavicular block is performed at the level of the cords and can eff ectively block the brachial plexus for the upper arm.", "D. An infraclavicular block is performed at the distal trunks and can be used to provide adequate sensory block for the surgery.", "E. The surgery can be performed with sedation and local infi ltration of anesthesia provided by the surgeon."],
+                answer: "E. The surgery can be performed with sedation and local infi ltration of anesthesia provided by the surgeon.",
+                keyPoints: "For a fistula creation just proximal to the elbow, local infiltration by the surgeon combined with sedation is a viable option. Other brachial plexus blocks (interscalene, supraclavicular, infraclavicular) could also work but have specific anatomical targets (trunks, divisions, cords respectively) and limitations (e.g., an interscalene block doesn't cover the T2-derived intercostobrachial nerve).",
+                explanation: "An axillary block is not suitable for surgery of the upper arm. An interscalene block is performed at the level of the trunks and is the most proximal block of the brachial plexus, which is derived from C5–T1 nerve roots. Th e intercostobrachial nerve innervates the medial aspect of the upper arm and is derived from T2, and hence is not blocked with any brachial plexus block. A supraclavicular block is performed at the level of distal trunks/proximal divisions and NOT at the level of the cords. An infraclavicular block is performed at the level of the cords and NOT the trunks. Surgery for this patient can be performed by sedation and local infi ltration by the surgeon. Interscalene, supraclavicular, and infraclavicular blocks could all provide adequate analgesia for this procedure as well."
+            },
+            {
+                question: "4. All of the following nerves at the ankle are terminal branches of the sciatic nerve EXCEPT",
+                options: ["A. Posterior tibial nerve", "B. Sural nerve", "C. Saphenous nerve", "D. Deep peroneal nerve", "E. Superficial peroneal nerve"],
+                answer: "C. Saphenous nerve",
+                keyPoints: "The saphenous nerve is a terminal branch of the femoral nerve. The posterior tibial, sural, deep peroneal, and superficial peroneal nerves are all terminal branches of the sciatic nerve.",
+                explanation: "The saphenous nerve is a terminal branch of the femoral nerve. All the other nerves listed are terminal branches of the sciatic nerve."
+            },
+            {
+                question: "5. A 32-year-old G1P0 parturient at 36 weeks with a history of complete spinal cord transaction that occurred 6 months ago resulting in paraplegia presents to labor and delivery. Which of the following is TRUE?",
+                options: ["A. A labor epidural is not indicated if patient has a T5-level transaction if she has no motor or sensory function below T5.", "B. Autonomic hyperrefl exia does not develop if the lesion is below spinal dermatome T7.", "C. Use of succinylcholine is contraindicated.", "D. Hypertension, fl ushing, and headaches are likely signs of preeclampsia in this patient.", "E. Because of lack of sensory connection to the cortex, a full bladder is well tolerated in this patient."],
+                answer: "B. Autonomic hyperrefl exia does not develop if the lesion is below spinal dermatome T7.",
+                keyPoints: "Autonomic hyperreflexia is a risk with spinal cord lesions above T7, triggered by stimuli below the lesion (like a full bladder or labor). An epidural is recommended to blunt this response. Succinylcholine is contraindicated in the intermediate period (3 days to 6 months) after spinal cord injury due to hyperkalemia risk.",
+                explanation: "A review of 300 patients with spinal cord injury has shown that autonomic hyperrefl exia does not develop if the lesion is below T7. Th e trigger could be a cutaneous, proprioceptive, or visceral stimulus (full bladder is a common trigger) that leads to sympathetic discharge without upper-level inhibition. Th is results in hypertension, bradycardia, and headaches. Vasodilation occurs above the level of the lesion, resulting in fl ushing of the head and neck. The patient may develop these symptoms without experiencing any pain. An epidural is recommended to blunt the sympathetic discharge. The intermediate period, oft en quoted between 3 days to 6 months, is the period when marked hyperkalemia occurs as a result of succinylcholine administration."
+            },
+            {
+                question: "6. All of the following nerves can be blocked in the axilla EXCEPT",
+                options: ["A. Axillary nerve", "B. Musculocutaneous nerve", "C. Median nerve", "D. Ulnar nerve", "E. Intercostal brachial nerve"],
+                answer: "A. Axillary nerve",
+                keyPoints: "In the axilla, you can block the median, ulnar, radial, and musculocutaneous nerves. The intercostobrachial nerve (from T2) can also be blocked subcutaneously for tourniquet pain. The axillary nerve, though a terminal branch of the brachial plexus, is not blocked at this location.",
+                explanation: "In the axilla, the radial, ulnar, and median nerves are oft en traveling with the axillary artery and are blocked individually or sometimes together. Th e musculocutaneous nerve can be blocked as it runs in the coracobrachialis muscle. Th e intercostobrachial nerve (T2), which is not part of the brachial plexus, can be blocked in the axilla by injecting a subcutaneous band of local anesthetic on the medial surface of the arm in the axilla. Th is aids with pain as a result of tourniquet application. Th ere is no motor innervation with the intercostobrachial nerve. Th e axillary nerve is one of fi ve terminal branches of the brachial plexus, but is not blocked in the axilla."
+            },
+            {
+                question: "7. An axillary block is performed for a surgical procedure involving the hand. Which of the following is INCORRECT when evaluating the adequacy of the block for surgery?",
+                options: ["A. Median nerve block can be evaluated by testing the lateral aspect of the ring fi nger.", "B. Radial nerve block can be evaluated by testing the posterolateral aspect of the hand.", "C. Ulnar nerve block can be evaluated by testing the medial aspect of the ring fi nger.", "D. Median nerve block can be evaluated by testing the medial aspect of the palm.", "E. Radial nerve block can be evaluated by testing the lateral aspect of the dorsum of the hand."],
+                answer: "D. Median nerve block can be evaluated by testing the medial aspect of the palm.",
+                keyPoints: "The ulnar nerve innervates the medial aspect of the palm, the little finger, and the medial half of the ring finger. The median nerve covers the lateral palm, thumb, index, middle, and lateral half of the ring finger. The radial nerve covers the dorsum of the hand.",
+                explanation: "A median nerve block covers the palmar aspect of the thumb and index fi nger, the middle fi nger, and the lateral aspect of the ring fi nger, including the lateral palmar surface. Th e medial palmar surface as well as the medial aspect of the ring fi nger and the little fi nger is innervated by the ulnar nerve. Th e radial nerve innervates the lateral aspect of the dorsum of the hand and the proximal thumb and index and middle fi nger."
+            },
+            {
+                question: "8. With respect to bupivacaine toxicity, which of the following is TRUE?",
+                options: ["A. CNS stimulation is oft en followed by CNS depression via blockade of inhibitory pathways.", "B. The ratio of dose required to induce cardiovascular collapse(CC) to the dose required for CNS eff ects [CC/CNS] is higher for bupivacaine than for lidocaine.", "C. Succinylcholine administration to a patient with a tonic clonic seizure may contribute to metabolic acidosis.", "D. Hyperventilation may lead to more CNS toxicity.", "E. Combined metabolic and respiratory acidosis may further exacerbate CNS toxicity."],
+                answer: "E. Combined metabolic and respiratory acidosis may further exacerbate CNS toxicity.",
+                keyPoints: "Acidosis (both respiratory and metabolic) worsens bupivacaine toxicity by decreasing its plasma protein binding, increasing the free drug concentration. Bupivacaine has a low CC/CNS ratio, meaning cardiac toxicity can occur at doses very close to those causing CNS effects. Succinylcholine can prevent the acidosis caused by muscle contractions during a seizure.",
+                explanation: "Hypercapnia increases cerebral blood fl ow and allows more bupivacaine to be delivered to the brain. Combined respiratory and metabolic acidosis decreases plasma protein binding of bupivacaine, which leads to a higher concentration in the plasma, leading to further exacerbation of toxicity. CNS stimulation occurs fi rst as the inhibitory pathways are blocked fi rst, allowing uninhibited discharge of neurons in the cerebral cortex. Th is is followed by CNS depression as both inhibitory and excitatory neurons are inhibited. Th e CC/CNS ratio is lower for bupivacaine, meaning there is a smaller diff erence in doses required to cause CNS toxicity and cardiovascular toxicity. Th is smaller diff erence leads to a concern that CNS toxicity is not always detected prior to devastating cardiac toxicity. Tonic clonic seizures may lead to severe skeletal muscle contractions, leading to acidosis. Administration of succinylcholine will prevent this from occurring."
+            },
+            {
+                question: "9. Given equal-volume infi ltrations for local anesthesia, which of the following would be associated with a higher risk for inducing cardiac arrhythmias?",
+                options: ["A. 0.5% racemic bupivacaine", "B. 0.5% R(+) bupivacaine", "C. 0.5% S(−) bupivacaine", "D. 0.5% levo-bupivacaine", "E. 0.5% ropivacaine"],
+                answer: "B. 0.5% R(+) bupivacaine",
+                keyPoints: "The R(+) isomer of bupivacaine is the most cardiotoxic. It is a potent blocker of cardiac potassium channels, predisposing the heart to re-entrant arrhythmias. Racemic bupivacaine is a mix of R(+) and S(-) isomers, while levobupivacaine (S(-) isomer) and ropivacaine are less cardiotoxic.",
+                explanation: "All local anesthetics cause a dose-dependent prolongation of cardiac conduction, as evidenced by increased PR intervals and QRS durations on the EKG. Th is is related to persistent blockade of sodium channels, which predisposes the heart to re-entrant arrhythmias. Since the dissociation constant of bupivacaine is almost 10 times greater than that of lidocaine, bupivacaine is more likely than lidocaine to cause cardiac depression. Local anesthetics also aff ect potassium channel conduction, prolonging the QTc interval and enhancing inactivation of sodium channels. Th e dextrorotatory (R+) isomer of bupivacaine is 7 times more potent in blocking potassium channels than the levo-rotatory (S−) isomer. Cardiac toxicity is also related to the lipid solubility and potency of local anesthetics. R(+) bupivacaine has the highest cardiotoxic potency. Racemic bupivacaine is less cardiotoxic (a mixture of R and S), followed by S(−) bupivacaine, then ropivacaine. Ropivacaine is a single levorotatory isomer. Levo-bupivacaine is the same as S(−) bupivacaine. Th e “R” and “S” prefi xes specify the characteristics of a specifi c chiral center while the “D” and “L” refer to the physical property of rotating polarized light clockwise or counterclockwise, respectively."
+            },
+            {
+                question: "10. After receiving a local anesthetic injection for a sciatic nerve block, a patient develops tinnitus, circumoral paresthesia, and dizziness. Assuming equal-volume amounts, which of the following is MOST likely to have caused these symptoms?",
+                options: ["A. 0.75% bupivacaine", "B. 2% lidocaine", "C. 0.75% levobupivacaine", "D. 0.75% ropivacaine", "E. 2% mepivacaine"],
+                answer: "A. 0.75% bupivacaine",
+                keyPoints: "The patient is showing classic signs of CNS toxicity from a local anesthetic. Bupivacaine causes CNS toxicity at lower doses compared to levobupivacaine, ropivacaine, lidocaine, and mepivacaine. Therefore, it is the most likely culprit.",
+                explanation: "The patient is exhibiting signs of CNS toxicity , most likely from local anesthetic administration. A doubleblind crossover study of volunteers showed no diff erence between levo(S−)bupivacaine and ropivacaine in terms of time to fi rst onset of CNS symptoms and mean total volume of study drug administered at the onset of symptoms. Other studies have shown that 10% to 25% larger doses of levobupivacaine and ropivacaine than bupivacaine can be administered before signs of CNS toxicity occur. Lidocaine and mepivacaine are less likely than bupivacaine to produce CNS and cardiac toxicities."
+            },
+            {
+                question: "11. Which of the following statements regarding the cardiotoxicity of lidocaine is INCORRECT?",
+                options: ["A. Lidocaine has a negative inotropic action on cardiac muscle in a dose-dependent fashion.", "B. Lidocaine has antiarrhythmic properties while bupivacaine exhibits arrhythmogenic properties.", "C. Bupivacaine depresses rapid depolarization in Purkinje fi bers but lidocaine speeds up rapid depolarization.", "D. High local anesthetic concentrations can lead to an increased PR interval and width of the QRS complex.", "E. Lidocaine cardiac toxicity may be observed in cases involving tumescent anesthesia."],
+                answer: "C. Bupivacaine depresses rapid depolarization in Purkinje fi bers but lidocaine speeds up rapid depolarization.",
+                keyPoints: "Both lidocaine and bupivacaine depress rapid depolarization in Purkinje fibers. However, lidocaine's effect is less pronounced and it has a faster recovery, which contributes to its antiarrhythmic properties, whereas bupivacaine's more potent and prolonged effect is pro-arrhythmic.",
+                explanation: "Both lidocaine and bupivacaine depress rapid depolarization in Purkinje fi bers; however, lidocaine depresses the depolarization to a lesser extent and has a more rapid rate of recovery. Th ese eff ects lead to pro- versus anti-arrhythmic properties of lidocaine and bupivacaine. All local anesthetics have a dose-dependent negative inotropic eff ect on cardiac myocytes and lead to prolonged conduction time, leading to an increased PR interval and widened QRS. Large doses of dilute lidocaine used in tumescent anesthesia (35 to 55 mg/kg) may lead to cardiac toxicity and death."
+            },
+            {
+                question: "12. A 58-year-old man with advanced-stage pancreatic cancer is requesting evaluation in the pain clinic for palliation. Which of the following is INCORRECT?",
+                options: ["A. The celiac plexus contains aff erent and eff erent fi bers from T5–T12 roots.", "B. The plexus is blocked just anterior to the T8 vertebral body.", "C. The celiac plexus innervates most of the abdominal viscera.", "D. A celiac plexus block perioperatively can decrease body stress and endocrine response to surgery.", "E. Complications include aspiration of blood, urine, or CSF from the needle."],
+                answer: "B. The plexus is blocked just anterior to the T8 vertebral body.",
+                keyPoints: "A celiac plexus block is performed at the L1 vertebral level, not T8. The plexus itself contains fibers from T5-T12 and innervates most abdominal viscera. The block provides autonomic blockade, reducing surgical stress.",
+                explanation: "The celiac plexus contains fibers from T5–12 and has no somatic fibers. A celiac plexus block is performed at the L1 level just anterior to the L1 vertebral body and leads to autonomic blockade, leading to decreased stress and endocrine response to surgery. The plexus innervates most of the abdominal visceral organs. Its side effects/ complications include diarrhea, hypotension, inadvertent injection into the intrathecal and epidural space, as well as puncture of kidneys, ureters, aorta, vena cava, and bowel."
+            },
+            {
+                question: "13. Which of the following statements is TRUE regarding cervical plexus block?",
+                options: ["A. Phrenic nerve blockade is a rare complication of deep cervical plexus block.", "B. The superfi cial cervical plexus innervates the sternocleidomastoid muscle.", "C. A deep cervical plexus block is performed at the C4, C5, and C6 levels.", "D. A superfi cial cervical plexus block is performed at the anteromedial aspect of the sternocleidomastoid muscle.", "E. The only major blood vessels at risk during a deep cervical plexus block are the carotid artery and the jugular vein, and both can easily be avoided."],
+                answer: "C. A deep cervical plexus block is performed at the C4, C5, and C6 levels.",
+                keyPoints: "A deep cervical plexus block targets the transverse processes of C4, C5, and C6. Phrenic nerve paralysis is a frequent, not rare, complication. A superficial block is purely sensory and is performed posterior to the sternocleidomastoid. The vertebral artery is a major vascular risk during a deep block.",
+                explanation: "The cervical plexus is made up of C4–6 nerve roots. A superfi cial cervical plexus block only aff ects sensory nerves and is done posterior to the sternocleidomastoid muscle. A deep cervical plexus block is done at the transverse processes of C4, 5, and 6 and frequently leads to phrenic nerve paralysis (C3–5) as well as paralysis of other muscles in the neck, including the sternocleidomastoid. Vertebral artery injection is a major vascular complication that may occur during the deep cervical plexus block; it may lead to CNS depression, seizures, and stroke. Spinal and epidural injections are also possible."
+            },
+            {
+                question: "14. All of the following statements are TRUE regarding cocaine EXCEPT",
+                options: ["A. Cocaine acts as a sodium channel blocker.", "B. Cocaine causes release of catecholamines, leading to hypertension and tachycardia.", "C. Cocaine is an aminoester.", "D. Cocaine blocks reuptake of catecholamines, leading to cerebrovascular accidents, myocardial infarctions, and arrhythmias.", "E. Cocaine is metabolized by hepatic carboxylesterases."],
+                answer: "B. Cocaine causes release of catecholamines, leading to hypertension and tachycardia.",
+                keyPoints: "Cocaine's primary sympathomimetic effect is blocking the reuptake of catecholamines, not causing their release. This reuptake inhibition leads to increased synaptic levels of norepinephrine and dopamine, causing hypertension, tachycardia, and potential for MI and stroke. It is an aminoester local anesthetic metabolized by hepatic carboxylesterases.",
+                explanation: "Cocaine is a local anesthetic, and all local anesthetics are sodium channel blockers. Th ere are two major classes of local anesthetics, aminoesters (cocaine, procaine, and tetracaine) and aminoamides (lidocaine, mepivacaine, ropivacaine, and bupivacaine). All amides are more stable in solution. Aminoesters are hydrolyzed by plasma esterases, except cocaine, which is metabolized by hepatic carboxylesterases. Aminoamides undergo enzymatic breakdown in the liver. Cocaine prevents reuptake of catecholamines, leading to hypertension, tachycardia, angina, myocardial infarctions, and strokes. It does NOT cause release of catecholamines."
+            },
+            {
+                question: "15. Which of the following statements is TRUE regarding diff erential nerve sensitivity to local anesthetics?",
+                options: ["A. Small nonmyelinated C fi bers are most susceptible to local anesthetic blockade.", "B. Large myelinated A α and A β are most susceptible to local anesthetic blockade.", "C. Small myelinated B fi bers are most susceptible to local anesthetic blockade.", "D. Fibers carrying proprioception are more susceptible than fi bers carrying cold sensation.", "E. Small nerve fi bers are more susceptible than larger fi bers."],
+                answer: "C. Small myelinated B fi bers are most susceptible to local anesthetic blockade.",
+                keyPoints: "The order of susceptibility to local anesthetic block is: small myelinated B fibers (autonomic) > small myelinated A-gamma and A-delta fibers (motor and sensory) > large myelinated A-alpha and A-beta fibers (motor and proprioception) > small unmyelinated C fibers (pain, temperature). The idea that the smallest fibers are always blocked first is incorrect.",
+                explanation: "Diff erent fi bers have diff erent susceptibility to local anesthetic blockade. Small myelinated B fi bers are most susceptible, followed by small myelinated axons A γ (motor) and A δ (sensory). Next are large myelinated axons A α (eff erent to muscles) and A β (proprioception), and fi nally the least susceptible are the small nonmyelinated C fi bers. Th e thought that local anesthetics block the smallest fi bers fi rst is incorrect."
+            },
+            {
+                question: "16. Which of the following is NOT a side eff ect of neuraxial opioids in the obstetric patient?",
+                options: ["A. Neurotoxicity", "B. Pruritus", "C. Hypotension", "D. Respiratory depression", "E. Reactivation of oral HSV infection"],
+                answer: "A. Neurotoxicity",
+                keyPoints: "Common side effects of neuraxial opioids include pruritus, nausea/vomiting, urinary retention, respiratory depression, and reactivation of oral HSV. Neurotoxicity is not associated with neuraxial opioids, but can be seen with high concentrations of local anesthetics (e.g., lidocaine) in the intrathecal space.",
+                explanation: "Neuraxial opioids can lead to sensory changes, as well as nausea and vomiting, pruritus, hypotension, respiratory depression as well as urinary retention. In one study, reactivation of oral HSV was found to occur in 10% of parturients who received epidural morphine and in only 1% of patients who did not receive epidural morphine. Parenteral opioids also cause delayed gastric emptying. Intrathecal administration of fentanyl produces greater delays in gastric emptying compared to epidural fentanyl administration. Neurotoxicity is not associated with intrathecal or epidural administration of opioids; however, concentrated local anesthetic (lidocaine) in the intrathecal space is associated with transient neurologic symptoms."
+            },
+            {
+                question: "17. All of following statements are TRUE regarding plica mediana dorsalis EXCEPT",
+                options: ["A. It is a midline connective tissue band visualized on epiduroscopy.", "B. It extends from the dura mater toward the ligamentum fl avum.", "C. It may lead to diffi cult catheter insertion.", "D. It may lead to unilateral epidural block.", "E. It may lead to unilateral spinal block."],
+                answer: "E. It may lead to unilateral spinal block.",
+                keyPoints: "The plica mediana dorsalis is a connective tissue band within the epidural space. It can potentially cause difficult catheter insertion or a unilateral epidural block. Since it is outside the dura, it does not affect the distribution of a spinal anesthetic in the intrathecal space.",
+                explanation: "Plica mediana dorsalis has been visualized in epiduroscopies and epidurographies, but its clinical signifi cance has been debated. When present, it extends from the dura mater toward the ligamentum fl avum, and thus it can cause problems with threading the catheter or lead to a unilateral block. It will not result in a unilateral spinal block since it does not extend beyond the dura and is not present in the intrathecal space. Again, it does not appear to have major clinical signifi cance."
+            },
+            {
+                question: "18. The subdural space",
+                options: ["A. Exists between the dura mater and arachnoid mater", "B. Contains CSF", "C. Exists between the dura mater and ligamentum fl avum", "D. Can be easily found in all patients", "E. Will produce reliable anesthesia and analgesia"],
+                answer: "A. Exists between the a dura mater and arachnoid mater",
+                keyPoints: "The subdural space is a potential space between the dura and arachnoid mater. It does not contain CSF. The epidural space is between the dura and ligamentum flavum. Accidental injection into the subdural space can lead to a patchy, unreliable block.",
+                explanation: "The potential space between the dura mater and arachnoid mater is called the subdural space. It does not contain CSF, but may contain a very small amount of serous fl uid. Accidental subdural injection may occur during both attempted epidural and intrathecal injection and characteristically leads to a patchy block. It has been estimated to occur in less than 1% of intended epidural injections. Th e space between the dura mater and ligamentum fl avum is the epidural space."
+            },
+            {
+                question: "19. Which of the following cardiopulmonary changes is NOT TRUE of a T8 epidural level produced by a local anesthetic-only epidural solution?",
+                options: ["A. Decreased stroke volume and cardiac output", "B. Decreased mean arterial pressure", "C. Decreased peripheral vascular resistance", "D. Decreased resting minute ventilation", "E. Unchanged dead space"],
+                answer: "D. Decreased resting minute ventilation",
+                keyPoints: "A mid-thoracic epidural with local anesthetic causes sympathetic blockade, leading to decreased SVR, MAP, stroke volume, and cardiac output. However, it does not typically change resting minute ventilation, lung volumes, dead space, or shunt fraction.",
+                explanation: "Mid-thoracic-level epidural anesthesia with local anestheticonly solution leads to decreased stroke volume, cardiac output, mean arterial pressure, and peripheral vascular resistance. If the solution contains epinephrine as well as local anesthetic, stroke volume and cardiac output both increase; however, the drop in peripheral vascular resistance and mean arterial pressure is more dramatic. A mid-thoraciclevel epidural block produces no change in lung volumes, resting minute ventilation, dead space, or shunt fraction."
+            },
+            {
+                question: "20. Which of the following is FALSE for the eff ects of neuraxial block on thermoregulation?",
+                options: ["A. Spinal anesthesia increases temperature threshold for sweating.", "B. Spinal anesthesia decreases temperature threshold for vasoconstriction.", "C. Spinal anesthesia decreases temperature threshold for shivering.", "D. Intravenous administration of lidocaine, with equivalent plasma levels; alters thresholds for vasoconstriction and shivering similar to epidural administration of lidocaine.", "E. The intensity of shivering is decreased by neuraxial anesthesia."],
+                answer: "D. Intravenous administration of lidocaine, with equivalent plasma levels; alters thresholds for vasoconstriction and shivering similar to epidural administration of lidocaine.",
+                keyPoints: "Neuraxial anesthesia impairs thermoregulation by increasing the sweating threshold and decreasing the thresholds for vasoconstriction and shivering. This effect is due to the central block, not systemic local anesthetic levels. IV lidocaine at equivalent plasma levels does not produce the same effect.",
+                explanation: "Both spinal and epidural anesthesia increase the sweating threshold and decrease the threshold for vasoconstriction and shivering. Th is is unrelated to plasma levels of local anesthetics, as both spinal anesthesia and epidural anesthesia produce the same eff ect, and administration of intravenous lidocaine equivalent to plasma levels obtained from an epidural infusion does not produce the same eff ect. Epidural anesthesia also decreases the maximum intensity of shivering as well as the gain of shivering as the body temperature decreases."
+            },
+            {
+                question: "21. Epidural blockade with 0.25% bupivacaine at mid- to high thoracic levels would be expected to",
+                options: ["A. Reduce minute ventilation", "B. Increase the respiratory rate", "C. Increase the work of breathing", "D. Lower PaO2", "E. Reduce expiratory reserve volume"],
+                answer: "E. Reduce expiratory reserve volume",
+                keyPoints: "High thoracic epidural blocks can affect the muscles of expiration (intercostals, abdominal muscles), leading to a reduction in expiratory reserve volume and vital capacity. However, in most patients, tidal volume and resting minute ventilation remain unchanged.",
+                explanation: "Even with a high thoracic epidural block, lung volumes (tidal volume, vital capacity) and resting minute ventilation are mostly unchanged. In patients dependent on accessory muscle function to maintain adequate ventilation, a thoracic epidural could aff ect forced expiratory maneuvers. However, in a study by Gruber et al. involving patients with end-stage chronic obstructive pulmonary disease undergoing lung-volume-reduction surgery, thoracic epidural analgesia (T2–T8) with 0.25% bupivacaine did not adversely aff ect minute ventilation, tidal volume, respiratory rate, P a O 2 , P a CO 2 , peak inspiratory and expiratory fl ow rates, and work of breathing. Historically, high spinal and epidural blockade have been shown to lead to reductions in vital capacity, inspiratory capacity, and expiratory reserve volume."
+            },
+            {
+                question: "22. A 56-year-old man is receiving epidural analgesia aft er a laparotomy and resection of a pancreatic lesion. Which of the following is TRUE regarding the use of opiates in the epidural solution?",
+                options: ["A. Use of opiates in the epidural solution leads to a higher incidence of respiratory depression compared to a patient-controlled intravenous administration of opiates.", "B. Both fentanyl and hydromorphone infusion in equipotent doses provide the same analgesic potency in a lumbar epidural for this patient.", "C. The analgesic site of action for continuous infusion of a hydrophilic opioid is systemic.", "D. A bolus of hydrophilic opiate will provide a more rapid onset of analgesia than a bolus of a lipophilic opiate.", "E. A single bolus of fentanyl 100 mcg in the epidural space is an appropriate step in treating breakthrough pain in this patient."],
+                answer: "E. A single bolus of fentanyl 100 mcg in the epidural space is an appropriate step in treating breakthrough pain in this patient.",
+                keyPoints: "Fentanyl is a lipophilic opioid, giving it a rapid onset of action in the epidural space, making it suitable for treating breakthrough pain. Because of its lipophilicity, it has less cephalad spread than hydrophilic opioids (like hydromorphone), making a lumbar epidural less effective for a thoracic incision. The incidence of respiratory depression with epidural opioids is comparable to IV administration.",
+                explanation: "Neuraxial opiates lead to respiratory depression in a dosedependent manner; however, the incidence of respiratory depression is no more than with intravenous administration. Fentanyl and other lipophilic opiates provide less cephalad spread compared to hydromorphone and morphine and would be less useful in a lumbar epidural in this patient with a thoracic-level incision. Th e analgesic site of action for hydrophilic opiate infusions is primarily spinal. Th e analgesic site of action for lipophilic drugs depends on the mode of administration. It’s been shown that epidural infusion of these drugs has primarily a systemic eff ect, while single boluses act primarily on the spine. A lipophilic opiate injection has a more rapid onset than a hydrophilic opiate in the epidural space; because of this, a single bolus of fentanyl 25 to 100 mcg is an appropriate step in treating breakthrough pain in this patient."
+            },
+            {
+                question: "23. All of the following are TRUE regarding an epidural test dose EXCEPT",
+                options: ["A. Hemodynamic changes that occur aft er an epinephrine-containing test dose solution lead to decreased uteroplacental perfusion in an obstetric patient.", "B. Injection of 15 mcg of epinephrine should yield a 15- to 20-bpm rise in heart rate if the catheter is intravascular.", "C. Injection of 1 mL of air and hearing a mill-wheel murmur over the right heart with a Doppler is an appropriate test for intravascular injection.", "D. Aspiration from a single-orifi ce catheter is more sensitive in detecting an intravascular epidural catheter compared to a multi-orifi ce catheter.", "E. Injection of lidocaine 100 mg without epinephrine is an appropriate test dose to detect intravascular and/ or intrathecal catheter placement."],
+                answer: "D. Aspiration from a single-orifi ce catheter is more sensitive in detecting an intravascular epidural catheter compared to a multi-orifi ce catheter.",
+                keyPoints: "A multi-orifice catheter is more sensitive (98%) for detecting intravascular placement via aspiration than a single-orifice catheter. An epinephrine-containing test dose can cause a transient decrease in uteroplacental perfusion if intravascular. A large enough dose of local anesthetic without epinephrine can also serve as a test dose by producing symptoms of intravascular or intrathecal injection.",
+                explanation: "The most commonly used test dose is perhaps the lidocaine solution containing epinephrine. Injection of 15 mcg of epinephrine will oft en lead to a rise in heart rate by 15 to 20 bpm. In the obstetric patient, the pain from uterine contractions may lead to an increase in heart rate and falsepositive test results. Also, injection of epinephrine, if the catheter is indeed intravascular, will lead to decreased uteroplacental perfusion; however, these changes in perfusion are transient and perhaps of less duration compared to the decreased perfusion from uterine contractions. Injection of 1 mL of air and using a Doppler to listen for mill-wheel murmur over the right heart is an appropriate test for detecting an intravascular catheter. A multi-orifi ce catheter is 98% sensitive in identifying intravascular location. With a single- orifi ce catheter, aspiration reportedly fails to detect 34% to 81% of intravascular catheters. A lidocaine 100 mg injection without epinephrine is a large enough dose to produce dizziness, tinnitus, and perioral numbness if the catheter is intravascular, and an intrathecal catheter should produce a profound spinal anesthesia and is considered an appropriate test dose. Th e same is true for 25 mg of bupivacaine without epinephrine. Th e goal is to inject a subtoxic dose of a local anesthetic to cause symptoms with intravascular and intrathecal injections without causing systemic toxicity or a total spinal."
+            },
+            {
+                question: "24. All of the following are TRUE regarding neuraxial anesthesia EXCEPT",
+                options: ["A. Neuraxial anesthesia blunts the body’s stress response to surgery.", "B. Neuraxial anesthesia leads to increased bleeding due to vasodilation.", "C. Neuraxial anesthesia decreases the incidence of postoperative thromboembolic events.", "D. Neuraxial anesthesia decreases perioperative morbidity and mortality in high-risk patients.", "E. Neuraxial anesthesia can be used to extend analgesia into the postoperative period."],
+                answer: "B. Neuraxial anesthesia leads to increased bleeding due to vasodilation.",
+                keyPoints: "Contrary to causing increased bleeding, neuraxial anesthesia has been shown to decrease intraoperative blood loss. It also blunts the surgical stress response, reduces the risk of thromboembolic events, and can improve outcomes in high-risk patients.",
+                explanation: "Neuraxial anesthesia has been shown to decrease intraoperative blood loss, as well as decrease the body’s stress response, decrease the incidence of thromboembolic events, and decrease perioperative morbidity and mortality. Both spinals and epidurals can be used to extend analgesia into the postoperative period. Injecting morphine into the intrathecal spaces as well as the epidural space prolongs analgesia beyond the intraoperative period. In addition, an epidural catheter may be used in the postoperative period to provide analgesia."
+            },
+            {
+                question: "25. A 22-year-old athlete is scheduled for an anterior cruciate ligament reconstruction in an ambulatory surgery center. He would like to avoid general anesthesia. Which of the following will lead to a most complete analgesia and speedy recovery and discharge?",
+                options: ["A. Spinal anesthesia with bupivacaine and morphine sulfate (Duramorph)", "B. Femoral and obturator nerve block", "C. Femoral and popliteal nerve block", "D. Fascia iliaca block", "E. Sciatic and femoral block"],
+                answer: "E. Sciatic and femoral block",
+                keyPoints: "For complete anesthesia of the knee, both the anterior (femoral nerve) and posterior (sciatic nerve) aspects must be blocked. A combined sciatic and femoral nerve block provides this coverage. Spinal anesthesia with long-acting agents like bupivacaine and morphine is not ideal for ambulatory surgery due to prolonged motor block and risk of delayed respiratory depression.",
+                explanation: "Spinal anesthesia will lead to complete analgesia for the surgery; however, in the outpatient setting, bupivacaine may lead to prolonged diffi culty with voiding. Also, Duramorph is reserved for inpatients, as there may be a delayed-onset (12–16 hours) respiratory depression. Femoral and obturator nerve blocks will cover the anteromedial aspect of the knee but not the posterior, which comes from the sciatic nerve. A nerve block in the popliteal fossa will likely not cover the pain. Th e sciatic nerve must be blocked more cephalad, above the bifurcation into the tibial nerve and the common peroneal nerve. A fascia iliaca block will also miss the posterior aspect of the knee."
+            }
+        ];
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        // DOM element references
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryContainer = document.getElementById('summary-container');
+        const questionNumberEl = document.getElementById('question-number');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const scoreEl = document.getElementById('score');
+        const progressBar = document.getElementById('progress-bar');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextBtn = document.getElementById('next-btn');
+
+        function startQuiz() {
+            totalQuestionsEl.textContent = quizData.length;
+            document.getElementById('summary-total').textContent = quizData.length;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state from previous question
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update progress
+            questionNumberEl.textContent = currentQuestionIndex + 1;
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            // Display question and options
+            questionTextEl.textContent = currentQuestion.question;
+            optionsContainer.innerHTML = ''; // Clear previous options
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('w-full', 'text-left', 'p-4', 'border', 'border-slate-300', 'rounded-lg', 'hover:bg-slate-100', 'transition-colors', 'btn-option');
+                button.onclick = () => selectAnswer(button, option);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedButton, selectedOption) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.answer;
+
+            // Disable all option buttons
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                if (button.innerHTML === currentQuestion.answer) {
+                    button.classList.add('btn-correct');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                scoreEl.textContent = `Score: ${score}`;
+                selectedButton.classList.add('btn-correct');
+                showFeedback(true, currentQuestion.keyPoints);
+            } else {
+                selectedButton.classList.add('btn-incorrect');
+                wrongAnswers.push({ ...currentQuestion, questionNumber: currentQuestionIndex + 1 });
+                showFeedback(false, currentQuestion.explanation);
+            }
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, text) {
+            feedbackArea.classList.remove('hidden', 'feedback-correct', 'feedback-incorrect');
+            if (isCorrect) {
+                feedbackArea.classList.add('feedback-correct');
+                feedbackTitle.textContent = 'Correct! Key Points:';
+                feedbackTitle.style.color = '#16a34a';
+            } else {
+                feedbackArea.classList.add('feedback-incorrect');
+                feedbackTitle.textContent = 'Incorrect. Explanation:';
+                feedbackTitle.style.color = '#dc2626';
+            }
+            feedbackText.textContent = text;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                // Final progress bar update before showing summary
+                progressBar.style.width = '100%';
+                showSummary();
+            }
+        });
+
+        function showSummary() {
+            quizContainer.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = score;
+
+            const wrongAnswersList = document.getElementById('wrong-answers-list');
+            const noWrongAnswersMsg = document.getElementById('no-wrong-answers');
+            const wrongSerialNumbersEl = document.getElementById('wrong-serial-numbers');
+
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersMsg.classList.remove('hidden');
+                wrongSerialNumbersEl.textContent = "None";
+            } else {
+                wrongAnswersList.innerHTML = '';
+                const serials = [];
+                wrongAnswers.forEach(item => {
+                    serials.push(item.questionNumber);
+                    const itemEl = document.createElement('div');
+                    itemEl.classList.add('p-4', 'bg-slate-50', 'rounded-lg', 'border', 'border-slate-200');
+                    itemEl.innerHTML = `
+                        <p class="font-semibold text-slate-700 mb-2">${item.question}</p>
+                        <p class="text-sm text-green-600 font-medium mb-2"><strong>Correct Answer:</strong> ${item.answer}</p>
+                        <p class="text-sm text-slate-600"><strong>Explanation:</strong> ${item.explanation}</p>
+                    `;
+                    wrongAnswersList.appendChild(itemEl);
+                });
+                wrongSerialNumbersEl.textContent = serials.join(', ');
+            }
+        }
+
+        // Initial call to start the quiz
+        startQuiz();
+    </script>
+
+</body>
+</html>

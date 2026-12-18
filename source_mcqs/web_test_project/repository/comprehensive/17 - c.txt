@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesiology Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: #f9fafb;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #d1fae5 !important;
+            border-color: #10b981 !important;
+            color: #065f46;
+        }
+        .incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b;
+        }
+        .progress-bar-bg {
+            background-color: #e5e7eb;
+        }
+        .progress-bar-fill {
+            background-color: #3b82f6;
+            transition: width 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div id="quiz-container" class="quiz-container">
+        <div id="quiz-header" class="mb-6">
+            <h1 class="text-3xl font-bold text-gray-800 mb-4 text-center">Anesthesiology Review Quiz</h1>
+            <div class="w-full progress-bar-bg rounded-full h-4">
+                <div id="progress-bar" class="progress-bar-fill h-4 rounded-full" style="width: 0%;"></div>
+            </div>
+            <p id="progress-text" class="text-center text-sm text-gray-600 mt-2">Question 1 of 19</p>
+        </div>
+
+        <div id="question-area">
+            <h2 id="question-text" class="text-xl font-semibold text-gray-700 mb-6"></h2>
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden"></div>
+
+        <div class="mt-8 flex justify-end">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-200 hidden">Next Question</button>
+        </div>
+
+        <div id="summary-area" class="hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Quiz Summary</h2>
+            <p id="score-text" class="text-lg mb-6"></p>
+            <h3 class="text-xl font-semibold text-gray-700 mb-4">Review Incorrect Answers:</h3>
+            <div id="incorrect-questions-list" class="space-y-6">
+                <!-- Incorrect questions will be dynamically inserted here -->
+            </div>
+             <h3 class="text-xl font-semibold text-gray-700 my-4">Serial numbers of questions answered wrong:</h3>
+            <p id="incorrect-serial-numbers" class="text-lg mb-6"></p>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "42. Which of these properties does NOT belong to the steady state of an anesthetic drug in the human body?",
+                options: {
+                    A: "Saturation of peripheral compartments with the agent",
+                    B: "Constant plasma concentration of the agent",
+                    C: "Equal concentration of agent in both plasma and peripheral compartments",
+                    D: "Net transport between central and peripheral compartments equals zero.",
+                    E: "Infusion rate of the agent equals the elimination rate of the agent from the central compartment."
+                },
+                correctAnswer: "C",
+                keyPoints: "During steady state, the concentration in the central compartment (plasma) becomes constant. This doesn’t necessarily mean the concentrations in the peripheral and the central compartments are identical, because their saturation levels may differ.",
+                explanation: "To understand target-controlled infusion (TCI) , a basic level of knowledge of the principles of the models used by TCI infusion pumps is key. Most general anesthetics have high distribution volumes (Vd) due to their lipid solubility. To get an understanding of the kinetics of such agents, one must theoretically divide the body up into three compartments. Each agent has a different Vd - and equilibration speed between each compartment. During infusion of an agent A, steady state is reached when the peripheral compartments have become saturated with A, and the concentration in the central compartment (plasma) becomes constant. Note that this doesn’t necessarily mean the concentrations in the peripheral and the central compartments are identical, because their saturation levels may differ. In steady state, the net transport of A between all compartments will equal zero, when the elimination rate of A from the central compartment is completely compensated by a constant infusion rate of A."
+            },
+            {
+                question: "43. You are taking care of a 47-year-old woman with a refractory generalized convulsive (grand mal) epilepsy attack. While injecting a rapid bolus of sodium thiopental through the 18G cannula (on the distal forearm), you notice blanching of the hand. Unfortunately, you find the cannula was inserted arterially. Which of these measures is NOT appropriate at this time?",
+                options: {
+                    A: "Immediate removal of the cannula",
+                    B: "Intra-arterial heparin administration",
+                    C: "Sympathetic blockade",
+                    D: "Propofol administration (through a new IV cannula)",
+                    E: "Elevation of the arm"
+                },
+                correctAnswer: "A",
+                keyPoints: "When arterial injection of a barbiturate occurs, the cannula should be left in place and flushed with normal saline and heparin. A sympathetic blockade may reduce the necrotic effect by inducing vasodilation. Elevation of the extremity may be useful as well to prevent reperfusion edema.",
+                explanation: "Barbiturates are highly alkaline after reconstitution. Accidental injection into the surrounding tissue of a vein (extravasation) and intra-arterial injection lead to severe reactions varying from nerve damage to ischemic contracture and tissue necrosis. This effect is not commonly seen after such accidents with methohexital. When arterial injection occurs, the cannula should be left in place and flushed with normal saline and heparin. A sympathetic blockade may reduce the necrotic effect by inducing vasodilation. Elevation of the extremity may be useful as well to prevent reperfusion edema."
+            },
+            {
+                question: "44. Which of the following statements about barbiturate coma is INCORRECT?",
+                options: {
+                    A: "It is associated with a high risk of hypotension.",
+                    B: "It is associated with decreased intracranial pressure.",
+                    C: "It is not an effective treatment for refractory intracranial hypertension associated with traumatic brain injury.",
+                    D: "It is the management strategy of first choice for complex partial status epilepticus in adults that does not respond to IV benzodiazepines.",
+                    E: "It is associated with an inferior outcome when compared to propofol-induced burst suppression in the treatment of refractory generalized convulsive status epilepticus."
+                },
+                correctAnswer: "D",
+                keyPoints: "Induction of general anesthesia to burst suppression level is a last-resort option for generalized convulsive seizure (status epilepticus) that does not respond to IV benzodiazepines. It is not the first choice for complex partial status epilepticus.",
+                explanation: "Induction of general anesthesia to burst suppression level is a last-resort option for the management of generalized convulsive seizure, or status epilepticus (SE) that does not respond to IV benzodiazepines. This can be done with propofol, thiopental, or pentobarbital; superiority of neither is proven. Burst suppression should be maintained for at least 24 hours. Limited evidence from case series supports the use of ketamine to treat advanced SE unresponsive to general anesthesia."
+            },
+            {
+                question: "45. A 34-year-old man is brought to the emergency room after his motorcycle was hit by a car. His clinical condition demands immediate airway control and mechanical ventilation. Assuming he is hypovolemic due to significant blood loss, which induction anesthetic would be most appropriate for this patient?",
+                options: {
+                    A: "Etomidate",
+                    B: "Midazolam",
+                    C: "Methohexital",
+                    D: "Propofol",
+                    E: "Thiopental"
+                },
+                correctAnswer: "A",
+                keyPoints: "Etomidate produces minimal hemodynamic changes and relatively mild respiratory depression. These properties are advantageous when there is no time to optimize a patient’s volume status or cardiac reserve, such as in a hypovolemic trauma patient.",
+                explanation: "Etomidate does not induce histamine release, and allergic reactions are rare. Etomidate produces minimal hemodynamic changes and relatively mild respiratory depression while preserving pulmonary hypoxic vasoconstriction. These properties are advantageous when there is no time to optimize a patient’s volume status or cardiac reserve. Etomidate has neuroprotective properties because it reduces the cerebral metabolic rate of oxygen (CMRO2, ↓ 45%) and cerebral blood flow (CBF, ↓ 35%), which results in reduced intracranial pressure (ICP). In contrast with thiopental, etomidate causes minimal changes in arterial blood pressure (CBP), so cerebral perfusion pressure (CPP) is preserved."
+            },
+            {
+                question: "46. Which receptor is NOT involved in ketamine’s clinical effects?",
+                options: {
+                    A: "NMDA receptor",
+                    B: "Opioid receptor",
+                    C: "Muscarinic acetylcholine receptor",
+                    D: "Beta-adrenergic receptor",
+                    E: "GABA A receptor"
+                },
+                correctAnswer: "E",
+                keyPoints: "Ketamine is a pharmacologically promiscuous agent which binds to NMDA, opioid, and muscarinic acetylcholine receptors, among others. It has no net effect on GABA receptors.",
+                explanation: "Ketamine acts on many receptors, but its main target is the NMDA receptor. Ketamine also binds to opioid receptors (μ > κ > δ); however, this effect is irreversible by naloxone. Furthermore, ketamine inhibits the M1 muscarinic acetylcholine receptor. Ketamine has no net effect on GABA receptors."
+            },
+            {
+                question: "47. Which of the following statements about the effect of ketamine on the brain is INCORRECT?",
+                options: {
+                    A: "Ketamine increases intracranial pressure by increasing cerebral blood flow.",
+                    B: "Ketamine increases intracranial pressure by increasing cerebrospinal fluid production.",
+                    C: "Ketamine increases intracranial pressure, but this can be attenuated by maintaining normocapnia under mechanical ventilation.",
+                    D: "Ketamine increases cerebral blood flow by increasing pCO2.",
+                    E: "Ketamine increases intracranial pressure by increasing mean arterial pressure."
+                },
+                correctAnswer: "B",
+                keyPoints: "Ketamine is commonly thought to increase intracranial pressure (ICP) via increased arterial blood pressure and cerebral vasodilatation (due to increased pCO2). It does not increase cerebrospinal fluid production.",
+                explanation: "Ketamine is commonly thought to increase intracranial pressure (ICP) via increased arterial blood pressure and cerebral vasodilatation (due to increased pCO2). Neurotrauma patients should therefore receive ketamine only during mechanical ventilation, so that normocapnia can be maintained to attenuate the increase in ICP."
+            },
+            {
+                question: "48. Which patient has the LOWEST risk of adverse effects of ketamine, if this agent is used during their general anesthetic?",
+                options: {
+                    A: "A 47-year-old woman undergoing a brain tumor resection under general anesthesia",
+                    B: "A 21-year-old, confused man requiring analgesia and sedation for reduction of a wrist fracture, sustained while trying to fight off a police officer",
+                    C: "A 32-year-old woman who is 12 weeks pregnant",
+                    D: "A 55-year-old man with porphyria",
+                    E: "A 64-year-old man who presents to the emergency room with a unilateral red eye, nausea, vomiting, and visual acuity loss"
+                },
+                correctAnswer: "A",
+                keyPoints: "While ketamine can increase intracranial pressure (a risk in brain tumor patients), this effect can be attenuated by maintaining normocapnia under mechanical ventilation in a controlled OR setting. The other scenarios present contraindications (psychosis risk, pregnancy, absolute contraindication in porphyria, glaucoma) that are less manageable.",
+                explanation: "Ketamine has several contraindications. Patient B is at high risk for psychomimetic effects. Patient C is in the first trimester of pregnancy. Patient D has porphyria, an absolute contraindication. Patient E likely has acute angle-closure glaucoma, a contraindication. Patient A has a risk of increased ICP, but this is manageable in the controlled setting of general anesthesia with mechanical ventilation, where normocapnia can be maintained to attenuate the ICP rise."
+            },
+            {
+                question: "49. A 32-year-old, 55-kg woman is developing a grand mal seizure followed by cardiac arrest after an attempted epidural injection of 12 mL bupivacaine 0.5%. What would be the most appropriate next step of action?",
+                options: {
+                    A: "Administer a propofol bolus until an intravenous lipid emulsion becomes available.",
+                    B: "Administer 1 mg of epinephrine intravenously.",
+                    C: "Initiate cardiopulmonary resuscitation.",
+                    D: "Start assisted ventilation, because toxicity from local anesthetics is self-limiting within a very short time.",
+                    E: "Perform immediate cardioversion, because the bupivacaine injected most likely resulted in ventricular fibrillation."
+                },
+                correctAnswer: "C",
+                keyPoints: "In case of cardiac arrest from local anesthetic toxicity, standard ACLS guidelines should be followed, starting with high-quality cardiopulmonary resuscitation (CPR). Intravenous lipid emulsion (IVLE) should be administered concurrently.",
+                explanation: "The management of patients with signs of local anesthetic toxicity should focus on airway management. Small doses of benzodiazepines can be given if symptoms do not disappear spontaneously. In case of cardiac arrest, ACLS guidelines should be followed. An intravenous lipid emulsion (IVLE) should be administered. The website www.lipidrescue.org provides a guideline... The authors of this website (Guy Weinberg et al.) advise against the use of propofol, vasopressin, calcium channel blockers, and other local anesthetics (lidocaine) during the resuscitation of patients with local anesthetic toxicity."
+            },
+            {
+                question: "50. An 62-year-old woman is emerging from anesthesia for myocardial revascularization surgery in the recovery room. Her medical history denotes chronic obstructive pulmonary disease and myocardial infarction. In the postanesthesia care unit she appears agitated and starts to shiver. What would have been the best way to prevent her current clinical condition?",
+                options: {
+                    A: "Benzodiazepine administration before the end of the procedure",
+                    B: "Clonidine administration before the end of the procedure",
+                    C: "Haloperidol administration before the procedure",
+                    D: "Maintenance of anesthesia with potent volatile anesthetics, not propofol",
+                    E: "This problem does not require prevention, as shivering is transient and harmless."
+                },
+                correctAnswer: "B",
+                keyPoints: "Clonidine centrally decreases sympathetic activation, thus blunting the hyperdynamic hemodynamic state and agitation sometimes seen after anesthesia. It also decreases the shivering threshold through a direct effect on the hypothalamus.",
+                explanation: "Clonidine centrally decreases sympathetic activation, thus blunting the response to intubation and surgical stimuli. It also reduces the hyperdynamic hemodynamic state and agitation, sometimes seen after volatile anesthesia. Clonidine (1 to 1.5 μg/kg) decreases the shivering threshold through a direct effect on the hypothalamus."
+            },
+            {
+                question: "51. Choose the correct description of the mechanism of action of methylene blue in the treatment of methemoglobinemia.",
+                options: {
+                    A: "Methylene blue increases the expression of methemoglobin reductase.",
+                    B: "Methylene blue increases reduction of methemoglobin to hemoglobin via the NADH-dependent reductase pathway.",
+                    C: "Methylene blue increases the expression of cytochrome B5, the enzyme that keeps hemoglobin in its reduced state.",
+                    D: "Methylene blue increases renal excretion of nitrites, thus reducing the oxidative stress on hemoglobin.",
+                    E: "Methylene blue protects hemoglobin from oxidization to methemoglobin."
+                },
+                correctAnswer: "B",
+                keyPoints: "Methylene blue has redox properties. At high concentrations of methemoglobin, it promotes the reduction of methemoglobin (Fe3+) back to hemoglobin (Fe2+) by donating hydrogen to the NADH-dependent reductase enzyme.",
+                explanation: "Methylene blue (tetramethylthionin) and thionin are colorants with redox properties that may actually induce methemoglobinemia, but this reaction stops when a percentage of 8% metHb has formed. At higher concentrations of metHb, these agents will promote reduction of metHb via NADH-dependent reductase by donating hydrogen to this enzyme."
+            },
+            {
+                question: "52. Which of the following statements about the effects of mannitol is INCORRECT?",
+                options: {
+                    A: "Mannitol does not cross the intact blood–brain barrier.",
+                    B: "Mannitol is more effective than normal saline in protecting the kidney from radiocontrast-induced kidney dysfunction.",
+                    C: "Mannitol scavenges oxygen free radicals.",
+                    D: "Mannitol may increase brain swelling after traumatic brain injury.",
+                    E: "Mannitol-induced diuresis often results in hypokalemia."
+                },
+                correctAnswer: "B",
+                keyPoints: "Patients at risk of renal dysfunction from radiocontrast are not likely to benefit from mannitol, and normal saline or sodium bicarbonate may achieve better kidney protection in this situation.",
+                explanation: "Despite a lack of solid evidence, mannitol is often used to protect the kidney from ischemia during vascular, cardiac, and transplant surgery, as well as to protect the kidney from nephrotoxic injury. The dose used for kidney protection is 25 to 100 g IV. Patients at risk of renal dysfunction from radiocontrast are not likely to benefit from mannitol, and normal saline or sodium bicarbonate may achieve better kidney protection in this situation."
+            },
+            {
+                question: "53. A 56-year-old man who was in a motorcycle accident requires immediate airway management but appears hemodynamically stable. Increased intracranial pressure is suspected. Which treatment would NOT be appropriate at this time?",
+                options: {
+                    A: "Administration of fentanyl",
+                    B: "Induction of anesthesia with etomidate",
+                    C: "Administration of dexamethasone IV 1 mg/kg to reduce brain edema",
+                    D: "Administration of hypertonic saline/hydroxyethyl starch (HES) solution",
+                    E: "Administration of mannitol"
+                },
+                correctAnswer: "C",
+                keyPoints: "As per current recommendations, corticosteroids (like dexamethasone) are not recommended for traumatic brain injuries because they do not improve the outcome of patients.",
+                explanation: "The extraction of intracellular fluid reduces cellular swelling. Mannitol can reduce brain swelling, resulting in reduced intracranial pressure. However, hypertonic saline/hyroxyethyl starch (HES) solutions may have a comparable or even superior effect on intracranial pressure. As per current recommendation, corticosteroids are not recommended for traumatic brain injuries because they do not improve the outcome of patients."
+            },
+            {
+                question: "54. A 59-year-old man has been treated with furosemide for congestive heart failure for the past 12 years. Which ion is LEAST likely to be found in lower-than-normal concentrations in his blood?",
+                options: {
+                    A: "Sodium",
+                    B: "Potassium",
+                    C: "Bicarbonate",
+                    D: "Magnesium",
+                    E: "Chloride"
+                },
+                correctAnswer: "C",
+                keyPoints: "Furosemide causes loss of sodium, potassium, chloride, and magnesium. The loss of chloride can lead to a hypochloremic metabolic alkalosis, where bicarbonate levels are retained by the kidney and are therefore normal or elevated, not low.",
+                explanation: "The loop diuretic furosemide...inhibits the Na+/K+/2Cl− co-transporter...this results in a forceful diuresis, with loss of sodium, potassium, calcium, and magnesium in the urine. Chronic furosemide use may lead to dehydration and deficiencies in plasma sodium, potassium, magnesium, and calcium. Metabolic alkalosis due to hypochloremia may accompany these deficiencies."
+            },
+            {
+                question: "55. Which statement about insulin and glucagon is correct?",
+                options: {
+                    A: "Insulin and glucagon both have significant effects on muscle glycogen stores.",
+                    B: "Glucagon increases plasma ketoacid levels.",
+                    C: "Insulin increases the release of free fatty acids by adipose cells.",
+                    D: "Glucagon is produced by beta cells in the pancreatic islets.",
+                    E: "Glucagon increases the plasma concentration of amino acids."
+                },
+                correctAnswer: "B",
+                keyPoints: "Glucagon suppresses the synthesis of malonyl CoA, an enzyme that normally prevents free fatty acids from being converted to ketoacids in the mitochondria. High levels of glucagon will thus result in net ketoacid production in the liver.",
+                explanation: "Glucagon suppresses the synthesis of malonyl CoA, an enzyme that normally prevents free fatty acids from being converted to ketoacids in the mitochondria. High levels of glucagon will thus result in net ketoacid production in the liver. The actions of glucagon are the opposite of the actions of insulin. However, unlike insulin, glucagon does not have an important effect on muscle."
+            },
+            {
+                question: "56. Which agent does NOT decrease phenytoin plasma levels?",
+                options: {
+                    A: "Carbamazepine",
+                    B: "Alcohol",
+                    C: "Saquinavir",
+                    D: "Valproic acid",
+                    E: "Phenobarbital"
+                },
+                correctAnswer: "D",
+                keyPoints: "Valproic acid competes with phenytoin for metabolic pathways and can displace it from plasma proteins, leading to increased (not decreased) free phenytoin plasma levels.",
+                explanation: "Certain drugs compete for its metabolic pathway through CYP450 enzymes (chloramphenicol, disulfiram, isoniazid, cimetidine, sulfonamides, valproic acid...), leading to increased phenytoin plasma levels. Certain agents (including alcohol, protease inhibitors, phenobarbital, and carbamazepine) are inducers of hepatic enzymes themselves and will reduce phenytoin plasma levels."
+            },
+            {
+                question: "57. A 28-year-old man presents to the emergency room with the complaint of a sore throat...he is agitated and sweating and has dilated pupils...temperature of 40.6 degrees C (105 degrees F), a heart rate of 140 beats per minute, blood pressure of 200/105 mm Hg...What is the most likely diagnosis?",
+                options: {
+                    A: "Alcohol intoxication",
+                    B: "Serotonin syndrome",
+                    C: "Ketamine intoxication",
+                    D: "Central anticholinergic syndrome",
+                    E: "Opioid intoxication"
+                },
+                correctAnswer: "B",
+                keyPoints: "The clinical triad of mental status changes, autonomic hyperactivity (hypertension, tachycardia, hyperthermia, sweating), and neuromuscular abnormalities in a patient taking a serotonergic drug (venlafaxine) is characteristic of Serotonin Syndrome.",
+                explanation: "The serotonin syndrome is a potentially life-threatening condition associated with increased serotonergic agonism...Symptoms encompass mental status changes, autonomic hyperactivity, and neuromuscular abnormalities...Severe cases are characterized by severe hypertension, tachycardia, hyperthermia, agitation, delirium, and muscle rigidity."
+            },
+            {
+                question: "58. A 19-year-old girl was found unconscious...tachycardic, hypertensive, and sweating, with a Glasgow Coma Scale score of 10. Her temperature is 38.6 degrees C (101.5 degrees F), and her pupils are dilated. Her friend reports that she uses cocaine and heroin daily. The administration of which agent would be appropriate at this time?",
+                options: {
+                    A: "Diazepam",
+                    B: "Naloxone",
+                    C: "Flumazenil",
+                    D: "Propranolol",
+                    E: "Sodium bicarbonate"
+                },
+                correctAnswer: "A",
+                keyPoints: "The symptoms are consistent with cocaine toxicity. Benzodiazepines (i.e., diazepam) can be used to treat agitation, autonomic hyperactivity, and hyperthermia. Naloxone should be avoided as it may induce life-threatening arrhythmias in patients with cocaine intoxication.",
+                explanation: "Most cases of acute cocaine toxicity can be managed with supportive care and oxygen...Avoid the use of flumazenil or naloxone, as the acute withdrawal and CNS excitation that may occur with these agents may aggravate autonomic instability. Naloxone may induce life-threatening arrhythmias in patients with cocaine intoxication...Benzodiazepines (i.e., diazepam) can be used to treat agitation, autonomic hyperactivity, and hyperthermia."
+            },
+            {
+                question: "59. A 45-year-old woman is visiting the preoperative clinic in preparation for coronary artery bypass graft (CABG) surgery. As requested, she brought all her medicines with her. These include garlic tablets, her favorite herbal remedy. Which instruction should be given to this patient?",
+                options: {
+                    A: "Garlic has detrimental effects on the cardiovascular system; she must discontinue its use immediately.",
+                    B: "Garlic has beneficial effects on the cardiovascular system; she should continue its use perioperatively.",
+                    C: "Garlic inhibits platelet aggregation and should be discontinued at least 7 days prior to surgery.",
+                    D: "Garlic, ubiquitous in food, is ineffective but perfectly safe, and she should use her own best judgment about continuing or stopping it perioperatively.",
+                    E: "Garlic beneficially affects plasma lipid and cholesterol levels; she should double the dose perioperatively, starting 36 hours prior to surgery."
+                },
+                correctAnswer: "C",
+                keyPoints: "Garlic causes partially irreversible inhibition of platelet aggregation, which can potentiate other platelet inhibitors and increase the risk of bleeding. It should be discontinued more than 7 days before surgery.",
+                explanation: "The most popular remedies are garlic, ginseng, ginkgo...Garlic: Partially irreversible inhibition of platelet aggregation...Possible potentiation of other platelet inhibitors, ↑ risk of bleeding. Discontinue >7 days."
+            },
+            {
+                question: "60. A 45-year-old man uses acenocoumarol. Which of these herbal medicines will NOT affect his coagulation status?",
+                options: {
+                    A: "Garlic",
+                    B: "Ginkgo",
+                    C: "Ginseng",
+                    D: "St. John’s wort",
+                    E: "Kava"
+                },
+                correctAnswer: "E",
+                keyPoints: "Garlic, Ginkgo, and Ginseng all have antiplatelet effects and increase bleeding risk. St. John's wort induces CYP enzymes, which can affect the metabolism of anticoagulants like acenocoumarol. Kava has sedative effects but is not known to affect coagulation.",
+                explanation: "Garlic, Ginkgo, and Ginseng all have effects that increase the risk of bleeding. St. John's wort induces CYP3A4 and 2C9, which can affect the metabolism of many drugs, including anticoagulants. Kava potentiates GABA transmission and has sedative effects but does not have a listed effect on coagulation."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let incorrectlyAnswered = [];
+
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackAreaEl = document.getElementById('feedback-area');
+        const nextBtnEl = document.getElementById('next-btn');
+        const progressBarEl = document.getElementById('progress-bar');
+        const progressTextEl = document.getElementById('progress-text');
+        const summaryAreaEl = document.getElementById('summary-area');
+        const quizHeaderEl = document.getElementById('quiz-header');
+        const questionAreaEl = document.getElementById('question-area');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            incorrectlyAnswered = [];
+            summaryAreaEl.classList.add('hidden');
+            quizHeaderEl.classList.remove('hidden');
+            questionAreaEl.classList.remove('hidden');
+            nextBtnEl.classList.add('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionTextEl.innerText = currentQuestion.question;
+
+            Object.entries(currentQuestion.options).forEach(([key, value]) => {
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-2">${key}.</span> ${value}`;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-gray-300', 'rounded-lg', 'bg-white', 'hover:bg-gray-50', 'hover:border-blue-500');
+                button.dataset.answer = key;
+                button.addEventListener('click', selectAnswer);
+                optionsContainerEl.appendChild(button);
+            });
+
+            updateProgress();
+        }
+
+        function resetState() {
+            feedbackAreaEl.classList.add('hidden');
+            nextBtnEl.classList.add('hidden');
+            while (optionsContainerEl.firstChild) {
+                optionsContainerEl.removeChild(optionsContainerEl.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.currentTarget;
+            const selectedAnswer = selectedBtn.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedAnswer === currentQuestion.correctAnswer;
+
+            if (isCorrect) {
+                score++;
+                selectedBtn.classList.add('correct');
+                feedbackAreaEl.innerHTML = `<p class="font-bold text-green-700">Correct!</p><p class="mt-2 text-green-600">${currentQuestion.keyPoints}</p>`;
+                feedbackAreaEl.className = 'mt-6 p-4 rounded-lg bg-green-100 border border-green-300';
+            } else {
+                selectedBtn.classList.add('incorrect');
+                incorrectlyAnswered.push(currentQuestion);
+                feedbackAreaEl.innerHTML = `<p class="font-bold text-red-700">Incorrect.</p><p class="mt-2 text-red-600">${currentQuestion.explanation}</p>`;
+                feedbackAreaEl.className = 'mt-6 p-4 rounded-lg bg-red-100 border border-red-300';
+            }
+
+            Array.from(optionsContainerEl.children).forEach(button => {
+                if (button.dataset.answer === currentQuestion.correctAnswer) {
+                    button.classList.add('correct');
+                }
+                button.disabled = true;
+            });
+
+            feedbackAreaEl.classList.remove('hidden');
+            nextBtnEl.classList.remove('hidden');
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBarEl.style.width = `${progressPercentage}%`;
+            progressTextEl.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+        
+        function handleNextButton() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                // Final progress update before showing summary
+                progressBarEl.style.width = `100%`;
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            quizHeaderEl.classList.add('hidden');
+            questionAreaEl.classList.add('hidden');
+            feedbackAreaEl.classList.add('hidden');
+            nextBtnEl.classList.add('hidden');
+            summaryAreaEl.classList.remove('hidden');
+
+            const scoreTextEl = document.getElementById('score-text');
+            scoreTextEl.innerText = `You scored ${score} out of ${quizData.length}.`;
+
+            const incorrectListEl = document.getElementById('incorrect-questions-list');
+            const incorrectSerialsEl = document.getElementById('incorrect-serial-numbers');
+            incorrectListEl.innerHTML = '';
+            
+            let serials = [];
+
+            if (incorrectlyAnswered.length === 0) {
+                incorrectListEl.innerHTML = '<p class="text-green-600 font-semibold">Congratulations! You answered all questions correctly.</p>';
+                incorrectSerialsEl.innerText = 'None';
+            } else {
+                incorrectlyAnswered.forEach(q => {
+                    const questionNumber = q.question.split('.')[0];
+                    serials.push(questionNumber);
+                    
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'p-4 border border-gray-200 rounded-lg bg-white';
+                    questionDiv.innerHTML = `
+                        <p class="font-semibold text-gray-800">${q.question}</p>
+                        <p class="mt-2 text-green-700"><span class="font-bold">Correct Answer: ${q.correctAnswer}.</span> ${q.options[q.correctAnswer]}</p>
+                        <p class="mt-2 text-sm text-gray-600"><span class="font-bold">Explanation:</span> ${q.explanation}</p>
+                    `;
+                    incorrectListEl.appendChild(questionDiv);
+                });
+                incorrectSerialsEl.innerText = serials.join(', ');
+            }
+        }
+
+        nextBtnEl.addEventListener('click', handleNextButton);
+
+        startQuiz();
+    </script>
+</body>
+</html>

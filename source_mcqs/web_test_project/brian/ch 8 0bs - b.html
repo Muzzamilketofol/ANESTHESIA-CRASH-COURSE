@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obstetrics Anesthesia Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn.selected {
+            background-color: #3b82f6; /* blue-500 */
+            color: white;
+            border-color: #3b82f6;
+        }
+        .option-btn.correct {
+            background-color: #22c55e; /* green-500 */
+            color: white;
+            border-color: #22c55e;
+        }
+        .option-btn.incorrect {
+            background-color: #ef4444; /* red-500 */
+            color: white;
+            border-color: #ef4444;
+        }
+        /* Custom scrollbar for better aesthetics */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9; /* slate-100 */
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #94a3b8; /* slate-400 */
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #64748b; /* slate-500 */
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Obstetrics Anesthesia Quiz</h1>
+            <p class="text-slate-600 mb-4">Select the best answer for each question.</p>
+            
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between mb-1">
+                    <span class="text-base font-medium text-blue-700">Progress</span>
+                    <span id="progress-text" class="text-sm font-medium text-blue-700">Question 1 of 34</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area" class="mb-6">
+            <p id="question-text" class="text-lg font-semibold mb-5 leading-relaxed">Loading question...</p>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div id="action-buttons" class="flex justify-end border-t pt-6">
+            <button id="submit-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:bg-slate-400 disabled:cursor-not-allowed" disabled>Submit</button>
+            <button id="next-btn" class="hidden bg-green-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-300">Next Question</button>
+        </div>
+
+        <!-- Feedback Modal -->
+        <div id="feedback-modal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl transform transition-all">
+                <div id="feedback-content" class="p-6 sm:p-8 max-h-[80vh] overflow-y-auto custom-scrollbar">
+                    <h2 id="feedback-title" class="text-2xl font-bold mb-4"></h2>
+                    <div id="feedback-text" class="text-slate-700 space-y-3"></div>
+                </div>
+                <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 text-right rounded-b-2xl">
+                    <button id="close-feedback-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300">Continue</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Final Summary -->
+        <div id="summary-container" class="hidden">
+            <h1 class="text-3xl font-bold text-slate-900 mb-4">Quiz Complete!</h1>
+            <p class="text-lg text-slate-600 mb-2">You scored <span id="final-score" class="font-bold"></span>.</p>
+            <p class="text-slate-600 mb-6">Review the questions you answered incorrectly below.</p>
+            
+            <div id="wrong-questions-summary" class="mt-6 border-t pt-6">
+                 <h2 class="text-2xl font-semibold mb-4">Incorrectly Answered Questions:</h2>
+                 <p id="no-wrong-answers" class="hidden text-slate-500">Congratulations! You answered all questions correctly.</p>
+                 <div id="wrong-questions-list" class="space-y-8"></div>
+            </div>
+             <div id="wrong-serial-numbers" class="mt-8 border-t pt-6">
+                <h3 class="text-xl font-semibold mb-3">List of incorrect question numbers:</h3>
+                <p id="serial-list" class="text-slate-700"></p>
+            </div>
+            <div class="mt-8 text-center">
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+const quizData = [
+    {
+        id: 672,
+        question: "Which of the following patients is MOST likely to need an emergency hysterectomy for uncontrolled bleeding at the time of delivery?",
+        options: {
+            A: "Patient undergoing cesarean section after an unsuccessful trial of labor after cesarean (TOLAC)",
+            B: "Patient with quadruplets",
+            C: "Patient with a placenta previa (not bleeding) for an elective repeat cesarean section",
+            D: "Patient with an abdominal pregnancy"
+        },
+        correct: "C",
+        explanation: "The need for a hysterectomy for a planned repeat cesarean delivery is 0.3%, for a successful vaginal birth after cesarean is 0.1%, and for an unsuccessful TOLAC is 0.5%. With multiple gestations, uterine atony is common, and the need for a hysterectomy is sixfold a normal delivery. However, the patient with placenta previa and a previous scar in the uterus has the highest chance of needing an emergency hysterectomy for uncontrolled bleeding at the time of delivery because of the associated placenta accreta (abnormally adherent placenta). The incidence of placenta accreta in a patient with placenta previa and no previous cesarean section is 3% to 4%, with one previous cesarean section is about 10% to 25%, and with two or more previous cesarean sections is 40% to almost 70%. About two thirds of patients with placenta accreta will require a cesarean hysterectomy. The average blood loss during an emergency obstetric hysterectomy is 5 to 7 units of blood.",
+        keyPoints: [
+            "A patient with <strong>placenta previa and a previous uterine scar</strong> has the highest risk for emergency hysterectomy.",
+            "This high risk is due to the potential for an associated <strong>placenta accreta</strong> (abnormally adherent placenta).",
+            "The incidence of placenta accreta increases dramatically with each previous cesarean section in patients with placenta previa (e.g., up to 70% with two or more previous sections).",
+            "Approximately two-thirds of patients with placenta accreta will require a cesarean hysterectomy."
+        ]
+    },
+    {
+        id: 673,
+        question: "The MOST common injury recorded in the American Society of Anesthesiologists’ (ASA’s) Closed Claim Project regarding obstetric anesthetic claims is",
+        options: {
+            A: "Pain during anesthesia",
+            B: "Maternal nerve damage",
+            C: "Headache",
+            D: "Aspiration pneumonitis"
+        },
+        correct: "B",
+        explanation: "According to the ASA’s Closed Claim Project for Obstetric Anesthesia Claims (640 claims as of December 2010 report), maternal nerve damage (19%), neonatal brain damage (16%), and maternal death (15%) were the three most frequent claims. Other causes include headache (11%), back pain (10%), neonatal death (9%), emotional distress (8%), maternal brain damage (7%), pain during anesthesia (6%), and aspiration pneumonitis (1%).",
+        keyPoints: [
+            "<strong>Maternal nerve damage (19%)</strong> is the most frequent claim in the ASA’s Closed Claim Project for Obstetric Anesthesia.",
+            "The second most frequent claim is <strong>neonatal brain damage (16%)</strong>.",
+            "The third most frequent claim is <strong>maternal death (15%)</strong>.",
+            "Aspiration pneumonitis accounts for only 1% of claims."
+        ]
+    },
+    {
+        id: 674,
+        question: "Which of the following statements about chorioamnionitis is FALSE?",
+        options: {
+            A: "Chorioamnionitis occurs in about 1% of all pregnancies",
+            B: "Clinical signs include temperature higher than 38° C, maternal and fetal tachycardia, and uterine tenderness",
+            C: "Antibiotics are administered only after delivery, because intrapartum antibiotics may “obscure the results of neonatal blood cultures”",
+            D: "Epidural anesthesia can be safely administered"
+        },
+        correct: "C",
+        explanation: "Chorioamnionitis occurs in about 1% of all pregnancies. It includes the clinical signs and symptoms of infection, temperature higher than 38° C, maternal and fetal tachycardia, uterine tenderness (about 10% of patients) and/or foul-smelling amniotic fluid. Prompt delivery is the cornerstone of therapy. At one time it was thought that antibiotics should be administered only after delivery because antepartum or intrapartum antibiotics may “obscure the results of neonatal blood cultures.” However, early antepartum treatment with antibiotics leads to a decrease in maternal and neonatal morbidity, compared to delaying the antibiotics until after delivery, and is currently recommended. Epidural anesthesia has been shown to be commonly used and safe in these patients, preferably after antibiotics have been started. It seems prudent, however, to always individualize care and to weigh the risks versus the benefits of epidural anesthesia in a patient with suspected bacteremia.",
+        keyPoints: [
+            "The false statement is that antibiotics should be withheld until after delivery.",
+            "Current recommendations are for <strong>early antepartum antibiotic treatment</strong> to decrease both maternal and neonatal morbidity.",
+            "Delaying antibiotics until after delivery is an outdated practice.",
+            "Epidural anesthesia is generally considered safe, especially after antibiotics have been initiated."
+        ]
+    },
+    {
+        id: 675,
+        question: "Which of the following statements regarding newborns with thick meconium-stained amniotic fluid is TRUE?",
+        options: {
+            A: "Routine intrapartum oropharyngeal and nasopharyngeal suction is not recommended",
+            B: "Intubation is required for all such newborns",
+            C: "Antibiotics and steroids are often needed to treat the infection",
+            D: "Respiratory distress syndrome (RDS) is common"
+        },
+        correct: "A",
+        explanation: "Meconium-stained amniotic fluid occurs in about 5% to 15% of all deliveries. Although intrapartum oropharyngeal and nasopharyngeal suction for all newborns born to mothers with meconium staining has been routine care for many years, current evidence shows no real benefit, and it is no longer recommended. Intubation and tracheal suction should be performed only in newborns who are not vigorous and does not depend upon the consistency of the meconium-stained fluid as was once recommended. In newborns who are vigorous (i.e., strong respiratory efforts, good muscle tone, and heart rate >100 beats/min), no further treatment is needed. Because meconium is sterile, antibiotics are not needed. Steroids have not been necessary in the treatment of meconium-stained newborns. RDS is a condition that occurs as a result of low levels of pulmonary surfactant in the alveoli. RDS occurs in premature newborns, whereas meconium staining occurs typically in older, often post-term, newborns.",
+        keyPoints: [
+            "The true statement is that <strong>routine intrapartum oropharyngeal and nasopharyngeal suction is no longer recommended</strong> as evidence shows no real benefit.",
+            "Intubation and tracheal suction are reserved <strong>only for non-vigorous newborns</strong> (poor respiratory effort, low muscle tone, or heart rate <100).",
+            "Meconium is sterile, so antibiotics are not indicated.",
+            "Meconium staining is typical in post-term newborns, whereas RDS is a condition of premature newborns due to surfactant deficiency."
+        ]
+    },
+    {
+        id: 676,
+        question: "A 38-year-old primiparous patient with placenta previa and active vaginal bleeding arrives in the operating room with a systolic blood pressure of 85 mm Hg. A cesarean section is planned. The patient is light-headed and scared. Which of the following anesthetic induction plans would be most appropriate for this patient?",
+        options: {
+            A: "Spinal anesthetic with 12 to 15 mg bupivacaine",
+            B: "General anesthetic induction with 2 to 2.8 mg/kg propofol and paralysis with 1 to 1.5 mg/kg succinylcholine",
+            C: "General anesthesia induction with 0.75 to 1 mg/kg ketamine and paralysis with 1 to 1.5 mg/kg succinylcholine",
+            D: "Replace lost blood volume first, then use any anesthetic the patient wishes"
+        },
+        correct: "C",
+        explanation: "Placenta previa occurs when the placenta implants on the lower uterine segment so that all (total) or part of the placenta (partial) covers the internal cervical os. A marginal placenta previa occurs when the placenta lies close to but does not cover the internal cervical os. Placenta previa occurs in about 0.5% of all pregnancies and has a maternal mortality of less than 1% but a fetal mortality approaching 20% (primarily because of prematurity and intrauterine asphyxia). Patients typically present with painless vaginal bleeding that stops spontaneously (first bleed). Delivery is cesarean and is often made a few weeks after the “first” bleed, when the baby’s lungs are more mature (e.g., after 37 weeks EGA). A later bleed can be uncontrolled and may be accompanied by significant hypovolemia and hypotension. Regional anesthesia is contraindicated in severely hypovolemic patients. Replacing blood loss may not be practical because bleeding may be quicker than replacement is possible (i.e., may be >1 unit/min). A rapid-sequence general anesthetic (assuming acceptable airway) is preferred. Ketamine (0.75-1 mg/kg) as well as etomidate (0.3 mg/kg) supports the cardiovascular system better than propofol. In rare but severe cases of hypovolemic shock, all IV anesthetics may cause the blood pressure to fall further, and succinylcholine alone may be all that is required. In these severe cases, maternal recall should be considered secondary to maternal safety. In cases in which a difficult intubation is likely and the patient is hypovolemic, an infiltration local anesthetic may be best.",
+        keyPoints: [
+            "The patient is actively bleeding and hypotensive (SBP 85 mmHg), indicating <strong>significant hypovolemia</strong>.",
+            "Regional anesthesia (spinal/epidural) is contraindicated in severely hypovolemic patients due to the risk of profound hypotension from sympathetic blockade.",
+            "<strong>Ketamine is the induction agent of choice</strong> in this scenario because it supports the cardiovascular system, unlike propofol which can cause further hypotension.",
+            "A rapid-sequence general anesthetic induction is preferred to secure the airway quickly and proceed with the emergency cesarean section."
+        ]
+    },
+    {
+        id: 677,
+        question: "Which of the following lung volumes or capacities change the LEAST during pregnancy?",
+        options: {
+            A: "Tidal volume (Vt)",
+            B: "Functional residual capacity (FRC)",
+            C: "Expiratory reserve volume (ERV)",
+            D: "Vital capacity (VC)"
+        },
+        correct: "D",
+        explanation: "At term pregnancy, Vt increases about 40% to 45%, and the inspiratory reserve volume (IRV) increases about 5%. A decrease occurs in both the expiratory reserve volume (ERV; 20%-25%) and the residual volume (RV; 15%-20%). A capacity is defined as two or more lung volumes. Functional residual capacity (FRC = ERV + RV) is decreased about 15% to 20% and is partly responsible for the rapid fall in maternal oxygenation that occurs with apnea during the induction of general anesthesia. Total lung capacity (TLC = Vt + IRV + ERV + RV) decreases about 5%, whereas vital capacity (VC = Vt + IRV + ERV) remains unchanged.",
+        keyPoints: [
+            "<strong>Vital Capacity (VC) remains unchanged</strong> during pregnancy.",
+            "Tidal Volume (Vt) increases significantly (40-45%).",
+            "Functional Residual Capacity (FRC) decreases significantly (15-20%), which contributes to rapid desaturation during apnea.",
+            "Expiratory Reserve Volume (ERV) also decreases (20-25%)."
+        ]
+    },
+    {
+        id: 678,
+        question: "General anesthesia is induced in a 35-year-old patient for elective cesarean section. No part of the glottic apparatus is visible after two unsuccessful attempts to intubate, but mask ventilation is adequate. The most appropriate step at this point would be to",
+        options: {
+            A: "Wake up the patient",
+            B: "Attempt a blind nasal intubation",
+            C: "Continue mask ventilation and cricoid pressure",
+            D: "Use a laryngeal mask airway"
+        },
+        correct: "A",
+        explanation: "Evaluation of the airway should be performed before the induction of any general anesthetic. In cases in which an unrecognized difficult airway exists (unable to perform endotracheal intubation in a reasonable period of time), the patient should be awakened if the procedure is purely elective and if the fetus has minimal or no fetal distress (as in this elective case). A regional anesthetic or awake intubation then can be safely performed. In cases of fetal or maternal distress, other options for securing the airway may be necessary.",
+        keyPoints: [
+            "The scenario describes a <strong>'can't intubate, can ventilate'</strong> situation.",
+            "The procedure is <strong>elective</strong>, and there is no mention of fetal or maternal distress.",
+            "The safest course of action is to <strong>wake the patient up</strong>.",
+            "After waking the patient, alternative plans like a regional anesthetic or an awake fiberoptic intubation can be made."
+        ]
+    },
+    {
+        id: 679,
+        question: "Which patients describe their labor pain as being the MOST intense?",
+        options: {
+            A: "Primipara patients attending prepared childbirth classes",
+            B: "Primipara patients not attending prepared childbirth classes",
+            C: "Multipara patients attending prepared childbirth classes",
+            D: "Multipara patients not attending prepared childbirth classes"
+        },
+        correct: "B",
+        explanation: "Labor pain is some of the most intense pain that people can experience. In general, primparous patients have more pain than multiparous patients. Primparous women who have attended prepared childbirth classes have somewhat less pain than women who have not attended prepared childbirth classes. For women who have experienced labor and delivery, attending prepared childbirth classes does not seem to affect the amount of pain that they experience. Labor pain appears to exceed chronic low back pain, nonterminal cancer pain, postherpetic neuralgia, or the pain from a fracture. Patients with causalgia or patients experiencing an amputation of a digit have more pain than the parturient.",
+        keyPoints: [
+            "<strong>Primiparous patients</strong> (first-time mothers) generally report more intense labor pain than multiparous patients.",
+            "Among primiparous patients, those who have <strong>not attended prepared childbirth classes</strong> report the most intense pain.",
+            "Prepared childbirth classes appear to have some effect on reducing perceived pain for primiparous patients.",
+            "Labor pain is considered more intense than many other painful conditions like fractures or nonterminal cancer pain."
+        ]
+    },
+    {
+        id: 680,
+        question: "Which of the following properties of epidurally administered local anesthetics determines the extent to which epinephrine will prolong the duration of blockade?",
+        options: {
+            A: "Molecular weight",
+            B: "Lipid solubility",
+            C: "pKa",
+            D: "Concentration"
+        },
+        correct: "B",
+        explanation: "Epinephrine is primarily added to local anesthetics to check for the IV placement of an epidural catheter, to decrease the vascular uptake of local anesthetics, or to increase the intensity and duration of the block. By producing vasoconstriction of the epidural blood vessels, vascular uptake of the local anesthetic is reduced, allowing more of the drug to enter the nervous tissue. The more lipid soluble the local anesthetic, the less effect epinephrine has (e.g., lidocaine is prolonged much more than bupivacaine when epinephrine is added to the local anesthetic).",
+        keyPoints: [
+            "The effect of epinephrine on prolonging a block is determined by the local anesthetic's <strong>lipid solubility</strong>.",
+            "Epinephrine causes vasoconstriction, reducing vascular uptake and allowing more drug to reach the nerve.",
+            "For highly lipid-soluble drugs (like bupivacaine), which readily diffuse into fatty tissues, vasoconstriction has less of an impact on duration.",
+            "For less lipid-soluble drugs (like lidocaine), which are cleared more quickly by the bloodstream, vasoconstriction significantly prolongs the block."
+        ]
+    },
+    {
+        id: 681,
+        question: "Which intrathecal narcotic can be used as a sole agent for cesarean section (i.e., without an ester or amide local anesthetic)?",
+        options: {
+            A: "Morphine",
+            B: "Fentanyl",
+            C: "Meperidine",
+            D: "None of the above; a local anesthetic is needed"
+        },
+        correct: "C",
+        explanation: "Meperidine is unique among narcotics in that it demonstrates local anesthetic actions in addition to its narcotic effects and can be used alone for anesthesia for cesarean section. The dose is about 1 mg/kg. When added to a local anesthetic for postoperative analgesia, a 10-mg dose of meperidine can produce 4 to 6 hours of analgesia.",
+        keyPoints: [
+            "<strong>Meperidine</strong> is the only narcotic listed that can be used as a sole intrathecal agent for cesarean section.",
+            "This is because meperidine possesses intrinsic <strong>local anesthetic properties</strong> in addition to its opioid effects.",
+            "Other opioids like morphine and fentanyl provide analgesia but lack the anesthetic properties needed for surgical anesthesia on their own.",
+            "The typical dose for this purpose is approximately 1 mg/kg."
+        ]
+    },
+    {
+        id: 682,
+        question: "A 23-year-old parturient in the first trimester is brought to the operating room for emergency appendectomy. General anesthesia is planned. Which drug has a U.S. Food and Drug Administration (FDA) Use-In-Pregnancy rating of D (studies in humans and in investigational or postmarketing data demonstrate fetal risk; nevertheless, potential benefits may outweigh potential risk)?",
+        options: {
+            A: "Nitrous oxide",
+            B: "Isoflurane",
+            C: "Midazolam",
+            D: "None of the above"
+        },
+        correct: "C",
+        explanation: "An increased risk of congenital malformations has been suggested by several older studies with the use of minor tranquilizers such as diazepam, meprobamate, and chlordiazepoxide during the first trimester of pregnancy. The cause-and-effect relationship has not been proved; in fact, several newer studies failed to show an association between minor tranquilizers and congenital malformations. The FDA developed a rating schedule for medication use in pregnancy (see table below). FDA USE-IN-PREGNANCY RATINGS Schedule Interpretation A Controlled studies show no risk B No evidence of risk in humans C Risk cannot be ruled out D Positive evidence of risk X Contraindicated in pregnancy. The FDA classification for diazepam and midazolam is D.",
+        keyPoints: [
+            "<strong>Midazolam</strong> (and other benzodiazepines like diazepam) has an FDA Pregnancy Category <strong>D</strong> rating.",
+            "Category D means there is positive evidence of human fetal risk, but the potential benefits may warrant use of the drug in pregnant women despite potential risks.",
+            "This rating is based on older studies suggesting a risk of congenital malformations, although newer studies have not consistently shown this association.",
+            "Other anesthetics like isoflurane are Category C, and nitrous oxide is not rated but generally considered safe for short-term use."
+        ]
+    },
+    {
+        id: 683,
+        question: "True statements regarding inclusion of intrathecal morphine, fentanyl, or sufentanil in obstetric anesthesia practice include each of the following EXCEPT",
+        options: {
+            A: "The chief site of action is the substantia gelatinosa of the dorsal horn of the spinal column",
+            B: "There is no motor and no sympathetic blockade",
+            C: "Pain relief is adequate for the second stage of labor",
+            D: "Lipophilic narcotics are associated with less respiratory depression than nonlipophilic narcotics"
+        },
+        correct: "C",
+        explanation: "Intrathecal opiates (e.g., morphine, fentanyl, sufentanil) are very effective in relieving the visceral pain during the first stage of labor. Intrathecal opiates administered alone (except for meperidine, which has local anesthetic properties) do not provide adequate pain relief for second-stage somatic pain.",
+        keyPoints: [
+            "The incorrect statement is that intrathecal opioids alone provide adequate relief for the <strong>second stage of labor</strong>.",
+            "Intrathecal opioids are excellent for the <strong>visceral pain</strong> of the first stage (uterine contractions, cervical dilation).",
+            "They are inadequate for the <strong>somatic pain</strong> of the second stage (stretching of the perineum and vagina), which requires a local anesthetic block.",
+            "True statements include: they act on the substantia gelatinosa, cause no motor/sympathetic block, and lipophilic opioids (fentanyl) have less risk of delayed respiratory depression than hydrophilic ones (morphine)."
+        ]
+    },
+    {
+        id: 684,
+        question: "The MOST common side effect of intraspinal narcotics in the obstetric population is",
+        options: {
+            A: "Pruritus",
+            B: "Nausea and vomiting",
+            C: "Respiratory depression",
+            D: "Urinary retention"
+        },
+        correct: "A",
+        explanation: "The most common side effect of intraspinal narcotics is pruritus. The next most common side effects are nausea and vomiting, followed by urinary retention and drowsiness. Respiratory depression and headache may occur but are relatively infrequent.",
+        keyPoints: [
+            "<strong>Pruritus (itching)</strong>, especially of the face, neck, and upper torso, is the most common side effect.",
+            "The second most common side effects are <strong>nausea and vomiting</strong>.",
+            "<strong>Urinary retention</strong> is also common.",
+            "While feared, significant <strong>respiratory depression</strong> is a relatively infrequent complication."
+        ]
+    },
+    {
+        id: 685,
+        question: "A 110-kg (242-lb), gravida 1, para 0 woman has a blood pressure of 180/95 during an office visit at the 18th week of gestation and 170/95 one week later. She has some ankle but no facial edema, and no protein detected in her urine. These findings would be classified as",
+        options: {
+            A: "Gestational hypertension",
+            B: "Preeclampsia",
+            C: "Chronic hypertension",
+            D: "Chronic hypertension with superimposed preeclampsia"
+        },
+        correct: "C",
+        explanation: "Hypertension (systolic blood pressure [SBP] >140 or an increase >30 mm Hg over baseline; diastolic blood pressure [DBP] >90 or an increase of 15 mm Hg over baseline) occurs in about 7% of all pregnancies. It is classified into four types (preeclampsia-eclampsia, chronic hypertension [of any cause], chronic hypertension with superimposed preeclampsia, and gestational hypertension). Preeclampsia-eclampsia is the new onset of hypertension associated with thrombocytopenia (platelet count <100,000/mm3), impaired liver function, renal insufficiency (serum creatinine >1.1 mg/dL, or doubling of serum creatinine in the absence of any other renal disease), pulmonary edema, or new-onset cerebral or visual disturbances. Gestational hypertension, which is isolated new-onset hypertension (usually after 37 weeks) that resolves by 12 weeks’ postpartum, is a retrospective diagnosis. Preeclampsia rarely occurs before 20 weeks’ EGA except in patients with gestational trophoblastic neoplasms (e.g., molar pregnancy); if seizures occur in a patient with preeclampsia, the condition is called eclampsia. HELLP syndrome (Hemolysis, Elevated Liver enzymes, and Low Platelet count) is a variant of preeclampsia. Chronic hypertension is persistent hypertension before, during, and after pregnancy (e.g., >6 weeks’ postpartum). Chronic hypertension with superimposed preeclampsia occurs when a patient with chronic hypertension develops preeclampsia.",
+        keyPoints: [
+            "The key diagnostic feature is the onset of hypertension <strong>before 20 weeks of gestation</strong> (at 18 weeks in this case).",
+            "Hypertension that is present before pregnancy or diagnosed before 20 weeks gestation is defined as <strong>chronic hypertension</strong>.",
+            "Preeclampsia and gestational hypertension are diagnoses of new-onset hypertension <strong>after 20 weeks</strong>.",
+            "The absence of proteinuria or other signs of end-organ damage rules out superimposed preeclampsia at this time."
+        ]
+    },
+    {
+        id: 686,
+        question: "An epidural is placed into a 32-year-old parturient in active labor receiving magnesium therapy for preeclampsia. Five minutes after administration of the test dose, the loading dose of bupivacaine and fentanyl is administered. The patient becomes panic-stricken, wrestles briefly with the reassuring nurses, gasps for air, seizes, and develops cardiovascular collapse. During resuscitation, blood is oozing from the IV sites and a pink froth is noted in the endotracheal tube. The MOST likely diagnosis is",
+        options: {
+            A: "Amniotic fluid embolism",
+            B: "High spinal",
+            C: "Intravascular bupivacaine injection",
+            D: "Eclampsia"
+        },
+        correct: "A",
+        explanation: "Amniotic fluid embolism is a rare condition (5 per 100,000 live births). It presents in a variety of ways but often in a dramatic way, with acute hypoxemia, cardiovascular collapse, DIC, and, in about 50% of cases, a seizure. Patients with a high spinal or epidural may complain of dyspnea, but they also have marked weakness and would certainly not be able to wrestle or struggle with their health care providers. Patients experiencing an intravascular injection of local anesthetic present with central nervous system (CNS) signs of toxicity (light-headedness, visual or auditory disturbances, muscular twitching, convulsion, coma) or, at higher levels, cardiovascular collapse. Magnesium overdosage is also associated with muscle weakness. The typical eclamptic seizure is tonic–clonic. Patients with eclampsia do not complain of dyspnea, although an associated aspiration may produce similar symptoms.",
+        keyPoints: [
+            "The classic triad of <strong>amniotic fluid embolism (AFE)</strong> is acute hypoxemia, cardiovascular collapse, and coagulopathy (DIC).",
+            "The presentation is dramatic and sudden: panic, gasping for air (hypoxemia), seizure, and cardiovascular collapse.",
+            "The oozing from IV sites and pink froth in the ETT are signs of <strong>Disseminated Intravascular Coagulation (DIC)</strong> and pulmonary edema, which are hallmarks of AFE.",
+            "Other diagnoses are less likely: a high spinal or LA toxicity would cause weakness/paralysis, not wrestling; an eclamptic seizure is less likely to present with such profound and rapid cardiorespiratory collapse and DIC."
+        ]
+    },
+    {
+        id: 687,
+        question: "Which of the following narcotics has the LONGEST duration of action when added during a cesarean section under epidural anesthesia?",
+        options: {
+            A: "50 to 100 μg fentanyl",
+            B: "10 to 20 μg sufentanil",
+            C: "3 to 4 mg morphine",
+            D: "50 to 75 mg meperidine"
+        },
+        correct: "C",
+        explanation: "Epidural fentanyl (50-100 μg) and epidural sufentanil (10-20 μg) each has a duration of action for about 2 to 4 hours. Epidural meperidine (50-75 mg) has an intermediate duration of action of 4 to 12 hours, whereas epidural morphine (3-4 mg) has the longest duration of action, of 12 to 24 hours.",
+        keyPoints: [
+            "Epidural <strong>morphine</strong> has the longest duration of action, lasting <strong>12 to 24 hours</strong>.",
+            "This prolonged duration is due to its <strong>hydrophilic (low lipid solubility)</strong> nature, which causes it to remain in the CSF for an extended period.",
+            "Fentanyl and sufentanil are highly lipophilic and have a much shorter duration (2-4 hours).",
+            "Meperidine has an intermediate duration (4-12 hours)."
+        ]
+    },
+    {
+        id: 688,
+        question: "Which of the following is NOT increased during pregnancy?",
+        options: {
+            A: "Renal plasma flow",
+            B: "Creatinine clearance",
+            C: "Blood urea nitrogen (BUN)",
+            D: "Glucose excretion"
+        },
+        correct: "C",
+        explanation: "The renal system undergoes dramatic anatomic (increase in kidney size as well as dilation of the ureters) and functional changes in pregnancy. Renal plasma flow increases about 75% to 85%, and glomerular filtration rate (GFR) increases about 50% and is reflected by an increase in clearance of urea, creatinine, and uric acid. Because of the increased clearance, we see a decrease in BUN to 8 to 9 mg/dL, serum creatinine to 0.5 to 0.6 mg/dL, and serum urate to 2.0 to 3.0 mg/dL. Glucosuria is common and is attributed to both the increase in GFR and a reduced renal tubular resorption of glucose.",
+        keyPoints: [
+            "During pregnancy, renal plasma flow and glomerular filtration rate (GFR) both increase significantly.",
+            "This increased renal function leads to enhanced clearance of waste products.",
+            "As a result, serum levels of <strong>Blood Urea Nitrogen (BUN) and creatinine decrease</strong>.",
+            "Glucose excretion (glucosuria) is often increased due to the higher filtered load of glucose exceeding the reabsorptive capacity of the renal tubules."
+        ]
+    },
+    {
+        id: 689,
+        question: "Which inhalation anesthetic does NOT produce uterine relaxation?",
+        options: {
+            A: "Isoflurane",
+            B: "Sevoflurane",
+            C: "Nitrous oxide",
+            D: "All produce uterine relaxation"
+        },
+        correct: "C",
+        explanation: "All volatile halogenated anesthetic agents (e.g., halothane, enflurane, isoflurane, desflurane, sevoflurane) cause a dose-related relaxation of uterine smooth muscle. With anesthetic concentrations of 0.2 MAC, the decrease in uterine activity is slight, and these agents have been used for inhalation analgesia during labor. At 0.5 MAC, uterine relaxation is more significant, but the uterine response to oxytocin remains intact. Nitrous oxide does not affect uterine activity.",
+        keyPoints: [
+            "<strong>Nitrous oxide does not produce uterine relaxation</strong> and does not affect uterine activity.",
+            "All <strong>volatile halogenated anesthetics</strong> (isoflurane, sevoflurane, desflurane, etc.) cause dose-dependent uterine relaxation.",
+            "This property of volatile agents can be beneficial during procedures requiring a relaxed uterus (e.g., fetal version) but can be detrimental by contributing to uterine atony and postpartum hemorrhage after delivery.",
+            "At concentrations around 0.5 MAC, the uterus can still respond to oxytocin."
+        ]
+    },
+    {
+        id: 690,
+        question: "Passive diffusion of substances across the placenta is enhanced by all of the following EXCEPT",
+        options: {
+            A: "Low molecular weight of the substance",
+            B: "High water solubility of the substance",
+            C: "Low degree of ionization of the substance",
+            D: "Large concentration gradient of the drug"
+        },
+        correct: "B",
+        explanation: "Passive diffusion is the primary means for the placental transfer of drugs. Factors that promote diffusion of drugs across placental membranes include decreased maternal protein binding (although some believe that this is not very important because of rapid diffusion of drugs from protein), low molecular weight (<500 Da), high lipid solubility (low water solubility), a low degree of ionization, and a large concentration gradient across the membranes. Highly ionized drugs, such as neuromuscular drugs, do not pass the placenta in significant amounts.",
+        keyPoints: [
+            "Passive diffusion across the placenta is enhanced by <strong>high lipid solubility</strong>, not high water solubility.",
+            "The placental barrier behaves like a lipid membrane, so lipid-soluble (lipophilic) drugs cross more easily.",
+            "Other factors that enhance transfer are: <strong>low molecular weight</strong> (<500 Da), <strong>low protein binding</strong>, and a <strong>low degree of ionization</strong>.",
+            "A large concentration gradient from mother to fetus also drives passive diffusion."
+        ]
+    },
+    {
+        id: 691,
+        question: "Cesarean delivery is associated with a blood loss of about",
+        options: {
+            A: "250 mL",
+            B: "500 mL",
+            C: "750 mL",
+            D: "1000 mL"
+        },
+        correct: "D",
+        explanation: "The average blood loss associated with a vaginal delivery is about 600 mL and after a cesarean delivery is about 1000 mL.",
+        keyPoints: [
+            "The average estimated blood loss for a <strong>cesarean delivery is approximately 1000 mL</strong>.",
+            "This is significantly higher than the average blood loss for a <strong>vaginal delivery, which is about 600 mL</strong>.",
+            "This difference is a key reason why parturients are at higher risk for hemorrhage with surgical delivery."
+        ]
+    },
+    {
+        id: 692,
+        question: "Which of the following statements is CORRECT in describing differences between fetal and maternal blood during labor?",
+        options: {
+            A: "Fetal blood has a lower hemoglobin concentration than does maternal blood",
+            B: "Fetal placental blood flow is twice maternal placental blood flow",
+            C: "Fetal hemoglobin has a greater affinity for O2 than does maternal hemoglobin",
+            D: "The fetal oxyhemoglobin dissociation curve is shifted to the right of the maternal oxyhemoglobin dissociation curve"
+        },
+        correct: "C",
+        explanation: "The fetus has several compensatory mechanisms for dealing with low O2 pressures (umbilical vein Po2 approximately equal to 30 mm Hg when the mother is breathing room air) to which it is exposed. These include a higher hemoglobin concentration (15-20 g/dL) and the presence of fetal hemoglobin, which has a greater affinity for oxygen (the fetal oxyhemoglobin dissociation curve is shifted to the left of the maternal oxyhemoglobin dissociation curve). At term, maternal blood flow through the placenta (700 mL/min) is about double the fetal blood flow through the placenta (300-360 mL/min). Fetal blood has a lower pH than maternal blood, which may be related to the higher Paco2 levels seen in fetal blood.",
+        keyPoints: [
+            "<strong>Fetal hemoglobin (HbF) has a greater affinity for oxygen</strong> than adult maternal hemoglobin (HbA).",
+            "This high affinity facilitates the transfer of oxygen from maternal blood to fetal blood across the placenta.",
+            "This property results in the fetal oxyhemoglobin dissociation curve being <strong>shifted to the left</strong> of the maternal curve.",
+            "The fetus also has a higher hemoglobin concentration (15-20 g/dL) than the mother to compensate for the low oxygen environment."
+        ]
+    },
+    {
+        id: 693,
+        question: "In general, morbidly obese patients have a higher incidence of all of the following EXCEPT",
+        options: {
+            A: "Cesarean deliveries",
+            B: "Postdural puncture headaches (PDPHs)",
+            C: "Preeclampsia",
+            D: "Thromboembolic diseases"
+        },
+        correct: "B",
+        explanation: "An obese patient has a body mass index (BMI) greater than or equal to 30 kg/m2, and a morbidly obese patient has a BMI greater than or equal to 40 kg/m2. The obese and morbidly obese patient (28.9% and 8%, respectively, of nonpregnant women of childbirth age in the United States) is at increased risk for several comorbid diseases, including obstructive sleep apnea, diabetes, hypertension, and cardiovascular disease. Obstetric-related increased incidences include gestational diabetes, preeclampsia, thromboembolic diseases, wound infections, postpartum hemorrhage, and cesarean deliveries. The increased incidence of cesarean deliveries may relate to an increase in abnormal presentations, fetal macrosomia, meconium staining, late decelerations in the FHR, and prolonged labor. Anesthetic challenges include increased risk of aspiration, difficulty finding adequate venous access, difficulty with mask ventilation, difficulty with endotracheal intubation, difficulty in performing regional anesthesia, operative positioning, and prolonged surgery. Interestingly, obese and morbidly obese patients appear to have a lower incidence of PDPHs. Etiology for the lower incidence is unclear.",
+        keyPoints: [
+            "Morbidly obese parturients have a <strong>lower incidence of postdural puncture headaches (PDPHs)</strong>.",
+            "The exact reason is unclear but may be related to increased epidural pressure.",
+            "They have a higher incidence of many complications, including: <strong>cesarean deliveries, preeclampsia, gestational diabetes, and thromboembolic diseases</strong>.",
+            "They also present numerous anesthetic challenges, such as difficult airway management and difficult regional anesthesia placement."
+        ]
+    },
+    {
+        id: 694,
+        question: "A term infant with good muscle tone and a strong cry has an oxygen saturation of 83%, breathing room air 5 minutes after delivery. The MOST appropriate action at this point would be",
+        options: {
+            A: "Supplemental increased oxygen concentration with a blender up to 50% by a face mask",
+            B: "Spontaneous breathing with 100% oxygen by face mask",
+            C: "Positive-pressure ventilation with 100% oxygen",
+            D: "Observation"
+        },
+        correct: "D",
+        explanation: "Normal healthy term newborns breathing room air take a while for the oxygen saturations to rise to normal 90% to 95% levels. In caring for the newborn who is not breathing, bag and mask ventilation with room air is now recommended, with targeted preductal oxygen saturations (right hand or wrist) increases of about 5% for each minute of the first 5 minutes of life starting at 1 minute oxygen saturation of 60% to 65% (at 2 minutes 65%-70%, at 3 minutes 70%-75%, at 4 minutes 75%-80% and at 5 minutes 80%-85%). After 5 minutes, oxygen saturation more slowly increases to 85% to 95% by 10 minutes of life. If higher concentrations of oxygen are needed to reach the targeted oxygen saturations (especially in preterm newborns <32 weeks), a blender for oxygen and air can be used. For this newborn, an oxygen saturation of 83% at 5 minutes is appropriate, and observation only is needed.",
+        keyPoints: [
+            "The infant is vigorous (good tone, strong cry), indicating no immediate distress.",
+            "The target preductal oxygen saturation at <strong>5 minutes of life is 80-85%</strong>.",
+            "An oxygen saturation of 83% falls within this normal target range for a 5-minute-old newborn.",
+            "Therefore, the most appropriate action is <strong>observation</strong>, as no intervention is required."
+        ]
+    },
+    {
+        id: 695,
+        question: "Which condition BEST describes the third-trimester maternal condition with the following signs and symptoms: new-onset vaginal bleeding that stops, no pain, no fetal distress?",
+        options: {
+            A: "Placenta abruption",
+            B: "Placenta previa",
+            C: "Uterine rupture",
+            D: "Vasa previa"
+        },
+        correct: "B",
+        explanation: "Second- and third-trimester obstetric hemorrhage is not uncommon in obstetrics. Placenta previa (where the placenta is near the margin or covering the cervical os) is classically described as painless vaginal bleeding during the second or third trimester that is not associated with maternal shock or fetal distress with the first episode of bleeding. However, with a second or third episode, bleeding may continue. Placental abruption (separation of the placenta from the uterine wall after 20 weeks’ EGA and prior to delivery) more typically is associated with abdominal pain and can be associated with fetal distress. Bleeding for placenta abruption may be revealed or concealed behind the placenta. Uterine rupture usually presents with severe abdominal pain and fetal distress. Vasa previa refers to the velamentous insertion of the fetal vessels over the cervical os, which means that the fetal blood vessels are not protected by the placenta or the umbilical cord and are ahead of the presenting part of the fetus. When the fetal membranes rupture, a tear in a fetal blood vessel may develop, leading to fetal exsanguination.",
+        keyPoints: [
+            "The classic presentation of <strong>placenta previa</strong> is <strong>painless, bright red vaginal bleeding</strong> in the second or third trimester.",
+            "The first bleed often stops spontaneously and is typically not associated with pain or fetal distress.",
+            "Placental abruption is usually associated with <strong>painful</strong> bleeding and potential fetal distress.",
+            "Uterine rupture presents with severe pain and fetal distress."
+        ]
+    },
+    {
+        id: 696,
+        question: "During the second stage of labor, complete pain relief can be obtained with",
+        options: {
+            A: "Paracervical block",
+            B: "Neuraxial block with fentanyl and morphine",
+            C: "Pudendal nerve block",
+            D: "Lumbar epidural block with bupivacaine and no narcotic"
+        },
+        correct: "D",
+        explanation: "The first stage of labor starts with the onset of labor and ends with complete cervical dilation (10 cm). It is visceral pain, associated with uterine contractions and dilation of the cervix, and is transmitted via the autonomic nervous system through the sympathetic fibers that pass through the paracervical region and enter the CNS at T10-L1 segments. The second stage of labor includes these pathways and adds the somatic fibers of the birth canal that are transmitted via the pudendal nerve entering the CNS at S2-S4. Neuraxial block (spinal and/or epidural) with only narcotics can be useful for first-stage pain; however, the somatic pain is not well treated with narcotics alone. A local anesthetic–induced lumbar epidural block with or without narcotics can produce complete anesthesia during both first and second stage of labor pain. If a low spinal or saddle block is performed with local anesthetics (covering only sacral areas), the uterine contraction pain still will be felt. Paracervical blocks block only the first-stage pain. Pudendal blocks block the somatic component during the second stage but not the visceral pain of uterine contractions.",
+        keyPoints: [
+            "The second stage of labor involves both <strong>visceral pain</strong> (from uterine contractions, T10-L1) and <strong>somatic pain</strong> (from perineal stretching, S2-S4).",
+            "To achieve complete pain relief, a block covering both dermatome ranges is required.",
+            "A <strong>lumbar epidural block with local anesthetic</strong> (like bupivacaine) can reliably block both visceral and somatic pathways.",
+            "Opioids alone are insufficient for somatic pain. A pudendal block only covers somatic pain, and a paracervical block only covers visceral pain."
+        ]
+    },
+    {
+        id: 697,
+        question: "Anesthetic considerations for open fetal surgery include all of the following EXCEPT",
+        options: {
+            A: "Uterine relaxation is essential",
+            B: "Maternal hypotension (mean blood pressure <65 mm Hg) can be treated with phenylephrine or ephedrine",
+            C: "Vecuronium at the ED95 dose of 0.04 mg/kg should be administered IM or IV by the obstetrician or surgeon if fetal muscle relaxation is needed",
+            D: "Normal fetal oxygen saturation is 50% to 70%"
+        },
+        correct: "C",
+        explanation: "Anesthetic considerations for open fetal surgery include administering anesthesia for the mother and the child, giving excellent uterine relaxation, maintaining an adequate maternal blood pressure, providing muscle relaxation to the fetus if needed, and preventing postoperative premature labor. Uterine relaxation is needed to prevent uterine contractions with possible separation of the placenta from the uterine wall. High-dose volatile anesthetics (e.g., 2 or 3 MAC) can provide excellent maternal anesthesia as well as uterine relaxation and anesthesia for the fetus. If additional anesthesia is needed, IV narcotics can be used (e.g., remifentanil infusions are often used). If one chooses to use a lower dose of volatile anesthetics, nitroglycerin infusion can be used to keep the uterus from contracting. Maternal hypotension (mean blood pressure <65) is not uncommon and is treated with more left uterine tilt, fluids, and, if needed, phenylephrine or ephedrine. Monitoring the fetal oxygen saturation reveals normal values of 50% to 70%; values less than 50% signal impaired placental perfusion (e.g., maternal hypotension, cord compression). If the obstetrician needs the fetus to be paralyzed, then a neuromuscular blocking drug must be given directly into the fetus because placental transfer is poor. The dose, however, must be larger than if the fetus were delivered because the blood volume of the fetus includes the placental blood as well as the blood in the fetus. Typically the dose is about four times the effective dose in 95% of subjects (ED95) or for vecuronium is 0.2 mg/kg. Magnesium sulfate should be started to decrease the chance of premature labor at the end of the surgery as the volatile anesthetic concentration is decreased or the nitroglycerin infusion is discontinued. One should recall that the magnesium sulfate potentiates neuromuscular blocking drugs significantly.",
+        keyPoints: [
+            "The incorrect statement relates to the dose of vecuronium for fetal paralysis.",
+            "Because neuromuscular blockers do not cross the placenta well, they must be administered directly to the fetus.",
+            "The required dose is much larger than normal (about <strong>4x the ED95</strong>) to account for the larger volume of distribution (fetus + placenta). For vecuronium, this is about <strong>0.2 mg/kg</strong>, not 0.04 mg/kg.",
+            "Other key considerations are correct: profound uterine relaxation is critical, maternal hypotension must be managed aggressively, and normal fetal SpO2 is low (50-70%)."
+        ]
+    },
+    {
+        id: 698,
+        question: "15-Methyl PGF2α is administered directly into the myometrium to treat uterine atony in a 28-year-old mother. Possible effects from treatment with this drug include",
+        options: {
+            A: "Nausea and vomiting",
+            B: "Bronchospasm",
+            C: "Hypoxia",
+            D: "All of the above"
+        },
+        correct: "D",
+        explanation: "15-Methyl PGF2α (carboprost, Hemabate) is the preferred prostaglandin for use in the treatment of refractory uterine atony (after oxytocin). The dose is 0.25 mg injected intramuscularly or directly into the uterine wall, repeated as needed every 15 to 30 minutes with a maximum total dose of 2 mg. It has several important side effects, such as bronchospasm, ventilation-to-perfusion mismatch with an increase in intrapulmonary shunting, and hypoxemia. Other side effects include gastrointestinal spasms (e.g., nausea, vomiting, and diarrhea).",
+        keyPoints: [
+            "15-Methyl PGF2α (carboprost, Hemabate) has several significant side effects.",
+            "<strong>Bronchospasm:</strong> It is a potent bronchoconstrictor and should be used with extreme caution or avoided in patients with asthma.",
+            "<strong>Gastrointestinal effects:</strong> Nausea, vomiting, and diarrhea are common due to smooth muscle stimulation.",
+            "<strong>Hypoxia:</strong> It can cause V/Q mismatch and intrapulmonary shunting, leading to hypoxemia.",
+            "Therefore, all listed effects are possible."
+        ]
+    },
+    {
+        id: 699,
+        question: "Which of the following statements regarding MgSO4 therapy for preeclampsia is TRUE?",
+        options: {
+            A: "The therapeutic range for serum magnesium is 10 to 15 mEq/L",
+            B: "High serum magnesium levels can be estimated by changes in deep tendon patellar reflexes in a patient with an epidural anesthetic loaded for a cesarean section",
+            C: "Excessive serum magnesium levels cause widening of the QRS complex",
+            D: "As soon as delivery occurs, the chance for eclampsia no longer exists and the magnesium should be reversed so that postpartum bleeding is less likely to occur"
+        },
+        correct: "C",
+        explanation: "International consensus states that magnesium sulfate (MgSO4) is the anticonvulsant of choice in the preeclamptic patient. In addition to its anticonvulsant effect, MgSO4 has many other actions on skeletal and cardiac muscles. MgSO4 is usually started as an intravenous bolus of 6 g over 20 minutes followed by an infusion of 2 g/hr (provided that kidney function is normal). Clinical monitoring for toxicity is performed looking at deep tendon reflexes, and blood levels are often performed and reported in either mEq/L or mg/dL (1 mEq/L = 1.22 mg/dL). The therapeutic range for serum MgSO4 is 4 to 8 mEq/L (4.8-9.6 mg/dL). In an unanesthetized patient, a loss of deep tendon reflexes occurs at 10 mEq/L (12 mg/dL), respiratory arrest occurs at 15 mEq/L (18 mg/dL), and cardiac arrest occurs at 25 mEq/L (30 mg/dL). As long as deep tendon reflexes are present, significant toxicity is unlikely. In a patient with an epidural or spinal anesthetic loaded for a cesarean section, the patellar reflex is often depressed by the local anesthetic; estimation of deep tendon reflexes should be done with the biceps tendon (unless a total spinal develops). Electrocardiographic (ECG) changes, including PR interval prolongation and QRS complex widening, occur at serum levels of 5 to 10 mEq/L (6-12 mg/dL), sinoatrial and atrioventricular block at 15 mEq/L (18 mg/dL), and cardiac arrest at levels greater than 25 mEq/L (30 mg/dL). The treatment for magnesium toxicity is calcium. The dose of 1 g of calcium gluconate (10 mL of a 10% solution) can be administered slowly over at least 2 minutes to treat high magnesium levels. Rapid administration may take away the anticonvulsant effects, so careful slow titration is recommended. About 60% of eclamptic seizures occur before delivery. Most postpartum seizures develop in the first 24 hours after delivery, but eclamptic seizures may occur as late as 22 days after delivery.",
+        keyPoints: [
+            "The true statement is that excessive magnesium levels cause ECG changes, including <strong>PR interval prolongation and QRS complex widening</strong> at levels of 5-10 mEq/L.",
+            "The therapeutic range is <strong>4-8 mEq/L</strong>, not 10-15 mEq/L (which is toxic).",
+            "Patellar reflexes are unreliable in a patient with a dense epidural block; the <strong>biceps reflex</strong> should be checked instead.",
+            "The risk of eclampsia persists postpartum (often for at least 24 hours), so magnesium infusion is typically continued after delivery."
+        ]
+    }
+];
+
+
+const quizContainer = document.getElementById('quiz-container');
+const questionArea = document.getElementById('question-area');
+const questionText = document.getElementById('question-text');
+const optionsContainer = document.getElementById('options-container');
+const submitBtn = document.getElementById('submit-btn');
+const nextBtn = document.getElementById('next-btn');
+const progressBar = document.getElementById('progress-bar');
+const progressText = document.getElementById('progress-text');
+const summaryContainer = document.getElementById('summary-container');
+const quizHeader = document.getElementById('quiz-header');
+const actionButtons = document.getElementById('action-buttons');
+const feedbackModal = document.getElementById('feedback-modal');
+const feedbackContent = document.getElementById('feedback-content');
+const feedbackTitle = document.getElementById('feedback-title');
+const feedbackText = document.getElementById('feedback-text');
+const closeFeedbackBtn = document.getElementById('close-feedback-btn');
+const restartBtn = document.getElementById('restart-btn');
+
+let currentQuestionIndex = 0;
+let score = 0;
+let selectedOption = null;
+let wrongAnswers = [];
+
+function startQuiz() {
+    currentQuestionIndex = 0;
+    score = 0;
+    wrongAnswers = [];
+    summaryContainer.classList.add('hidden');
+    quizHeader.classList.remove('hidden');
+    questionArea.classList.remove('hidden');
+    actionButtons.classList.remove('hidden');
+    nextBtn.classList.add('hidden');
+    submitBtn.classList.remove('hidden');
+    showQuestion();
+}
+
+function showQuestion() {
+    selectedOption = null;
+    const question = quizData[currentQuestionIndex];
+    questionText.innerHTML = `<span class="font-bold text-slate-500 mr-2">Q${question.id}:</span> ${question.question}`;
+    optionsContainer.innerHTML = '';
+
+    Object.keys(question.options).forEach(key => {
+        const option = question.options[key];
+        const button = document.createElement('button');
+        button.className = 'option-btn w-full text-left p-4 border-2 border-slate-300 rounded-lg hover:bg-blue-100 hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-300';
+        button.innerHTML = `<span class="font-bold mr-3">${key}.</span> ${option}`;
+        button.dataset.key = key;
+        button.addEventListener('click', () => selectOption(button));
+        optionsContainer.appendChild(button);
+    });
+
+    updateProgress();
+    submitBtn.disabled = true;
+}
+
+function selectOption(button) {
+    const allOptions = optionsContainer.querySelectorAll('.option-btn');
+    allOptions.forEach(btn => btn.classList.remove('selected'));
+    button.classList.add('selected');
+    selectedOption = button.dataset.key;
+    submitBtn.disabled = false;
+}
+
+function updateProgress() {
+    const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+    progressBar.style.width = `${progressPercentage}%`;
+    progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+}
+
+function handleSubmit() {
+    const question = quizData[currentQuestionIndex];
+    const isCorrect = selectedOption === question.correct;
+    const allOptions = optionsContainer.querySelectorAll('.option-btn');
+    
+    allOptions.forEach(btn => {
+        btn.disabled = true;
+        const key = btn.dataset.key;
+        if (key === question.correct) {
+            btn.classList.add('correct');
+        } else if (key === selectedOption && !isCorrect) {
+            btn.classList.add('incorrect');
+        }
+    });
+
+    if (isCorrect) {
+        score++;
+        feedbackTitle.textContent = '✅ Correct!';
+        feedbackTitle.className = 'text-2xl font-bold mb-4 text-green-600';
+        feedbackText.innerHTML = `
+            <p class="font-semibold text-lg mb-3">Key Exam Points:</p>
+            <ul class="list-disc list-inside space-y-2">
+                ${question.keyPoints.map(p => `<li>${p}</li>`).join('')}
+            </ul>`;
+    } else {
+        wrongAnswers.push(question);
+        feedbackTitle.textContent = '❌ Incorrect';
+        feedbackTitle.className = 'text-2xl font-bold mb-4 text-red-600';
+        feedbackText.innerHTML = `
+            <p class="font-semibold text-lg mb-2">Correct Answer: ${question.correct}</p>
+            <p class="font-semibold text-lg mb-3">Explanation:</p>
+            <p>${question.explanation}</p>`;
+    }
+
+    submitBtn.classList.add('hidden');
+    nextBtn.classList.remove('hidden');
+    feedbackModal.classList.remove('hidden');
+}
+
+function handleNext() {
+    feedbackModal.classList.add('hidden');
+    currentQuestionIndex++;
+    if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+        submitBtn.classList.remove('hidden');
+        nextBtn.classList.add('hidden');
+    } else {
+        showSummary();
+    }
+}
+
+function showSummary() {
+    quizHeader.classList.add('hidden');
+    questionArea.classList.add('hidden');
+    actionButtons.classList.add('hidden');
+    summaryContainer.classList.remove('hidden');
+
+    const finalScoreEl = document.getElementById('final-score');
+    finalScoreEl.textContent = `${score} / ${quizData.length} (${Math.round((score / quizData.length) * 100)}%)`;
+
+    const wrongList = document.getElementById('wrong-questions-list');
+    const noWrongMsg = document.getElementById('no-wrong-answers');
+    const serialListEl = document.getElementById('serial-list');
+    const wrongSerialsContainer = document.getElementById('wrong-serial-numbers');
+
+    wrongList.innerHTML = '';
+    if (wrongAnswers.length === 0) {
+        noWrongMsg.classList.remove('hidden');
+        wrongSerialsContainer.classList.add('hidden');
+    } else {
+        noWrongMsg.classList.add('hidden');
+        wrongSerialsContainer.classList.remove('hidden');
+        const serials = wrongAnswers.map(q => q.id).join(', ');
+        serialListEl.textContent = serials;
+
+        wrongAnswers.forEach(q => {
+            const div = document.createElement('div');
+            div.className = 'p-4 border border-slate-200 rounded-lg bg-slate-50';
+            div.innerHTML = `
+                <p class="font-bold text-slate-900 mb-2">Q${q.id}: ${q.question}</p>
+                <p class="text-green-600 font-semibold mb-2">Correct Answer: ${q.correct}. ${q.options[q.correct]}</p>
+                <p class="text-sm text-slate-600"><span class="font-semibold">Explanation:</span> ${q.explanation}</p>
+            `;
+            wrongList.appendChild(div);
+        });
+    }
+}
+
+submitBtn.addEventListener('click', handleSubmit);
+nextBtn.addEventListener('click', handleNext);
+closeFeedbackBtn.addEventListener('click', handleNext);
+restartBtn.addEventListener('click', startQuiz);
+
+// Initial call to start the quiz
+startQuiz();
+</script>
+
+</body>
+</html>

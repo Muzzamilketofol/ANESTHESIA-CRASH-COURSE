@@ -1,0 +1,1730 @@
+[
+  {
+    "question": "A researcher obtains the following weights (in kilograms) in fi ve consecutive study subjects: 67, 88, 75, 87, 78. Th e mean and median values for the study subjects are",
+    "options": [
+      "A. Mean 67, median 88",
+      "B. Mean 88, median 67",
+      "C. Mean 87, median 75",
+      "D. Mean 79, median 78",
+      "E. Mean 79, median 79"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Th e mean of a series of variables is the arithmetic average of those numbers. It is determined by summing the numbers, then dividing that sum by the number of variables (count) included in that sum. Th e average or mean of the example above is (67 + 88 + 75 + 87 + 78)/5 = 395/5 = 79 kg. Th e median is the middle value of the given sample of data in their ascending order. It is the average value of two middle elements when the size of the distribution is even. Th e median can be used as a measure when a distribution is skewed, when end-values are not known, or when reduced importance should be attached to outliers (e.g., because they may be measurement errors). In this example, the median is 78, the middle element when the weights are arranged in order: 67, 75, 78, 87, 88.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "1"
+  },
+  {
+    "question": "Th e range in weights for the study subjects is",
+    "options": [
+      "A. 16",
+      "B. 19",
+      "C. 20",
+      "D. 21",
+      "E. 25"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Th e range of variables is the diff erence or interval between the smallest and largest values in a frequency distribution. It is simply the maximum value minus the minimum value, or in this example 88 \u2212 67 = 21 kg.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "2"
+  },
+  {
+    "question": "A researcher obtains the following heights (in meters) in six consecutive study subjects: 1.49, 1.58, 1.58, 1.62, 1.75, 1.78. Th e mode for the study subjects is",
+    "options": [
+      "A. 1.49",
+      "B. 1.58",
+      "C. 1.62",
+      "D. 1.75",
+      "E. 1.78"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Th e mode is a value of a dataset or population that occurs most frequently. In this case that number is 1.58, because it occurs twice.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "3"
+  },
+  {
+    "question": "If the mean of a normally distributed data set is 100 with a standard deviation of 15, what percentage of data lies between 85 and 115?",
+    "options": [
+      "A. 10%",
+      "B. 33%",
+      "C. 52%",
+      "D. 68%",
+      "E. 95%"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Within normal distribution, 68.2% of the data lie within one standard deviation of the mean and 95.4% of the data lie within two standard deviations of the mean. In this par- ticular case, 68.2% of the data will lie in the region of \u00b115 on either side of the mean, for a range of 85 to 115. 95.4% of the data lies within two standard deviations of the mean and 99.6% of the data lies within three standard deviations of the mean (Fig. 18.2).",
+    "chapterSource": "18",
+    "masterQuestionNumber": "4"
+  },
+  {
+    "question": "Figure 18.1 plots two physiologic variables against each other. Identify the INCORRECT statement regard- ing the fi gure.",
+    "options": [
+      "A. Th e fi gure is a scatter plot.",
+      "B. An equation for the linear correlation between the two variables can be determined by linear regression methods.",
+      "C. Th e two variables are positively correlated.",
+      "D. Th ese data imply that there is a causal link between the two variables.",
+      "E. Th e range of the variable of the x -axis is 125."
+    ],
+    "correctAnswer": "D",
+    "explanation": "Scatter plots can be helpful to visually illustrate the relationship between two or more variables. Linear correlations between two variables may be positively correlated (rising from left to right), negatively correlated (falling from left to right), or uncorrelated . An equation for the linear correlation between the two variables can be determined by linear regression meth- ods. Remember that correlation between two variables is not proof that there exists a causal relationship between the two. Th e range of the horizontally plotted variable ( x -axis) is 190 (maximum value) \u2212 65 (minimum value) = 125.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "5"
+  },
+  {
+    "question": "Which of the following is the correct defi nition of a null hypothesis?",
+    "options": [
+      "A. It is the hypothesis being tested.",
+      "B. It is the hypothesis being rejected.",
+      "C. It is the hypothesis that equals a zero result.",
+      "D. It is the hypothesis that is rejected when it is true.",
+      "E. It is the hypothesis that is accepted when it is false."
+    ],
+    "correctAnswer": "A",
+    "explanation": "Th e null hypothesis (H0) is the hypothesis or claim that is being tested. If there is not suffi cient evidence to disprove the null hypothesis, then the null hypothesis is accepted. If the null hypothesis is rejected (not true), then the alter- native hypothesis (H1) is accepted. A type I error occurs when the null hypothesis is rejected but it is actually true. A type II error occurs when the null hypothesis is accepted but it is actually false. KEY FACTS: TYPE I AND II ERRORS Type I error Alpha error False positive Wrongly rejecting the null hypothesis Type II error Beta error False negative Failing to reject a false null hypothesis",
+    "chapterSource": "18",
+    "masterQuestionNumber": "6"
+  },
+  {
+    "question": "Which of the following statements about the t test is INCORRECT?",
+    "options": [
+      "A. Th e t test tests whether the means of two groups are statistically diff erent from each other. 0.4 0.3 0.2 0.1 0.0 0.1% \u20133\u03c3 \u20132\u03c3 \u20131\u03c3 1\u03c3 \u03bc 2\u03c3 3\u03c3 0.1% 2.1% 2.1% 13.6% 13.6% 34.1% 34.1% Figure 18.1",
+      "B. Th e t test is a statistical procedure for hypothesis testing.",
+      "C. By convention, if there is a less than 5% chance of getting the observed diff erence in group means by chance, we say that a statistically signifi cant diff er- ence between the two means exists.",
+      "D. Th e null hypothesis associated with a t test is that the means of two variables studied are statistically diff er- ent from each other.",
+      "E. Th e t test is a commonly used statistical test and is widely used in biomedical research."
+    ],
+    "correctAnswer": "D",
+    "explanation": "Th e Student t test is one of the most commonly used tech- niques for testing a hypothesis on the basis of a diff erence between sample means. It is most commonly applied when the dataset follows a normal distribution. Th e null hypoth- esis associated with a t test is that the means of two variables studied are NOT diff erent from each other.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "7"
+  },
+  {
+    "question": "Which of the statements about confi dence intervals is INCORRECT?",
+    "options": [
+      "A. Th e larger the sample size, the smaller the confi dence interval.",
+      "B. A 95% confi dence interval means that 95% of all observed values fall within that interval.",
+      "C. A confi dence interval is an interval estimate of a population parameter.",
+      "D. Confi dence intervals can be used to indicate the reli- ability of an estimate.",
+      "E. Th e calculation of a confi dence interval requires that the data be randomly distributed"
+    ],
+    "correctAnswer": "E",
+    "explanation": "A confi dence interval (CI) is one kind of interval estimate of a population parameter, such as the mean. Instead of 140 130 120 110 100 90 80 70 60 50 40 30 20 10 20 40 60 80 100 120 140 160 180 200 Figure 18.2 Normal (Gaussian) distribution. estimating that parameter by a single number, an interval likely to include that parameter is given. Th us, confi dence intervals can be used to indicate the reliability of a param- eter estimate. Interval estimates like CIs stand in contrast with single-value-point estimates, such as the mean. Th e calculation of a CI generally requires assumptions about the nature of the data, such as the assumption that it is normally distributed.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "8"
+  },
+  {
+    "question": "A study is proposed to compare the eff ects of a new therapy against standard therapy. Th e hypothesis of the investigators, given their initial observations, is that the new therapy will show a 20% improvement in their primary outcome compared to the standard. Th e study is powered to 0.8. Which of the following statements is INCORRECT regarding this study?",
+    "options": [
+      "A. Th ere is a 20% chance that the study will accept the null hypothesis when the null hypothesis is false.",
+      "B. Increasing the power means decreasing the chance of type II error.",
+      "C. Increasing the sample size will increase the power of the study.",
+      "D. Changing the eff ect size from 20% to 22% will decrease the power of the study.",
+      "E. Th e power of the study is related to the sensitivity."
+    ],
+    "correctAnswer": "D",
+    "explanation": "Th e power of a statistical test is the probability that the test will correctly reject the false null hypothesis when the alternative hypothesis is true. In other words, the power of a statistical test is the opposite of a type II error. Th e chance of creating a type II error decreases with an increase in statistical power. In this case, the alternative hypothesis is the one proposed by the investigators, so they have designed the study to have a sensitivity of 80% to determine a signifi cant diff erence between the thera- pies. Th e power of a study is primarily determined by three variables: the signifi cance level, the sample size, and the eff ect size. A power of 0.95 may have allowed the investi- gators to make a more confi dent assertion about their data by decreasing their chance of type I error, but this comes at the expense of sample size and eff ect size. In general, increasing the sample size or the eff ect size will increase the power of the study.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "9"
+  },
+  {
+    "question": "Which of the following statements about statistical errors is correct?",
+    "options": [
+      "A. A type I error involves accepting the null hypothesis when you shouldn\u2019t have.",
+      "B. Th e power of a statistical test is the probability that it will not make a type I error.",
+      "C. A type II error involves rejecting the null hypothesis when you shouldn\u2019t have.",
+      "D. A type I error is a \u201cfalse positive.\u201d",
+      "E. Increasing the sample size will increase both type I and type II errors."
+    ],
+    "correctAnswer": "D",
+    "explanation": "A type I error (false positive) involves rejecting the null hypothesis when it is actually correct. A type II error (false negative) involves failing to reject the null hypoth- esis when it is incorrect. Th e power of a statistical test is the probability that it will not make a type II error. Increasing the sample size can be a way to reduce both types of errors.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "10"
+  },
+  {
+    "question": "Which of the following statements about crossover studies is INCORRECT?",
+    "options": [
+      "A. A crossover study is one in which two or more inter- ventions (treatments) are applied sequentially to the same experimental subject.",
+      "B. In a crossover study each subject then acts as his or her own control.",
+      "C. Crossover studies generally require more subjects than do noncrossover designs.",
+      "D. Carryover eff ects, when a treatment eff ect carries over to the next treatment period, may make a cross- over study unreliable.",
+      "E. Crossover studies may require a \u201cwashout\u201d period between the treatments studied to minimize the eff ect of interactions between treatments."
+    ],
+    "correctAnswer": "C",
+    "explanation": "Crossover studies or crossover trials are longitudinal stud- ies in which subjects receive a sequence of diff erent treat- ments or exposures. Although crossover studies can be observational studies, many important crossover studies are controlled experiments. Crossover studies generally require fewer subjects than do noncrossover designs, since each sub- ject is used twice.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "11"
+  },
+  {
+    "question": "Randomization of study subjects",
+    "options": [
+      "A. Increases the power of a study",
+      "B. Introduces bias",
+      "C. Balances confounders",
+      "D. Reduces the number of subjects necessary to make a result signifi cant",
+      "E. Controls for placebo eff ects"
+    ],
+    "correctAnswer": "C",
+    "explanation": "Randomization serves to balance potential confounding factors between treatment groups, not to control for pla- cebo eff ects. It has no eff ect on the power of the study or on the number of study subjects that are necessary. Although randomization may decrease certain biases in a study, only appropriate study design can decrease the types of bias in a study.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "12"
+  },
+  {
+    "question": "Which of the following statements about the Likert scale is INCORRECT?",
+    "options": [
+      "A. Th e Likert scale is an ordered, one-dimensional scale from which respondents choose the one option that best aligns with their opinion on some manner.",
+      "B. Th e method ascribes quantitative values to qualita- tive data.",
+      "C. All Likert scales have a neutral point in the middle.",
+      "D. Th e response options for a 5-point scale are oft en similar to \u201cstrongly agree,\u201d \u201cagree,\u201d \u201cneither agree nor disagree,\u201d \u201cdisagree,\u201d and \u201cstrongly disagree.\u201d",
+      "E. A possible item in a Likert questionnaire could be \u201cAnesthesiologists should be well trained in statisti- cal analysis.\u201d"
+    ],
+    "correctAnswer": "C",
+    "explanation": "A Likert scale is an ordered, one-dimensional scale from which respondents choose the one option that best aligns with their opinion on some manner. Only odd-point Likert scales have a neutral point in the middle; even-point Likert scales do not. For instance, a 4-point Likert scale such as \u201cstrongly agree,\u201d \u201cagree,\u201d \u201cdisagree,\u201d and \u201cstrongly disagree\u201d forces someone to agree or disagree\u2014a neutral or middle- ground choice is not off ered.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "13"
+  },
+  {
+    "question": "Which of the following variables is NOT dicho- tomous?",
+    "options": [
+      "A. Yes/no",
+      "B. Agree/disagree",
+      "C. Correct/incorrect",
+      "D. Disagree strongly/disagree/neutral/agree/agree strongly",
+      "E. Helpful/not helpful"
+    ],
+    "correctAnswer": "D",
+    "explanation": "All items are dichotomous (two answers) except for answer D, which has polytomous (multiple) choices.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "14"
+  },
+  {
+    "question": "A random selection of 500 adults participate in a study of the eff ects of a newly released drug. Th ey are fol- lowed prospectively for 3 years to see if there is an associ- ation between the incidence of cardiac arrhythmias and the use of the drug. Th is type of study is a",
+    "options": [
+      "A. Crossover study",
+      "B. Cross-sectional study",
+      "C. Case\u2013control study",
+      "D. Cohort study",
+      "E. Randomized controlled clinical trial"
+    ],
+    "correctAnswer": "D",
+    "explanation": "A cohort is a group of individuals who share a charac- teristic within a particular time period (e.g., are inocu- lated with a vaccine, are given a drug, quit smoking). A group of people born in 1980 would be said to form a birth cohort. Cohort studies are sometimes under- taken to determine the frequency of new diseases aris- ing in the cohort. Perhaps the best-known example of a cohort study is the Framingham Heart Study (www. framinghamheartstudy.org), which began in 1948 with 5,209 adult subjects and is now on its third generation of participants.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "15"
+  },
+  {
+    "question": "A researcher plans to compare the frequency of post- operative apneic events in children who undergo surgery for tonsillectomy against similar children undergoing strabismus surgery. Th is type of study is a",
+    "options": [
+      "A. Crossover study",
+      "B. Cross-sectional study",
+      "C. Case\u2013control study",
+      "D. Cohort study",
+      "E. Randomized controlled clinical trial"
+    ],
+    "correctAnswer": "C",
+    "explanation": "Case\u2013control studies are used to identify factors that may contribute to a medical condition (such as postoperative apnea) by comparing a group of patients of interest with a set of control patients.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "16"
+  },
+  {
+    "question": "If a test was very diffi cult, although a few students still obtained very high scores, then the distribution of scores would be",
+    "options": [
+      "A. Positively skewed",
+      "B. Negatively skewed",
+      "C. Normally distributed",
+      "D. Not skewed",
+      "E. Symmetric and correlation is correct?",
+      "A. Correlation implies causation.",
+      "B. Correlation depends upon the study sample size.",
+      "C. Causation is determined by the statistical test chosen.",
+      "D. Causation must be decided by the research team.",
+      "E. Causation is determined by the power of the statisti- cal tests used."
+    ],
+    "correctAnswer": "A",
+    "explanation": "Skewness is a measure of the asymmetry of the probability distribution of a real-valued random variable. Th e skew- ness value can be positive or negative, or even undefi ned. Qualitatively, a negative skew indicates that the tail on the left side of the probability density function is longer than the right side and the bulk of the values (possibly including the median) lie to the right of the mean. A positive skew indicates that the tail on the right side is longer than the left side and the bulk of the values lie to the left of the mean. A zero value indicates that the values are relatively evenly dis- tributed on both sides of the mean, typically but not neces- sarily implying a symmetric distribution (Fig. 18.3). Negative Skew Positive Skew Elongated tail at the left More data in the left tail than would be expected in a normal distribution Elongated tail at the right More data in the right tail than would be expected in a normal distribution Figure 18.3 ADDITIONAL READING Groeneveld RA , Meeden G . Measuring skewness and kurtosis . Th e Statistician . 1984 ; 33 (4): 391\u2013399 . doi:10.2307/2987742. JSTOR 2987742. Causation implies that an action or occurrence is caused by another (such as smoking causing lung cancer). Causation must be decided by the research team and cannot be deter- mined by a statistical test. In correlation , two occurrences are associated with each other but may not be caused by one another. For example, smoking is correlated with alco- holism but is not caused by alcoholism. Just because two things occur together does not mean that one causes the other.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "17"
+  },
+  {
+    "question": "Which of the following measures of central tendency is most likely infl uenced by an extreme score?",
+    "options": [
+      "A. Mean",
+      "B. Mode",
+      "C. Median",
+      "D. Standard deviation",
+      "E. Variance"
+    ],
+    "correctAnswer": "A",
+    "explanation": "Although the standard deviation and variance may be infl u- enced by extremes in the data, neither is a measure of central tendency.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "19"
+  },
+  {
+    "question": "A type I error is also known as",
+    "options": [
+      "A. False positive",
+      "B. False negative",
+      "C. Sampling error",
+      "D. Estimation error",
+      "E. Randomization error"
+    ],
+    "correctAnswer": "A",
+    "explanation": "A type I error rejects the null hypothesis when it is in fact true.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "20"
+  },
+  {
+    "question": "A type II error is also known as",
+    "options": [
+      "A. False positive",
+      "B. False negative",
+      "C. Sampling error",
+      "D. Estimation error",
+      "E. Randomization error"
+    ],
+    "correctAnswer": "B",
+    "explanation": "A type II error accepts the null hypothesis when it is in fact false.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "21"
+  },
+  {
+    "question": "A researcher fi nds a strong positive association between the number of drownings and ice cream sales. Th is is an example of an association likely caused by",
+    "options": [
+      "A. A cause-and-eff ect relationship",
+      "B. A common cause",
+      "C. Sampling error",
+      "D. A mere coincidence",
+      "E. None of the above"
+    ],
+    "correctAnswer": "B",
+    "explanation": "In this case the common cause would likely be beautiful, sunny weather, which encourages people to go swimming as well as to enjoy ice cream.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "22"
+  },
+  {
+    "question": "A researcher develops a regression equation relating two variables: y = 2.1 + 3.9 x . Which of the following statements is correct?",
+    "options": [
+      "A. Th e equation crosses the y -axis at x = 3.9.",
+      "B. Th e dependent variable is x .",
+      "C. Th e independent variable is y .",
+      "D. y increases by 2.1 for each unit increase in x .",
+      "E. y increases by 3.9 for each unit increase in x ."
+    ],
+    "correctAnswer": "E",
+    "explanation": "In this problem, y is the dependent variable and x is the inde- pendent variable. Th e independent variable is the one being changed, whereas the dependent variable is the observed result of that change. y increases by 2.1 + 3.9 x , as the equa- tion states.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "23"
+  },
+  {
+    "question": "An incoming group of anesthesia residents is tested for handedness, with the results shown in the table below. Identify the INCORRECT statement. RIGHT-HANDED LEFT-HANDED TOTALS Men 53 11 64 Women 47 6 53 TOTALS 100 17 117",
+    "options": [
+      "A. Overall, about 14.5% of the residents are left -handed.",
+      "B. Th is is an example of a contingency table.",
+      "C. Contingency tables apply where the outcome is a cate- gorical variable such as male versus female, left -handed versus right-handed, disease versus no disease, pass versus fail, open artery versus obstructed artery.",
+      "D. To test that the proportion of men who are right-handed is about the same as the proportion of women who are right-handed, one could appropri- ately use Pearson\u2019s chi-square test.",
+      "E. None of the above"
+    ],
+    "correctAnswer": "E",
+    "explanation": "A contingency table is a type of table in a matrix format that displays the (multivariate) frequency distribution of the variables. It is oft en used to record and analyze the relation between two or more categorical variables. An appropriate test to compare proportions of categorical variables would be the Pearson chi-square test.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "24"
+  },
+  {
+    "question": "A researcher wishes to compare two unpaired groups whose data are not normally distributed. Which test would be most appropriate in this setting?",
+    "options": [
+      "A. Paired t test",
+      "B. Mann-Whitney test",
+      "C. Kruskal-Wallis test",
+      "D. Kolmogorov-Smirnov test",
+      "E. One-way ANOVA"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Th e Mann-Whitney test allows a comparison of unpaired groups for diff erences in mean when the variables do not fol- low a normal (Gaussian) distribution. It can also be used for ranked data. Where the data are known to follow a normal (Gaussian) distribution, a simple unpaired t test can be used.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "25"
+  },
+  {
+    "question": "A researcher wishes to compare the means for two unpaired groups. Th e researcher is certain that the mean for the experimental group will be larger than the mean for the control group. Which statistical test would be most appropriate?",
+    "options": [
+      "A. One-sided paired t -test",
+      "B. Two-sided paired t -test",
+      "C. One-sided unpaired t -test",
+      "D. Two-sided unpaired t -test",
+      "E. Kolmogorov-Smirnov test"
+    ],
+    "correctAnswer": "C",
+    "explanation": "A two-sided or two-tailed test , using a signifi cance level of 0.05, allots half of alpha to testing the statistical signifi cance in one direction and half of alpha to testing statistical signifi cance in the other direction. Th is means that 0.025 is in each tail of the distribution of the test statistic. When using a two-tailed test, regardless of the direction of the rela- tionship, one tests for the possibility of the relationship in both directions. If one cannot indicate the direction of any group mean diff erence in advance, then a two-sided t test is more appropriate. If in doubt, a two-sided t test should be used. A one-sided or one-tailed test , using a signifi cance level of 0.05, allots all of alpha to testing the statistical signifi - cance in the one direction of interest. Th is means that 0.05 is in one tail of the distribution of the test statistic. When using a one-tailed test, one tests for the possibility of the relationship in one direction and completely disregards the possibility of a relationship in the other direction. Th e one-tailed test provides more power to detect an eff ect in one direction by not testing the eff ect in the other direc- tion. A one-sided t test is appropriate when one is certain that there either will be no diff erence between the two group means or that the diff erence will go in a direction you can specify in advance. If you consider the consequences of missing an eff ect in the untested direction and conclude that they are negligible and in no way irresponsible or unethi- cal, then you can proceed with a one-tailed test. Choosing a one-tailed test for the sole purpose of attaining signifi cance is not appropriate. Choosing a one-tailed test aft er running a two-tailed test that failed to reject the null hypothesis is not appropriate, no matter how \u201cclose\u201d to signifi cant the two-tailed test was. Because the groups in the example above are unpaired, an unpaired t test is most appropriate. Th e Kolmogorov-Smirnov test does not test for diff er- ences in mean.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "26"
+  },
+  {
+    "question": "Which of following variables is an example of a nom- inal (categorical) variable?",
+    "options": [
+      "A. Height",
+      "B. Weight",
+      "C. Gender",
+      "D. Serum sodium concentration",
+      "E. Class rank"
+    ],
+    "correctAnswer": "C",
+    "explanation": "A nominal variable (sometimes called a categorical variable) is one that has two or more categories with no intrinsic ordering. For example, gender is a nominal vari- able having two categories (male and female). Class rank is not a nominal variable because it has intrinsic ordering; Table 18.1 STATISTICAL TESTS TYPE OF DATA GOAL MEASUREMENT (FROM GAUSSIAN POPULATION) RANK, SCORE, OR MEASUREMENT (FROM NON-GAUSSIAN POPULATION) BINOMIAL (TWO POSSIBLE OUTCOMES) SURVIVAL TIME Describe one group Mean, SD Median, interquartile range Proportion Kaplan Meier survival curve Compare one group to a hypothetical value One-sample t test Wilcoxon test Chi-square or Binomial test Compare two unpaired groups Unpaired t test Mann-Whitney test Fisher test (chi-square for large samples) Log-rank test or Mantel-Haenszel Compare two paired groups Paired t test Wilcoxon test McNemar test Conditional proportional hazards regression Compare three or more unmatched groups One-way ANOVA Kruskal-Wallis test Chi-square test Cox proportional hazard regression Compare three or more matched groups Repeated-measures ANOVA Friedman test Cochrane Q Conditional proportional hazards regression Quantify association between two variables Pearson correlation Spearman correlation Contingency coeffi cients Predict value from another measured variable Simple linear regression or Nonlinear regression Nonparametric regression Simple logistic regression Cox proportional hazard regression Predict value from several measured or binomial variables Multiple linear regression or Multiple nonlinear regression Multiple logistic regression Cox proportional hazard regression SOURCE : Table 37.1 . Intuitive Biostatistics (ISBN 0\u201319\u2013508607\u20134) by Harvey Motulsky. Copyright \u00a9 1995 by Oxford University Press Inc. it is, in fact, an ordinal variable. All the other variables are quantitative (numerical) variables because they are naturally measured as numbers. Th e statistical methods used in a study must be appropriate for the measurement types used. For instance, taking the average of a nominal variable makes no sense; it makes no sense to compute an average eye color.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "27"
+  },
+  {
+    "question": "A new treatment for malignant melanoma signifi - cantly extends the lifespan of the patient but does not prevent the disease or lead to its cure. Given this sce- nario, which of the following statements about malig- nant melanoma is correct?",
+    "options": [
+      "A. Its incidence will decrease.",
+      "B. Its prevalence will decrease.",
+      "C. Its incidence will increase.",
+      "D. Its prevalence will increase.",
+      "E. Th ere will be no change in either incidence or prevalence."
+    ],
+    "correctAnswer": "D",
+    "explanation": "Prevalence and incidence are very diff erent epidemiologic measures. Th e prevalence of a condition is the number of people who currently have the condition; the incidence refers to the number of people per year who acquire the con- dition. A chronic disease like diabetes can have a low annual incidence but a high prevalence. By contrast, a short-dura- tion condition such as the common cold may have a high incidence but low prevalence.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "28"
+  },
+  {
+    "question": "Which of the following statements about analysis of variance (ANOVA) is INCORRECT?",
+    "options": [
+      "A. ANOVA can provide a statistical test of whether the means of several groups are all equal.",
+      "B. It can be seen as a generalization of a t test to more than two groups.",
+      "C. It is an alternative to performing multiple t tests (thereby avoiding an increased chance of a type I error).",
+      "D. It makes no assumptions about whether the data fol- low a normal (Gaussian) distribution.",
+      "E. ANOVA can be used to test for signifi cant diff er- ences among several means without increasing the type I error rate from performing multiple t tests."
+    ],
+    "correctAnswer": "D",
+    "explanation": "Th e analysis of variance (ANOVA) is a statistical test that generalizes a t test to more than two groups, whether or not the means of several groups are all equal. Doing multiple two-sample t tests would result in an increased chance of committing a type I error. For this reason, ANOVAs are useful in comparing two, three, or more means. Th e mathematics behind ANOVA assumes that the data derives from a normal (Gaussian) distribution. Th e Kruskal-Wallis test can be used where this assump- tion is not supportable.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "29"
+  },
+  {
+    "question": "Which of the following is NOT one of the four guid- ing principles of the \u201cGeorgetown School\u201d of bioethics (also known as \u201cprincipalism\u201d)?",
+    "options": [
+      "A. Autonomy",
+      "B. Compassion",
+      "C. Benefi cence",
+      "D. Distributive justice",
+      "E. Nonmalfeasance"
+    ],
+    "correctAnswer": "B",
+    "explanation": "One commonly used approach to tackling bioethical prob- lems in the Western world is to invoke the guiding prin- ciples of the \u201cGeorgetown School\u201d of bioethics , a popular and profoundly infl uential philosophical school so named because of its origins at Georgetown University. In the bio- ethical literature the \u201cGeorgetown School\u201d of bioethics is oft en referred to as \u201cprincipalism.\u201d Th e four ethical prin- ciples of the Georgetown School are 1. Autonomy: the right to actively participate in medi- cal decisions concerning oneself without being dic- tated to or controlled by other parties 2. Benefi cence: the requirement that caregivers, all else being equal, should do what they can to improve the patient\u2019s situation 3. Distributive justice: requiring the fair and impartial treatment of all persons, especially in the context of resource allocation 4. Nonmalfeasance: the requirement to avoid bringing harm to the patient. Compassion, while an important trait in physicians, is not one of the guiding principles of principalism. ADDITIONAL READINGS Beauchamp T . Methods and principles in biomedical ethics . J Med Ethics . 2003 ; 29 (5): 269\u2013274 . PMCID: PMC1733784. Beauchamp TL , Childress JF . Principles of Biomedical Ethics . 5th ed. New York, NY : Oxford University Press ; 2001 . Gillon R. Ethics needs principles\u2014four can encompass the rest\u2014and respect for autonomy should be \u201cfi rst among equals.\u201d J Med Ethics . 2003 ; 29 (5): 307\u2013312 . PMCID: PMC1733972.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "30"
+  },
+  {
+    "question": "Which of the following statements does NOT stem from the principle of \u201crespect for patient autonomy\u201d?",
+    "options": [
+      "A. Th e principle acknowledges the right of a competent adult to have full control over his or her own life, including end-of-life decisions.",
+      "B. Th e principle acknowledges the right of a competent adult patient to refuse a clinically necessary blood transfusion.",
+      "C. Th e principle acknowledges the right of a competent adult patient to be provided with all treatments, even when futile.",
+      "D. Competent adult patients should be able to refuse life-saving interventions even when such refusals are perceived as being \u201cunreasonable\u201d by caregivers.",
+      "E. Th e principle acknowledges the right of a competent adult patient to be fully informed about treatment options."
+    ],
+    "correctAnswer": "C",
+    "explanation": "Autonomy implies the right to actively participate in medi- cal decisions concerning oneself without being dictated to or controlled by other parties. Central to the concept of autonomy in this setting is the requirement that a patient understand the various clinical choices available and the risks and benefi ts associated with those choices. In other words, informed consent is a necessary condition for patient autonomy. Th is notion of autonomy implies that individu- als should be given adequate means to make their own decisions\u2014decisions made based on their personal value system. Th is also implies that patients must be provided with appropriate information to make possible informed decision making. Th e information that should be supplied to establish clinical informed consent usually focuses on the nature, risks, and benefi ts of the proposed intervention with a discussion of the alternatives to the planned intervention, including their associated risks, benefi ts, and uncertainties. Th e above notwithstanding, respect for patient autonomy does not automatically grant entitlement to clinical ser- vices. Th us, the principle of autonomy does not imply that patients are entitled to futile treatments. ADDITIONAL READINGS Beauchamp TL , Childress JF . Principles of Biomedical Ethics . 5th ed. New York, NY : Oxford University Press ; 2001 . Gillon R . Ethics needs principles\u2014four can encompass the rest\u2014and respect for autonomy should be \u201cfi rst among equals.\u201d J Med Ethics . 2003 ; 29 (5): 307\u2013312 . PMCID: PMC1733972. Kasman DL . When is medical treatment futile? A guide for students, res- idents, and physicians. J Gen Intern Med . 2004 ; 19 (10): 1053\u20131056 . PMCID: PMC1492577. Mohindra RK . Medical futility: a conceptual model . J Med Ethics . 2007 ; 33 (2): 71\u201375 . PMCID: PMC2598226. Schwab AP . Formal and eff ective autonomy in healthcare . J Med Ethics . 2006 ; 32 (10): 575\u2013579 . PMCID: PMC2563308. Varelius J . Th e value of autonomy in medical ethics . Med Health Care Philos . 2006 ; 9 (3): 377\u2013388 . PMCID: PMC2780686.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "31"
+  },
+  {
+    "question": "A palliative care physician administers morphine to a patient dying in agony. Th is is done at the patient\u2019s request with a view to reducing the patient\u2019s suff ering, and the physician does this even though it may hasten the patient\u2019s demise. Which of the following ethical princi- ples or doctrines is LEAST supportive of this practice?",
+    "options": [
+      "A. Th e doctrine of \u201cdouble eff ect\u201d",
+      "B. Th e principle of distributive justice",
+      "C. Compassion for patients in pain",
+      "D. Respect for patient dignity",
+      "E. Respect for patient autonomy"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Respect for patient dignity implies that patients have an innate right to have their suff ering reduced where clinically possible. Respect for patient autonomy has been discussed in some detail earlier. Th is principle is applicable in this case because the patient requested analgesia. Th e doctrine of double eff ect makes a moral distinc- tion between acting with the intention to harm someone or bring about their death versus performing an act where harm or death is foreseeable but is an unintended conse- quence. Th us, performing an act such as the administration of a clinically appropriate dose of morphine to reduce suf- fering is morally right because of its good consequences, even though the good consequences may sometimes be achievable only by putting the patient at risk of a harmful side eff ect like respiratory depression. Th e principle of distributive justice implies that expen- sive or scarce treatment should not ordinarily be given if it deprives other patients of an even greater benefi t. Th is is a matter concerning the allocation of scarce resources, but it is not appropriate as an ethical principle in this set- ting, because almost always morphine is freely available for appropriate clinical use.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "32"
+  },
+  {
+    "question": "You are taking care of David, a 49-year-old homo- sexual man with terminal AIDS. He is intubated and ventilated with yet another bout of pneumocystis pneu- monia and is not doing well despite appropriate therapy. David is unconscious. His longtime partner, Michael, has a signed durable power of attorney (DPOA). You decide that ongoing ventilation is futile. Th e patient\u2019s elderly parents arrive from Texas and threaten to \u201csue everyone\u201d if ventilation is discontinued. Who should be the legal decision maker in this case?",
+    "options": [
+      "A. Th e patient\u2019s parents should make any legal decisions because they are his next of kin.",
+      "B. Michael should make any legal decisions.",
+      "C. Th is matter should be decided via a court hearing.",
+      "D. Any legal decisions should be made by the clinical team.",
+      "E. Any legal decisions should be made by the hospital ethics team."
+    ],
+    "correctAnswer": "B",
+    "explanation": "Th e central issue in this scenario concerns who is the legal decision maker. Because Michael has a signed DPOA, unless there has been some legal misadventure in the preparation of that document, Michael is the legal decision maker in this case. An advance directive is a declaration by the patient regarding the type of care the patient wishes to receive should he or she be unable to make independent decisions. Examples of advance directives include DNR orders, living wills, and DPOA documents. Th ere are important diff erences between these forms of advance directive. For example, a living will doesn\u2019t let the patient select someone to make decisions for him or her, whereas a DPOA documents the individual the patient has chosen to make healthcare decisions for him or her should he or she become unable to do so. ADDITIONAL READINGS Baumrucker SJ . Durable power of attorney versus the advance directive: who wins, who suff ers? Am J Hosp Palliat Care . 2007 ; 24 (1): 68\u201373. Messinger-Rapport BJ , Baum EE , Smith ML . Advance care planning: Beyond the living will. Cleve Clin J Med . 2009 ; 76 (5): 276\u2013285.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "33"
+  },
+  {
+    "question": "A 32-year-old woman is admitted to your intensive care unit with a fever, headache, and nuchal rigidity. Although she is irritable, she is clearly mentally compe- tent. A lumbar puncture study reveals cryptococcal men- ingitis. Because this is an infection commonly associated with HIV infection, a workup for HIV is recommended. However, she refuses to be tested for HIV. What would be the appropriate action?",
+    "options": [
+      "A. Th e patient\u2019s wishes should be respected.",
+      "B. Th e patient should be declared incompetent, because her refusal is clearly unreasonable.",
+      "C. Matters should be decided via a court hearing.",
+      "D. Matters should be decided by the hospital ethics team.",
+      "E. Th e test should be done anyway, because all suspected cases of HIV are reportable."
+    ],
+    "correctAnswer": "A",
+    "explanation": "Th e patient is within her legal rights to request that she not be tested for HIV. Th e underlying ethical principle in this case is respect for patient autonomy. Although the patient\u2019s refusal may be seen as unreasonable by the clinical team, this is hardly a basis for declaring the patient to be incom- petent. An argument could be made that the ethical prin- ciple of concern for patient benefi cence is being ignored by failing to provide a clinically necessary HIV test. Th is is an example of a confl ict between ethical principles. In this case, however, the principle of patient autonomy is taken as more important than the principle of benefi cence, at least in Western society. A patient who refuses an HIV test is no diff erent from a patient with chest pain who refuses an electrocardio- gram or a morbidly obese patient who refuses testing for diabetes. Although most patients consent to such testing if informed of the potential benefi ts, patients may have per- sonal reasons for refusing. However, as implied above, this situation can also create a moral dilemma for the clinician, because one\u2019s moral duty to treat a patient does not include the duty to practice second-rate medicine at the patient\u2019s request. In such a setting it is essential to document the patient\u2019s refusal of testing and establish that the patient was fully informed of the reasons for the test. If the physician believes that the patient\u2019s HIV status is essential clinical informa- tion, he or she may ethically demand that the patient either agree to the test or (in nonemergency settings) fi nd another physician.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "34"
+  },
+  {
+    "question": "A competent adult Jehovah\u2019s Witness patient refuses a clinically necessary blood transfusion. In this situation the principle of benefi cence comes into confl ict with which of the following principles?",
+    "options": [
+      "A. Justice",
+      "B. Compassion",
+      "C. Respect for dignity",
+      "D. Autonomy",
+      "E. Distributive justice"
+    ],
+    "correctAnswer": "D",
+    "explanation": "",
+    "chapterSource": "18",
+    "masterQuestionNumber": "35"
+  },
+  {
+    "question": "Which of the following intravenous products will orthodox Jehovah\u2019s Witnesses accept?",
+    "options": [
+      "A. Albumin",
+      "B. Packed red blood cells",
+      "C. Fresh frozen plasma",
+      "D. Platelets",
+      "E. Whole blood"
+    ],
+    "correctAnswer": "A",
+    "explanation": "",
+    "chapterSource": "18",
+    "masterQuestionNumber": "36"
+  },
+  {
+    "question": "Th e determination that blood transfusions were a violation of God\u2019s law in the Jehovah\u2019s Witness faith was made",
+    "options": [
+      "A. Based on concerns about disease transmission",
+      "B. Based on biblical passages",
+      "C. Based on a distrust of the medical profession",
+      "D. Based on concerns about possible blood incompatibility",
+      "E. All of the above"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Th e Jehovah\u2019s Witnesses are a fundamentalist Christian reli- gion whose followers believe the Bible to be the true and lit- eral word of God. Today there are about 6 million Jehovah\u2019s Witnesses worldwide. Th e faith began in the late 1870s as a Bible study group led by the American Charles T. Russell. Russell\u2019s teachings were subsequently spread through the group\u2019s offi cial doctrinal journal, now known as the Watch Tow er, which he started in 1879. In 1881 the Watch Tower Bible and Tract Society was formed as the central organiza- tion for the Jehovah\u2019s Witness faith. Orthodox Jehovah\u2019s Witnesses will not accept homolo- gous or autologous whole blood, packed red blood cells, plasma, platelets, and white blood cells, even when \u201cclinically necessary.\u201d Th is can result in a challenging dilemma for physi- cians because a routine, safe, and potentially life-saving medical intervention is unacceptable to the patient. Anesthesiologists are particularly aff ected because they are almost always responsible for intraoperative transfusion management. Jehovah\u2019s Witnesses base their religious beliefs on a strict literal interpretation of the Bible and hold that eternal life may be forfeited if they do not exactingly adhere to biblical commands. Th e determination that blood transfusions were a violation of God\u2019s law was made in 1945 and is primarily based on the following three biblical passages: \u2022 \u201cEvery moving animal that is alive may serve as food for you. As in the case of green vegetation, I do give it all to you. Only fl esh with its soul\u2014its blood\u2014you must not eat.\u201d (Genesis 9:3, 4) \u2022 \u201cAs for any man of the house of Israel or some alien resi- dent who is residing as an alien in their midst who eats any sort of blood, I shall certainly set my face against the soul that is eating the blood and I shall indeed cut him off from his people.\u201d (Leviticus 17:10\u201316) \u2022 \u201cTh e Holy Spirit and we ourselves have favored adding no further burden to you, except these necessary things, to keep abstaining from things sacrifi ced to idols and from blood and from things strangled and from fornica- tion. If you keep yourselves from these things you will prosper.\u201d (Acts 15:28, 29) Th us Jehovah\u2019s Witnesses believe that the biblical injunc- tions concerning blood include both animal and human blood, and that the transfusion of blood is tantamount to \u201ceating\u201d blood. Even the use of autologous blood predo- nated in preparation for surgery is prohibited, as are any of the \u201cprimary\u201d blood components (red cells, white cells, platelets, and plasma), regardless of their source. From a legal viewpoint, a patient\u2019s legal right to refuse or consent to treatment is generally based on common law and, as such, is in a state of continuous evolution is new cases are decided. In the United States the landmark case that estab- lished a competent adult\u2019s right to refuse treatment occurred in 1914 in Schloendorff vs. Society of New York Hospital (105 N.E. 92 [1914]). A woman agreed to an examination under anesthesia but refused consent for surgery. Despite this, sur- gery was performed, and serious unexpected complications followed. Th e presiding judge stated that \u201cEvery human being of adult years and sound mind has a right to deter- mine what shall be done with his own body,\u201d but despite this ruling the patient lost her case because the hospital was a charitable institution and was consequently immune from liability! Still, the case established the notion of informed consent and of a competent adult patient\u2019s right to choose or refuse treatment.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "37"
+  },
+  {
+    "question": "Obtaining informed consent entails ensuring that the patient",
+    "options": [
+      "A. Understands the various clinical choices available",
+      "B. Understands the benefi ts associated with each choice",
+      "C. Understands the risks associated with each choice",
+      "D. Is not being dictated to or controlled by other parties",
+      "E. All of the above"
+    ],
+    "correctAnswer": "E",
+    "explanation": "",
+    "chapterSource": "18",
+    "masterQuestionNumber": "38"
+  },
+  {
+    "question": "Under which of the following circumstances can the acquisition of informed consent be problematic?",
+    "options": [
+      "A. Sedated patient",
+      "B. Parturient in full labor",
+      "C. Severe organic brain disease",
+      "D. Limited knowledge of English",
+      "E. All of the above"
+    ],
+    "correctAnswer": "E",
+    "explanation": "",
+    "chapterSource": "18",
+    "masterQuestionNumber": "39"
+  },
+  {
+    "question": "Which of the following is an unacceptable option for patients who want very detailed risk information as part of the consent process?",
+    "options": [
+      "A. Answer every question asked in as much detail as possible.",
+      "B. Refer patients to the peer-reviewed medical literature.",
+      "C. Allow the patient access to the fi les of patients who have had similar procedures.",
+      "D. Refer patients to patient advocacy Web sites such as the American Cancer Society.",
+      "E. All of the above"
+    ],
+    "correctAnswer": "C",
+    "explanation": "",
+    "chapterSource": "18",
+    "masterQuestionNumber": "40"
+  },
+  {
+    "question": "Some clinicians maintain that the process of informed consent has potential health risks in and of itself. Under which circumstance would this apply?",
+    "options": [
+      "A. Illiterate patient",
+      "B. Language barrier",
+      "C. Minor age",
+      "D. Refuses an intervention involving a very small risk even though it would eliminate another, much larger, clinical risk",
+      "E. All of the above"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Respect for patient autonomy implies that individu- als should be given adequate means to make their own decisions\u2014decisions made based on their personal value system. Th is also implies that patients must be provided with appropriate information to make informed decision making possible. Th e information that should be supplied to establish clinical informed consent usually focuses on the nature, risks, and benefi ts of the proposed interven- tion with a discussion of the alternatives to the planned intervention, including their associated risks, benefi ts, and uncertainties. Obtaining informed consent also entails ensuring that an adequate degree of patient understanding exists. Th us the clinician must also establish that the patient has suffi - cient decision-making competence for informed consent to be possible. Th is is usually accomplished informally by considering whether the patient appears to comprehend the information presented and establishing that the patient can discuss the issues with caregivers in a reasonable and logical manner. In some cases, however, formal psychological con- sultation is requested. Although a number of approaches to the issue of provid- ing informed consent have been described, in recent years many states have adopted the \u201creasonable patient\u201d standard as their legal model. Th e reasonable patient standard asks, \u201cWhat would an average patient need to know in order to be an informed participant in the decision?\u201d Further complicating the issue of informed consent is the recognition that there are a number of circumstances where ensuring that the requirements for full informed consent can be problematic. Such situations include the premedicated patient, the parturient in labor, the \u201cpsychologically fragile\u201d patient under enormous emotional stress, the patient with known mental illness, the patient with organic brain dis- ease, the immature adult patient, the patient with a limited understanding of English, and the hostile and distrustful patient who is angry at the world and places absolutely no trust in authority fi gures. ADDITIONAL READINGS Dolgin JL . Th e legal development of the informed consent doc- trine: past and present. Cambridge Quarterly of Healthcare Ethics . 2010 ; 19 (1): 97\u2013109. Ivashkov Y , Van Norman GA . Informed consent and the ethical management of the older patient . Anesthesiol Clin . 2009 ; 27 (3): 569\u2013580.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "41"
+  },
+  {
+    "question": "Which of the following is an approach to medical ethics?",
+    "options": [
+      "A. Ethical egoism",
+      "B. Ethical altruism",
+      "C. Deontologic approach",
+      "D. Consequentialist approach",
+      "E. All of the above"
+    ],
+    "correctAnswer": "E",
+    "explanation": "",
+    "chapterSource": "18",
+    "masterQuestionNumber": "42"
+  },
+  {
+    "question": "Which of the following statements about the deonto- logic approach to ethics is INCORRECT?",
+    "options": [
+      "A. It determines moral responsibility by weighing the consequences of one\u2019s actions.",
+      "B. It stems from the Greek word deon , or duty.",
+      "C. It is a nonconsequentialist approach to ethics.",
+      "D. Deontologic obligations are held to be necessary regard- less of any good or bad consequences that might result.",
+      "E. It is based on specifi c obligations or duties."
+    ],
+    "correctAnswer": "A",
+    "explanation": "Moral or ethical theory can be approached from many view- points. Th e deontologic approach to morality (from the Greek word deon , or duty) is based on specifi c obligations or duties. Th ese can be either positive (such as to care for our family) or negative (such as not to steal). Th is approach is also sometimes called \u201cnonconsequentialist\u201d because these principles are held to be obligatory regardless of any good or bad consequences that might result. For example, it is wrong to kill even if it results in great benefi t. In contrast to the various deontologic approaches to morality, the consequentialist approach determines moral responsibility by weighing the consequences of one\u2019s actions. According to the consequentialist view, correct moral actions are determined by a cost\u2013benefi t analysis con- cerning the consequences of an action. Several subtypes of consequentialism have been proposed: 1. Th e view that an action is morally correct if its consequences are more positive or favorable than negative to the person performing the action (ethical egoism) 2. Th e view that an action is morally correct if the consequences of that action are more positive than negative to everyone except the person doing the action (ethical altruism) 3. Th e view that an action is morally correct if the action\u2019s consequences are more positive than negative to everyone (utilitarianism) ADDITIONAL READING Beauchamp TL , Childress JF . Principles of Biomedical Ethics . 5th ed. New York, NY : Oxford University Press ; 2001 .",
+    "chapterSource": "18",
+    "masterQuestionNumber": "43"
+  },
+  {
+    "question": "Th e landmark legal case of Roe v. Wade",
+    "options": [
+      "A. Established a woman\u2019s right to obtain a therapeutic abortion in the early stages of pregnancy",
+      "B. Established that the principle of medical confi den- tiality can be trumped by concerns for the safety of third-party individuals",
+      "C. Established the notion of informed consent and of the right of a competent adult patient to choose or refuse medical treatment",
+      "D. Established the right of a impoverished patients to obtain free emergency medical treatment",
+      "E. None of the above"
+    ],
+    "correctAnswer": "A",
+    "explanation": "Roe v. Wade was a U.S. Supreme Court decision that estab- lished a woman\u2019s right to obtain a therapeutic abortion up until the point at which the fetus becomes \u201cviable.\u201d Th e Court defi ned viability as the potential \u201cto live outside the mother\u2019s womb, albeit with artifi cial aid.\u201d Th e case was decided in 1973.",
+    "chapterSource": "18",
+    "masterQuestionNumber": "44"
+  },
+  {
+    "question": "Which of the following is NOT an essential element for medical malpractice to have taken place?",
+    "options": [
+      "A. Preexisting duty of care",
+      "B. Breach of duty",
+      "C. Injury to the patient",
+      "D. Proximate cause",
+      "E. Payment for services"
+    ],
+    "correctAnswer": "E",
+    "explanation": "All four of the following elements must be proven for medi- cal malpractice to be established: 1. Duty of care resulting from a relationship between the patient and the caregiver. Associated with this is a minimal \u201cstandard of care\u201d (duty of care). Th e question here is, \u201cDid the caregiver agree to treat the patient?\u201d If the answer is yes, then an appropriate degree of skill and competence is required (the mini- mal standard of care). 2. Breach of that standard of care by caregiver (breach of duty). Th is is usually established by expert court testimony that defi nes what the acceptable standard of care is and that explains how the caregiver did not provide that care. Of course, expert witnesses for the other side will usually argue the exact opposite. 3. Injury to the patient. Th is is oft en easy to establish, when the patient has had the wrong kidney removed, say, but it can be more diffi cult to establish, for instance, when the injury is psychological. 4. Proof that the injury was caused by the breach of care (proximate cause). Proximate cause can be determined by asking if the patient would have been harmed in the absence of the caregiver\u2019s actions. For example, would a patient undergoing an appendec- tomy have been harmed if the surgeon had not left a sponge in the patient\u2019s abdomen? If the answer is no, then the surgeon\u2019s actions are deemed to have caused harm to the patient and thus fi t the causation requirements. A person accused of malpractice can mount a defense by showing that one of the above four elements is missing. For instance, he or she may argue that the injury to the patient was preexisting and not caused by the caregiver. Examples of malpractice claims are failure to diagnose, failure to treat, wrongful death, wrongful life, improper intubation, and improper positioning. Common theories (types of claims) of malpractice include: 1. Lack of appropriate care, oft en referred to as \u201cstan- dard of care\u201d as determined by physicians of a similar specialty in a given community 2. Lack of informed consent 3. Negligent supervision 4. Patient abandonment",
+    "chapterSource": "18",
+    "masterQuestionNumber": "45"
+  },
+  {
+    "question": "Which of the following is permitted in the original Hippocratic Oath?",
+    "options": [
+      "A. Disclosure of confi dential information without permission",
+      "B. Bladder stone surgery",
+      "C. Euthanasia",
+      "D. Abortion",
+      "E. None of the above"
+    ],
+    "correctAnswer": "E",
+    "explanation": "Th e original Hippocratic Oath (translation below) forbids a number of activities, such as abortions, bladder and kid- ney stone surgery, euthanasia, disclosure of confi dential information without the patient\u2019s permission, and sex with patients (and their slaves!). Although some of these rules are timeless, some of them have changed over time and are no longer appropriate to contemporary medical practice. Most urologists would agree. As a consequence of issues such as these, although the popular perception, especially on television or in the cin- ema, is that physicians take the Hippocratic Oath on entry into clinical practice, the reality is rather diff erent. In fact, although graduating physicians very oft en take a profes- sional oath, it is almost always diff erent from the original Hippocratic Oath in a number of important respects. The Hippocratic Oath for Physicians I SWEAR by Apollo the physician, and Aesculapius, and Health, and All-heal, and all the gods and goddesses, that, according to my ability and judgment, I will keep this Oath and this stipulation\u2014to reckon him who taught me this Art equally dear to me as my parents, to share my substance with him, and relieve his necessities if required; to look upon his off spring in the same footing as my own brothers, and to teach them this art, if they shall wish to learn it, without fee or stipulation; and that by precept, lecture, and every other mode of instruc- tion, I will impart a knowledge of the Art to my own sons, and those of my teachers, and to disciples bound by a stipulation and oath according to the law of medicine, but to none others. I will follow that system of regimen which, according to my abil- ity and judgment, I consider for the benefi t of my patients, and abstain from whatever is deleterious and mischievous. I will give no deadly medicine to any one if asked, nor suggest any such counsel; and in like manner I will not give to a woman a pes- sary to produce abortion. With purity and with holiness I will pass my life and practice my Art. I will not cut persons laboring under the stone, but will leave this to be done by men who are practitioners of this work. Into whatever houses I enter, I will go into them for the benefi t of the sick, and will abstain from every voluntary act of mischief and corruption; and, further from the seduction of females or males, of freemen and slaves. Whatever, in connection with my professional practice or not in connec- tion with it, I see or hear, in the life of men, which ought not to be spoken of abroad, I will not divulge, as reckoning that all such should be kept secret. While I continue to keep this Oath unviolated, may it be granted to me to enjoy life and the practice of the art, respected by all men, in all times! But should I tres- pass and violate this Oath, may the reverse be my lot! Source: MIT tech classics collection at http://classics.mit.edu/Hippocrates/ hippooath.html",
+    "chapterSource": "18",
+    "masterQuestionNumber": "46"
+  },
+  {
+    "question": "A 46-year-old woman with hypertension, diabetes, and end-stage renal disease is undergoing a renal transplant. Aft er the administration of antithymocyte globulin, the patient has profound hypotension. Potential side eff ects of antithymocyte globulin include all of the following EXCEPT",
+    "options": [
+      "A. Serum sickness syndrome",
+      "B. Fever",
+      "C. Th rombocytopenia",
+      "D. Leukocytosis",
+      "E. Anaphylactic reaction"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Immunosuppressive agents are a necessary part of trans- plant therapy designed to create recipient tolerance to the graft ed organ. However, drugs powerful enough to suppress the immune system inevitably have signifi cant side eff ects. Chronic immune suppression is associated with severe, life-threatening infections as well as increased risks of pro- gressive vascular disease and malignancy. Antithymocyte globulin is a polyclonal antibody immunosuppressive agent used to deplete T cells from the circulation. Its side eff ects include leukopenia, thrombocytopenia, fever, anaphylactic reaction, serum sickness syndrome, and increased incidences of both cytomegalovirus and Epstein-Barr virus infections. ADDITIONAL READING Transplant Anesthesia. In: Barash PG, Cullen BF, et al., eds. Clinical Anesthesia . 6th ed. Philadelphia, PA : Lippincott Williams & Wilkins ; 2009 :1398\u20131400.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "1"
+  },
+  {
+    "question": "A 56-year-old man with end-stage liver disease secondary to primary biliary cirrhosis presents with sus- pected hepatopulmonary syndrome (HPS). Which of the following is characteristic of HPS?",
+    "options": [
+      "A. Increased oxygenation with intrapulmonary vascular dilation",
+      "B. Orthodeoxia",
+      "C. Lack of pulmonary shunting",
+      "D. No resolution aft er liver transplantation",
+      "E. Sildenafi l is an alternative preoperative treatment for HPS."
+    ],
+    "correctAnswer": "B",
+    "explanation": "Hepatopulmonary syndrome (HPS) is characterized as severe hypoxemia in the patient with end-stage liver disease and was once a contraindication to liver transplantation. Th e primary fi nding in this syndrome is decreased oxygenation (Pa o2 < 70 mm Hg or Pa o2 \u2013Pa o2 gradient > 20 mm Hg on room air) associated with intrapulmonary shunting. Considered a hallmark for the presence of HPS, orthodeoxia is defi ned as a decrease in oxygen saturation when going from the supine to standing position. HPS frequently (but not always) resolves spontaneously months aft er liver transplantation, especially if transplants are performed before anatomic changes of the lungs are fi xed. Sildenafi l (Viagra), a vasodilator, is sometimes used in the treatment of portopulmonary hypertension. HPS results in intrapulmonary arteriovenous dilatations and, therefore, Sildenafi l would not be appropriate. ADDITIONAL READINGS Anesthesia for Organ Transplantation. In: Barash PG , Cullen BF , Stoelting RK , eds. Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott Williams & Wilkins ; 2006 :1364\u20131365. Organ Transplantation. In: Baker J , Yost CS , Niemann CU. Miller\u2019s Anesthesia . 6th ed. Philadelphia, PA : Churchill Livingstone ; 2004 :2247.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "2"
+  },
+  {
+    "question": "During liver transplantation on a 38-year-old woman with sclerosing cholangitis, the thromboelastograph (TEG) tracing showed fi brinolysis. Th e parameter of the TEG measuring clot strength is",
+    "options": [
+      "A. R value",
+      "B. Maximum amplitude (MA)",
+      "C. Alpha angle",
+      "D. K value",
+      "E. None of the above"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Viscoelastic measures of coagulation were developed in the 1940s, and this type of monitoring focuses on measuring the spectrum of clot formation to fi brinolysis. Th e throm- boelastograph (TEG) uses a small blood sample in a cuvette on a spindle to detect abnormalities in clot formation and fi brin connections over time. Th e R value (reaction time), which measures the time to initial clot formation, is consid- ered comparable to whole blood clotting time. Normal R values are 7.5 to 15 minutes. Th e R value can be prolonged by decreased clotting factors. Th e maximum amplitude (MA) measures clot strength and may be decreased by platelet dys- function or fi brinogen concentration. Normal MA is 50 to 60 mm. Th e alpha angle measures the rate of clot formation, and the K value (BiKoatugulierung or coagulation) mea- sures coagulation time; both values may be prolonged by decreased coagulation factors or heparin administration. ADDITIONAL READING Cardiovascular Monitoring. In: Baker J , Yost CS , Niemann CU . Miller\u2019s Anesthesia . 6th ed. Philadelphia, PA : Churchill Livingstone ; 2004 :1341\u20131342.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "3"
+  },
+  {
+    "question": "A 52-year-old woman underwent cardiac transplan- tation 5 years ago and now presents for laparoscopic- assisted vaginal hysterectomy for uterine fi broids. Which of the following statements is true about patients who have undergone cardiac transplantation?",
+    "options": [
+      "A. The transplanted heart responds to ephedrine but not to peripheral attempts to induce hemo- dynamic changes (e.g., carotid massage, Valsalva maneuver).",
+      "B. Absence of refl ex increases in heart rate can make patients sensitive to rapid vasodilation, which can occur with regional anesthetics.",
+      "C. Th e electrocardiogram of the transplanted heart con- tains only donor P waves.",
+      "D. Absence of vagal tone does not aff ect resting heart rate.",
+      "E. Epinephrine is the drug of choice for chronotropic therapy in the heart-transplant patient."
+    ],
+    "correctAnswer": "B",
+    "explanation": "Th e transplanted heart is a denervated organ, i.e. the sympa- thetic and parasympathetic nerves which ordinarily regulate heart rate are severed, and cannot respond to indirect-acting agents such as ephedrine or dopamine. Isoproterenol is the drug of choice to increase heart rate in these patients. Th e Valsalva maneuver and carotid massage are also not eff ec- tive in producing hemodynamic changes in the denervated heart. Th e electrocardiogram of the transplant patient can contain donor P waves as well as native P waves because the recipient\u2019s own sinoatrial (SA) node is left intact. Th e absence of vagal tone causes a relatively high resting heart rate of 100 to 120 beats per minute. ADDITIONAL READING Morgan GE , Mikhail MS , Murray MJ . Clinical Anesthesiology . 4th ed. New York, NY : McGraw-Hill ; 2006 : 483\u2013484.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "4"
+  },
+  {
+    "question": "A 15-year-old female with type I diabetes and end- stage renal disease on dialysis is receiving a donor kidney from her identical twin sister. Patients with end-stage renal disease may exhibit which of the following?",
+    "options": [
+      "A. Normochromic, macrocytic anemia due to decreased erythropoiesis and retained toxins secondary to kidney failure",
+      "B. A quantitative defect in platelet function secondary to uremia",
+      "C. Central nervous system disturbances secondary to uremia",
+      "D. Decreased sensitivity to drugs that depend on the kidney for elimination",
+      "E. None of the above"
+    ],
+    "correctAnswer": "C",
+    "explanation": "Patients with end-stage renal disease , presenting for renal transplantation, may exhibit a myriad of conditions aff ect- ing multiple organ systems. Th ey usually have a normo- chromic, normocytic anemia and a qualitative defect in platelet function that is attributed to their uremic state. Th e defect results from accumulation of the compound guani- dinosuccinic acid in uremic blood; this substance inhib- its ADP-induced platelet aggregation. Common central nervous system disturbances secondary to uremia include drowsiness, stupor, coma, or seizure. Drugs that depend on renal excretion have a prolonged duration of action, lead- ing to increased sensitivity in patients with end-stage renal disease. ADDITIONAL READING Baker J , Yost CS , Niemann CU . Miller\u2019s Anesthesia . 6th ed. Philadelphia, PA : Churchill Livingstone ; 2004 :2239\u20132241.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "5"
+  },
+  {
+    "question": "A 46-year-old man with postnecrotic cirrhosis due to hepatitis B is experiencing jaundice, poorly controlled ascites, markedly decreased serum albumin levels, men- tal status changes, and hyperrefl exia. Medical manage- ment of these complications of end-stage liver disease has failed and he is now a candidate for liver transplanta- tion. Major anesthetic considerations include which of the following?",
+    "options": [
+      "A. Paracentesis for patients with minimal ascites to avoid circulatory collapse",
+      "B. Respiratory acidosis",
+      "C. Decreased levels of circulating catecholamines",
+      "D. Increased renal perfusion",
+      "E. Correction of precipitating causes of encephalopathy preoperatively"
+    ],
+    "correctAnswer": "E",
+    "explanation": "A progressive disease that can lead to hepatic failure, cirrho- sis of the liver can result from alcohol abuse, postnecrotic cirrhosis (chronic active hepatitis), primary biliary cirrhosis, sclerosing cholangitis, cardiac cirrhosis (chronic right-sided congestive heart failure), hemochromatosis, Wilson\u2019s dis- ease, and alpha 1 -antitypsin defi ciency. Th ere are three major complications associated with liver cirrhosis : portal hypertension, ascites and hepatorenal syndrome, and hepatic encephalopathy. Paracentesis should be considered in patients with mas- sive ascites and pulmonary compromise. Too much fl uid removal at one time can cause circulatory collapse. Problems with pulmonary gas exchange can lead to primary respiratory alkalosis secondary to hyperventilation. Patients with ascites have increased levels of circulating catecholamines, possi- bly due to increased sympathetic outfl ow. Decreased renal perfusion is present in patients with cirrhosis and ascites because of fl uid and electrolyte derangements. Th erefore, perioperative fl uid management in cirrhotic patients is criti- cal to preserve renal function. Encephalopathic patients benefi t from correcting underlying causes, oral lactulose (an osmotic laxative), and neomycin, which inhibits the pro- duction of ammonia by intestinal bacteria. ADDITIONAL READINGS Anesthesia for Organ Transplantation. In: Barash PG , Cullen BF , Stoelting RK , eds. Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott Williams & Wilkins ; 2006 :1364. Morgan GE , Mikhail MS , Murray MJ , Clinical Anesthesiology , 4th ed. New York, NY : McGraw-Hill , 2006 :792\u2013796.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "6"
+  },
+  {
+    "question": "A 60-year-old woman had a kidney transplant 3 years ago. Recently she has been experiencing an increase in anginal symptoms, pain in her legs when she walks, and worsening hypertension. Which immunosuppressive agent is the most likely cause of her symptoms?",
+    "options": [
+      "A. Azathioprine",
+      "B. Prednisolone",
+      "C. Cyclosporine",
+      "D. OKT4A",
+      "E. Rapamycin"
+    ],
+    "correctAnswer": "C",
+    "explanation": "Suppression of immune responses to transplanted organs , aiding in recipient tolerance to those organs, is the primary goal of immunosuppressive therapy. Indeed, an undertreated immunosuppressed transplant patient can and will reject the donor organ. Despite the long-term survival of solid organ transplant patients on these agents, the modifi cation of the immune system by immunosuppressive drugs does increase the risk of infection and malignancy as well as the side eff ects particular to each individual agent. Azathioprine can cause pancytopenia, cardiac arrest, and airway edema. Prednisolone, like all steroids, can lead to diabetes, hyper- tension, and weight gain. Cyclosporine causes increased risk of coronary artery disease, hypertension, ischemic vascular disease, and nephrotoxicity. OKT4A can result in fatigue/ weakness, fever, chills, and hypotension. Rapamycin can lead to increased infection risk, myelosuppression, and hyperlipidemia. ADDITIONAL READINGS Anesthesia for Organ Transplantation. In: Barash PG , Cullen BF , Stoelting RK , eds. Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott Williams & Wilkins ; 2006 :1361. Organ Transplantation. In: Baker J , Yost CS , Niemann CU . Miller\u2019s Anesthesia . 6th ed. Philadelphia, PA : Churchill Livingstone ; 2004 :2272.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "7"
+  },
+  {
+    "question": "A 51-year-old man with coronary artery disease and associated ischemic cardiomyopathy underwent uneventful heart transplantation. In the intensive care unit, 48 hours aft er transplantation, the patient devel- oped systemic hypotension, low cardiac output, and elevated central venous and pulmonary artery pressures. Transesophageal echocardiography (TEE) showed right atrial and ventricular enlargement with decreased right ventricular systolic function. Acute right ventricular failure was diagnosed. Management of right ventricular failure in the heart transplant patient includes all of the following EXCEPT",
+    "options": [
+      "A. Maintain coronary perfusion",
+      "B. Avoid hypercapnia and hypothermia",
+      "C. Consider inotropic and chronotropic support",
+      "D. Avoid mechanical support devices",
+      "E. Pharmacologically lower pulmonary vascular resistance"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Right ventricular function is of particular concern aft er heart transplantation and is of major importance to car- diac output, hemodynamic stability, and end-organ per- fusion. A normal donor heart even without signifi cant ischemia can become dysfunctional if acutely challenged by increased right ventricular aft erload (e.g., elevated pul- monary vascular resistance [PVR]). Management includes optimizing preload by avoiding right ventricular disten- tion and underfi lling, as well as supplying inotropic and chronotropic support with isoproterenol or dobutamine. Care must be taken to maintain coronary perfusion with vasopressors. Vasopressin is commonly used to maintain systemic vascular resistance in these patients because it has little eff ect on PVR. Lowering PVR can be accom- plished by increasing FiO 2 , thus minimizing hypoxic pulmonary vasoconstriction; avoiding hypercapnia and hypothermia; and pharmacologically lowering PVR with nitrates, PGE1, milrinone, and/or inhaled nitric oxide. In cases of refractory right ventricular failure, mechanical support with a right ventricular assist device may restore hemodynamics. ADDITIONAL READING Organ Transplantation. In: Baker J , Yost CS , Niemann CU . Miller\u2019s Anesthesia . 6th ed. Philadelphia, PA : Churchill Livingstone ; 2004 :2260.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "8"
+  },
+  {
+    "question": "An 18-year-old woman underwent liver transplanta- tion 1 year ago due to fulminant hepatic failure second- ary to an acetaminophen overdose. In recent weeks, her skin has developed a yellowish discoloration and labo- ratory results show a marked decline in renal function. Rejection of the transplanted liver is best diagnosed by",
+    "options": [
+      "A. Partial thromboplastin time",
+      "B. Serum bilirubin",
+      "C. Aminotransferase activity",
+      "D. Liver biopsy",
+      "E. None of the above"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Th e major limitation of the current immunosuppressive drugs used in transplant medicine is that no currently avail- able therapy is entirely eff ective in preventing rejection. Although graft function is usually monitored by the pro- thrombin time, serum bilirubin, aminotransferase activity, and lactate measurements, diagnosis of rejection requires a liver biopsy. ADDITIONAL READING Anesthesia for Organ Transplantation. In: Barash PG , Cullen BF , Stoelting RK , eds. Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott Williams & Wilkins ; 2006 :1373.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "9"
+  },
+  {
+    "question": "A 35-year-old man with hepatitis C is undergoing liver transplantation. During the anhepatic phase, the patient starts to hemorrhage, urine output is markedly decreased, and he is acidotic and hypothermic. Despite venovenous bypass, the patient is hemodynamically unstable and severe coagulopathy is suspected. What single test would provide immediate relevant informa- tion to manage this patient\u2019s coagulation status?",
+    "options": [
+      "A. Prothrombin time",
+      "B. Platelet count",
+      "C. Fibrinogen",
+      "D. Th romboelastography",
+      "E. Fibrin split products"
+    ],
+    "correctAnswer": "D",
+    "explanation": "During liver transplantation, patients are prone to a variety of problems with coagulopathy, including decreased coagu- lation factors and platelets, as well as fi brinolysis. Patients are particularly vulnerable during the anhepatic phase of transplantation. Tests such as platelet count, fi brinogen/ fi brin split products, and prothrombin time/partial throm- boplastin time (PT/PTT) provide needed information, but the time to perform the tests and getting results back in a timely fashion is critical. Th romboelastography (TEG) tends to refl ect the true coagulability of blood and not specifi c factors by measuring the viscoelastic properties of blood as clot formation progresses. A small drop of whole blood is inserted between a spindle and a rotating cuvette, and the resulting characteristic patterns formed over time as the blood clots are indicative of various coagulopathies. Many agree that TEG evaluation leads to more rational transfusion therapy. ADDITIONAL READINGS Jaff e RA , Samuels SI , eds. Anesthesiologist\u2019s Manual of Surgical Procedures . New York, NY : Raven Press ; 1994 :444.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "10"
+  },
+  {
+    "question": "A 58-year-old woman is undergoing liver transplan- tation for end-stage liver disease. Prior to unclamping of the portal vein, hepatic artery, and vena cava, meta- bolic acidosis was treated with bicarbonate, ionized Ca 2+ was normalized, and potassium was less than 5 mEq/L. When the vessels were unclamped, the patient developed a junctional heart rhythm, blood pressure decreased to 70/40 mm Hg, and pulmonary artery catheter measure- ments showed markedly decreased systemic vascular resistance (SVR) and increased right ventricular fi lling pressure. Although there was no change in cardiac out- put, the electrocardiogram now shows peaked T waves. What is the most probable cause of this patient\u2019s acute deterioration?",
+    "options": [
+      "A. Reperfusion of donor liver",
+      "B. Transfusion reaction",
+      "C. Manipulation of the donor liver",
+      "D. Pulmonary or air embolism",
+      "E. None of the above"
+    ],
+    "correctAnswer": "A",
+    "explanation": "Th e reperfusion syndrome occurs during the neohepatic phase of liver transplantation when the portal vein, hepatic artery, and vena cava are unclamped. At this point, the donor liver is reperfused, and this can result in severe hemodynamic instability, including dysrhythmias, conduction defects, bradycardia, hypotension secondary to decreased SVR, and increased pressure exposure of the right ventricle. Cardiac arrest can occur if a rapid increase in potassium (character- ized by peaked T waves) is present. Th e exact mechanism of the syndrome is unknown, but several factors alone or in combination are suspected, such as high potassium, donor demographics, surgical technique, decreased SVR, hypothermia, metabolic acidosis, vasoactive peptides from the intestines, and sudden atrial stretching in response to unclamping. Treatment centers on correcting hypotension, acidosis, hyperkalemia, any coagulopathy, hypothermia, and fl uid overload with associated pulmonary edema. ADDITIONAL READINGS Jaff e RA , Samuels SI , eds. Anesthesiologist\u2019s Manual of Surgical Procedures . New York, NY : Raven Press ; 1994 :442. Organ Transplantation. In: Baker J , Yost CS , Niemann CU . Miller\u2019s Anesthesia . 6th ed. Philadelphia, PA : Churchill Livingstone ; 2004 :2252.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "11"
+  },
+  {
+    "question": "A 20-year-old woman with cystic fi brosis suff ers from polycythemia, diabetes, and marked pulmonary hypertension and is severely cyanotic. Due to her termi- nal illness, she is a candidate for heart\u2013lung transplan- tation. Cardiopulmonary bypass (CPB) was uneventful, but postoperatively the patient experiences postbypass bleeding secondary to anticoagulant use prior to surgery, depressed synthetic liver function, and CPB trauma. Given the risk of bleeding secondary to CPB trauma, what are the indications for CPB for transplant surgery?",
+    "options": [
+      "A. En bloc double lung transplant",
+      "B. Heart transplant",
+      "C. Heart\u2013lung transplant",
+      "D. Single lung transplant refractory to one-lung ventilation",
+      "E. All of the above"
+    ],
+    "correctAnswer": "E",
+    "explanation": "Indications for CPB for transplant include cardiac trans- plantation (e.g., heart and heart\u2013lung) and en bloc double lung transplants. Single and sequential double lung trans- plants can be performed without CPB; however, CPB is oft en used, especially for patients with pulmonary hyper- tension. Indeed, CPB is indicated during single lung trans- plantation if at any time oxygenation cannot be maintained despite ventilatory and pharmacologic maneuvers or pul- monary artery clamping by the surgeons. ADDITIONAL READING Anesthesia for Organ Transplantation. In: Barash PG , Cullen BF , Stoelting RK , eds. Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott Williams & Wilkins ; 2006 :1367\u20131372.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "12"
+  },
+  {
+    "question": "Following induction of a 45-year-old woman under- going renal transplantation for polycystic kidney dis- ease, antithymocyte globulin is administered by infusion as per protocol to help prevent reperfusion injury at the time of unclamping. Soon aft er initiation of the infusion, the patient develops hypotension. Assuming no other etiology for the hypotension exists, each of the following could have helped in preventing this reaction EXCEPT",
+    "options": [
+      "A. Corticosteroid",
+      "B. Diphenhydramine",
+      "C. Slow infusion (over 4 to 6 hours)",
+      "D. Central administration",
+      "E. Acetaminophen"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Antithymocyte globulin is a polyclonal antibody directed at surface antigens on T lymphocytes, the binding of which activates both complement and cell-mediated cellular lysis, resulting in depletion of circulating lymphocytes. It is one of the immunosuppressants used to prevent acute graft rejec- tion. Th ese antibodies are known to elicit side eff ects upon administration, the most important of which is hypoten- sion. Th e magnitude of hypotension can be reduced by pretreatment with corticosteroids, diphenhydramine, and acetaminophen. Slow infusion also helps alleviate this side eff ect. Antithymocyte globulin can be administered either centrally or peripherally. ADDITIONAL READING Krensky AM , Vicenti F , Bennett WM , Chapter 52. Immunosuppressants, tolerogens and immunostimulants. In: Brunton LL , Lazo JS , Parker KL , eds. Goodman & Gilman\u2019s Th e Pharmacologic Basis of Th erapeutics . New York, NY : McGraw-Hill , 2006 :1416\u20131417.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "13"
+  },
+  {
+    "question": "A 53-year-old woman with end-stage renal dis- ease presents for kidney transplantation. Th e patient is hemodialysis-dependent and was last dialyzed the day before surgery. Her preoperative serum potassium level is 5.2 mEq/L. Th e patient has been anuric for the past 1.5 years. Additional past medical history reveals severe gastroesophageal refl ux disease secondary to a large hiatal hernia, prompting the decision for rapid-sequence induction of anesthesia. Concerning the use of succinyl- choline in this patient, which of the following is true?",
+    "options": [
+      "A. Cisatracurium is a better choice for use in this patient due to its non\u2013renal-dependent mode of elimination.",
+      "B. Succinylcholine should not be used due to the increased risk of a hyperkalemic response.",
+      "C. Rocuronium in a standard intubating dose (0.6\u20131.2 mg/kg) may be administered as a suit- able alternative to succinylcholine.",
+      "D. Succinylcholine\u2019s duration of action is expected to be prolonged in this patient secondary to decreased activity of plasma cholinesterase.",
+      "E. Succinylcholine may be safely administered in this patient."
+    ],
+    "correctAnswer": "E",
+    "explanation": "Succinylcholine administration causes an increase in serum potassium levels of approximately 0.5 to 0.6 mEq/L regard- less of renal function. Th erefore, its use in patients with chronic renal failure undergoing kidney transplantation is considered safe provided that preadministration potassium levels are no greater than 5.5 mEq/L. Low levels of plasma cholinesterase activity can be seen in patients with end-stage renal disease; however, this depression in activity is rarely suffi cient to cause prolongation of succinylcholine\u2019s dura- tion. Although cisatracurium is eliminated via Hoff man elimination, independent of renal function, its slow onset of action obviates its use in the rapid securing of the airway in this patient. Rocuronium can be used in rapid-sequence induction as a succinylcholine alternative, but this speed of onset is seen only with higher doses (0.9 to 1.2 mg/kg). ADDITIONAL READINGS Baker J , Yost CS , Niemann CU . Miller\u2019s Anesthesia . 6th ed. Philadelphia, PA : Churchill Livingstone ; 2004 :2241. Morgan GE , Mikhail MS . Clinical Anesthesiology . 5th ed. pgs 221, 224, 746. Yao FF , Fontes ML , Malhotra V , eds. Yao and Artusio\u2019s Anesthesiology: Problem-Oriented Patient Management . 6th ed. Philadelphia, PA : Lippincott Williams & Wilkins , 2008 :840.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "14"
+  },
+  {
+    "question": "Renal transplantation in a 51-year-old woman with end-stage renal disease is completed. At the time of emergence the patient remains deeply sedated despite complete elimination of the end-tidal desfl urane that was used as the maintenance anesthetic during the case. Respiratory rate is 7 breaths per minute. Th e deci- sion is made to keep the patient intubated to complete emergence in the postanesthesia care unit. Assuming no overdosing, which of the following agents most likely accounts for the symptoms seen in this patient?",
+    "options": [
+      "A. Fentanyl",
+      "B. Hydromorphone",
+      "C. Morphine",
+      "D. Meperidine",
+      "E. Sufentanil"
+    ],
+    "correctAnswer": "C",
+    "explanation": "In this patient, the most likely explanation for the observed symptoms of central nervous system and respiratory depres- sion is accumulation of morphine metabolites, particularly morphine-6-glucuronide, secondary to insuffi cient renal clearance. Meperidine administration in the setting of renal failure also results in the accumulation of a metabolite, normeperidine. Normeperidine, however, has been impli- cated in central nervous system excitatory eff ects and sei- zures, not the symptoms seen in this patient. No clinically signifi cant accumulation of other opioid parent compounds or metabolites occurs in the setting of renal failure. ADDITIONAL READINGS Baker J , Yost CS , Niemann CU . Miller\u2019s Anesthesia . 6th ed. Philadelphia, PA : Churchill Livingstone ; 2004 :2241. Sharpe MD , Gelb AW . Anesthesia and Transplantation . Boston, MA : Butterworth Heinemann ; 1999 :261\u2013262. Yao FF , Fontes ML , Malhotra V , eds. Yao and Artusio\u2019s Anesthesiology: Problem-Oriented Patient Management . 6th ed. Philadelphia, PA : Lippincott Williams & Wilkins , 2008 :843\u2013844.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "15"
+  },
+  {
+    "question": "During liver transplantation, a patient requires mas- sive transfusion of packed red blood cells (PRBCs) for signifi cant surgical hemorrhage. Continued microvas- cular bleeding is noted in the surgical fi eld following this transfusion. Defi ciency of which of the following factors is the LEAST likely etiology of the coagulopathy?",
+    "options": [
+      "A. Platelets",
+      "B. Factor VII",
+      "C. Factor V",
+      "D. Fibrinogen",
+      "E. Factor VIII"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Transfusion of volumes of PRBCs greater than 1 blood volume (massive transfusion) will predictably lead to dilu- tion of both platelets and clotting factors, resulting in coagulopathy. PRBCs contain little plasma and thus small amounts of clotting factors. Platelet number and function are also signifi cantly reduced, with platelet activity only 10% of normal aft er storage for 24 hours at 4 degrees C. Th e labile coagulation factors, V and VIII, are most signifi cantly aff ected. Dilution appears to occur fi rst in fi brinogen, fol- lowed by the coagulation factors II, V, and VIII, followed by platelets. Replacement therapy of fi brinogen, fresh frozen plasma, or platelets, however, should be conducted based on clinical fi ndings rather than laboratory numbers only. ADDITIONAL READINGS Barash PG , Cullen BF , Stoelting RK , eds. Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott Williams & Wilkins ; 2006 :213\u2013214. Miller RD . Miller\u2019s Anesthesia . 6th ed. Philadelphia, PA : Churchill Livingstone ; 2004 :1807\u20131809.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "16"
+  },
+  {
+    "question": "A 20-year-old man suff ered severe blunt hepatic trauma in a motor vehicle accident. Hemorrhage has been refractory to all other management, and liver transplantation has been determined the most appro- priate option in this patient. Vascular control during the hepatectomy phase is accomplished using a continu- ous Pringle maneuver (clamping of the hepatic pedicle). Which of the following statements is INCORRECT regarding this surgical technique?",
+    "options": [
+      "A. Risk of venous air embolism",
+      "B. Decreased venous return",
+      "C. Clamping of hepatic artery",
+      "D. Clamping of portal vein",
+      "E. Decreased systemic vascular resistance"
+    ],
+    "correctAnswer": "E",
+    "explanation": "Th e Pringle maneuver is a surgical technique in which the hepatic pedicle (containing the hepatic artery and portal vein) is clamped suffi ciently so as to halt hepatic artery fl ow. Th is method of hepatic vascular control causes several phys- iologic changes, including a 10% decrease in cardiac index (CI) secondary to venous pooling in the occluded hepatic segment and subsequent decrease in venous return. Th is reduction in CI is off set by a sympathetic-mediated refl ex resulting in 40% increases seen in both systemic vascular resistance (SVR) and mean arterial pressure (MAP). Of pri- mary concern to the anesthesiologist is the risk of venous air embolism (VAE) resulting from leaving the major hepatic veins open during this infl ow occlusion. Th e risk of VAE can be minimized by placing the patient in Trendelenburg position. ADDITIONAL READING Smyrniotis V , et al. Vascular control during hepatectomy: review of meth- ods and results . World J Surg . 2005 ; 29 : 1384\u20131396.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "17"
+  },
+  {
+    "question": "A patient who has had a heart transplant 3 years ago presents for open reduction and internal fi xation of the left femur following a mechanical fall. All of the follow- ing are true of the management of this patient EXCEPT",
+    "options": [
+      "A. Cardiac output is preload-dependent.",
+      "B. Anticipated resting heart rate is 100 to 120 beats per minute.",
+      "C. Coadministration of glycopyrrolate with neostig- mine is unnecessary.",
+      "D. Phenylephrine will be more eff ective than ephedrine.",
+      "E. Two P waves may be seen on the electrocardiogram. scheduled to undergo liver transplantation reveals throm- bocytopenia with a platelet count of 12,000 \u00d7 10 9 /L. Th e anesthesiologist determines that prophylactic platelet trans- fusion is appropriate. Two pheresis units (each pheresis unit being equivalent to six regular donor units) are transfused. What is the expected posttransfusion platelet count?",
+      "A. 24,000 \u00d7 10 9 /L",
+      "B. 52,000 \u00d7 10 9 /L",
+      "C. 78,000 \u00d7 10 9 /L",
+      "D. 132,000 \u00d7 10 9 /L",
+      "E. 289,000 \u00d7 10 9 /L"
+    ],
+    "correctAnswer": "C",
+    "explanation": "Th e transplanted heart is denervated, which results in abo- lition of direct autonomic input. Th is results in a preload- dependent cardiac output secondary to a relatively fi xed heart rate. Th e lack of vagal nerve infl uence results in an expected resting heart rate of 100 to 120 beats per minute. Direct sympathetic nerve fi bers are also disrupted; however, sympathetic stimulation does occur secondary to circulat- ing catecholamines. Sympathetic denervation results in loss of catecholamine stores necessary in the indirect vasopres- sors\u2019 mechanisms of action (e.g., ephedrine). Two P waves are oft en present on the electrocardiogram tracing as a result of the presence of both donor and recipient sinoatrial (SA) nodes. Glycopyrrolate should still be coadministered with neostigmine neuromuscular blockade reversal despite lack of parasympathetic activity at the heart because the noncar- diac eff ects of muscarinic activation will still occur. ADDITIONAL READING Morgan GE , Mikhail MS , Murray MJ . Clinical Anesthesiology . 4th ed. New York, NY : McGraw-Hill ; 2006 :483\u2013484. Th e average platelet count response to transfusion of a sin- gle donor unit is 10,000 \u00d7 10 9 /L (although references vary from 5,000 to 20,000). In this patient, the equivalent of 12 single donor units has been transfused, and at an expected increase of 10,000 \u00d7 10 9 /L per unit, the resulting platelet count will be closest to 132,000 \u00d7 10 9 /L. ADDITIONAL READINGS Barash PG , Cullen BF , Stoelting RK , eds. Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott Williams & Wilkins ; 2006 :221. Morgan GE , Mikhail MS , Murray MJ . Clinical Anesthesiology . 4th ed. New York, NY : McGraw-Hill ; 2006 :699\u2013700.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "18"
+  },
+  {
+    "question": "A 57-year-old woman undergoing liver transplanta- tion for end-stage liver disease secondary to alcoholic cir- rhosis has required massive transfusion with 36 units of packed red blood cells (PRBCs). Th e surgeons note contin- ued microvascular bleeding. Her preoperative laboratory workup revealed thrombocytopenia with a platelet count of 71,000 \u00d7 10 9 /L, and platelets have been transfused without improvement in bleeding despite repeat platelet counts of more than 100,000 \u00d7 10 9 /L. Prothrombin time (PT) and partial thromboplastin time (PTT) were within normal limits preoperatively, with intraoperative repeat testing results pending. What is the most appropriate next step?",
+    "options": [
+      "A. Induced hypotension",
+      "B. Cryoprecipitate transfusion",
+      "C. Repeat platelet transfusion",
+      "D. Fresh frozen plasma transfusion",
+      "E. Factor V concentrate administration"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Massive transfusion is defi ned as transfusion of whole blood/PRBCs of greater than 1 blood volume. Use of PRBCs during such transfusions oft en results in posttrans- fusion coagulopathy, secondary to dilution of platelets and coagulation factors following administration of blood depleted of platelets and coagulation factors. All coagula- tion factors are dilutionally depleted in this setting. Fresh frozen plasma eff ectively repletes all coagulation factors, whereas specifi c factor concentrations (e.g., factor V con- centrate) would fail to treat coagulopathy in this setting. Cryoprecipitate administration is appropriate to correct hypofi brinogenemia, which results from a similar dilu- tional eff ect, but is not recommended prior to fresh frozen plasma in this setting. Dilutional thrombocytopenia is seen following massive transfusion; however, the repeat platelet count aft er transfusion in this case was more than 100,000 \u00d7 10 9 /L, and so repeat platelet transfusion is not indicated. ADDITIONAL READINGS Barash PG , Cullen BF , Stoelting RK , eds. Handbook of Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott Williams & Wilkins , 2006 :103\u2013104. Barash PG , Cullen BF , Stoelting RK , eds. Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott Williams & Wilkins ; 2006 :216\u2013217.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "20"
+  },
+  {
+    "question": "An isolated small bowel transplantation operation is nearing the period of vascular unclamping and reperfu- sion of the graft . Which of the following prostaglandin subtypes can be administered via continuous infusion to enhance graft perfusion?",
+    "options": [
+      "A. PGE 1",
+      "B. PGF 2alpha",
+      "C. PGI 2",
+      "D. PGE 2",
+      "E. PGD 2"
+    ],
+    "correctAnswer": "A",
+    "explanation": "Prostaglandin E 1 (alprostadil) is currently administered in the setting of small bowel transplant graft reperfusion. Continuous infusion (0.1 to 0.6 mcg/kg/hr or 0.6 to 0.8 mg/kg/day) given at the time of vascular clamp release and continued postoperatively enhances graft perfusion through potent vasodilation by direct eff ects on vascular smooth muscle. Hypotension is commonly seen with intravenous administration. In the operating room this eff ect can be countered by intravenous volume repletion, reducing vola- tile anesthetic concentration, and giving infusions of dop- amine or epinephrine in more severe cases. Other adverse eff ects seen with administration include fl ushing, fever, sei- zure, and hypokalemia. ADDITIONAL READINGS Beebe DS , Belani KG . Chapter 58. Anesthesia for kidney, pancreas, or other organ transplantation. In: Longnecker DE , Brown DL , Newman MF , Zapol WM , eds. Anesthesiology . New York, NY : McGraw-Hill ; 2008 :1414. Sharpe MD , Gelb AW . Anesthesia and Transplantation . Boston, MA : Butterworth Heinemann ; 1999 :210. Kutt JA , Asfar S , Ghent C, et al. Small bowel transplantation. In: Sharpe MD , Gelb AW , eds. Anesthesia and Transplantation . Boston, MA : Butterworth-Heinemann ; 1999 :210.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "21"
+  },
+  {
+    "question": "A prostaglandin E 1 infusion is given during a small bowel transplantation at the time of reperfusion in an attempt to improve organ perfusion. It can have all of the following systemic eff ects EXCEPT",
+    "options": [
+      "A. Hypotension",
+      "B. Flushing",
+      "C. Fever",
+      "D. Hyperkalemia",
+      "E. Seizure"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Prostaglandin E 1 (alprostadil) enhances graft perfu- sion by direct eff ects on vascular smooth muscle, caus- ing potent vasodilation. Hypotension is commonly seen with intravenous administration. In the operating room this eff ect can be countered by intravenous volume reple- tion, reducing volatile anesthetic concentration, and giving infusions of dopamine or epinephrine in more severe cases. Other adverse eff ects seen with administration include fl ushing, fever, seizure, and hypo kalemia. ADDITIONAL READINGS Beebe DS , Belani KG . Chapter 58. Anesthesia for kidney, pancreas, or other organ transplantation. In: Longnecker DE , Brown DL , Newman MF , Zapol WM , eds. Anesthesiology . New York, NY : McGraw-Hill ; 2008 :1414. Sharpe MD , Gelb AW . Anesthesia and Transplantation . Boston, MA : Butterworth Heinemann ; 1999 :210. Kutt JA , Asfar S , Ghent C , et al. Small bowel transplantation. In: Sharpe MD , Gelb AW , eds. Anesthesia and Transplantation . Boston, MA : Butterworth-Heinemann , 1999 :210.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "22"
+  },
+  {
+    "question": "A 26-year-old woman with end-stage renal disease secondary to IgA nephropathy is undergoing renal transplantation. Her preoperative Hct is 22 secondary to chronic anemia of renal disease. Two units of packed red blood cells are transfused at the start of the case. Signs of acute hemolytic transfusion reaction under general anes- thesia would include all of the following EXCEPT",
+    "options": [
+      "A. Tachycardia",
+      "B. Hypertension",
+      "C. Hemoglobinuria",
+      "D. Diff use oozing of blood in the surgical fi eld",
+      "E. Elevated temperature"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Acute hemolytic transfusion reactions occur in approxi- mately 1 in 38,000 red blood cell transfusions. In these cases, transfused red blood cells trigger a recipient anti- body-mediated hemolytic reaction. Symptoms of a reac- tion in the awake patient include chills, nausea, pain in the fl ank and chest, and fever. Recognition of a reaction under general anesthesia requires a high index of suspicion because only the nonspecifi c signs of tachycardia, hypo ten- sion, elevation of temperature, diff use oozing, and hemo- globinuria serve as clues to its occurrence. Recognizing such a reaction early and implementing treatment are important in avoiding such major consequences as acute renal failure, disseminated intravascular coagulation, and even death. Steps in the management of a suspected reac- tion include stopping the transfusion, rechecking the unit for compatibility with the recipient, sending a repeat type and crossmatch, placing a Foley catheter (if not already done) to evaluate for hemoglobinuria, and initiating osmotic diuresis. ADDITIONAL READING Morgan GE , Mikhail MS , Murray MJ . Clinical Anesthesiology . 4th ed. New York, NY : McGraw-Hill ; 2006 :700\u2013701.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "23"
+  },
+  {
+    "question": "A patient is emergently given 16 units of packed red blood cells during management of an acute hem- orrhage from ruptured esophageal varices secondary to end-stage liver disease. The emergent situation necessitated administration of type O-negative units because there was inadequate time for a type and screen. While stabilizing the patient, a type and screen was sent, and screened type A-negative units are now available in the blood bank. What is the most appro- priate next step in managing this patient, assuming the patient remains hypotensive and tachycardic and the hematocrit is 17?",
+    "options": [
+      "A. Await full type and cross before transfusing further.",
+      "B. Continue to administer type O-negative units.",
+      "C. Begin transfusing the patient\u2019s type-specifi c units.",
+      "D. Switch to 5% albumin.",
+      "E. No transfusion is indicated at this time."
+    ],
+    "correctAnswer": "B",
+    "explanation": "Once the total volume of red cell transfusion exceeds 1 patient blood volume or approximately 10 to 12 units, non\u2013group-O patients should continue to be transfused with type O blood. Type O blood contains anti-A and anti-B antibodies, which, after massive transfusion, may be present in quantities sufficient to react with trans- fused non-O units. Type-specific units may be trans- fused if anti-A and anti-B antibody titers are sufficiently low. This patient continues to remain anemic requir- ing transfusion; thus, awaiting crossmatching is also unreasonable. ADDITIONAL READING Miller RD . Miller\u2019s Anesthesia . 6th ed. Philadelphia, PA : Churchill Livingstone ; 2004 :1804.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "24"
+  },
+  {
+    "question": "A 46-year-old patient is undergoing liver trans- plantation for end-stage liver disease secondary to nonalcoholic steatohepatitis (NASH). Th e procedure is nearing the reperfusion phase of the transplanta- tion. All of the following physiologic and laboratory perturbations must be anticipated by the anesthesiolo- gist EXCEPT",
+    "options": [
+      "A. Hyperkalemia",
+      "B. Hypercalcemia",
+      "C. Hypotension",
+      "D. Metabolic acidosis",
+      "E. Coagulopathy"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Reperfusion of the donor liver occurs with unclamping of the major vessels and is accompanied by subsequent release of acidemic blood, remaining preservative solution, air, clot, and debris into the patient\u2019s circulation. Physiologic and laboratory implications of this reperfusion are oft en sig- nifi cant, making this phase the period of greatest instabil- ity in the case. Hypotension can be signifi cant and is likely multifactorial in etiology. Hypo calcemia likely results in cardiac depression. Return of this acidemic, hypothermic, hyperkalemic blood also likely results in decreased systemic vascular resistance and an increase in pulmonary vascular resistance, resulting in right ventricular overload and sub- sequent reduction in left ventricular preload. Volume status and hemodynamics must be optimized, with pressors if nec- essary, prior to this phase. Electrolyte abnormalities should also be corrected before reperfusion, with particular atten- tion paid to hypocalcemia and acidemia, which are treated respectively with calcium chloride and sodium bicarbonate administration as necessary. ADDITIONAL READINGS Baker J , Yost CS , Niemann CU . Miller\u2019s Anesthesia . 6th ed. Philadelphia, PA : Churchill Livingstone ; 2004 :2252. Sandberg WS , Raines DE . Chapter 56. Anesthesia for liver surgery and transplantation. In: Longnecker DE , Brown DL , Newman MF , Zapol WM , eds. Anesthesiology . New York, NY : McGraw-Hill , 2008 :1364\u20131367. Sharpe MD , Gelb AW . Anesthesia and Transplantation . Boston, MA : Butterworth Heinemann ; 1999 :192\u2013193.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "25"
+  },
+  {
+    "question": "A liver transplantation has reached the anhepatic phase of the procedure. Which of the following labora- tory results is most consistent with those expected at the end of this phase?",
+    "options": [
+      "A. pH 7.27, pCO 2 40, bicarbonate 15, ionized calcium 0.8 mmol/L",
+      "B. pH 7.27, pCO 2 40, bicarbonate 15, ionized calcium 1.5 mmol/L",
+      "C. pH 7.4, pCO 2 40, bicarbonate 24, ionized calcium 1.1 mmol/L",
+      "D. pH 7.53, pCO 2 40, bicarbonate 33, ionized calcium 0.8 mmol/L",
+      "E. pH 7.53, pCO 2 40, bicarbonate 33, ionized calcium 1.5 mmol/L"
+    ],
+    "correctAnswer": "A",
+    "explanation": "During the anhepatic phase of liver transplantation , once the recipient\u2019s liver is removed (which marks the beginning of the second or anhepatic phase of liver trans- plantation), citrate from transfused blood products is no longer metabolized. As citrate levels rise, calcium is bound in the serum, resulting in hypocalcemia. Calcium levels during this phase must be monitored and optimized to avoid associated reductions in cardiac contractility. Acidic metabolites in venous blood from the bowel and lower body are also not cleared, resulting in metabolic acidosis. ADDITIONAL READING Morgan GE , Mikhail MS , Murray MJ . Clinical Anesthesiology . 4th ed. New York, NY : McGraw-Hill ; 2006 :797\u2013801.",
+    "chapterSource": "19",
+    "masterQuestionNumber": "26"
+  },
+  {
+    "question": "Acute respiratory distress syndrome (ARDS) and acute lung injury (ALI) can be caused by",
+    "options": [
+      "A. Severe sepsis",
+      "B. Pneumonia",
+      "C. Aspiration",
+      "D. Trauma",
+      "E. All of the above"
+    ],
+    "correctAnswer": "E",
+    "explanation": "",
+    "chapterSource": "20",
+    "masterQuestionNumber": "1"
+  },
+  {
+    "question": "Th e most common cause of ARDS and ALI is",
+    "options": [
+      "A. Severe sepsis",
+      "B. Pneumonia",
+      "C. Aspiration",
+      "D. Trauma",
+      "E. Transfusion of blood products"
+    ],
+    "correctAnswer": "A",
+    "explanation": "",
+    "chapterSource": "20",
+    "masterQuestionNumber": "2"
+  },
+  {
+    "question": "ARDS presents with all of the following clinical fi nd- ings EXCEPT:",
+    "options": [
+      "A. Acute onset",
+      "B. P O2 -to-FiO 2 (P/F) ratio < 200 mm Hg",
+      "C. Bilateral pulmonary infi ltrates on chest x-ray",
+      "D. Cardiogenic etiology",
+      "E. Mortality < 50%"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Acute lung injury (ALI) and acute respiratory distress syndrome (ARDS) are diagnosed by the presence of acute hypoxemic respiratory failure with bilateral pulmonary infi ltrates without evidence of left atrial hypertension, which can be defi ned as a pulmonary capillary wedge pres- sure (PCWP) less than 18 (to exclude cardiogenic etiol- ogy). ALI is defi ned as a P/F ratio of less than 300 mm Hg and ARDS is defi ned as a P/F ratio less than 200 mm Hg. Less than 100 mm Hg is considered severe ARDS. Th e inci- dence of ARDS varies but is commonly reported as 58 cases per 100,000. Th e mortality for ARDS is around 40%. In a prospective cohort, Rubenfeld et al. reported that sepsis is the most common cause of ARDS. Other common factors associated with ALI/ARDS are severe trauma, pneumonia, witnessed aspiration, pancreatitis, and drug overdose. KEY FACTS: ALI/ARDS ADDITIONAL READINGS Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2009 . Rubenfeld G . Incidence and outcomes of acute lung injury . N Engl J Med . 2005 ; 353 : 1685\u20131693.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "3"
+  },
+  {
+    "question": "Lung protection strategies for patients with ARDS involve all of the following EXCEPT",
+    "options": [
+      "A. Smaller ventilatory tidal volumes of 6 cc/kg or less",
+      "B. Limitation of distending pressures on the ventilator to <30 cm/H 2 O",
+      "C. Suffi cient positive end-expiratory pressures (PEEP) to avoid alveolar collapse",
+      "D. Permissive hypocapnia",
+      "E. pH correction with NaHCO 3"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Th ere are two types of ARDS , primary and secondary. Etiologies of primary ARDS include aspiration, pneumo- nia, and TRALI. Examples of secondary ARDS are sepsis, pancreatitis, and hypotension. Both primary and secondary ARDS are associated with elevated levels of infl ammatory mediators such as IL-6, IL-1, and IFN-gamma. Th e Acute Respiratory Distress Syndrome Network , a landmark multicenter randomized trial, compared ven- tilator strategies of 12 cc/kg tidal volumes to 6 cc/kg tidal volumes and plateau pressures limited to less than 30 cm/ H 2 O. Th e trial was stopped aft er 861 patients because of a lower mortality of 31% to 39% ( p = 0.008) in the 6-cc/ kg tidal-volume group. Lower IL-6 levels in the low-tidal- volume group plus other studies have led to the speculation that less barotrauma from lower driving pressures leads to less of an infl ammatory response. Th e mainstay of treat- ment for ARDS is supportive ventilator management with 6 cc/kg tidal volume, plateau pressure less than 30 cm/ H 2 O, suffi cient PEEP (5\u201324 cm H 2 O) and FiO 2 to main- tain the SaO 2 at greater than 88%. Sacrifi cing a higher P co2 and therefore lower arterial pH for oxygenation is known as permissive hypercapnia. NaHCO 3 infusions can be used to maintain pH greater than 7.2 if desired while allowing for elevated P co2 . ADDITIONAL READINGS NIH ARDS Network . Ventilation with lower tidal volumes as com- pared with traditional tidal volumes for acute lung injury and ARDS . N Engl J Med . 2000 ; 342 : 1301\u20131308. Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult , 3rd ed. Casa Editrice : Mosby ; 2008 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "4"
+  },
+  {
+    "question": "In a patient with ARDS, management with a pulmo- nary artery (PA) catheter compared to central venous pressure (CVP) alone is most likely to result in all the following EXCEPT",
+    "options": [
+      "A. No diff erence in mortality",
+      "B. No change in intensive care unit length of stay",
+      "C. More accurate volume repletion with the PA catheter",
+      "D. Fewer complications with CVP monitoring",
+      "E. Increased incidence of arrhythmia with PA catheter management"
+    ],
+    "correctAnswer": "C",
+    "explanation": "Th e 2006 ARDS Network study compared PA catheter management to CVP management in patients with ARDS. More than 100 patients were enrolled in this multicenter randomized trial. Th e 50-day mortality was the same in both groups, with no change in the number of ventilator- free days, no improvement in outcomes for patients in shock with ARDS, and no diff erence with regard to kidney dysfunction or vasopressor use. Fluid balance and diuretic usage were the same in both groups. Overall, there was no benefi t to the use of a PA catheter in managing ARDS patients. Th e PA catheter group had twice the complication rate of the CVP group, most commonly arrhythmias. ADDITIONAL READING National Heart , Lung , and Blood Institute Acute Respiratory Distress Syndrome ( ARDS ) Clinical Trials Network , Wheeler AP , Bernard GR , Th ompson BT , Schoenfeld D , Wiedemann HP , deBoisblanc B , Connors AF Jr, Hite RD , Harabin AL . Pulmonary-artery versus cen- tral venous catheter to guide treatment of acute lung injury . N Engl J Med . 2006 ; 354 (21): 2213\u20132224.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "5"
+  },
+  {
+    "question": "Delirium in the intensive care unit can be character- ized by all of the following EXCEPT",
+    "options": [
+      "A. Acute onset of mental status change or fl uctuating course",
+      "B. Inattention",
+      "C. Increased morbidity but not mortality",
+      "D. Altered level of consciousness",
+      "E. Inability to give consent"
+    ],
+    "correctAnswer": "C",
+    "explanation": "Delirium occurs in up to 60% of older hospitalized patients and is the most common hospital complication in this group. Delirium is associated with increased morbidity and ACUTE LUNG INJURY (ALI) ACUTE RESPIRATORY DISTRESS SYNDROME (ARDS) P/F ratio < 300 mm Hg P/F ratio < 200 mm Hg mortality, prolonged hospital stay, and functional decline. Risk factors include multisystem illness, comorbidities, psy- choactive medications, and advanced age. Delirium is char- acterized by a disturbance of consciousness that is acute in onset, and a fl uctuating course of impaired cognitive func- tioning so that a patient\u2019s ability to receive, process, and store information is impaired. ADDITIONAL READINGS Ely EW , Margolin R , Francis J , May L , Truman B , Dittus R , Speroff T , Gautam S , Bernard GR , Inouye SK . Evaluation of delirium in critically ill patients: Validation of the Confusion Assessment Method for the Intensive Care Unit (CAM-ICU) . Crit Care Med . 2001 ; 29 : 1370\u20131379. Ely EW , Inouye SK , Bernard GR , Gordon S , Francis J , May L , Truman B , Speroff T , Gautam S , Margolin R , Hart RP , Dittus R . Delirium in mechanically ventilated patients: validity and reliability of the con- fusion assessment method for the intensive care unit (CAM-ICU) . JAMA . 2001 ; 286 : 2703\u20132710.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "6"
+  },
+  {
+    "question": "Evidence-based medicine supports which of the fol- lowing as an acute treatment for ARDS?",
+    "options": [
+      "A. Partial liquid ventilation",
+      "B. Nitric oxide",
+      "C. Prone positioning",
+      "D. High-dose methylprednisone",
+      "E. None of the above"
+    ],
+    "correctAnswer": "E",
+    "explanation": "Multiple therapies have been studied to reduce the mor- tality in ARDS. Most are in an attempt to attenuate the infl ammatory response. Th e therapies of no clinical benefi t include high-dose corticosteroids, prostaglandin E 1 , non- steroidal anti-infl ammatories, anti-endotoxin, anticytokine therapy, surfactant therapy, prone positioning, and partial liquid ventilation. Only low tidal volumes of 6 cc/kg or less with plateau pressures of less than 30 cm/H 2 O have been shown to be of survival benefi t. ADDITIONAL READING Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "7"
+  },
+  {
+    "question": "Noninvasive ventilator support is relatively contrain- dicated in all the following patients EXCEPT",
+    "options": [
+      "A. Chronic obstructive pulmonary disease (COPD) exacerbation",
+      "B. Small bowel obstruction with respiratory distress",
+      "C. Altered mental status",
+      "D. Self-extubated septic shock patient on 80% FiO 2",
+      "E. Trauma patient with head injury"
+    ],
+    "correctAnswer": "A",
+    "explanation": "Noninvasive ventilation including continuous positive airway pressure (CPAP) and bilevel positive airway pres- sure (BiPAP) has long been used as a therapy for chronic respiratory diseases such as sleep apnea and COPD. Its use has increased for acute respiratory failure caused by trauma, asthma, COPD exacerbation, congestive heart failure exac- erbation, and pneumonia. Patients must be cooperative enough to tolerate the mask and also control their airway. Th ey must be at a low risk for aspiration and lack facial trauma. Th e mask can be full face or nasal. ADDITIONAL READINGS AARC Conference Summarizer . Noninvasive ventilation in acute care: controversies and emerging concepts . Resp Care . 2009 ; 54 (Issue 1 and 2). Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2009 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "8"
+  },
+  {
+    "question": "Recommended treatments for severe asthma include all the following EXCEPT",
+    "options": [
+      "A. Inhaled beta agonists",
+      "B. Intravenous methylprednisolone",
+      "C. Oxygen supplementation",
+      "D. Th eophylline",
+      "E. Inhaled corticosteroids"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Asthma is the most common chronic lung disease. Acute asthma, also known as life-threatening asthma or status asth- maticus, can be split into two types: sudden progression and slow progression. In sudden progression, the patient\u2019s clini- cal status steadily worsens in less than 6 hours. Th is occurs in 10% to 20% of patients who present with life-threatening asthma, and it is likely to be triggered by respiratory aller- gens, exercise, or stress. In slow progression, patients decline over greater than 6 hours. Th is occurs in 80% to 90% of patients with life-threatening asthma. Slow progression is likely to be triggered by an upper respiratory infection causing an airway infl ammatory response. Th e most spe- cifi c indicator of an increased risk of dying from asthma is a history of repeated admissions, especially if they required intubation. Hypoxemia with severe asthma is secondary to V/Q mismatch and is usually fully corrected with modest sup- plemental oxygen. Th e cornerstone of therapy is inhaled beta agonists, with intravenous formulations reserved for refractory cases. Simultaneous use of anticholin- ergics, theophylline, Heliox, and magnesium infusions can be considered, but effi cacy is debatable in the litera- ture. Systemic corticosteroids should be used in all cases of severe asthma, but it may take 6 to 24 hours to see the eff ect. Inhaled corticosteroids should be given and can show eff ect within 3 hours. For intubated patients, lung hyperinfl ation should be minimized by prolonging expiratory time and minimizing inspiratory time. Patients will have auto-PEEP and there- fore do not need additional extrinsic PEEP set on the venti- lator; Th ey will need auto-PEEP measured on the ventilator to asses the amount of auto-PEEP(also known as dynamic hyperinfl ation). Hypoventilation, with resultant hypercar- bia may be required to avoid auto PEEP in patients with severe obstruction. ADDITIONAL READINGS Lugog N , MacIntyre NR . Life-threatening asthma, principles and man- agement . Resp Care . 2008 ; 53 : 726 . Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "9"
+  },
+  {
+    "question": "Important clinical features of life-threatening asthma include all the following EXCEPT",
+    "options": [
+      "A. Severe expiratory wheezing",
+      "B. Silent chest to auscultation",
+      "C. Cyanosis",
+      "D. Bradycardia",
+      "E. Confusion and coma"
+    ],
+    "correctAnswer": "A",
+    "explanation": "Physical fi ndings consistent with severe asthma include gen- eral ill appearance, use of accessory muscles, respiratory rate greater than 30 breaths per minute, heart rate greater than 120 beats per minute, and paradoxical pulse greater than 25 mm Hg. In life-threatening asthma attacks, no breath sounds can be heard, indicating severely impaired ventilation (silent chest); in less severe conditions, expiratory wheezing can be heard. Signs of impending arrest can include bradycardia, hypotension, cyanosis, lactic acidosis, confusion and coma, pneumotho- rax, and pneumomediastinum. Th e decision to intubate these patients is a clinical decision and should not be made based on arterial blood gas fi ndings. Peak fl ow meter values cannot grade severity but can show progress with treatment. ADDITIONAL READINGS Lugog N , MacIntyre NR . Life-threatening asthma, principles and man- agement . Resp Care . 2008 ; 53 : 726. Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "10"
+  },
+  {
+    "question": "ARDS is characterized by all of the following EXCEPT",
+    "options": [
+      "A. Alveolar capillary injury",
+      "B. Abnormal surfactant",
+      "C. Capillary thrombi",
+      "D. Permeability edema",
+      "E. Absence of hyaline membranes"
+    ],
+    "correctAnswer": "E",
+    "explanation": "In ARDS there is damage to the capillary endothelial and alveolar epithelial cells. Cellular injury results in a permeabil- ity defect that fl oods the alveoli with protein-rich fl uid and infl ammatory cells. Th is results in alteration in pulmonary mechanics, physiology, and gas exchange. Damage to type 2 pneumocytes results in alteration in surfactant produc- tion as well as dilution of surfactant by proteinaceous fl uid. Histologic features of injury include microthrombi in capil- laries, denudation of alveolar epithelial cells, interstitial and alveolar infi ltration by polymorphonuclear leukocytes, and hyaline membrane formation from within the alveoli. All of these lead to impaired lung compliance and oxygenation. ADDITIONAL READING Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 . 12. ANSWER B Pulmonary contusions are common in victims of blunt chest trauma. Early aft er trauma alveolar hemorrhage, atelectasis, and consolidation occur, all leading to increased capillary permeability, plasma protein/red blood cell infi l- tration of the lung, and interstitial edema. Clinical signs include respiratory distress and hypoxia. Contusions can be unilateral or bilateral, with a chest x-ray displaying a miliary pattern or patchy shadows in the aff ected region. CT is more sensitive in diagnosis, but clinical correlation with the type of trauma will be most helpful. If signifi cant injury has occurred, ALI and ARDS can develop. Treatment is supportive, and if not contraindicated noninvasive ventila- tion can be used. ATLS guidelines recommend intubating patients with a pulmonary contusion if the PO 2 is 65 mm Hg or less on room air. ADDITIONAL READING Vidhani K , et al. Should we follow ATLS guidelines for the manage- ment of traumatic pulmonary contusion . Resuscitation . 2002 ; 52 (3): 265\u2013268.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "11"
+  },
+  {
+    "question": "With pulmonary contusions, all the following are correct EXCEPT",
+    "options": [
+      "A. Common aft er chest trauma",
+      "B. Require chest tube placement for curative therapy",
+      "C. Cause loss of alveolar and capillary membranes",
+      "D. Can display an interstitial infi ltrate on chest x-ray",
+      "E. Display hypoxia"
+    ],
+    "correctAnswer": "A",
+    "explanation": "",
+    "chapterSource": "20",
+    "masterQuestionNumber": "12"
+  },
+  {
+    "question": "All of the following are true about tension pneu- mothorax EXCEPT",
+    "options": [
+      "A. Caused by air entering the pleural space",
+      "B. Collapse of aff ected lung",
+      "C. Impaired venous return",
+      "D. Impaired ventilation of unaff ected lung",
+      "E. Associated with pneumomediastinum in more than 20% of cases"
+    ],
+    "correctAnswer": "E",
+    "explanation": "",
+    "chapterSource": "20",
+    "masterQuestionNumber": "13"
+  },
+  {
+    "question": "Physical signs and symptoms of a tension pneu- mothorax include all the following EXCEPT",
+    "options": [
+      "A. Early cyanosis",
+      "B. Distended neck veins",
+      "C. Tracheal deviation",
+      "D. Respiratory distress",
+      "E. Unilateral absence of breath sounds"
+    ],
+    "correctAnswer": "A",
+    "explanation": "Tension pneumothorax can cause life-threatening cardio- vascular collapse. Increased unilateral pressure can impede venous fi lling and ventilation in the unaff ected lung. Radiographic signs include striking collapse of the lung, contralateral shift of the heart and mediastinum, and inver- sion of the hemidiaphragm. Physical signs and symptoms include distended neck veins, agitation, progressive hypoxia, hypotension, and Crepitus in the neck, face, chest, or axilla. Tension pneumothorax can occur without these signs and symptoms and can be more subtle initially. Cyanosis may not be an early fi nding and may occur only late, right before arrest. Th e diagnosis should be made clinically, not radio- graphically, by auscultation of the chest, with clinical fi nd- ings of respiratory distress with unilateral absence of breath sounds. Chest tube is curative therapy. ADDITIONAL READING Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "14"
+  },
+  {
+    "question": "Beck\u2019s triad for cardiac tamponade includes all the following EXCEPT",
+    "options": [
+      "A. Hypotension",
+      "B. Distended neck veins",
+      "C. Muffl ed heart sounds",
+      "D. Elevated central venous pressure",
+      "E. Diagnosis made by clinical symptoms"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Cardiac tamponade is a condition in which pressure in the pericardial space is increased, resulting in hemodynamic changes refl ected as compression of the chambers of the heart. Increased pressure is the result of accumulated fl uid in the pericardial space. Th e amount of fl uid in the pericardial space is not as important as the rapidity of fl uid collection and the compliance of the pericardium. Th us, the amount of pericardial fl uid cannot defi ne tamponade, only hemody- namics. Fluid accumulation around the heart decreases and eliminates the transmural distending pressure that promotes cardiac fi lling. As it worsens, diastolic pressures equalize in the atria and ventricles. Common causes include pericardi- tis, neoplasm, uremia, hemorrhage, aortic dissection, hypo- coagulation, trauma, and cardiac surgery. Diagnosis is made by clinical history in conjunction with physical signs such as hypotension and pulsus paradoxus. Pulsus paradoxus is the variation in systolic blood pressure greater than 10 mm Hg. Classical cardiac tamponade presents with three signs, known as Beck\u2019s triad . Hypotension occurs because of decreased stroke volume, jugular venous distention is due to impaired venous return to the heart, and muffl ed heart sounds are due to fl uid inside the pericardium. Th e chest x-ray may show an enlarged pericardium. Echocardiography can be diagnostic, with direct imaging of fl uid in the peri- cardial space and the ability to assess respiratory variation in tricuspid and mitral infl ow velocities. Treatment is drainage by either percutaneous pericardiocentesis or open pericar- dial window. Th e central venous pressure may be elevated, but this is not part of Beck\u2019s triad. ADDITIONAL READINGS Miller RD , ed. Miller\u2019s Anesthesia , 7th ed. Philadelphia, PA : Churchill Livingstone ; 2009 . Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "15"
+  },
+  {
+    "question": "In central venous pressure tracing, a transient increase in atrial pressure produced by isovolumic ventricular contraction is indicated by the _____ wave.",
+    "options": [
+      "A. A",
+      "B. C",
+      "C. V",
+      "D. X",
+      "E. Y"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Th e A wave indicates atrial contraction. Th e C wave is the transient increase in atrial pressure produced by isovolumic ventricular contraction. Th e X descent is the systolic col- lapse in atrial pressure. Th e V wave is venous fi lling of the atrium during late systole while the tricuspid valve remains closed. Th e Y descent is when the tricuspid valve opens and blood fl ows from the atrium to the ventricle. ADDITIONAL READING Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2009 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "16"
+  },
+  {
+    "question": "Which statement is correct concerning positive pres- sure and PEEP?",
+    "options": [
+      "A. Measured cardiac output can be increased by increas- ing left ventricular preload with positive-pressure ventilation.",
+      "B. Th e transmural left ventricular pressure is decreased by PEEP application.",
+      "C. Positive intrathoracic pressure can cause a decrease in left ventricular aft erload, thereby enhancing cardiac performance.",
+      "D. Application of PEEP can decrease coronary artery oxygenation in patients with poor heart function.",
+      "E. All of the above"
+    ],
+    "correctAnswer": "C",
+    "explanation": "Positive-pressure ventilation and PEEP can decrease car- diac output by decreasing venous return and alteration of left ventricular distensibility. In some patients with left ven- tricular (LV) dysfunction, increased transmural LV pres- sure from PEEP can result in improved cardiac output by decreasing end-diastolic volume in a patient who is already volume overloaded, therefore moving the patient to a bet- ter position on the Starling curve. Th is ultimately leads to increased coronary artery oxygenation and decreased LV aft erload. Th ere is evidence that even with normal compli- ance of the heart, PEEP of 10 mm Hg or greater can make central venous pressure and pulmonary capillary wedge pressure measurements unreliable. ADDITIONAL READINGS: Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2009 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "17"
+  },
+  {
+    "question": "Select the most likely etiology of shock given this hemodynamic profi le: systolic blood pressure 80/46 mm Hg, central venous pressure 10 mm Hg, pulmonary capillary wedge pressure 14 mm Hg, cardiac index 4.7 l/ min/m 2 .",
+    "options": [
+      "A. Severe hemorrhage",
+      "B. Pneumococcal sepsis",
+      "C. Anterolateral myocardial infarction",
+      "D. Cardiac tamponade",
+      "E. Right ventricular myocardial infarction"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Diff erentiating types of shock is an essential skill for the anesthesiologist and intensivist. Septic shock is a state of shock with low to normal fi lling pressures, low arterial blood pressure, high cardiac index, and low systemic vascu- lar resistance (Table 20.1). Table 20.1 EXAMPLES OF HEMODYNAMIC PROFILES BLOOD PRESSURE (MM HG) CENTRAL VENOUS PRESSURE (MM HG) PULMONARY CAPILLARY WEDGE PRESSURE (MM HG) CARDIAC INDEX (L/MIN/M 2 ) Anterolateral myocardial infarction 90/68 18 22 1.8 Right ventricular myocardial infarction 88/40 20 5 2.2 Hemorrhage 84/60 3 5 1.8 Tamponade* 90/68 18 17 1.8 *Tamponade by pulmonary artery catheter will be diagnosed with equalization of diastolic fi lling pressures. Central venous pressure = right ventricle = pulmonary artery. ADDITIONAL READING Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "18"
+  },
+  {
+    "question": "A diagnostic criterion for diabetic ketoacidosis (DKA) is",
+    "options": [
+      "A. Hyperglycemia due to insulin resistance",
+      "B. Increased anion gap",
+      "C. Respiratory alkalosis as a compensation for meta- bolic alkalosis",
+      "D. Absence of ketonemia",
+      "E. Hyperosmolarity following?",
+      "A. Stopping insulin when the serum glucose returns to normal",
+      "B. Avoidance of intravenous fl uids containing dextrose",
+      "C. Awareness of hypophosphatemia",
+      "D. Limitation of potassium replacement",
+      "E. All of the above"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Diabetic ketoacidosis (DKA) occurs predominantly in type 1 diabetics but can also occur in type 2. It develops as a consequence of relative insulin defi ciency in combination with an excess of glucagon, catecholamines, and cortisol. It usually occurs in poorly controlled diabetics or those with infection, myocardial infarction, or some other acute illness. DKA is defi ned by hyperglycemia, acidosis (anion gap), and ketonemia. Th e patients look clinically ill and show evi- dence of dehydration because of the glucosuria. Treatment of DKA includes fl uid resuscitation with a bal- anced salt solution and insulin drip. Once the serum glu- cose falls below 250 g/dL the intravenous fl uids should be changed to a dextrose solution. Basic metabolic panels should be drawn every 4 hours, with attention to the anion gap. Th erapeutic endpoints for DKA are not euglycemia, because a serum bicarbonate level less than 20 mEq/L in the presence of normal glucose concentrations is an indicator of the continued need for intracellular glucose and insulin for reversal of lipolysis. DKA results in a profound total body defi cit of potassium and phosphorus, even though the levels may be elevated on the initial laboratory assessment. If aci- dosis persists at extremes of pH (less than 7.1) despite fl uids and insulin, a sodium bicarbonate drip can be used. ADDITIONAL READINGS Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2009 . Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "19"
+  },
+  {
+    "question": "Concerns about using sodium bicarbonate therapy for metabolic acidosis include which one of the following?",
+    "options": [
+      "A. Decreased cerebrospinal fl uid pH",
+      "B. A resultant shift in the oxygen dissociation curve",
+      "C. A resultant sodium overload",
+      "D. Causing venous hypercapnia with increased mixed venous carbon dioxide",
+      "E. All the above"
+    ],
+    "correctAnswer": "E",
+    "explanation": "Use of sodium bicarbonate as a therapy for metabolic acido- sis is controversial. Th ere is little evidence to support its use in lactic acidosis. In patients with metabolic acidosis from renal tubular acidosis, diarrhea, and uremia, there is some literature support for bicarbonate therapy. However, it is of no benefi t in acidosis from cardiac arrest, shock, and sepsis. Th ere is still an argument that if pH is less than 7.2, vasopres- sors may be less eff ective and correction may be helpful in normalizing hemodynamics, but there is not much evidence to support this view. Negative eff ects include venous hyper- capnia, decreased cerebrospinal fl uid pH, tissue hypoxia, hypernatremia, hyperosmolality of the cerebrospinal fl uid, and a shift in the O 2 dissociation curve. ADDITIONAL READINGS Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2009 .M Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "21"
+  },
+  {
+    "question": "Which statement about the diff erence between hyperglycemic hyperosmolar state (HHS) and diabetic DKA is correct?",
+    "options": [
+      "A. No ketonuria with HHS",
+      "B. Higher serum glucose in DKA",
+      "C. More dehydration with DKA",
+      "D. Higher osmolality with DKA (>320 mosm)",
+      "E. Acidosis with HHS"
+    ],
+    "correctAnswer": "A",
+    "explanation": "Hyperglycemic hyperosmolar state (HHS) occurs more commonly in type 2 diabetics or older type 1 diabetics. HHS is associated with higher serum glucose levels than DKA, usually greater than 600 g/dL. HHS patients usually have a pH greater than 7.3, higher serum bicarbonate, osmo- lality greater than 320, no serum or urine ketones, and more dehydration from glucosuria. Treatment includes hydration, insulin, and repletion of profound potassium defi cits. ADDITIONAL READING Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "22"
+  },
+  {
+    "question": "A 59-year-old man presents to the intensive care unit in early septic shock. He requires central venous access for vasopressor administration. He has a history of right total pneumonectomy for lung cancer, diabetes mellitus, and chronic renal failure. He is dialyzed on a Monday/ Wednesday/Friday schedule through a right forearm arteriovenous fi stula. Which of the following locations would be most appropriate for central line placement in this individual?",
+    "options": [
+      "A. Left internal jugular vein",
+      "B. Right subclavian vein",
+      "C. Left femoral vein",
+      "D. Right internal jugular vein",
+      "E. Left subclavian vein"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Placement of central venous catheters is common in criti- cally ill patients. Central line placement is associated with a number of risks, including bleeding, infection, and dam- age to surrounding structures. Careful site selection based on the patient\u2019s history helps to mitigate some of the risk involved. In this patient, his prior right pneumonectomy makes the left subclavian vein a dangerous target, as any pneumothorax will be a life-threatening issue. Th e left inter- nal jugular would be risky for this reason as well, especially given that the apex of the lung tends to be somewhat higher on this side. Although ultrasound guidance and good tech- nique would limit the risk, other sites would be preferred. Th e right subclavian vein would appear to be a better option because there is no risk of pneumothorax with this site. Th e presence of a right upper extremity dialysis access, however, means any interference with outfl ow from the arm may compromise the patient\u2019s dialysis access. Th e femoral veins carry a higher risk of thrombosis and infection according to most authors and should be used only when no better options are available. Th e right internal jugular would be the best choice in this patient. ADDITIONAL READINGS Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2010 :1285\u20131292. Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "23"
+  },
+  {
+    "question": "A 24-year-old woman presents aft er being an unre- strained driver in a motor vehicle accident. Shortly aft er intubation her ventilator begins alarming high peak pressures. She is noted to have left tracheal deviation, diminished breath sounds on the right, and an acute drop in blood pressure. Which of the following would be the appropriate immediate intervention?",
+    "options": [
+      "A. Needle decompression inserted between the xiphoid and left costal margin, passed at 30 to 45 degrees, and angled toward the left shoulder",
+      "B. Needle decompression inserted in the left second intercostal space in the midclavicular line",
+      "C. Needle decompression inserted in the right second intercostal space in the midclavicular line",
+      "D. Tube thoracostomy decompression placed in the right fi ft h intercostal space at the midaxillary line",
+      "E. Change ventilator settings to a pressure-control mode and continue fl uid resuscitation"
+    ],
+    "correctAnswer": "C",
+    "explanation": "Th is patient is showing signs of right-sided tension pneu- mothorax. Mechanism of injury, high peak pressures, acute hypotension, and shift ing of the mediastinum should all be red fl ags for tension pneumothorax in this patient. Without immediate intervention, cardiovascular collapse and death are likely. Changing the ventilator settings and giving fl uid will not address the root cause. Tube thoracostomy would be appropriate but should follow needle decompression. Answer A describes the technique for pericardial drainage and would not be appropriate in this situation. Although needle decompression will only temporize the situation, it directly addresses the root cause of the problem and is quickly accomplished while tube thoracostomy is prepared. Decompression should be performed with a large-bore angiocath (14 gauge is generally used) to allow for rapid decompression of the pressure. ADDITIONAL READING Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 :88\u201390, 271, 955\u2013959.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "24"
+  },
+  {
+    "question": "A 35-year-old woman presents with complaints of fatigue, poor appetite, weight loss, and nausea. On examination, she appears tanned, although she denies any sun exposure. She is moderately hypoten- sive. Laboratory studies show that she is mildly hyper- kalemic and hyponatremic. Which endocrine disorder is she exhibiting?",
+    "options": [
+      "A. Cushing\u2019s syndrome",
+      "B. Addison\u2019s disease",
+      "C. Conn\u2019s syndrome",
+      "D. Hypothyroidism",
+      "E. Secondary adrenal insuffi ciency"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Th e patient is exhibiting symptoms of Addison\u2019s disease (primary adrenal insuffi ciency) . Addison\u2019s is due to a lack of both glucocorticoid and mineralocorticoid activity secondary to adrenal insuffi ciency. Addison\u2019s is character- ized by weight loss, weakness and lethargy, hypotension, gastrointestinal symptoms, hyperpigmentation, hyper- kalemia, hyponatremia, and hypercalcemia. Autoimmune causes are the most common cause of Addison\u2019s today. Secondary adrenal insuffi ciency is due to failure of the pituitary and lack of ACTH. Secondary adrenal insuffi - ciency does not show the hyperpigmentation of Addison\u2019s. Th is hyperpigmentation is due to an excess of ACTH and beta-lipotropin triggering melanocyte activity. Mineralocorticoid activity is also generally maintained in secondary adrenal insuffi ciency. Cushing\u2019s syndrome occurs due to glucocorticoid excess and is typifi ed by \u201cmoon facies,\u201d central obesity, striae, thin skin, easy bruis- ing, and proximal muscle wasting. Glucose intolerance, osteopenia, and hypertension are common as well. Th e most common cause of Cushing\u2019s syndrome is exogenous glucocorticoid administration. Conn\u2019s syndrome is char- acterized by hypokalemia, hypernatremia, tetany, polyu- ria, and alkalosis. Because most exogenous steroids have both glucocorticoid and lesser mineralocorticoid activity, a mixture of the signs is common. Hypothyroidism is char- acterized by reduced mental acuity, dry skin, depressed refl exes, joint pain, cold intolerance, bradycardia, and in extreme cases heart failure and coma. ADDITIONAL READINGS Barash PG , Cullen BF , Stoelting RK , eds . Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott, Williams and Wilkins ; 2006 :1133\u2013 1134, 1137\u20131142. Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2010 :1078\u20131083, 1087\u20131089. Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 :1269\u20131278.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "25"
+  },
+  {
+    "question": "A 36-year-old man with Down syndrome and a his- tory of complete atrioventricular canal repair presents for a repeat abdominal washout procedure. Intraoperative hypotension occurs and is unresponsive to intravenous fl uids and vasopressors. What was most likely the induc- tion agent chosen for this patient?",
+    "options": [
+      "A. Propofol",
+      "B. Etomidate",
+      "C. Th iopental",
+      "D. Ketamine",
+      "E. High-dose midazolam"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Based on his history of complete atrioventricular canal repair, this patient may have received etomidate as an induction agent for several anesthetics within a short time period. Etomidate inhibits adrenal steroidogenesis by interaction with the 11 \u03b2 -hydroxylase enzyme. Th is can result in reduced cortisol production in response to ACTH, as demonstrated by failure to increase serum cortisol when cosyntropin is administered. Loss of adre- nal responsiveness in times of stress can lead to increased resuscitation needs and poor response to pressor agents in the face of hypotension. Th e eff ects were thought to last for 8 to 12 hours aft er dosing, but newer studies are showing that eff ects may linger for longer periods, perhaps up to 48 hours. Although propofol can produce a tempo- rary drop in cortisol levels, it does not suppress adrenal responsiveness. ADDITIONAL READINGS Evers AS , Maze M . Anesthetic Pharmacology: Physiologic Principles and Clinical Practice . Philadelphia, PA : Churchill Livingstone ; 2004 :403\u2013404. Hildreth AN , Meija VA , et al. Adrenal suppression following a single dose of etomidate for rapid sequence induction: a prospective ran- domized study . J Trauma . 2008 ; 65 : 573\u2013579. Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 :1275. Vinclair M , Broux C , Faure P , et al. Duration of adrenal inhibition fol- lowing a single dose of etomidate in critically ill patients . Intensive Care Med . 2008 ; 34 : 714\u2013719.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "26"
+  },
+  {
+    "question": "A 24-year-old man presents in acute hypovolemic shock following a motor vehicle accident. He has sus- tained a major pelvic fracture. Which of the following would be the most appropriate access for volume resusci- tation in this patient?",
+    "options": [
+      "A. Two large bore peripheral IV lines in the upper extremities",
+      "B. 7F 20-cm triple-lumen central line in the right internal jugular vein",
+      "C. 7F 20-cm triple-lumen central line in the left subclavian vein",
+      "D. 9F 10-cm single-lumen central line in the right femo- ral vein",
+      "E. 9F 10-cm single-lumen central line in the right inter- nal jugular vein with a pulmonary artery catheter passed though the introducer port"
+    ],
+    "correctAnswer": "A",
+    "explanation": "Rapid fl uid resuscitation requires appropriate intravascular access. Central access does not always mean better access for resuscitation. Flow through a rigid tube (i.e., catheter) is generally governed by the Hagen\u2013Poiseuille equation, Q = DP \u00d7 ( P r 4 /8mL), where Q = rate of fl ow, DP = the change in pressure through the tube, P r 4 = size of the tube, m = viscosity of the fl uid, and L = length of the tube. Although the diameter of the tube has a magnifi ed eff ect on fl ow rates through the tube, length can also adversely aff ect fl ow. Given that the length of central venous catheters far exceeds the diameter, catheter length plays a very important role. Th e length of a 7F catheter prevents it from allowing rapid fl uid fl ow despite having several channels to push fl uid through. Larger single-lumen introducer catheters are better choices due to their decreased length and much larger diam- eter. However, placing a pulmonary artery catheter through them removes this advantage because it impedes fl ow through the catheter or forces the fl ow through the much longer pulmonary artery catheter infusion ports. Placing a femoral catheter in a patient with active bleeding from a pelvic fracture would be a poor choice. As is frequently the case, several short large-bore peripheral IV lines are better for resuscitation than central lines. ADDITIONAL READING Marino PL . Th e ICU Book . 3rd ed. Philadelphia, PA : Lippincott Williams & Wilkins ; 2007 :12\u201313.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "27"
+  },
+  {
+    "question": "A 24-year-old man suff ered severe burns aft er a ciga- rette set his mattress ablaze. He suff ered burns to his face and neck, circumferentially to both arms, and to the front of his trunk. What is the approximate body surface area (BSA) for his burn?",
+    "options": [
+      "A. 9%",
+      "B. 18%",
+      "C. 27%",
+      "D. 36%",
+      "E. 45%"
+    ],
+    "correctAnswer": "E",
+    "explanation": "Th ere are a number of methods for calculating the body surface area (BSA) of a burn . A rough estimate can be obtained, however, using the \u201c rule of nines .\u201d Th is estimates the burn in divisions of nine based on the parts of the body. Th e head is estimated at 9% of the BSA, each arm is 9%, the trunk is 18% per side, and each leg is 18%. In this case, the head, both arms, and one side of the trunk are involved: 9 + 9 + 9 + 18 = 45% as a rough estimate of the burned area. More precise methods exist for area estimation, but the rule of nines allows a quick quantifi cation of the burn without requiring a complex formula. ADDITIONAL READINGS Barash PG , Cullen BF , Stoelting RK , eds . Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott, Williams and Wilkins ; 2006 :1279. Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 :1428\u20131429.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "28"
+  },
+  {
+    "question": "Using the Parkland formula, estimate the volume of fl uid that the patient in the previous question will need in the fi rst 24 hours for resuscitation, assuming he weighs 70 kg.",
+    "options": [
+      "A. 4.5 L over 24 hours",
+      "B. 6.5 L over 24 hours",
+      "C. 8.5 L over 24 hours",
+      "D. 10.5 L over 24 hours",
+      "E. 12.5 L over 24 hours"
+    ],
+    "correctAnswer": "E",
+    "explanation": "Th e Parkland formula calls for 4 mL of crystalloid fl uid per kg per %TBSA burned. In this patient, that equates to 4 mL \u00d7 70 kg \u00d7 45% TBSA = 12,600 mL, or 12.6 L. Half of the total fl uid is given in the fi rst 8 hours and the remainder is given over the remaining 16 hours. Th e Parkland formula estimates the amount of fl uid that will be needed to account for losses through the damaged epi- dermal layer plus usual fl uid loss. Th ere are other equations that are used to estimate this volume, including the modi- fi ed Brooke equation, which uses 2 mL per kg per %TBSA. Th e endpoints of fl uid resuscitation are the same: adequate urine output (0.5\u20131 mL/kg/hr minimum), appropriate heart rate, mean arterial pressure greater than 60 mm Hg, appropriate fi lling pressures, and normalization of lactate and base defi cit. Volumes needed may be adjusted up or down based on these parameters. ADDITIONAL READINGS Barash PG , Cullen BF , Stoelting RK , eds . Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott, Williams and Wilkins ; 2006 : 1281\u20131282. Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2010 : 1733\u20131734. Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 :1431\u20131433.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "29"
+  },
+  {
+    "question": "Th e patient presents awake and alert. He is on sup- plemental oxygen with saturations in the high 90s on 100% nonrebreather mask. Burns frequently require intubation due to the injury to the airways. Which of the following signs or symptoms would NOT necessarily indicate a need for intubation in this patient?",
+    "options": [
+      "A. Singing of the facial hair",
+      "B. Soot in the upper airways",
+      "C. Hoarseness and stridor",
+      "D. Altered mental status",
+      "E. Hypoxemia"
+    ],
+    "correctAnswer": "A",
+    "explanation": "Burn victims oft en arrive to the hospital awake and talk- ing but ultimately need intubation to deal with the inju- ries caused by direct thermal damage to the airways and inhalational injuries to the lungs from the many chemical substances produced by fi res. Th e hard part of dealing with these patients is deciding who needs to be intubated elec- tively early on. Failing to use the early window for intubation in a patient may lead to diffi cult or impossible intubation aft er fl uid resuscitation occurs and the natural edema of the burn process appears. Signifi cant and rapid facial and air- way swelling may occur in patients who have been burned. Singing of external facial hair or even minor burns to the face are not a defi nitive indication for intubation. Th ey do not necessarily indicate an inhalational injury but should be taken into account with other indications. Th e presence of carbonaceous material in the throat is more concerning for a need for elective intubation because it indicates inhalation of smoke and toxic gases. Th e presence of this material in the airways themselves is a defi nite cause for intubation accord- ing to most authors. Hoarseness and diffi culty swallowing are also more concerning because they indicate the possibil- ity of direct thermal injury from inhaled gases. Stridor indi- cates a more urgent need for intubation because the vocal cords have been aff ected. Altered mental status may be due to hypoxemia or to inhalation of the toxic byproducts of combustion. Low oxygen saturations in a burn patient with supplemental oxygen in place should be a strong indicator for intubation. ADDITIONAL READINGS Barash PG , Cullen BF , Stoelting RK , eds . Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott, Williams and Wilkins ; 2006 :1279\u20131280. Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 :1427\u20131428.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "30"
+  },
+  {
+    "question": "Th e patient\u2019s wife was asleep in the room but did not suff er any burns. She has no signs of thermal inhalational injury. Which of the following would NOT be seen if she is suff ering from mild carbon monoxide poisoning?",
+    "options": [
+      "A. Normal oxygen saturation by pulse oximetry",
+      "B. Cherry-red coloration",
+      "C. Metabolic acidosis",
+      "D. Headache",
+      "E. Dizziness"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Patients suff ering from carbon monoxide poisoning can be diffi cult to detect unless the diagnosis is suspected. CO has a higher affi nity for hemoglobin than oxygen does. Th is displaces oxygen and diminishes the hemo- globin carrying capacity. Standard pulse oximetry does not diff erentiate between oxyhemoglobin and carboxy- hemoglobin, so pulse oximetry readings are not help- ful. Poor oxygen delivery leads to metabolic acidosis as oxidative phosphorylation is uncoupled. Headache and dizziness are common signs of mild CO poisoning. Th e classically described \u201ccherry-red pigmentation\u201d does not appear until high concentrations of CO are present and thus should not be relied upon for diagnosis, particu- larly in this case, where the patient is suff ering from mild CO poisoning. ADDITIONAL READINGS Barash PG , Cullen BF , Stoelting RK , eds . Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott, Williams and Wilkins ; 2006 :1280\u20131281. Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 :1427.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "31"
+  },
+  {
+    "question": "A patient receives a dose of ampicillin and a few minutes later becomes profoundly hypotensive and tachycardic, develops diffi culty breathing, and begins to show signs of rash. Which of the following is NOT a standard pharmacologic component of therapy?",
+    "options": [
+      "A. Epinephrine",
+      "B. Albuterol",
+      "C. Dobutamine",
+      "D. Famotidine",
+      "E. Diphenhydramine 33 . Given the reaction above, which of the following changes in laboratory fi ndings might be expected?",
+      "A. Rise in hematocrit",
+      "B. Fall in hematocrit",
+      "C. Hyperchloremia",
+      "D. Hyponatremia",
+      "E. Hypernatremia"
+    ],
+    "correctAnswer": "C",
+    "explanation": "Th e patient has suff ered an anaphylactic reaction to a penicillin-class antibiotic. Anaphylactic reactions are char- acterized by IgE-mediated release of a host of bioactive com- pounds from mast cells and basophils. Th ese compounds include histamine, leukotrienes, eosinophil chemotactic factor of anaphylaxis, neutrophil chemotactic factor, plate- let activating factor, prostaglandins, and others. Th is release triggers the symptoms of anaphylactic reactions, including capillary permeability leading to loss of circulating volume, hypotension, and tachycardia. Wheezing occurs secondary to bronchoconstriction. Skin manifestations and gastro- intestinal complaints may accompany the hemodynamic and pulmonary complications. Standard therapy includes epinephrine, which inhibits mediator release by increas- ing levels of cAMP. Epinephrine also aff ects symptoms by relaxing bronchoconstriction and improving hemodynam- ics. H1 blockers such as diphenhydramine and H2 blockers such as famotidine help to blunt the response to histamine, including capillary permeability and cardiac dysfunction. Corticosteroids increase tissue response to epinephrine and inhibit histamine synthesis. Th ey also help to block late- phase reactions. Albuterol may be added to help with the pulmonary complications of anaphylaxis. Fluid resuscita- tion and airway management are also important. Th ere is no recognized role for dobutamine in these patients. ADDITIONAL READING Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 :545\u2013555.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "32"
+  },
+  {
+    "question": "A 59-year-old man has been oliguric overnight, with urine output of less than 0.5 mL/kg/hr over the past 14 hours. His serum creatinine has gone from 1.1 yesterday to 2.3 today. According to the RIFLE criteria for diag- nosis of acute renal failure, what category of acute renal failure is this patient exhibiting?",
+    "options": [
+      "A. Risk",
+      "B. Injury",
+      "C. Failure",
+      "D. Loss",
+      "E. End-stage renal disease"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Th e RIFLE criteria were established to better stratify levels of acute renal injury. Th e RIFLE criteria encompass three levels of dysfunction and two levels of loss that help to defi ne the type and level of renal function loss in critically ill patients. Morbidity and mortality increase as the higher classes of the RIFLE criteria are met. Th e RIFLE criteria are assigned based on urine output and changes in creatinine/ glomerular fi ltration rate (GFR). Risk is characterized by an increase in serum creatinine by 1.5 times (or a decrease in GFR of >25%) and/or urine output of less than 0.5 mL/ kg/hr for 6 hours. Injury is characterized by an increase in serum creatinine of 2 times (or a decrease in GFR of >50%) and/or urine output of less than 0.5 mL/kg/hr for 12 hours. Failure is characterized by an increase in serum creatinine of 3 times (or a decrease in GFR of >75%) or an absolute serum creatinine of greater than 4 mg/dL and/or urine out- put of less than 0.3 mL/kg/hr for 24 hours of total anuria. Loss is characterized by complete loss of kidney function for greater than 4 weeks. End-stage renal disease is defi ned as loss of kidney function for greater than 3 months. ADDITIONAL READINGS Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2010 :2861. Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 :1165\u20131166.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "34"
+  },
+  {
+    "question": "Th is patient is being considered for renal replacement therapy. On examination he is resting comfortably with no respiratory distress on room air. He is clear mentally. His laboratory results are N 140, K 6.2, Cl 102, Bicarb 20, BUN 65, Cr 2.5, and Gluc 110. His electrocardio- gram shows peaking of the T waves. An arterial blood gas analysis shows normal oxygenation and a mild meta- bolic acidosis with a compensatory respiratory alkalosis. Which of the following reasons is most compelling for the initiation of renal replacement therapy?",
+    "options": [
+      "A. Fluid overload",
+      "B. Elevated BUN",
+      "C. Hyperkalemia",
+      "D. Acidosis",
+      "E. Low urine output"
+    ],
+    "correctAnswer": "C",
+    "explanation": "Institution of renal replacement therapy may be indicated for a number of reasons. Chief among these are hyper- kalemia, fl uid overload, profound acid\u2013base disturbances, and uremia with clinical eff ects (altered mental status or platelet dysfunction). Th is patient has signifi cant hyper- kalemia with electrocardiogram changes. Although other forms of potassium control might be tried, this is the most pressing indication for renal replacement therapy in this patient. He does not have signs of clinical fl uid overload, as indicated by a lack of oxygen requirement. Although his BUN is elevated, he does not show indications of clinically signifi cant uremia such as altered mental status or platelet dysfunction. He is currently compensating for his acidosis without signifi cant diffi culty. Low urine output is not an indication for renal replacement therapy. Institution of hemodialysis in the face of urine production may lead to more signifi cant renal dysfunction if blood fl ow is com- promised to the kidneys during dialysis (secondary to hypotension). ADDITIONAL READINGS Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2010 :2861. Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 :1177\u20131182.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "35"
+  },
+  {
+    "question": "Which of the following interventions for hyper- kalemia does NOT directly aff ect potassium concentra- tions in the serum?",
+    "options": [
+      "A. Calcium chloride administration",
+      "B. Insulin and glucose administration",
+      "C. Albuterol administration",
+      "D. Sodium polystyrene sulfonate resin",
+      "E. Furosemide administration"
+    ],
+    "correctAnswer": "A",
+    "explanation": "A number of interventions can be employed in hyper- kalemia . Some temporarily move potassium out of the serum and into the intracellular space. Albuterol will trigger this move for 1 to 2 hours. Insulin and glucose or alkaliza- tion will also trigger this intracellular move. Furosemide will trigger potassium loss in the urine, although frequently acute renal failure is the cause of hyperkalemia. Ultimately, dialysis and the use of potassium exchange resins such as sodium polystyrene sulfonate (via the gastrointestinal tract) are the only other ways to remove excess potassium in patients with renal failure. Calcium helps in the treatment of hyperkalemia by an entirely diff erent means: it helps to change the threshold potential of the myocardium con- ducting cells, blunting the ability of hyperkalemia to trigger myocardial arrhythmias. ADDITIONAL READINGS Barash PG , Cullen BF , Stoelting RK , eds . Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott, Williams and Wilkins ; 2006 :196\u2013198. Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 :1177\u20131178, 1217\u20131218.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "36"
+  },
+  {
+    "question": "Which of the following is NOT a commonly noted electrocardiographic (ECG) change in the progression of hyperkalemia?",
+    "options": [
+      "A. Peaked T waves",
+      "B. Flattening and loss of the P wave",
+      "C. PR prolongation",
+      "D. Widening of the QRS complex",
+      "E. Development of a prominent U wave"
+    ],
+    "correctAnswer": "E",
+    "explanation": "As hyperkalemia progresses, it produces a very distinctive pattern of ECG changes. T waves initially get taller and more peaked. Th e PR interval lengthens and the P wave fl attens out. Th e QRS then begins to widen and the ECG eventually assumes a \u201csine-wave pattern\u201d before developing asystole. Development of a prominent U wave is character- istic of hypokalemia and is generally accompanied by fl at- tening of the T waves and ST depression. ADDITIONAL READINGS Barash PG , Cullen BF , Stoelting RK , eds . Clinical Anesthesia . 5th ed. Philadelphia, PA : Lippincott, Williams and Wilkins ; 2006 : 196\u2013197. Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2010 :1362. Parrillo JE , Dellinger PR . Critical Care Medicine: Principles of Diagnosis and Management in the Adult . 3rd ed. Casa Editrice : Mosby ; 2008 :1177.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "37"
+  },
+  {
+    "question": "A 73-year-old, 134-pound woman with a history of type 2 diabetes, peripheral vascular disease, and hyper- tension is in the intensive care unit aft er an emergent open abdominal infrarenal aortic aneurysm repair. Her baseline creatinine was 0.7 mg/dL. On postoperative day 1 it is 1.4 mg/dL, with a BUN of 36. Her urine output has been consistently 10 to 20 cc/hour during and since surgery. Which of the following is NOT a risk factor for perioperative renal failure?",
+    "options": [
+      "A. Vascular clamping of the aorta",
+      "B. Preoperative hypertension",
+      "C. Urine output of 10 to 20 cc/hour intraoperatively",
+      "D. Age",
+      "E. Diabetes"
+    ],
+    "correctAnswer": "C",
+    "explanation": "Intraoperative urine output has not been shown to be a predictor of postoperative renal dysfunction, as demon- strated by multiple studies dating back to the mid-1980s up until the current era, including very large cohorts of patients. Most recently, in 2007, Kheterpal et al. published in Anesthesiology a large retrospective cohort study show- ing that intraoperative urine output was not a predictor of perioperative renal failure. All of the other listed factors have been associated with an increase in perioperative renal failure, including suprarenal aortic cross-clamping. Another important observation is that patients with pulse pressures of greater than 80 mm Hg had a signifi cantly greater incidence of postoperative renal failure. Th is may refl ect more severe degrees of hypertension or peripheral vascular disease. ADDITIONAL READINGS Alpert RA , Roizen MF , Hamilton WK , et al. Intraoperative urinary out- put does not predict postoperative renal function in patients undergo- ing abdominal aortic revascularization . Surgery . 1984 ; 95 : 707\u2013711. Kheterpal S , Tremper KK , Englesbe MJ , O\u2019 Reilly M , Shanks AM , Fetterman DM , et al. Predictors of postoperative acute renal failure aft er noncardiac surgery in patients with previously normal renal function . Anesthesiology . 2007 ; 107 : 892\u2013902. Knos GB , Berry AJ , Isaacson IJ , Weitz FI . Intraoperative urinary out- put and postoperative blood urea nitrogen and creatinine levels in patients undergoing aortic reconstructive surgery . J Clin Anesth . 1989 ; 1 : 181\u2013185. Novis BK , Roizen MF , Aronson A , et al. Association of preoperative risk factors with postoperative ARF . Anesth Analg . 1994 ; 78 : 143\u2013149.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "38"
+  },
+  {
+    "question": "How would you classify this patient\u2019s renal dysfunc- tion using RIFLE criteria?",
+    "options": [
+      "A. Stage 1 (Risk)",
+      "B. Stage 2 (Injury)",
+      "C. Stage 3 (Failure)",
+      "D. Stage 4 (Loss)",
+      "E. Unable to classify with the given information"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Th e term acute renal failure is a nonspecifi c description of an acute, sustained decrease in renal function. Th ere is a wide spectrum of severity of acute renal injury, ranging from mild reversible impairment to severe dysfunction neces- sitating renal replacement therapy. An international inter- disciplinary collaborative group, the Acute Dialysis Quality Initiative (ADQI), has recently formulated a standard grad- ing system for acute renal dysfunction. Th e term acute renal dysfunction encompasses the full range of abnormalities of renal function. Th e acronym RIFLE defi nes three grades of increasing severity of acute renal dysfunction (R, risk; I, injury; F, failure) and two outcome variables (L, loss; E, end-stage) based on the change in serum creatinine or urine output. Th e RIFLE criteria have undergone evaluation in cardiac surgical patients and in intensive care unit patients and have been shown to appropriately defi ne acute renal dysfunction. Th e term acute kidney injury (AKI) has been recently proposed to defi ne the full spectrum of severity of acute renal dysfunction (Fig. 20.1). GFR criteria Increased creatinine \u00d71.5 or GFR decrease > 25% Increased creatinine x2 or GFR decrease >50% Increased creatinine x3 or GFR decrease > 75% or creatinine \u22654 mg per 100 ml (acute rise of \u22650.5 mg per 100 ml dl) End-stage renal disease ESRD Loss High speci\ufb01city Ollguria High sensitivity Failure Injury Risk Persistent ARF = complete loss of renal function >4 weeks Urine output criteria UO <0.5 ml kg\u20131 h\u20131 \u00d7 6h UO < 0.5 ml kg\u20131 h\u20131 \u00d7 12 h UO <0.3 ml kg\u20131 h\u20131 \u00d7 24h or anurila \u00d7 12 h Figure 20.1 Acute renal dysfuction and RIFLE criteria. ADDITIONAL READING Webb ST and Allen JSD . Perioperative renal protection . Contin Educ Anaesth Crit Care Pain . 2008 ; 8 (5): 176\u2013180 . First published online August 22, 2008. doi:10.1093/bjaceaccp/mkn032",
+    "chapterSource": "20",
+    "masterQuestionNumber": "39"
+  },
+  {
+    "question": "What change in serum creatinine represents the larg- est decrease in creatinine clearance?",
+    "options": [
+      "A. 0.8 mg/dL to 1.3 mg/dL",
+      "B. 1.3 mg/dL to 1.9 mg/dL",
+      "C. 2.0 mg/dL to 3 mg/dL",
+      "D. 3 mg/dL to 4 mg/dL",
+      "E. 4 mg/dL to 5 mg/dL"
+    ],
+    "correctAnswer": "A",
+    "explanation": "Th e normal kidneys have a signifi cant ability to increase creatinine excretion via tubular excretion in order to com- pensate for decrease in GFR. Th erefore, the initial increase in serum creatinine from 0.8 to 1.3 mg/dL is the most con- cerning because it refl ects approximately a 50% decrease in GFR (from 96.5 mL/min to 50 mL/min). At this point there may still be a window of opportunity to reverse possi- ble injury and prevent further worsening of renal function. Th is change represents stage 1 (Risk) in the RIFLE scheme of classifi cation of acute renal injury. Th e likelihood of recovery is high, but there is still an almost doubling of peri- operative mortality in some patient cohorts. Th e increase in creatinine from 1.3 to 1.9 mg/dL indicates a drop in GFR from 51 mL/min to 36 mL/min, a 30% drop. Th is more than doubling of the serum creatinine would meet RIFLE criteria for kidney injury. Th e jump from 2 mg/dL to 3 mg/ dL in the creatinine represents a drop of less than 30% in creatinine clearance. ADDITIONAL READING Chapter 65, Anesthesia and the Renal and Genitourinary Systems. In: Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2010 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "40"
+  },
+  {
+    "question": "A patient in the intensive care unit is receiving intravas- cular catheter-directed thrombolysis with tPA for occlu- sion of the popliteal artery. During the evening the patient develops a large amount of bright red blood per rectum and becomes hypotensive. Other than volume resuscita- tion with packed red blood cells and IV fl uids, what is the most eff ective method for reversing the eff ect of tPA?",
+    "options": [
+      "A. Fresh frozen plasma",
+      "B. Activated factor VII",
+      "C. Cryoprecipitate",
+      "D. Platelets",
+      "E. Vitamin K"
+    ],
+    "correctAnswer": "C",
+    "explanation": "Cryoprecipitate or fi brinogen concentrates (which have only recently become available in the United States) replace fi brinogen and represent the accepted method for treating acute life-threatening bleeding aft er the administration of fi brinolytics. Randomized controlled clinical trials of cry- oprecipitate versus placebo for treatment of tPA-related bleeding are not available. However, various guidelines, as well as articles in peer-reviewed journals, suggest using cryo- precipitate as the fi rst-line reversal agent for tPA. ADDITIONAL READING Levine MN , Goldhaber SZ , Gore JM , et al. Hemorrhagic complica- tions of thrombolytic therapy in the treatment of myocardial infarction and venous thromboembolism . Chest . 1995 ; 108 (4 suppl): 291S-301S.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "41"
+  },
+  {
+    "question": "Via what mechanism does transfusion of packed red blood cells increase systemic blood pressure?",
+    "options": [
+      "A. Increase in preload",
+      "B. Shift ing the cardiac output curve via the Starling mechanism",
+      "C. Increase in viscosity of blood",
+      "D. Decrease in inducible nitric oxide in the periph- ery via sequestration by free hemoglobin, thereby increasing systemic vascular resistance",
+      "E. All of the above"
+    ],
+    "correctAnswer": "E",
+    "explanation": "All of these mechanisms are true for the transfusion of red blood cells. Probably the most important would be the increase in preload, but the other points cannot be forgot- ten, especially since an increase in inducible nitric oxide and the resulting vasodilatation are normal compensatory mech- anism for anemia. Inhibiting this mechanism may account for some of the potential detrimental eff ects of transfusion of red blood cells. ADDITIONAL READING Ho J , Sibbald WJ , Chin-Yee IH . Eff ects of storage on effi cacy of red cell transfusion: when is it not safe? Crit Care Med . 2003 ; 31 : S687.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "42"
+  },
+  {
+    "question": "What blood product is most likely to induce citrate toxicity?",
+    "options": [
+      "A. Cryoprecipitate",
+      "B. Packed red blood cells",
+      "C. Fresh frozen plasma",
+      "D. Platelets",
+      "E. Whole blood"
+    ],
+    "correctAnswer": "C",
+    "explanation": "Blood products with high levels of clotting factors have higher levels of citrate to prevent clotting. Fresh frozen plasma has the highest level of clotting factors and a larger volume. Th is is important because rapid administration of fresh frozen plasma can lead to hypotension and prevent normal clotting. Th is is also described in patients undergo- ing plasma exchange in the intensive care unit and other set- tings. Cryoprecipitate also has a high level of citrate but is a very small volume compared to fresh frozen plasma.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "43"
+  },
+  {
+    "question": "What is a consistent fi nding in ARDS patients treated with a lung protective ventilator strategy?",
+    "options": [
+      "A. Increased respiratory rate",
+      "B. Decreased Pa o2 -to-FiO 2 (P/F) ratio",
+      "C. Improved survival",
+      "D. Increased arterial CO 2 concentration",
+      "E. All of the above"
+    ],
+    "correctAnswer": "E",
+    "explanation": "Th e ARDS Network trial demonstrated a decrease in mor- tality from about 40% to 31% with the use of low tidal vol- ume and controlling plateau pressures to less than 30 cm H 2 O. Th is improved survival was actually accompanied by an increase in the respiratory rate, increased arterial CO 2 , and a decrease in oxygenation. ADDITIONAL READING NIH ARDS Network . Ventilation with lower tidal volumes as com- pared with traditional tidal volumes for acute lung injury and ARDS . N Engl J Med . 2000 ; 342 : 1301\u20131308.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "44"
+  },
+  {
+    "question": "Which of the following is an absolute contraindica- tion to the administration of Xigris (recombinant acti- vated protein C)?",
+    "options": [
+      "A. APACHE score of 30",
+      "B. Hemorrhagic stroke 10 weeks prior",
+      "C. Upper gastrointestinal hemorrhage 6 months prior",
+      "D. Platelet count of 25,000 transfused to a level of 100,000",
+      "E. Severe head trauma 4 months prior"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Th e use of Xigris should be limited to patients with severe sepsis and a high risk of death, such as an APACHE score of greater than 25 (Table 20.2). ADDITIONAL READINGS Package insert, Xigris. Abraham E , Laterre P-F , Garg R , Levy H , Talwar D , Trzaskoma BL , et al. Drotrecogin alfa (activated) for adults with severe sepsis and a low risk of death . N Engl J Med . 2005 ; 353 : 1332\u20131341.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "45"
+  },
+  {
+    "question": "An elderly patient is admitted to the intensive care unit for abdominal sepsis following laparotomy. Which fi ndings would NOT be consistent with the diagnosis of sepsis, as measured by a pulmonary artery catheter?",
+    "options": [
+      "A. Cardiac index 2.7 L/min/m 2",
+      "B. Systemic vascular resistance (SVR) 1,800 dyn/sec/cm \u2212 5",
+      "C. Central venous pressure (CVP) 6 mm Hg",
+      "D. SvO 2 85%",
+      "E. Pulmonary artery pressure (PAP) 27/14 mm Hg"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Th e SVR of 1,800 dyn/sec/cm \u2212 5 is higher than the normal of 1,200 to 1,500 dyn/sec/cm \u2212 5 . An SVR of 2,000 dyn/sec/ cm \u2212 5 is consistent with a high aft erload/SVR state. Sepsis is characterized by a low vascular resistance. Th e CVP is consistent with a patient who is septic and would suggest the administration of additional IV fl uids. Th e SvO 2 is con- sistent with a picture of sepsis and low peripheral oxygen extraction, as can be found in severe sepsis. Th e cardiac index is lower than expected in a hyperdynamic shock picture such as sepsis but is not an uncommon fi nding in the setting of hypervolemia and can also be seen with the depressed ventricular function that occurs with sepsis. Cardiovascular dysfunction is pronounced and characterized by elements of hypovolemic, cytotoxic, and distributive shock. In addition, signifi cant myocardial depression is commonly observed. Th is septic cardiomyopathy is characterized by biventricular impairment of intrinsic myocardial contractility, with a sub- sequent reduction in left ventricular ejection fraction and left ventricular stroke work index. ADDITIONAL READINGS Huner JD et al. Sepsis and the heart . Br J Anaesth . 2010 ; 104 (1): 3\u201311.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "46"
+  },
+  {
+    "question": "Noninvasive positive-pressure ventilation with either CPAP or BiPAP has shown a benefi t in which group of patients?",
+    "options": [
+      "A. Acute chronic obstructive pulmonary disease exacerbation",
+      "B. Acute systolic heart failure with pulmonary edema",
+      "C. Immunosuppressed patients with hospital- or community-acquired pneumonia",
+      "D. Near-drowning pulmonary edema",
+      "E. All of the above"
+    ],
+    "correctAnswer": "E",
+    "explanation": "Noninvasive positive-pressure ventilation (NIPPV) with either BiPAP or CPAP has become a common mode of supporting patients with acute respiratory failure. NIPPV has been shown to improve outcomes, decrease the rate of intubation (and accompanying ventilator-associated pneumonia) in chronic obstructive pulmonary disease exacerbations, in acute heart failure exacerbations, and in immunosuppressed patients with pneumonia. Usually this is a temporizing measure pending further treatments to alleviate the underlying problem. It requires a cooperative patient and can be very dangerous in a patient with moderate to severe hypoxemic respiratory failure; it has been shown in several studies to increase mortality in these patients. A trial of NIPPV may be worthwhile in most patients who do not require emergent intubation and who have a dis- ease known to respond to NIPPV, assuming that they lack contraindications. Th is is especially true for patients who have features that predict success using NIPPV. Despite evidence of effi cacy, NIPPV may be underused among patients with cardiogenic pulmonary edema or hypercap- nic chronic obstructive pulmonary disease exacerbations. Table 20.2 CONTRAINDICATIONS TO THE USE OF XIGRIS Absolute Contraindications Active internal bleeding \u2022 Recent (within 3 months) hemorrhagic stroke \u2022 Recent (within 2 months) intracranial or intraspinal surgery, or severe head trauma \u2022 Trauma with an increased risk of life-threatening bleeding \u2022 Presence of an epidural catheter \u2022 Intracranial neoplasm or mass lesion or evidence of cerebral herniation \u2022 Relative Contraindications Concurrent therapeutic dosing of heparin to treat an active thrombotic or embolic event \u2022 Platelet count <30,000 \u2022 \u00d7 10 6 /L, even if the platelet count is increased aft er transfusions Prothrombin time-INR > 3.0 \u2022 Recent (within 6 weeks) gastrointestinal bleeding \u2022 Recent administration (within 3 days) of thrombolytic therapy \u2022 Recent administration (within 7 days) of oral anticoagulants or glycoprotein IIb/IIIa inhibitors \u2022 Recent administration (within 7 days) of aspirin >650 mg/day or other platelet inhibitors \u2022 Recent (within 3 months) ischemic stroke (see Absolute Contraindications) \u2022 Intracranial arteriovenous malformation or aneurysm \u2022 Known bleeding diathesis \u2022 Chronic severe hepatic disease \u2022 Any other condition in which bleeding constitutes a signifi cant hazard or would be particularly diffi cult to manage \u2022 because of its location Th e need for emergent intubation is an absolute con- traindication to NIPPV. Th ere are numerous relative con- traindications to NIPPV: cardiac or respiratory arrest; inability to cooperate, protect the airway, or clear secretions; severely impaired consciousness; nonrespiratory organ fail- ure; facial surgery, trauma, or deformity; high aspiration risk; prolonged duration of mechanical ventilation antici- pated; and recent esophageal anastomosis ADDITIONAL READING International Consensus Conferences in Intensive Care Medicine . Noninvasive positive pressure ventilation in acute respiratory failure . Am J Respir Crit Care Med . 2001 ; 163 : 283.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "47"
+  },
+  {
+    "question": "Which of the following is a known side eff ect of the administration of inhaled nitric oxide?",
+    "options": [
+      "A. Anemia",
+      "B. Elevation in carboxyhemoglobin levels",
+      "C. Hypoxemia",
+      "D. Inhibition of platelet aggregation",
+      "E. Hypercoagulopathy"
+    ],
+    "correctAnswer": "D",
+    "explanation": "Nitric oxide is a potent pulmonary vasodilator that has many clinical uses. Among its known important side eff ects is platelet dysfunction. Methemoglobinemia, not carboxy- hemoglobinemia, is also a concern. One of the benefi ts of nitric oxide is improvement in oxygenation. Anemia is not a known side eff ect of nitric oxide administration. ADDITIONAL READING Chapter 31, Inhaled Nitric Oxide and Pulmonary vasodilators. In Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2009 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "48"
+  },
+  {
+    "question": "What is the acute eff ect of the transfusion of packed red blood cells on the oxyhemoglobin dissociation curve in critically ill patients?",
+    "options": [
+      "A. Shift ed to the right",
+      "B. Shift ed to the left",
+      "C. No change",
+      "D. Shift ed up and to the right",
+      "E. Shift ed up and to the left"
+    ],
+    "correctAnswer": "B",
+    "explanation": "As packed red blood cells are being stored, there is a grad- ual decrease in 2,3-DPG, thereby shift ing the oxyhemo- globin curve to the left . Th is will increase the total oxygen carried, but it may not be available for offl oading into the tissues. ADDITIONAL READING Riggs TE , Shafer AW , Guenter CA , et al. Acute changes in oxyhemoglo- bin affi nity: eff ects on oxygen transport and utilization . J Clin Invest . 1973 ; 52 : 2660\u20132663.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "49"
+  },
+  {
+    "question": "In the management of acute aortic dissection in a hemodynamically stable patient, what would be the ideal order to administer medications to best care for the patient?",
+    "options": [
+      "A. Esmolol, sodium nitroprusside, morphine",
+      "B. Sodium nitroprusside, esmolol, morphine",
+      "C. Esmolol, morphine, sodium nitroprusside",
+      "D. Morphine, esmolol, sodium nitroprusside",
+      "E. Morphine, sodium nitroprusside, esmolol"
+    ],
+    "correctAnswer": "D",
+    "explanation": "In the management of acute aortic dissection , there is a medical and possibly surgical component. In type A dissections the medical management should be taking place at the same time that preparations for the patient to go to the operating room are being carried out, because a type A dissection is a surgical emergency that has an hourly increase in mortality of between 1% and 3%. In the patient who is not hemodynamically compromised, morphine or some other narcotic analgesic should be administered if there are no contraindications. Frequently, control of the patient\u2019s pain will help with control of the blood pressure. Th e patient should also be started on a beta blocker to help decrease dP/dT, or the shear stress on the aorta. Th is can be accomplished with many agents, including esmolol, metoprolol, and labetalol. Esmolol has the advantage of being rapidly titratable due to its short half-life. Th e goal would be to get the heart rate to between 55 and 65 beats per minute. Once a beta blocker is on board and as heart rate and dP/dT are controlled, a vasodilator can be added to achieve a systolic blood pressure of between 90 and 110 mm Hg, as long as end-organ perfusion is maintained. A potent vasodilator such as sodium nitroprusside should NOT be started without a beta blocker on board because this may cause an increase in wall stress and increase the risks of rupture or further dissection. Th is is in contrast to a patient with a pheochromocytoma, who should have either a vasodilator started fi rst or a combined alpha and beta blocker given.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "50"
+  },
+  {
+    "question": "What is usually the fi rst indication of cyanide toxic- ity in patients receiving IV nitroprusside?",
+    "options": [
+      "A. Elevated lactate levels",
+      "B. Tachyphylaxis",
+      "C. Hypoxemia",
+      "D. Hypercarbia",
+      "E. Tachycardia"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Th e fi rst signs of cyanide toxicity in patients treated with sodium nitroprusside are behavioral changes, decreased oxygen extraction, and tachyphylaxis. Lactic acidosis, coma, and seizures are late fi ndings. ADDITIONAL READINGS Marino PL . Th e ICU Book . 3rd ed. Philadelphia, PA : Lippincott Williams & Wilkins ; 2007 :308.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "51"
+  },
+  {
+    "question": "In what clinical situation will mean pulmonary artery wedge pressure (PAWP) overestimate left ventricular end-diastolic pressure?",
+    "options": [
+      "A. Tachycardia",
+      "B. Aft er cardiac surgery",
+      "C. Aortic regurgitation",
+      "D. Aortic stenosis",
+      "E. Aft er pneumonectomy"
+    ],
+    "correctAnswer": "A",
+    "explanation": "Tachycardia decreases the duration of diastole. Th ere is insuffi cient time for pressure to equalize at both the mitral and pulmonary vascular levels, and pressure gradients develop as diastole progressively shortens. Consequently, pulmonary artery diastolic pressure over- estimates mean PAWP, which in turn overestimates left ventricular end-diastolic pressure. Th e remainder of the conditions tend to underestimate left ventricular end- diastolic pressure. ADDITIONAL READING Chapter 40, Monitoring the Cardiovascular System. In: Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2009 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "52"
+  },
+  {
+    "question": "Which of the following is NOT decreased following transfusion of leukocyte-reduced red blood cells versus non\u2013leukocyte-reduced red blood cells?",
+    "options": [
+      "A. Recurrence rate of cancer",
+      "B. Alloimmunization to platelets",
+      "C. Febrile reactions",
+      "D. Sepsis",
+      "E. Transfusion-related acute lung injury (TRALI)"
+    ],
+    "correctAnswer": "E",
+    "explanation": "In terms of preventing transfusion-related acute lung injury (TRALI) , leukocyte reduction probably has no role. It is usually the antibody from the donor, not the leukocytes themselves, that is implicated in the TRALI reaction. Th ere is much debate about the relative benefi ts of leukoreduc- tion on red blood cells. Accepted indications for leukocyte reduction include reduction in HLA alloimmunization, avoidance of febrile nonhemolytic transfusion reactions, and prevention of the platelet refractory state. Leukocyte- reduced blood products can also be used as an alternative to cytomegalovirus-seronegative blood products. Other pos- sible but less accepted indications include reducing periop- erative infections and reducing tumor recurrence rates aft er surgery. ADDITIONAL READINGS Looney MR , Gropper MA , Matthay MA Transfusion-related acute lung injury: a review. Chest . 2004 ; 126 : 249\u2013258. Sharma AD , Sreeram G , Erb T , et al. Leukocyte-reduced blood transfu- sions: perioperative/ indications, adverse eff ects, and cost analysis . Anesth Analg . 2000 ; 90 : 1315\u20131323.",
+    "chapterSource": "20",
+    "masterQuestionNumber": "53"
+  },
+  {
+    "question": "What factor would NOT be normally found in cryoprecipitate?",
+    "options": [
+      "A. Factor VIII",
+      "B. Factor IX",
+      "C. Factor XIII",
+      "D. von Willebrand factor",
+      "E. Fibronectin"
+    ],
+    "correctAnswer": "B",
+    "explanation": "Knowledge of the components of blood products is crucial to their rational and appropriate use. Cryoprecipitate con- tains on average 250 mg fi brinogen per 10- to 12-cc pack, fi bronectin, factor XIII, factor VIII, and von Willebrand factor. Th ere are not appreciable amounts of factor IX in cryoprecipitate. ADDITIONAL READING Chapter 55, Transfusion Th erapy. In: Miller RD , ed. Miller\u2019s Anesthesia . 7th ed. Philadelphia, PA : Churchill Livingstone ; 2009 .",
+    "chapterSource": "20",
+    "masterQuestionNumber": "54"
+  }
+]

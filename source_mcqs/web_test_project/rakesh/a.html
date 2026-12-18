@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Knowledge Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* green-100 */
+            border-color: #22c55e !important; /* green-500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* red-100 */
+            border-color: #ef4444 !important; /* red-500 */
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-4xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Medical Quiz</h1>
+            <p class="text-slate-600 mb-4">Test your knowledge with the following questions.</p>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 mb-4">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <div id="progress-text" class="text-sm text-slate-500 mb-6">Question 1 of 30</div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-lg font-semibold mb-6 leading-relaxed">Loading question...</h2>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 hidden">
+            <!-- Feedback will be dynamically inserted here -->
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors hidden">Next Question</button>
+        </div>
+
+        <!-- Final Summary -->
+        <div id="summary-container" class="hidden">
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Quiz Complete!</h2>
+            <p class="text-lg mb-2">Your score: <span id="final-score" class="font-bold"></span></p>
+            <div id="wrong-answers-summary" class="mt-6">
+                <h3 class="text-xl font-bold text-slate-800 mb-4">Review of Incorrect Answers</h3>
+                <p id="no-wrong-answers" class="text-slate-600 hidden">Congratulations! You answered all questions correctly.</p>
+                <div id="wrong-questions-list" class="space-y-6">
+                    <!-- Incorrect questions will be listed here -->
+                </div>
+            </div>
+             <div class="mt-8 text-right">
+                <button onclick="location.reload()" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                qNumber: 1,
+                question: "A young cyclist had a road traffi c accident and fractured his tibia. He is having open reduction and internal fi xation. During the operation there is sudden loss of end tidal carbon dioxide. This was followed by fall in blood pressure. What is the most likely diagnosis?",
+                options: {
+                    A: "Pneumothorax.",
+                    B: "Haemorrhage.",
+                    C: "Fat embolism.",
+                    D: "Hyponatriemia.",
+                    E: "Myocardial ischemia."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "Fat embolism syndrome has a classic triad of respiratory changes, neurological abnormalities, and a petechial rash.",
+                    "Sudden loss of end-tidal CO2 indicates a massive increase in dead space, a key feature of pulmonary embolism (in this case, fat embolism).",
+                    "Long bone fractures, especially of the tibia, have the highest incidence of fat embolism.",
+                    "Management is supportive, focusing on maintaining oxygenation and haemodynamic stability."
+                ],
+                explanation: "The correct answer is C. A fracture of a long bone like the tibia can release fat globules into the circulation. A sudden loss of end-tidal CO2 and a fall in blood pressure are classic signs of a massive pulmonary embolism, which in this context is most likely a fat embolism."
+            },
+            {
+                qNumber: 2,
+                question: "A 72-year-old male is undergoing oesophagectomy with one lung anaesthesia. Half-way through the operation, the oxygen saturation drops from 95 % to 84 % . What will be the most appropriate step?",
+                options: {
+                    A: "Check pipeline pressure and gas analyser, and anaesthetic fl ow meter.",
+                    B: "Check breathing circuit for disconnection.",
+                    C: "Increase the FiO2 to 1.",
+                    D: "Stop surgery and re-infl ate lungs.",
+                    E: "Check the position of the tube."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "Hypoxaemia is a common complication during one-lung ventilation.",
+                    "The immediate first step is always to increase the inspired oxygen concentration to 100%.",
+                    "This provides a safety margin while other potential causes are systematically investigated.",
+                    "Subsequent steps include checking tube position, ensuring adequate cardiac output, and applying PEEP or CPAP."
+                ],
+                explanation: "The correct answer is C. In any situation of developing hypoxaemia during anaesthesia, the most appropriate and immediate first step is to increase the FiO2 to 1.0 (100%). This maximizes oxygen delivery and buys time to systematically diagnose and treat the underlying cause."
+            },
+            {
+                qNumber: 3,
+                question: "A patient with a psychiatric disorder is scheduled for an endoscopic repair of his abdominal aortic aneurysm. He has been known to be uncontrollable, but with his medications is now well adjusted. Which of the following psychoactive drugs will you not continue until the day of the surgery?",
+                options: {
+                    A: "SSRIs.",
+                    B: "Lithium.",
+                    C: "Benzodiazepines.",
+                    D: "Prochloeperazine.",
+                    E: "Risperidone."
+                },
+                answer: 'B',
+                correctPoints: [
+                    "Most psychoactive medications can be continued perioperatively.",
+                    "Lithium is a key exception due to its narrow therapeutic index and potential for toxicity.",
+                    "It can prolong the action of neuromuscular blocking agents.",
+                    "NSAIDs reduce lithium excretion, increasing the risk of toxicity. It is recommended to stop lithium 24 hours before surgery."
+                ],
+                explanation: "The correct answer is B. Lithium has a narrow therapeutic window and can interact with several anaesthetic drugs, notably prolonging the effect of muscle relaxants. It is standard practice to stop lithium at least 24 hours before surgery to minimize the risk of toxicity and drug interactions."
+            },
+            {
+                qNumber: 4,
+                question: "An 85-year-old patient with history of heart disease is undergoing a laprotomy for caecal perforation and septicaemic shock. You think he has adequately fl uid resuscitated. Which of the following is the best indicator of adequate fi lling in the presence of IPPV and anaesthesia?",
+                options: {
+                    A: "CVP of 12 mmHg.",
+                    B: "Systolic blood pressure 120 mmHg.",
+                    C: "Heart rate <100 bpm.",
+                    D: "Systolic pressure variation less than 10 mmHg.",
+                    E: "Capillary refi ll time <3 s."
+                },
+                answer: 'D',
+                correctPoints: [
+                    "Static measures of preload like CVP are unreliable indicators of fluid responsiveness.",
+                    "Dynamic parameters that assess the heart's response to the respiratory cycle are more accurate.",
+                    "Systolic pressure variation (SPV) is the change in systolic blood pressure during a mechanical breath.",
+                    "In a fluid-responsive patient, SPV is high (>10-15%); a low SPV (<10 mmHg) indicates adequate ventricular filling."
+                ],
+                explanation: "The correct answer is D. In a mechanically ventilated patient, the interaction between heart and lungs causes variations in blood pressure. A large systolic pressure variation indicates that the heart is sensitive to changes in preload (i.e., the patient is fluid responsive). A small variation (<10 mmHg) suggests the ventricles are adequately filled and further fluid may not increase cardiac output."
+            },
+            {
+                qNumber: 5,
+                question: "A 44-year-old woman is diagnosed with breast cancer and is scheduled for mastectomy. On pre-assessment there is no other medical issue and she has a mild scoliosis. You are planning a paravertebral block for postoperative pain relief. Regarding paravertebral block, which of the following is correct?",
+                options: {
+                    A: "Chest deformity is a relative contraindication.",
+                    B: "Opiates may help in block quality and duration.",
+                    C: "Hypotension is the most common serious complication.",
+                    D: "Paravertebral block, given below the umbilicus, may inhibit the stress response.",
+                    E: "Additional nursing training may be required to look after the patient post operatively."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "Thoracic paravertebral block provides excellent unilateral analgesia for breast surgery.",
+                    "The most common serious complication is hypotension, resulting from sympathetic blockade.",
+                    "Chest deformity is not a contraindication, but may make the block more challenging.",
+                    "A block above the umbilicus (thoracic level) is required to inhibit the stress response."
+                ],
+                explanation: "The correct answer is C. The most common significant complication of a thoracic paravertebral block is hypotension. This occurs due to the spread of local anaesthetic to the sympathetic chain, causing unilateral sympathectomy and vasodilation."
+            },
+            {
+                qNumber: 6,
+                question: "You are going to anaesthetize a child with cerebral palsy for tonsillectomy. The child has a history of diffi cult intubation. Which of the following is the most important thing you will note?",
+                options: {
+                    A: "There is an increased sensitivity to non-depolarizing agents.",
+                    B: "Suxamethonium is not contraindicated.",
+                    C: "There is a small risk of malignant hyperthermia.",
+                    D: "Co-existent anticonvulsant therapy can increase resistance to volatile anaesthetics, increasing MAC values.",
+                    E: "Thiopentone is the preferred induction agent."
+                },
+                answer: 'B',
+                correctPoints: [
+                    "Patients with cerebral palsy have decreased sensitivity (resistance) to non-depolarising muscle relaxants.",
+                    "There is no increased risk of malignant hyperthermia.",
+                    "Propofol is often preferred for induction as it can reduce muscle tone.",
+                    "Unlike other myopathies, suxamethonium is not contraindicated and does not cause a hyperkalaemic response."
+                ],
+                explanation: "The correct answer is B. Unlike many other neuromuscular disorders, cerebral palsy is not associated with an abnormal hyperkalaemic response to suxamethonium, and its use is not contraindicated. It is important to note that these patients show resistance to non-depolarising agents."
+            },
+            {
+                qNumber: 7,
+                question: "A 20-year-old is undergoing emergency laparoscopic appendicectomy. He had rapid sequence induction for general anaesthesia. During the procedure the heart rate increases from 80 to 130/min, blood pressure 120/60 to 150/80 mmHg and entidal carbon dioxide is increasing 6.5 to 8.5 while on an inhalational agent. The patient is sweating and his temperature is 39.5 ° C. What would be the most appropriate initial step?",
+                options: {
+                    A: "Change the anaesthetic machine to a vapour-free machine.",
+                    B: "Disconnect the vaporizer and ventilate with 100 % oxygen.",
+                    C: "Intravenous Dantrolene 2 mg/kg IV to a maximum of 10 mg/kg.",
+                    D: "Surgery should be stopped and the patient transferred to critical care.",
+                    E: "Check for signs of compartment syndrome."
+                },
+                answer: 'B',
+                correctPoints: [
+                    "The clinical picture is highly suggestive of malignant hyperthermia (MH).",
+                    "The immediate priorities are to stop the triggering agent and hyperventilate with 100% oxygen.",
+                    "Disconnecting the vaporiser is a quick and effective way to remove the trigger while preparing other treatments.",
+                    "Changing the entire machine is time-consuming; the priority is to stop the trigger and treat the hypermetabolism."
+                ],
+                explanation: "The correct answer is B. This is a classic presentation of malignant hyperthermia. The most important initial step is to stop the triggering agent (the volatile anaesthetic). The quickest way to do this is to turn off and disconnect the vaporiser and flush the circuit with 100% oxygen at high flows. This should be done while calling for help and preparing dantrolene."
+            },
+            {
+                qNumber: 8,
+                question: "You are about to anaesthetize a patient with a large goitre compressing the airway. During the team briefi ng which of the following equipment you would ask to be readily available?",
+                options: {
+                    A: "McCoy laryngoscope.",
+                    B: "Bougie.",
+                    C: "Fibre optic laryngoscope.",
+                    D: "Emergency tracheostomy kit.",
+                    E: "Rigid bronchoscope."
+                },
+                answer: 'E',
+                correctPoints: [
+                    "A large goitre can cause tracheal compression, deviation, or tracheomalacia.",
+                    "If airway obstruction occurs after induction ('can't intubate, can't ventilate'), the obstruction is below the glottis.",
+                    "Supraglottic devices and cricothyroidotomy will not bypass the obstruction.",
+                    "A rigid bronchoscope is the essential life-saving piece of equipment as it can be passed through the compressed segment to allow ventilation."
+                ],
+                explanation: "The correct answer is E. In a patient with significant tracheal compression from a goitre, there is a risk of complete airway collapse after induction. In this 'can't intubate, can't ventilate' scenario, the obstruction is distal to the larynx. A rigid bronchoscope is the essential rescue device as it can be used to stent open the compressed trachea and ventilate the lungs."
+            },
+            {
+                qNumber: 9,
+                question: "You have anaesthetized a 54-year-old male for laryngoscopy and oseophagoscopy. The ENT surgeon fi nishes the procedure within 10 min of the intubating dose of atracurium. At the end of the anaesthesia, what will be most appropriate clinical indicator for adequate neuromuscular function after reversal of non-depolarizing blockade?",
+                options: {
+                    A: "Tongue protrusion when asked.",
+                    B: "Good cough.",
+                    C: "Sustained head lift > 5 s.",
+                    D: "Maintain sustained hand grip.",
+                    E: "Inspiratory pressure − 20 cmH2O."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "Clinical signs of recovery from neuromuscular blockade can be unreliable.",
+                    "Actions like coughing or generating a negative inspiratory pressure can be achieved with significant residual block.",
+                    "Sustained actions are more reliable indicators of adequate recovery.",
+                    "The ability to sustain a head lift for 5 seconds is considered the most reliable clinical sign of adequate reversal."
+                ],
+                explanation: "The correct answer is C. While all the options are signs of returning muscle function, the ability to perform a sustained head lift for at least 5 seconds is the most reliable clinical indicator that neuromuscular function has recovered sufficiently for safe extubation. It requires coordinated and sustained contraction of neck muscles, which is not possible with significant residual blockade."
+            },
+            {
+                qNumber: 10,
+                question: "A patient is scheduled for a radical prostatectomy; he has bicuspid aortic stenosis. Which of the following options will you choose in his management?",
+                options: {
+                    A: "Antibiotic prophylaxis.",
+                    B: "Reduced afterload after a spinal anaesthetic to reduce cardiac strain.",
+                    C: "Avoid tachycardia to ensure ventricular fi lling.",
+                    D: "No antibiotic prophylaxis is required.",
+                    E: "Promote peripheral vasoconstriction."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "Aortic stenosis creates a fixed obstruction to left ventricular outflow.",
+                    "The hypertrophied, non-compliant left ventricle relies on adequate filling time (diastole) to maintain stroke volume.",
+                    "Tachycardia shortens diastolic time, compromising ventricular filling and coronary perfusion.",
+                    "Therefore, a key anaesthetic goal is to maintain a slow-to-normal heart rate."
+                ],
+                explanation: "The correct answer is C. In aortic stenosis, the stiff, hypertrophied left ventricle requires adequate time to fill during diastole. Tachycardia dramatically shortens diastolic filling time, which can lead to a sharp drop in stroke volume, cardiac output, and blood pressure. Therefore, avoiding tachycardia is a critical management goal."
+            },
+            {
+                qNumber: 11,
+                question: "A 35-year-old woman with cervical spinal cord injury sustained 2 years ago is scheduled for a laprotomy. She has large intestinal mass with associated shortness of breath. There is history of autonomic dysrefl exia. Pick the best statement regarding her management:",
+                options: {
+                    A: "β -blockers are indicated for autonomic dysrefl exia.",
+                    B: "Rapid sequence intubation is indicated for GA due to a risk of aspiration.",
+                    C: "Slight head-down position promotes an improvement in FVC.",
+                    D: "Fertility in aff ected females is reduced, so the abdominal mass is unlikely to be her uterus.",
+                    E: "Clinically signifi cant hyperkalaemia after suxamethonium can persist until 18 months."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "In patients with high spinal cord injuries, abdominal contents can impair diaphragmatic movement.",
+                    "A slight head-down (Trendelenburg) position causes the abdominal contents to move cephalad.",
+                    "This allows for better diaphragmatic excursion and can improve respiratory mechanics, including the forced vital capacity (FVC).",
+                    "The risk of hyperkalaemia from suxamethonium typically resolves by 9 months post-injury."
+                ],
+                explanation: "The correct answer is C. In patients with high spinal cord injuries, diaphragmatic breathing is crucial. A slight head-down position allows the abdominal viscera to fall away from the diaphragm, improving its range of motion and thereby increasing the forced vital capacity (FVC)."
+            },
+            {
+                qNumber: 12,
+                question: "You are setting up an ENT theatre for a laser ablation of vocal-cord nodules. In order to prepare for airway fi re:",
+                options: {
+                    A: "Canvas tapes should be avoided.",
+                    B: "The best airway is a modifi ed laser tube with saline-fi lled cuff s.",
+                    C: "The fi rst step in an airway fi re is to stop ventilating the patient.",
+                    D: "Since oxygen supports combustion, gas mixtures of 21 % oxygen in nitrous oxide are suitable.",
+                    E: "Protective refl ective eye covers are needed."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "An airway fire is a catastrophic emergency.",
+                    "The fire triad consists of fuel (ETT), an oxidizer (oxygen/nitrous oxide), and an ignition source (laser).",
+                    "The immediate, single most important action is to stop ventilation and disconnect the breathing circuit from the ETT.",
+                    "This removes the flow of the oxidizing gas, which is feeding the fire."
+                ],
+                explanation: "The correct answer is C. In the event of an airway fire, the absolute first step is to stop ventilation and disconnect the breathing circuit from the endotracheal tube. This immediately cuts off the supply of oxygen and/or nitrous oxide that is fueling the combustion, which is the most critical action to extinguish the fire."
+            },
+            {
+                qNumber: 13,
+                question: "A patient suff ered dural puncture during a labour epidural. She develops a headache and nausea after a day. Choose the incorrect statement regarding her management:",
+                options: {
+                    A: "Prophylaxis of her headache includes bed rest.",
+                    B: "ACTH can alleviate symptoms.",
+                    C: "Expect her to be nauseous, as nausea accompanies headache in 60 % of patients.",
+                    D: "Epidural saline infusions are dangerous as they can cause lower-limb radicular pain.",
+                    E: "There is no evidence hydration reduces the incidence of headache."
+                },
+                answer: 'A',
+                correctPoints: [
+                    "Post-dural puncture headache (PDPH) is a common complication of neuraxial procedures.",
+                    "Nausea, neck stiffness, and photophobia are common associated symptoms.",
+                    "While once standard practice, evidence from a Cochrane review shows that routine bed rest is not beneficial and should be abandoned.",
+                    "Treatments include simple analgesia, caffeine, and ultimately an epidural blood patch."
+                ],
+                explanation: "The correct answer is A. This statement is incorrect. A Cochrane review concluded that routine bed rest after a dural puncture is not effective in preventing the onset of post-dural puncture headache and is no longer recommended as a prophylactic measure."
+            },
+            {
+                qNumber: 14,
+                question: "A 27-year-old man has made a complaint to the hospital regarding ulnar neuropathy. He says he developed ulnar nerve injury due to inadequate care during his long anaesthetic for a lower-limb free fl ap. The operation was conducted under a combine spinal–epidural, and you think he was comfortable during the operation. Pick the best statement regarding his condition:",
+                options: {
+                    A: "This condition is more common in female patients due to fat compressing nerve in the ulnar groove.",
+                    B: "85 % of cases occur under general anaesthetic.",
+                    C: "Prevention includes additional padding and abduction of neutral arm as it reduces ulnar compression.",
+                    D: "Common in young patients due to increased muscle bulk.",
+                    E: "A diff erence in nerve conduction from the contralateral unaff ected arm is diagnostic."
+                },
+                answer: 'B',
+                correctPoints: [
+                    "Ulnar neuropathy is the most common peripheral nerve injury related to anaesthesia.",
+                    "It is much more common in males (3:1 ratio).",
+                    "The vast majority of cases (85%) are reported following general anaesthesia, where patient positioning cannot be actively managed by the patient.",
+                    "While prevention is key, a significant number of cases occur despite meticulous padding and positioning."
+                ],
+                explanation: "The correct answer is B. Ulnar nerve injury is strongly associated with general anaesthesia. It is thought that prolonged, unnoticed pressure on the nerve at the elbow is the primary mechanism, which is more likely to occur in an unconscious, immobile patient. About 85% of perioperative ulnar nerve injuries occur in patients who have had a general anaesthetic."
+            },
+            {
+                qNumber: 15,
+                question: "A medical registrar has referred an 18-year-old patient with bilateral progressive leg weakness. The leg weakness followed fl u-like symptoms a week ago. Which of the following management approaches is most appropriate for the patient?",
+                options: {
+                    A: "Diagnosis is Guillain–Barré syndrome; requires ICU admission and physiotherapy.",
+                    B: "Diagnosis is Guillain–Barré syndrome; requires ICU admission for non-invasive ventilation.",
+                    C: "Diagnosis is Guillain–Barré syndrome; requires ICU admission and corticosteroid therapy.",
+                    D: "Diagnosis is Guillain–Barré syndrome; requires ICU admission and CSF fi ltration.",
+                    E: "Diagnosis is Guillain–Barré syndrome; requires ICU admission and immunoglobin therapy."
+                },
+                answer: 'E',
+                correctPoints: [
+                    "The presentation of ascending paralysis following a viral illness is classic for Guillain-Barré syndrome (GBS).",
+                    "Management is primarily supportive, with close monitoring for respiratory failure in an ICU setting.",
+                    "Disease-modifying treatments have been shown to shorten the time to recovery.",
+                    "The two proven treatments are intravenous immunoglobulin (IVIG) and plasma exchange."
+                ],
+                explanation: "The correct answer is E. The presentation is classic for Guillain-Barré syndrome. Management involves supportive care in an ICU and disease-modifying therapy. Intravenous immunoglobulin (IVIG) or plasma exchange are the two proven treatments that can hasten recovery. Corticosteroids have not been shown to be effective."
+            },
+            {
+                qNumber: 16,
+                question: "A 38-year-old man has been retrieved from a house fi re with 30 % burns. He was admitted to the high-dependency unit 24 h ago. He is stable, with normal blood gases, and is on patient-controlled morphine. The nurse responsible for his care requests you to review the patient and possibly discharge him to the ward. What is the most appropriate explanation to keep him in HDU?",
+                options: {
+                    A: "Burn patients require multiple surgical procedures.",
+                    B: "Patients with partial thickness burns have higher analgesic requirements.",
+                    C: "Burn patients with > 25 % BSA require monitoring of COHb and cyanide levels.",
+                    D: "Burns patients with > 25 % BSA produce systemic infl ammatory responses.",
+                    E: "Fluid resuscitation is still required."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "Inhalation injury is a major concern in patients retrieved from enclosed-space fires.",
+                    "Carbon monoxide (CO) and cyanide are common products of combustion.",
+                    "CO poisoning can have delayed effects, with a second peak of COHb occurring after 24 hours.",
+                    "Therefore, continued monitoring of COHb and for signs of cyanide toxicity is essential in the first 24-48 hours."
+                ],
+                explanation: "The correct answer is C. In a patient rescued from a house fire, inhalation of toxic gases is a major concern. Carbon monoxide can have delayed effects, with a second peak of carboxyhaemoglobin occurring after 24 hours. Continued monitoring for this, as well as for cyanide poisoning, is a key reason to keep the patient in a high-dependency setting."
+            },
+            {
+                qNumber: 17,
+                question: "A patient with a heart–lung transplant is scheduled for elective inguinal hernia repair. With respect to anaesthetic management, which of the following statements is appropriate?",
+                options: {
+                    A: "The resting heart rate is 100–110/min due to sympathetic upregulation following denervation.",
+                    B: "Nitric oxide responsiveness and coronary blood fl ow are increased.",
+                    C: "Patients are susceptible to pulmonary oedema due to a high risk of diastolic dysfunction.",
+                    D: "Regional anaesthesia will be best in view of the altered physiology of the heart.",
+                    E: "Due to immunosuppression, denervation, and a high risk of pulmonary dysfunction, patients with heart–lung transplants should ideally be intubated."
+                },
+                answer: 'D',
+                correctPoints: [
+                    "The transplanted heart is denervated, leading to a resting heart rate of around 85-95 bpm and an obtunded response to hypovolaemia.",
+                    "Pulmonary lymphatics are disrupted, increasing the risk of pulmonary oedema.",
+                    "Intubation should be avoided if possible due to the risk of damaging the tracheal anastomosis.",
+                    "Given the altered physiology and risks, regional anaesthesia is often the preferred technique when suitable for the surgery."
+                ],
+                explanation: "The correct answer is D. A transplanted heart is denervated and has altered responses to haemodynamic changes and drugs. The lungs have disrupted lymphatics, increasing the risk of oedema. To avoid the risks of general anaesthesia and intubation (especially the risk to the tracheal anastomosis), regional anaesthesia is often the best and safest choice for suitable procedures."
+            },
+            {
+                qNumber: 18,
+                question: "A 56-year-old man with acute bowel obstruction is on the emergency list for laprotomy. He has a signifi cant history of hypertension and depression. He is on bendrofl umethiazide, enalapril, and phenelzine. During the operation his blood pressure went down to 65/30 from 140/90 and his heart rate was 120/min. Fluid resuscitation continued, but the blood pressure rose to 70/40. What would be the most appropriate treatment at this stage?",
+                options: {
+                    A: "Intravenous bolus of ephedrine 6 mg/ml, monitoring the response.",
+                    B: "Intravenous bolus of metaraminol 500 mcg/ml, monitoring the response.",
+                    C: "Noradrenaline infusion with arterial monitoring.",
+                    D: "Vasopressin infusion with arterial monitoring.",
+                    E: "Phenylephrine bolus."
+                },
+                answer: 'E',
+                correctPoints: [
+                    "The patient is taking phenelzine, a monoamine oxidase inhibitor (MAOI).",
+                    "Indirectly-acting sympathomimetics like ephedrine and metaraminol are absolutely contraindicated with MAOIs as they can cause a catastrophic hypertensive crisis.",
+                    "Directly-acting sympathomimetics should be used instead, but titrated carefully due to potential receptor hypersensitivity.",
+                    "A bolus of the direct-acting alpha-agonist phenylephrine is the most appropriate first-line vasopressor in this situation."
+                ],
+                explanation: "The correct answer is E. The patient is on an MAOI (phenelzine), which contraindicates the use of indirectly-acting sympathomimetics like ephedrine and metaraminol. The appropriate choice for a vasopressor is a direct-acting agent. A bolus of phenylephrine is the most suitable initial choice to rapidly correct the hypotension."
+            },
+            {
+                qNumber: 19,
+                question: "You are assessing a 10-year-old boy with Down’s syndrome for a laproscopic appendectomy. He has a pansystolic murmur, high lymphocytic count, and is septic. Which of the following statements would you consider inappropriate?",
+                options: {
+                    A: "Endocardial cushion and ventricular septal defects are common cardiac problems.",
+                    B: "High risk of atlantioaxial instability necessitates screening lateral radiographs.",
+                    C: "No abnormal responsiveness to anaesthetics is documented.",
+                    D: "Incidence of leukaemia and polycythemia is common.",
+                    E: "Eisenmenger’s syndrome may complicate obstructive sleep apnea."
+                },
+                answer: 'B',
+                correctPoints: [
+                    "Down's syndrome is associated with congenital heart defects (especially AVSDs), leukaemia, and obstructive sleep apnoea.",
+                    "While atlantoaxial instability is more common, neurological symptoms are rare.",
+                    "Routine radiological screening of asymptomatic patients is controversial and not universally recommended.",
+                    "Clinical assessment for signs of myelopathy is more important than routine imaging."
+                ],
+                explanation: "The correct answer is B. This statement is inappropriate because routine screening lateral radiographs for atlantoaxial instability in asymptomatic patients with Down's syndrome is no longer recommended. The focus is now on clinical assessment for neurological signs and symptoms, with imaging reserved for those who are symptomatic."
+            },
+            {
+                qNumber: 20,
+                question: "A 55-year-old male is on an elective list for removal of the thymus gland. He has recently been diagnosed with myasthenia gravis, and is on cholinesterase inhibitors and prednisolone. He denies any respiratory problems but suff ers from chronic fatigue syndrome. His preoperative investigations are all normal. The best anaesthetic management for this patient would be:",
+                options: {
+                    A: "RSI using suxamethonium.",
+                    B: "A reduced dose of non-depolarizing neuromuscular blocking agents should be used for intubation.",
+                    C: "Neuromuscular block must be reversed using cholinesterase inhibitors.",
+                    D: "Postoperative ventilation.",
+                    E: "An intensive care bed postoperatively."
+                },
+                answer: 'B',
+                correctPoints: [
+                    "Patients with myasthenia gravis are highly sensitive to non-depolarising neuromuscular blockers (NDMRs).",
+                    "They are relatively resistant to suxamethonium.",
+                    "The best approach is to use a significantly reduced dose of a short-acting NDMR, guided by neuromuscular monitoring.",
+                    "Reversal with cholinesterase inhibitors can be unpredictable and may precipitate a cholinergic crisis."
+                ],
+                explanation: "The correct answer is B. Patients with myasthenia gravis have a reduced number of acetylcholine receptors, making them extremely sensitive to non-depolarising muscle relaxants. If a relaxant is required, only about 10% of the normal dose should be used, and its effect must be carefully monitored."
+            },
+            {
+                qNumber: 21,
+                question: "A 95-year-old ASA 2 is scheduled to have his hip fracture fi xed. You discuss the anaesthetic options with the patient and decide to avoid a general anaesthetic and off er the patient spinal anaesthesia. Which of the following reasons would you give?",
+                options: {
+                    A: "Spinal anaesthesia for hip surgery reduces one-month mortality.",
+                    B: "There is reduced autoregulation in the brain and kidneys.",
+                    C: "Due to a smaller muscle mass, a moderate increase in serum creatinine is indicative of severe renal impairment.",
+                    D: "FVC, FEV1, FRC,VC, and CC are all reduced.",
+                    E: "Reduced total body water and plasma proteins."
+                },
+                answer: 'D',
+                correctPoints: [
+                    "Elderly patients have significant age-related changes in all organ systems.",
+                    "In the respiratory system, there is a loss of elastic recoil and reduced chest wall compliance.",
+                    "This leads to a reduction in all major lung volumes and capacities, including FVC, FEV1, FRC, and VC.",
+                    "Closing capacity (CC) increases with age, predisposing to atelectasis."
+                ],
+                explanation: "The correct answer is D. This statement accurately describes the age-related changes in the respiratory system. All major lung volumes and capacities are reduced in the elderly, which decreases their respiratory reserve and can be a reason to prefer regional anaesthesia over general anaesthesia to avoid respiratory depression and postoperative complications."
+            },
+            {
+                qNumber: 22,
+                question: "A 23-year-old Afro-Caribbean patient has an open tibial fracture and is on the emergency list for open reduction and internal fi xation of tibia. The surgeon is concerned about the compartment pressure. The normal pressure in the lower limb muscle compartment is:",
+                options: {
+                    A: "10–12 mmHg.",
+                    B: "6–12 mmHg.",
+                    C: "10–20 mmHg.",
+                    D: "0–5 mmHg.",
+                    E: "15–20 mmHg."
+                },
+                answer: 'A',
+                correctPoints: [
+                    "Compartment syndrome is a surgical emergency caused by increased pressure within a fascial compartment.",
+                    "Normal resting pressure within a muscle compartment is low.",
+                    "The accepted normal range for compartment pressure is between 10 and 12 mmHg.",
+                    "Pressures above 30-45 mmHg are typically indicative of compartment syndrome requiring fasciotomy."
+                ],
+                explanation: "The correct answer is A. The normal pressure within a muscle compartment in a non-contracting muscle is approximately 10-12 mmHg. Pressures significantly higher than this, particularly when approaching the diastolic blood pressure, can compromise perfusion and lead to tissue necrosis."
+            },
+            {
+                qNumber: 23,
+                question: "A young university student slipped on an icy road and suff ered a humeral bone fracture. As the fracture is open it requires an emergency procedure for open reduction and internal fi xation. She has a very low pain threshold and morphine makes her very sick. She is happy to have a nerve block. Which nerve block is most suitable for her?",
+                options: {
+                    A: "Axillary brachial plexus block.",
+                    B: "Axillary brachial plexus block with fentanyl PCA.",
+                    C: "Interscalene brachial plexus block.",
+                    D: "Supraclavicular brachial plexus block.",
+                    E: "Infraclavicular brachial plexus block."
+                },
+                answer: 'D',
+                correctPoints: [
+                    "Surgery on the humeral shaft requires anaesthesia of the entire brachial plexus.",
+                    "The supraclavicular approach blocks the brachial plexus at the level of the trunks/divisions, where it is most compact.",
+                    "This approach provides the most reliable and complete block of the entire arm with a single injection.",
+                    "It is often referred to as the 'spinal of the arm'."
+                ],
+                explanation: "The correct answer is D. A supraclavicular block targets the brachial plexus where it is most compact, at the level of the trunks and divisions. This makes it the most reliable single-injection technique for providing comprehensive anaesthesia to the entire arm, which is required for humeral shaft surgery."
+            },
+            {
+                qNumber: 24,
+                question: "A 65-year-old woman with community-acquired pneumonia is admitted with a chest infection. She has fever, tachyardia, hypotension, and hypoxia. A provisional diagnosis of septicemic shock is made and she is admitted to the HDU for critical care. When you resuscitate her, which of the following is not a clinical target for goal-directed therapy for severe sepsis?",
+                options: {
+                    A: "Central venous pressure ≥ 12 mmHg in ventilated patients.",
+                    B: "Mean arterial pressure 65–90 mmHg.",
+                    C: "Urine output ≥ 0.5 mL/kg/h.",
+                    D: "Haemoglobin ≥ 8 g/dL.",
+                    E: "Central venous oxygen saturation ≥ 70 mmHg."
+                },
+                answer: 'D',
+                correctPoints: [
+                    "Early goal-directed therapy (EGDT) for severe sepsis involves targeting specific physiological parameters.",
+                    "These targets include CVP 8-12 mmHg (or 12-15 if ventilated), MAP ≥65 mmHg, urine output ≥0.5 mL/kg/hr, and central venous oxygen saturation (ScvO2) ≥70%.",
+                    "Blood transfusion is guided by a haematocrit target of ≥30% (or Hb ~10 g/dL) *if* the ScvO2 target is not met despite optimising CVP and MAP.",
+                    "A haemoglobin of ≥8 g/dL is a general transfusion trigger but not a primary EGDT target."
+                ],
+                explanation: "The correct answer is D. While maintaining an adequate haemoglobin is important, the specific targets of early goal-directed therapy are CVP, MAP, urine output, and central venous oxygen saturation. Transfusion to a haematocrit of ≥30% is only initiated if the ScvO2 target of ≥70% is not met after preload and afterload have been optimized."
+            },
+            {
+                qNumber: 25,
+                question: "A 60-year-old man underwent a scheduled Hartmann’s procedure for a gastrointestinal tract malignancy. Postoperative pain was well controlled using an epidural infusion containing 0.1 % bupivacaine with 2 mcg/mL of fentanyl. Twenty-four hours after the operation, he developed a temperature of 39.5 ° C, severe backache, and heaviness and weakness of the right leg for the previous 2 h. The most appropriate step in this case would be:",
+                options: {
+                    A: "Stop the epidural infusion and observe for recovery of motor power.",
+                    B: "Withdraw the epidural catheter by 1 cm and monitor for return of motor power.",
+                    C: "Remove the epidural catheter and send the tip for culture.",
+                    D: "Discontinue the epidural, do a full septic screen, and start broad-spectrum antibiotics pending culture results.",
+                    E: "Perform an urgent MRI and refer to a neurosurgeon."
+                },
+                answer: 'E',
+                correctPoints: [
+                    "The classic triad of fever, severe back pain, and neurological deficit in a patient with an epidural is highly suggestive of an epidural abscess.",
+                    "An epidural abscess is a neurosurgical emergency.",
+                    "Delay in diagnosis and surgical decompression can lead to permanent paralysis.",
+                    "The immediate and most appropriate action is to arrange an urgent MRI scan to confirm the diagnosis and make an urgent referral to a neurosurgeon."
+                ],
+                explanation: "The correct answer is E. The combination of fever, severe back pain, and a new neurological deficit in a patient with an epidural catheter is an epidural abscess until proven otherwise. This is a time-critical neurosurgical emergency. The highest priority is to obtain an urgent MRI to confirm the diagnosis and immediately refer to neurosurgery for potential decompression."
+            },
+            {
+                qNumber: 26,
+                question: "A 75-year-old woman presents to the pain clinic with an 8-week history of severe pain in the right eye. This pain is continuous with a burning sensation. She was treated with intermittent steroids for a painful rash which she developed a few weeks ago. The most likely cause for her pain is:",
+                options: {
+                    A: "Atypical facial pain.",
+                    B: "Late signs and symptoms of polymyalgia rheumatica.",
+                    C: "Post-herpetic neuralgia.",
+                    D: "Trigeminal neuralgia.",
+                    E: "Atypical presentation of trigeminal neuralgia."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "The history describes a painful rash followed by persistent, continuous, burning pain.",
+                    "This is the classic presentation of post-herpetic neuralgia (PHN).",
+                    "The location in the eye suggests herpes zoster ophthalmicus, affecting the first division of the trigeminal nerve.",
+                    "Trigeminal neuralgia typically causes intermittent, lancinating (shock-like) pain, not a constant burning sensation."
+                ],
+                explanation: "The correct answer is C. The history of a painful rash (shingles) followed by persistent, continuous burning pain in the same dermatomal distribution is the classic presentation of post-herpetic neuralgia. The involvement of the eye indicates the ophthalmic division of the trigeminal nerve was affected."
+            },
+            {
+                qNumber: 27,
+                question: "A 55-year-old patient is on your list for elective thyroidectomy for a large goitre. She is on medications for hypertension. During preoperative assessment she informs you that over the last couple of weeks she has noticed that on extending her neck, her arms feel weak and slightly numb. She has not mentioned this to her doctors earlier. The next appropriate step in planning her airway management during anaesthesia would be:",
+                options: {
+                    A: "Plan a careful conventional laryngoscopy and intubation, taking care to minimize neck movement.",
+                    B: "Plan the use of a fl exible laryngeal mask airway and intermittent positive pressure ventilation.",
+                    C: "Plan an awake fi breoptic technique for intubation.",
+                    D: "Obtain an MRI of the neck to look for posterior atlanto-axial subluxation.",
+                    E: "Plan an elective tracheostomy prior to induction of anaesthesia."
+                },
+                answer: 'D',
+                correctPoints: [
+                    "The patient's symptoms (weakness and numbness on neck extension) are highly suggestive of cervical cord compression.",
+                    "This could be due to posterior atlanto-axial subluxation, a known complication of rheumatoid arthritis (which can be associated with thyroid disease).",
+                    "Proceeding with any anaesthetic technique without investigating this is unsafe.",
+                    "The most appropriate next step is to obtain urgent imaging (MRI) to define the pathology before making an airway plan."
+                ],
+                explanation: "The correct answer is D. The new neurological symptoms on neck extension are a major red flag for cervical spine instability and potential cord compression. It would be unsafe to proceed with anaesthesia without first investigating the cause. An urgent MRI of the neck is required to assess for conditions like atlanto-axial subluxation before any airway management plan can be made."
+            },
+            {
+                qNumber: 28,
+                question: "A 30-year-old man underwent a nailing of the tibia following a compound fracture sustained in a road traffi c accident. Postoperatively he was comfortable on PCA morphine. Six hours postoperatively you are called by the nurse to review the patient as he is complaining of severe pain in the leg and paraesthesia. Examination reveals a tense, swollen leg, with reduced sensation and severe pain on passive stretching of the calf muscle, and with distal pulse palpable. The most appropriate management would be:",
+                options: {
+                    A: "A bolus of 5 mg intraveous morphine followed by PCA morphine.",
+                    B: "Urgent referral to the trauma surgeon for suspected compartment syndrome.",
+                    C: "A postoperative femoral nerve block to augment the eff ect of morphine analgesia.",
+                    D: "Arrange postoperative placement of epidural catheter with a continuous epidural infusion, as the PCA is not adequately controlling the pain.",
+                    E: "Full septic screen to check infl ammatory markers and start antibiotics for suspected postoperative sepsis."
+                },
+                answer: 'B',
+                correctPoints: [
+                    "The '6 Ps' of compartment syndrome are Pain (out of proportion), Paraesthesia, Pallor, Pulselessness, Paralysis, and Poikilothermia (coolness).",
+                    "This patient exhibits several key signs: severe pain out of proportion to the injury, paraesthesia, a tense compartment, and pain on passive stretch.",
+                    "Compartment syndrome is a surgical emergency requiring immediate fasciotomy to prevent permanent muscle and nerve damage.",
+                    "The immediate action is urgent referral to the surgical team."
+                ],
+                explanation: "The correct answer is B. The patient's signs and symptoms are classic for acute compartment syndrome. This is a limb-threatening surgical emergency. Providing more analgesia would mask the signs and dangerously delay the diagnosis. The only appropriate action is to make an urgent referral to the trauma surgeon for immediate assessment and likely fasciotomy."
+            },
+            {
+                qNumber: 29,
+                question: "A 40-year-old patient has sustained a fall from height and has broken his right femoral shaft. He undergoes a femoral nailing the next day but develops confusion and becomes hypoxic in the recovery. You suspect fat embolism. Which of the following is a major Gurd’s criteria for the diagnosis of fat embolism?",
+                options: {
+                    A: "Fat in urine and sputum.",
+                    B: "Emboli in the retina on fundoscopy.",
+                    C: "Axillary petechiae.",
+                    D: "Tachypnoea.",
+                    E: "P aO2 < 8.0 kPa on room air."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "Gurd's criteria are used to aid the clinical diagnosis of fat embolism syndrome (FES).",
+                    "The major criteria are: axillary or subconjunctival petechiae, hypoxaemia (PaO2 <60 mmHg), CNS depression, and pulmonary oedema.",
+                    "The minor criteria include tachycardia, fever, retinal emboli, and fat in the urine/sputum.",
+                    "A diagnosis requires at least one major and four minor criteria."
+                ],
+                explanation: "The correct answer is C. According to Gurd's criteria for diagnosing fat embolism syndrome, the presence of axillary or subconjunctival petechiae is a major criterion. The other options listed are all minor criteria."
+            },
+            {
+                qNumber: 30,
+                question: "A 77-year-old lady is admitted to A&E following a fall at home. She is brought to the department by ambulance technicians without spinal immobilization. She has bilateral head of humerus fractures, a nasal fracture, and multiple lacerations to her face. She suff ers from severe rheumatoid arthritis. What should be done urgently before she is referred to the orthopedic team?",
+                options: {
+                    A: "Call the maxillo-facial team to suture the lacerations.",
+                    B: "Spinal immobilization and CT scan of the cervical spine.",
+                    C: "Reduce displaced humeral fracture.",
+                    D: "Give her antibiotics.",
+                    E: "Tetanus vaccination."
+                },
+                answer: 'B',
+                correctPoints: [
+                    "Patients with severe rheumatoid arthritis have a high risk of atlanto-axial subluxation and an unstable cervical spine.",
+                    "This patient has sustained significant trauma with facial injuries, which increases the suspicion of a cervical spine injury.",
+                    "The highest priority is to assume a cervical spine injury is present until proven otherwise.",
+                    "This requires immediate spinal immobilization followed by definitive imaging with a CT scan."
+                ],
+                explanation: "The correct answer is B. This patient has severe rheumatoid arthritis, putting her at high risk for an unstable cervical spine. The mechanism of injury (fall with facial fractures) makes a cervical spine injury highly likely. The immediate priority, before any other intervention, is to immobilize the spine and obtain a CT scan to rule out a fracture or dislocation."
+            }
+        ];
+
+        // DOM Elements
+        const quizContainer = document.getElementById('quiz-container');
+        const quizHeader = document.getElementById('quiz-header');
+        const questionArea = document.getElementById('question-area');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const summaryContainer = document.getElementById('summary-container');
+        const finalScoreEl = document.getElementById('final-score');
+        const wrongAnswersSummary = document.getElementById('wrong-answers-summary');
+        const noWrongAnswersEl = document.getElementById('no-wrong-answers');
+        const wrongQuestionsList = document.getElementById('wrong-questions-list');
+
+        // State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryContainer.classList.add('hidden');
+            quizHeader.classList.remove('hidden');
+            questionArea.classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.textContent = `Q${currentQuestion.qNumber}: ${currentQuestion.question}`;
+            
+            Object.entries(currentQuestion.options).forEach(([key, value]) => {
+                const optionButton = document.createElement('button');
+                optionButton.className = 'option-btn w-full text-left p-4 bg-slate-50 border-2 border-slate-200 rounded-lg hover:bg-slate-100 hover:border-blue-300';
+                optionButton.innerHTML = `<span class="font-bold mr-3">${key})</span> ${value}`;
+                optionButton.dataset.answer = key;
+                optionButton.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(optionButton);
+            });
+
+            updateProgress();
+        }
+
+        function resetState() {
+            nextBtn.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            feedbackArea.innerHTML = '';
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.currentTarget;
+            const selectedAnswer = selectedBtn.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const correctAnswer = currentQuestion.answer;
+
+            // Disable all option buttons
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                if (button.dataset.answer === correctAnswer) {
+                    button.classList.add('correct');
+                }
+            });
+
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                selectedBtn.classList.add('correct');
+                showFeedback(true, currentQuestion.correctPoints);
+            } else {
+                selectedBtn.classList.add('incorrect');
+                wrongAnswers.push({ ...currentQuestion, selected: selectedAnswer });
+                showFeedback(false, currentQuestion.explanation);
+            }
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, content) {
+            feedbackArea.classList.remove('hidden');
+            let feedbackHTML = '';
+            if (isCorrect) {
+                const pointsHTML = content.map(point => `<li class="text-slate-700">${point}</li>`).join('');
+                feedbackHTML = `
+                    <div class="p-4 bg-green-50 border border-green-200 rounded-lg">
+                        <h3 class="font-bold text-green-800 text-lg">Correct!</h3>
+                        <p class="mt-2 font-semibold text-green-700">Key Exam Points:</p>
+                        <ul class="list-disc list-inside mt-1 space-y-1">
+                            ${pointsHTML}
+                        </ul>
+                    </div>
+                `;
+            } else {
+                feedbackHTML = `
+                    <div class="p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <h3 class="font-bold text-red-800 text-lg">Incorrect</h3>
+                        <p class="mt-2 text-slate-700">${content}</p>
+                    </div>
+                `;
+            }
+            feedbackArea.innerHTML = feedbackHTML;
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        function showSummary() {
+            quizHeader.classList.add('hidden');
+            questionArea.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            finalScoreEl.textContent = `${score} / ${quizData.length}`;
+
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersEl.classList.remove('hidden');
+                wrongQuestionsList.innerHTML = '';
+            } else {
+                noWrongAnswersEl.classList.add('hidden');
+                const wrongQuestionNumbers = wrongAnswers.map(q => q.qNumber).join(', ');
+                let summaryHTML = `<p class="mb-4 text-slate-600">You answered the following questions incorrectly: <span class="font-bold">${wrongQuestionNumbers}</span></p>`;
+                
+                wrongAnswers.forEach(item => {
+                    summaryHTML += `
+                        <div class="p-4 border border-slate-200 rounded-lg bg-slate-50">
+                            <p class="font-bold text-slate-800 mb-2">Q${item.qNumber}: ${item.question}</p>
+                            <p class="text-sm text-red-600">Your answer: (${item.selected}) ${item.options[item.selected]}</p>
+                            <p class="text-sm text-green-600">Correct answer: (${item.answer}) ${item.options[item.answer]}</p>
+                            <div class="mt-3 pt-3 border-t border-slate-200">
+                                <p class="font-semibold text-xs text-slate-500 uppercase mb-1">Explanation</p>
+                                <p class="text-slate-700 text-sm">${item.explanation}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                wrongQuestionsList.innerHTML = summaryHTML;
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        // Initial call
+        startQuiz();
+    </script>
+</body>
+</html>

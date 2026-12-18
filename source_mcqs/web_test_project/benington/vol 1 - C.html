@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intensive Care Medicine Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* Tailwind green-100 */
+            border-color: #22c55e !important; /* Tailwind green-500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Tailwind red-100 */
+            border-color: #ef4444 !important; /* Tailwind red-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4 sm:p-6 lg:p-8">
+    <div id="quiz-container" class="w-full max-w-4xl bg-white rounded-2xl shadow-xl p-6 sm:p-8 space-y-6">
+        <!-- Header with Progress Bar -->
+        <div>
+            <div class="flex justify-between items-center mb-2">
+                <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Intensive Care Quiz</h1>
+                <span id="question-counter" class="text-sm font-medium text-gray-600"></span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500 ease-out"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area" class="space-y-4">
+            <p id="question-text" class="text-lg font-semibold text-gray-700 leading-relaxed"></p>
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-container" class="hidden p-4 rounded-lg space-y-2">
+            <h3 id="feedback-title" class="text-lg font-bold"></h3>
+            <div id="feedback-content" class="text-sm sm:text-base"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex justify-end">
+            <button id="next-btn" class="hidden bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-300 shadow-md">Next</button>
+        </div>
+    </div>
+
+    <!-- Summary Screen -->
+    <div id="summary-container" class="hidden w-full max-w-4xl bg-white rounded-2xl shadow-xl p-6 sm:p-8 space-y-6">
+        <h2 class="text-2xl sm:text-3xl font-bold text-center text-gray-800">Quiz Complete!</h2>
+        <div class="text-center">
+            <p class="text-lg text-gray-600">Your Score:</p>
+            <p id="final-score" class="text-5xl font-extrabold text-blue-600"></p>
+        </div>
+        <div id="wrong-answers-summary">
+            <h3 class="text-xl font-bold text-gray-700 mb-4 border-b pb-2">Review Incorrect Answers</h3>
+            <p id="no-wrong-answers" class="text-gray-500 text-center hidden">Congratulations! You answered all questions correctly.</p>
+            <div id="wrong-questions-list" class="space-y-6">
+                <!-- Incorrectly answered questions will be listed here -->
+            </div>
+             <div class="mt-6">
+                <h3 class="text-lg font-semibold text-gray-700 mb-2">Serial numbers of questions answered wrong:</h3>
+                <p id="wrong-serial-numbers" class="text-red-600 font-medium"></p>
+            </div>
+        </div>
+        <div class="flex justify-center mt-6">
+            <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition duration-300 shadow-md">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: "A1",
+                question: "A 51-year-old man presents with abdominal pain. A CT of the abdomen shows severe necrotising pancreatitis. Routine bloods show a calcium of 4.5mmol/l (18mg/dL). He is lethargic and confused. Which one of the following is FALSE?",
+                options: [
+                    "Rapid intravenous fluids are indicated.",
+                    "Frusemide is a useful treatment for hypercalcaemia.",
+                    "Emergency parathyroidectomy may be required.",
+                    "Steroids effectively treat hypercalcaemia where malignancy is the underlying cause.",
+                    "A parathyroid adenoma is the most likely cause of this man’s hypercalcaemia."
+                ],
+                correctAnswer: "d",
+                explanation: "A hypercalcaemic crisis is the combination of a very high blood calcium (>3.5mmol/l) and symptoms which may include nausea, lethargy, fits, coma, dehydration and renal failure. Primary hyperparathyroidism is the commonest cause, and is a cause of acute pancreatitis. Patients are very dehydrated and require extensive fluid resuscitation. Frusemide aids calciuresis and should also be given. Patients who develop renal failure will require dialysis with a calcium-free dialysate. Parathyroidectomy is increasingly a treatment of choice for patients with hypercalcaemic crisis after fluid resuscitation and lowering of serum Ca2+ levels. Steroids are ineffective in hypercalcaemia of malignancy but are effective in granulomatous causes such as sarcoidosis.",
+                keyPoints: [
+                    "Hypercalcaemic crisis is defined by calcium >3.5mmol/l with symptoms like confusion, dehydration, and renal failure.",
+                    "Primary hyperparathyroidism is the most common cause and can itself trigger acute pancreatitis.",
+                    "Initial management priorities are aggressive IV fluid resuscitation and promoting calcium excretion with diuretics like frusemide.",
+                    "Emergency parathyroidectomy can be a definitive treatment after initial medical stabilization.",
+                    "Steroids are effective for hypercalcaemia from granulomatous diseases (e.g., sarcoidosis), but not from malignancy."
+                ]
+            },
+            {
+                id: "A2",
+                question: "A 28-year-old obstetric patient is receiving treatment for severe pre-eclampsia. She is referred to the ICU 1 day post partum with decreased consciousness. On examination she has a GCS of 13 and is confused and listless, with grade 4 power in all four limbs. She is flushed, bradycardic and nauseous. Her ECG shows prolongation of the PR and QT intervals. The ‘best-fit’ diagnosis is:",
+                options: [
+                    "Intracerebral haemorrhage.",
+                    "Peripartum sepsis.",
+                    "Local anaesthetic toxicity.",
+                    "Hypermagnesaemia.",
+                    "None of the above."
+                ],
+                correctAnswer: "d",
+                explanation: "Hypermagnesaemia is usually a consequence of excessive iatrogenic administration. Although symptoms are non-specific, the combination of confusion, weakness, flushing and bradyarrhythmia in a patient known to be on treatment for pre-eclampsia is suggestive of this. Conduction disturbances and flaccid paralysis reflect a very high serum magnesium level of >5mmol/L (normal range 0.6-1mmol/L). Both peripartum sepsis and intracerebral haemorrhage would need to be excluded in this patient.",
+                keyPoints: [
+                    "Hypermagnesaemia is often iatrogenic, especially in obstetric patients treated for pre-eclampsia with magnesium sulfate.",
+                    "Key clinical signs include confusion, muscle weakness, flushing, and bradycardia.",
+                    "ECG changes are significant and include prolonged PR and QT intervals.",
+                    "Severe hypermagnesaemia (>5mmol/L) can lead to conduction disturbances and flaccid paralysis.",
+                    "It's a critical diagnosis to consider in post-partum patients with altered mental status who received magnesium."
+                ]
+            },
+            {
+                id: "A3",
+                question: "The following are consequences of therapeutic (32-34°C) hypothermia EXCEPT:",
+                options: [
+                    "A 7% fall in cerebral metabolic rate for each 1°C fall in temperature.",
+                    "Decreased reabsorption of solutes by the kidney.",
+                    "Hypoglycaemia.",
+                    "Increased incidence of ventilator-associated pneumonia.",
+                    "Prolonged prothrombin time."
+                ],
+                correctAnswer: "c",
+                explanation: "Hypothermia affects all body systems. Cerebral metabolic rate falls, and therefore brain oxygen consumption, which may provide relative improvement in oxygen supply to ischaemic areas of brain, as well as decreasing intracranial blood volume and improving cerebral perfusion pressure. A ‘cold diuresis’ may occur because of decreased reabsorption of solutes in the ascending limb of the loop of Henle. Blood glucose increases due to reduced insulin secretion from the pancreas. White cell numbers and function decrease leading to an increased incidence of sepsis including VAP, although this is more of an issue with prolonged (>24h) hypothermia. Clotting times are prolonged.",
+                keyPoints: [
+                    "Therapeutic hypothermia reduces cerebral metabolic rate by about 7% per 1°C drop, which is neuroprotective.",
+                    "It causes a 'cold diuresis' due to decreased solute reabsorption in the kidneys.",
+                    "Hypothermia leads to **hyperglycaemia**, not hypoglycaemia, due to reduced insulin secretion.",
+                    "It impairs immune function, increasing the risk of infections like ventilator-associated pneumonia (VAP).",
+                    "Coagulation is impaired, leading to prolonged clotting times like PT and aPTT."
+                ]
+            },
+            {
+                id: "A4",
+                question: "A 19-year-old man is ejected through the front window of a car during a high speed impact and is brought into hospital by the paramedics. The primary survey should include the following points EXCEPT:",
+                options: [
+                    "Use of airway adjuncts if indicated.",
+                    "Control of external haemorrhage.",
+                    "Cervical spine assessment.",
+                    "Pupillary light reflex determination.",
+                    "Percussion of the chest."
+                ],
+                correctAnswer: "c",
+                explanation: "The primary survey is designed to detect and address life-threatening pathology. Airway adjuncts or tracheal intubation may be required due to airway obstruction, a depressed conscious level affecting ventilation or chest injuries reducing the mechanical efficiency of breathing. Pressure should be applied to control external haemorrhage while a surgical opinion is sought. Abnormal pupillary light reflexes in conjunction with lateralising signs and a depressed conscious level suggest tentorial herniation due to diffuse axonal injury or intracerebral haematoma, and should prompt temporising measures such as mannitol, sedation and mechanical ventilation while obtaining neurosurgical advice. Percussion is a key component of chest examination and may reveal signs of haemothorax or tension pneumothorax. Although the cervical spine should be maintained in neutral alignment throughout the primary survey, a cervical spine fracture is not immediately life-threatening and should be assessed radiographically and clinically as part of the secondary survey.",
+                keyPoints: [
+                    "The primary survey (ABCDE) focuses on immediate life threats.",
+                    "Airway (A), Breathing (B), and Circulation (C) including haemorrhage control are top priorities.",
+                    "Disability (D) assessment includes checking pupillary reflexes to identify urgent neurological issues like herniation.",
+                    "While the C-spine is **immobilized** during the primary survey, formal **assessment** (clinical and radiological) is part of the secondary survey.",
+                    "A C-spine fracture is not considered an immediate life threat compared to airway obstruction or tension pneumothorax."
+                ]
+            },
+            {
+                id: "A5",
+                question: "Regarding penetrating abdominal injury the following are true EXCEPT:",
+                options: [
+                    "The most common cause of death in the first 24h is haemorrhage.",
+                    "Peritonitis in a haemodynamically stable patient is an indication for laparotomy.",
+                    "The most commonly injured organ in penetrating stab wounds is the liver.",
+                    "Chest X-ray is an insensitive test for diaphragmatic injury.",
+                    "A negative FAST scan has a high negative predictive value for injury requiring laparotomy."
+                ],
+                correctAnswer: "e",
+                explanation: "A penetrating abdominal injury may cause injury to vascular structures, solid organs or a hollow viscus. Peritonitis may reflect leakage of digestive tract contents from a hollow viscus and is an indication for laparotomy. The most commonly injured organs in abdominal stab wounds are the liver (40%), small bowel (30%), diaphragm (20%) and colon (15%). Chest X-ray is relatively specific for diaphragmatic injury with an abdominal stab wound, although low in sensitivity. An abdominal CT scan is the investigation of choice for assessment of injury to the liver and spleen, but lacks sensitivity for detection of mesenteric, hollow visceral and diaphragmatic injuries. A negative FAST scan has a negative predictive value for laparotomy of only 60%; it may miss free intraperitoneal blood, and will not reliably identify injuries to structures such as the diaphragm and bowel which require operative repair.",
+                keyPoints: [
+                    "Haemorrhage is the leading cause of early death in penetrating abdominal trauma.",
+                    "Peritonitis is a hard sign for hollow viscus injury and mandates surgical exploration (laparotomy).",
+                    "The liver is the most frequently injured organ in abdominal stab wounds.",
+                    "A negative FAST scan is unreliable for ruling out significant intra-abdominal injury, with a negative predictive value of only 60% for requiring laparotomy.",
+                    "FAST can miss injuries to the bowel, mesentery, and diaphragm that require surgery."
+                ]
+            },
+            {
+                id: "A6",
+                question: "Which of the following is NOT a feature of the abdominal compartment syndrome?",
+                options: [
+                    "Increased pulmonary vascular resistance.",
+                    "Reduced cardiac output.",
+                    "Oliguria.",
+                    "Raised intracranial pressure.",
+                    "Reduced pulmonary artery occlusion pressure."
+                ],
+                correctAnswer: "e",
+                explanation: "Abdominal compartment syndrome is a combination of intra-abdominal hypertension and end-organ dysfunction, with reversal of this organ dysfunction on relief of the pressure. It generally occurs with pressures in excess of 20mmHg. Pulmonary vascular resistance increases as a result of hypoxic vasoconstriction and increased intrathoracic pressures. Lung compliance is greatly reduced and high ventilator pressures may be required. Cardiac output falls secondary to compression of venous return from the inferior vena cava and hepatic portal vein. Increased intrapleural pressure is transmitted from the abdominal compartment causing higher readings of CVP and PAOP. Renal impairment is due to a combination of factors including reduced cardiac output and increased renal venous pressure. Impaired cranial venous outflow causes a rise in intracranial pressure.",
+                keyPoints: [
+                    "Abdominal compartment syndrome (ACS) is defined by sustained intra-abdominal pressure >20 mmHg with new organ dysfunction.",
+                    "Increased intra-abdominal pressure pushes up the diaphragm, increasing intrathoracic pressure. This leads to **increased**, not reduced, CVP and PAOP readings.",
+                    "The increased pressure compresses the IVC, reducing venous return and therefore cardiac output.",
+                    "Renal perfusion is compromised by both low cardiac output and direct compression of renal veins, causing oliguria.",
+                    "Elevated intra-thoracic pressure impedes cranial venous outflow, leading to raised intracranial pressure (ICP)."
+                ]
+            },
+            {
+                id: "A7",
+                question: "A 33-year-old woman is admitted to the ICU with pneumonia on a background of varying neurological symptoms with a relapsing and remitting course. She is noted to have weakness and tingling in her legs, and has dysarthria and occulomotor signs. She complains of being tired all the time. Analysis of cerebrospinal fluid shows protein 0.7g/L, glucose 4.5mmol/L [81.8mg/dL] (plasma glucose 5.1mmol/L [92.7mg/dL]) and oligoclonal bands. The MOST LIKELY diagnosis is:",
+                options: [
+                    "Myasthenia gravis.",
+                    "Viral meningitis.",
+                    "Guillain-Barré syndrome.",
+                    "Aseptic meningitis.",
+                    "Multiple sclerosis."
+                ],
+                correctAnswer: "e",
+                explanation: "The symptoms described are very non-specific and could be attributable to many disease processes. No clear history of ascending progression or antecedent viral illness is given to suggest Guillain-Barré syndrome, and no history of fatigability is given to suggest myasthenia gravis. The presence of mildly raised cerebrospinal fluid (CSF) protein, normal CSF glucose and oligoclonal bands is strongly supportive of a diagnosis of multiple sclerosis (MS). Oligoclonal bands are distinct electrophoretic patterns reflecting increased IgG production by plasma cells and are present in the CSF of 85% of patients with multiple sclerosis. They are not pathognomonic, however, being present in conditions such as systemic lupus erythematosus (SLE), neurosarcoidosis, CNS lymphoma and subacute sclerosing panencephalitis. Patients with MS may experience pseudobulbar palsy (including dysarthria) and internuclear ophthalmoplegia manifesting as occulomotor signs. A relapsing and remitting course is characteristic in the majority of cases of MS.",
+                keyPoints: [
+                    "A relapsing-remitting course of neurological symptoms is classic for Multiple Sclerosis (MS).",
+                    "The combination of motor (weakness), sensory (tingling), and brainstem (dysarthria, oculomotor) signs points to demyelination in multiple CNS locations.",
+                    "CSF analysis is key: the presence of **oligoclonal bands** with normal glucose and mildly elevated protein is highly suggestive of MS.",
+                    "Oligoclonal bands represent intrathecal IgG production and are found in about 85% of MS patients.",
+                    "While not pathognomonic, in this clinical context, the CSF findings strongly support the diagnosis of MS."
+                ]
+            },
+            {
+                id: "A8",
+                question: "In the management of status epilepticus in adults the following are true EXCEPT:",
+                options: [
+                    "Buccal midazolam 10mg is an alternative to rectal diazepam.",
+                    "Phenytoin should be given in a dose of 15-18mg/kg as a rapid IV bolus.",
+                    "Lorazepam is preferred to diazepam if intravenous access is present.",
+                    "Ideally serum levels should be measured to guide thiopentone infusion.",
+                    "‘Thiopentone coma’ should be titrated to burst suppression on the EEG."
+                ],
+                correctAnswer: "b",
+                explanation: "NICE guidelines are available on the management of status epilepticus. Initial prehospital care includes either rectal diazepam (10-20mg) or buccal midazolam 10mg. The next stage is lorazepam 0.1mg/kg IV which may be repeated after 10-20 minutes. For established status epilepticus failing to respond to the above measures, phenytoin 15-18mg/kg IV is given at a rate not exceeding 50mg/minute (or phosphenytoin at a dose of 15-20mg phenytoin equivalents/kg). Phenobarbitone 10-15mg/kg IV may also be considered at this stage. For refractory cases, the next step is induction of general anaesthesia with propofol, midazolam or thiopentone. Phenytoin should be given at a maximum dose of 50mg/minute with cardiac monitoring. It can precipitate arrhythmias if given faster.",
+                keyPoints: [
+                    "First-line treatment for status epilepticus involves benzodiazepines: IV lorazepam is preferred if access is available; buccal midazolam or rectal diazepam are alternatives.",
+                    "Second-line treatment includes phenytoin or phosphenytoin.",
+                    "Phenytoin must be infused **slowly**, at a rate not exceeding 50mg/minute, due to the risk of cardiovascular collapse and arrhythmias.",
+                    "A rapid IV bolus of phenytoin is contraindicated and dangerous.",
+                    "For refractory status epilepticus, treatment escalates to general anaesthesia (e.g., with thiopentone or propofol) titrated to achieve burst suppression on EEG."
+                ]
+            },
+            {
+                id: "A9",
+                question: "The following are common laboratory features of toxic megacolon EXCEPT:",
+                options: [
+                    "Metabolic alkalosis.",
+                    "Hypokalaemia.",
+                    "Raised haematocrit.",
+                    "Anaemia.",
+                    "Leukocytosis with left shift."
+                ],
+                correctAnswer: "c",
+                explanation: "Enteral loss of potassium and fluid may cause volume depletion, hypokalaemia and a metabolic alkalosis which carries a poor prognosis. Although these patients are often volume depleted, anaemia is usual due to blood loss per rectum with a lowered haematocrit. Leukocytosis is seen as a component of the inflammatory response. ‘Left shift’ refers to the fact that in severe inflammation or infection (usually bacterial), a greater proportion of immature neutrophils are present in the circulation due to excessive cytokine stimulation of the bone marrow.",
+                keyPoints: [
+                    "Toxic megacolon involves severe inflammation, leading to significant fluid and electrolyte losses from the gut.",
+                    "These losses typically cause hypokalaemia and metabolic alkalosis.",
+                    "Patients are volume depleted, but due to concurrent blood loss from the inflamed colon, they usually have **anaemia** and a **lowered haematocrit**, not a raised one.",
+                    "A raised haematocrit would suggest haemoconcentration without significant blood loss, which is not typical for this condition.",
+                    "As with any severe inflammatory/infectious process, leukocytosis with a left shift is expected."
+                ]
+            },
+            {
+                id: "A10",
+                question: "A 37-year-old man is transferred to the ICU following a motorbike accident. A CT thorax scan an hour earlier showed three fractured ribs on the left side of the chest, severe pulmonary contusions, and a pelvic fracture (awaiting fixation). Shortly after arrival on ICU, he develops severe respiratory distress over a few minutes. His BP falls to 80/50mm Hg, and he develops a tachycardia (HR 140bpm). Your first priority would be:",
+                options: [
+                    "Immediate intubation and ventilation.",
+                    "Rapid infusion of 1L crystalloid and assess response.",
+                    "Urgent evaluation of the chest for signs of tension pneumothorax.",
+                    "Arrange an urgent surgical opinion.",
+                    "Noradrenaline infusion."
+                ],
+                correctAnswer: "c",
+                explanation: "This patient has fractured ribs on CT scan, and is at risk of a tension pneumothorax. Raised intrathoracic pressure in such a case reduces venous return, reducing cardiac output and causing consequent hypotension and reflex tachycardia. While b) and d) might be reasonable in the presence of an unstable pelvic fracture with potential for massive blood loss, circulatory assessment should not take priority over airway and breathing assessment according to ATLS® teaching.",
+                keyPoints: [
+                    "The patient's rapid deterioration with respiratory distress, hypotension, and tachycardia after chest trauma is classic for a tension pneumothorax.",
+                    "Tension pneumothorax is an immediately life-threatening condition that causes obstructive shock.",
+                    "According to ATLS principles, Airway and Breathing problems must be addressed before Circulation problems.",
+                    "Therefore, the first priority is to urgently assess for and treat a potential tension pneumothorax (e.g., with needle decompression).",
+                    "Fluid resuscitation or vasopressors will be ineffective until the underlying mechanical obstruction to venous return is relieved."
+                ]
+            },
+            {
+                id: "A11",
+                question: "Regarding the usefulness of intracranial pressure (ICP) monitoring in patients with traumatic brain injury which ONE of the following is TRUE?",
+                options: [
+                    "Outcome is improved in patients who respond to ICP-lowering therapies.",
+                    "If the CT scan is normal ICP monitoring is not required.",
+                    "ICP-lowering therapies can safely be given empirically (without ICP monitoring).",
+                    "Cerebral perfusion pressure can be monitored without ICP measurement.",
+                    "Haematoma requiring surgical evacuation occurs as a consequence of ICP monitoring in <0.01% of patients."
+                ],
+                correctAnswer: "a",
+                explanation: "Raised ICP correlates with increased mortality in traumatic brain injury (TBI), and patients who respond to treatment with a fall in ICP have better outcomes. Patients with ICP monitoring in situ have better outcomes than historical controls, but no high quality evidence has demonstrated better outcome as a result of ICP monitoring per se. ICP measurement is required by definition for cerebral perfusion pressure measurement (mean arterial pressure - intracranial pressure). Haematoma requiring surgical evacuation occurs in 0.5% of cases of ICP measurement, most commonly with ventriculostomy catheter insertion. A normal CT brain scan is associated with a reduced risk of raised ICP in comatose TBI patients, but is not highly sensitive; the incidence was 13% in one series (vs.~60% with an abnormal CT).",
+                keyPoints: [
+                    "While ICP monitoring itself hasn't been definitively proven to improve outcomes in large RCTs, responding to therapy aimed at lowering a measured high ICP is associated with better outcomes.",
+                    "A normal initial CT scan does not rule out the subsequent development of raised ICP; monitoring may still be indicated based on clinical factors.",
+                    "Cerebral Perfusion Pressure (CPP) is calculated as Mean Arterial Pressure (MAP) minus Intracranial Pressure (ICP). Therefore, ICP measurement is essential to determine CPP.",
+                    "Empiric treatment of presumed high ICP without monitoring can lead to unnecessary and potentially harmful interventions.",
+                    "The risk of significant haematoma from an ICP monitor is low but not negligible, around 0.5%."
+                ]
+            },
+            {
+                id: "A12",
+                question: "Regarding unstable fractures of the pelvis which ONE of the following options is TRUE?",
+                options: [
+                    "Falls from a great height are the commonest cause of injury.",
+                    "Mortality is as high as 45% in haemodynamically unstable patients.",
+                    "Associated intra-abdominal injury is unusual.",
+                    "Pulmonary embolism from pelvic deep vein thrombosis is the commonest cause of death.",
+                    "Arterial embolisation has no role in the management of pelvic bleeding."
+                ],
+                correctAnswer: "b",
+                explanation: "The commonest cause of serious pelvic injury is motor vehicle accident, followed by falls from height. Mortality in patients with severe disruption of the pelvic ring is estimated at between 30%-45%, with bleeding being the major cause. Serious pelvic injury is correlated with intra-abdominal injury which should be actively excluded. Arterial embolisation may be indicated in selected cases; although most pelvic bleeding is venous, arterial embolisation may stop arterial bleeding, while fixation of the pelvic ring allows venous bleeding to tamponade itself.",
+                keyPoints: [
+                    "The most common cause of severe pelvic fractures is high-energy trauma, particularly motor vehicle accidents.",
+                    "Unstable pelvic fractures with associated haemodynamic instability carry a very high mortality rate, up to 45%, primarily due to massive haemorrhage.",
+                    "The major cause of death is exsanguination from the fracture itself and associated vascular injuries, not PE.",
+                    "Associated intra-abdominal injuries are common and must be actively sought.",
+                    "Arterial embolisation is a key intervention to control arterial bleeding, complementing surgical fixation which helps control venous bleeding."
+                ]
+            },
+            {
+                id: "A13",
+                question: "Which is the TRUE statement regarding the anaesthetic management of a patient with major burns?",
+                options: [
+                    "Awake fibreoptic intubation is the technique of choice in the patient with stridor following inhalational injury.",
+                    "A high ventilator minute volume will be required.",
+                    "Intramuscular morphine is ideal supplemental analgesia for burns dressing changes.",
+                    "Non-depolarising muscle relaxants should be given in small doses.",
+                    "Theatre temperature should be maintained at 37°C."
+                ],
+                correctAnswer: "b",
+                explanation: "In a patient with impending upper airway obstruction, a fibreoptic bronchoscope may occlude the narrowed airway and cause complete obstruction. An inhalational induction or rapid sequence induction are preferred techniques depending on the experience of the anaesthetist. Increased CO2 production will be a feature of the hypermetabolic phase, and therefore minute volume will need to be increased if normocapnia is to be maintained. Morphine has a relatively slow onset and long duration of action; a shorter-acting opioid such as alfentanil is preferable. In addition, absorption kinetics of IM injections are unpredictable in such patients, and analgesia should be titrated IV. Large doses of non-depolarising relaxants may be required as burns patients are resistant to their effects from 1 week post-burn. While a warm theatre is mandatory to prevent heat losses, 37°C would be intolerable for the healthcare staff!",
+                keyPoints: [
+                    "Major burns induce a hypermetabolic state, leading to increased CO2 production. To maintain normocapnia, a higher minute volume is required during mechanical ventilation.",
+                    "In patients with stridor and impending airway loss, awake fibreoptic intubation can be dangerous as the scope may cause complete obstruction. RSI or gas induction is often preferred.",
+                    "Burns patients develop resistance to non-depolarising muscle relaxants after the first week, requiring larger doses.",
+                    "Analgesia should be given intravenously with short-acting agents (e.g., alfentanil) for procedures like dressing changes, as IM absorption is unreliable.",
+                    "The operating theatre should be warmed, but 37°C is excessively hot for staff."
+                ]
+            },
+            {
+                id: "A14",
+                question: "A 78-year-old lady is found on the floor at home and is brought to hospital. An initial CT brain scan is normal and a presumptive diagnosis of ischaemic stroke is made with secondary hypothermia. She is admitted to the ICU for mechanical ventilation in view of her reduced GCS. Thyroid function tests include: TSH 25mU/L (normal 0.5-6mU/L), free T4 2pmol/L (normal 10-26pmol/L), T3 0.7nmol/L (normal 1.2-3nmol/L). The most likely diagnosis is:",
+                options: [
+                    "Pituitary apoplexy.",
+                    "Sick euthyroid syndrome.",
+                    "Primary hypothyroidism.",
+                    "Overdose of amiodarone.",
+                    "Viral thyroiditis."
+                ],
+                correctAnswer: "c",
+                explanation: "This lady has low T3 and T4, and a raised thyroid stimulating hormone (TSH) level, all consistent with primary hypothyroidism. This may contribute to her presentation, or may be a coincidental finding. The sick euthyroid syndrome is the main differential in critically ill patients. In this syndrome patients with severe non-thyroidal illness have a low T3, low or normal T4 and a low/normal TSH, which is inappropriately low for the circulating thyroid hormone levels. In such cases there is no benefit to treatment with supplementary thyroxine/T3, as synthesis of T3 tissue receptors is upregulated maintaining a clinically euthyroid state despite biochemical evidence to the contrary.",
+                keyPoints: [
+                    "The combination of a high TSH with low free T4 and T3 is the classic biochemical profile of primary hypothyroidism.",
+                    "This indicates that the thyroid gland itself is failing, and the pituitary is trying to compensate by producing more TSH.",
+                    "This pattern is distinct from sick euthyroid syndrome, where TSH would be low or normal, not markedly elevated.",
+                    "Primary hypothyroidism can present with or contribute to altered mental status, hypothermia, and coma (myxoedema coma).",
+                    "Pituitary apoplexy (secondary hypothyroidism) would present with low TSH."
+                ]
+            },
+            {
+                id: "A15",
+                question: "Assuming that VO2 can be accurately determined, which of the following pieces of additional information is NOT required to calculate cardiac output using the Fick principle?",
+                options: [
+                    "PaO2.",
+                    "Mixed venous oxygen saturation.",
+                    "SaO2.",
+                    "VCO2.",
+                    "Haemoglobin concentration."
+                ],
+                correctAnswer: "d",
+                explanation: "The Fick principle is employed in the calculation of cardiac output using the following formula: Cardiac output (Q) = VO2/Arterial O2 content - mixed venous O2 content. Calculation of blood oxygen content requires knowledge of the haemoglobin concentration, oxygen saturation and oxygen partial pressure using the formula (for arterial oxygen content): CaO2 = 1.39 x [Hb] x (SaO2/100) + 0.023 x PaO2 (Hb in g/dL, PaO2 in kPa). VCO2 is not required in this example.",
+                keyPoints: [
+                    "The Fick principle for cardiac output is based on oxygen consumption (VO2) and the difference in oxygen content between arterial and mixed venous blood.",
+                    "The formula is: Cardiac Output = VO2 / (Arterial O2 Content - Mixed Venous O2 Content).",
+                    "To calculate oxygen content (both arterial and mixed venous), you need Haemoglobin concentration, Oxygen Saturation (SaO2 and SvO2), and the partial pressure of oxygen (PaO2 and PvO2).",
+                    "VCO2 (carbon dioxide production) is not part of the Fick equation for cardiac output based on oxygen.",
+                    "Therefore, VCO2 is the only parameter listed that is not required for this specific calculation."
+                ]
+            },
+            {
+                id: "A16",
+                question: "A 42-year-old woman is admitted to the ICU generally unwell 1 week following abdominal surgery. She is oliguric, hypotensive (BP 80/35mmHg) and tachycardic (HR 130bpm). An oesophageal Doppler probe is sited, showing: flow time (corrected) 380ms, peak velocity 110cm/s, stroke volume 90ml. Which of the following statements is TRUE?",
+                options: [
+                    "A fluid challenge should be administered.",
+                    "Cardiac contractility is impaired.",
+                    "A cautious dose of frusemide should be given.",
+                    "The measured (uncorrected) flow time will be greater than 380ms.",
+                    "The data are consistent with massive pulmonary embolism."
+                ],
+                correctAnswer: "a",
+                explanation: "This patient is in shock, as demonstrated by the clinical data. The oesophageal Doppler shows a raised flow time corrected (FTc), reflecting low systemic vascular resistance 1. A supra-normal FTc (>340ms) does not necessarily mean the patient is adequately volume loaded however. This clinical picture may be due to sepsis, vasodilator drugs or pregnancy; in this clinical context sepsis is likely. A fluid challenge should be given and the stroke volume response assessed. Peak velocity (reflecting contractility) is at the upper end of normal for this age (there is a linear decline from £120cm/s at 20 years old to £60cm/s at 90 years old). The measured flow time is reduced with increasing heart rate and a correction factor is applied to obtain FTc. In massive pulmonary embolism (a form of obstructive shock), cardiac output would be low due to impaired left ventricular filling, and FTc would be low as a result of compensatory systemic vasoconstriction to maintain blood pressure.",
+                keyPoints: [
+                    "The patient is in distributive shock (likely septic), characterized by hypotension, tachycardia, and low systemic vascular resistance (indicated by the high FTc of 380ms).",
+                    "A high FTc reflects vasodilation but does not guarantee adequate volume status. Many septic patients are both vasodilated and volume depleted.",
+                    "The primary management for septic shock is fluid resuscitation. A fluid challenge should be given to assess for fluid responsiveness (i.e., an increase in stroke volume).",
+                    "Peak velocity (110 cm/s) is normal to high, indicating preserved or hyperdynamic contractility, not impairment.",
+                    "Frusemide is contraindicated in a hypotensive, likely volume-depleted patient."
+                ]
+            },
+            {
+                id: "A17",
+                question: "Regarding electrical temperature measurement which ONE of the following statements is FALSE?",
+                options: [
+                    "A thermistor measures temperature using the Seebeck effect.",
+                    "The resistance of a platinum thermometer increases linearly with increasing temperature.",
+                    "A thermocouple can measure temperatures up to 1600°C.",
+                    "A radiation thermometer utilises Planck’s law.",
+                    "A thermistor is a type of semiconductor."
+                ],
+                correctAnswer: "a",
+                explanation: "A platinum resistance thermometer relies on the fact that resistance to current flow increases linearly with increasing temperature. A thermistor is a semiconductor composed of various metallic oxides which shows a non-linear fall in resistance with increasing temperature. A thermocouple relies on the Seebeck effect, where a small electromotive force (e.m.f) is generated at the junction of two metals which varies with temperature. This can be used to measure very high temperatures. One junction is kept at constant temperature (and e.m.f), current flow varying with the temperature of the other junction (and the potential difference between the two junctions). Radiation thermometers determine temperature based on the amount of infrared energy radiated from an object and its emissivity. This utilises Planck’s law which relates the intensity of radiation from a perfect black body to temperature and wavelength. A perfect black body has an emissivity of 1, all other objects are less than 1 (the darker the object the greater the emissivity).",
+                keyPoints: [
+                    "**Thermocouples**, not thermistors, operate based on the Seebeck effect (voltage generated at the junction of two dissimilar metals).",
+                    "A **thermistor** is a semiconductor whose resistance changes significantly (and non-linearly) with temperature.",
+                    "A platinum resistance thermometer uses the principle that the electrical resistance of platinum increases linearly with temperature.",
+                    "Radiation thermometers (like tympanic thermometers) measure the infrared energy emitted by an object, a principle described by Planck's law.",
+                    "Thermocouples are particularly useful for measuring very wide temperature ranges, including very high temperatures."
+                ]
+            },
+            {
+                id: "A18",
+                question: "A 78-year-old man is ventilated on the ICU with diffuse brain injury following a fall. He has significant renal impairment (baseline creatinine clearance 22ml/min), as well as sick sinus syndrome for which he is awaiting implantation of a permanent pacemaker. He has a proven allergy to egg protein. Which of the following sedative agents would be most suitable in this case?",
+                options: [
+                    "Midazolam.",
+                    "Propofol.",
+                    "Etomidate.",
+                    "Clonidine.",
+                    "Ketamine."
+                ],
+                correctAnswer: "b",
+                explanation: "Midazolam has a short half-life when given as a bolus. However, it has an active metabolite which accumulates in renal impairment, especially in the elderly. It therefore has a long context-sensitive half-life and is not ideal. Etomidate has been shown to cause adrenal suppression and should not be used as maintenance sedation in the ICU. Clonidine is an a-2 agonist with sedative and analgesic-sparing properties. Although an attractive agent due to its lack of respiratory depression, it can cause significant hypotension and bradycardia, making it a poor choice given this patient’s cardiac history. Ketamine increases intracranial pressure and is generally contraindicated in head injury management. Patients with anaphylactic egg allergy react to one of three egg proteins (ovoalbumin, ovomucoid and conalbumin) whereas the propofol lipid vehicle contains purified egg phosphatide (lecithin) which is not known to be allergenic 1. Egg allergy is not listed in the Diprivan [proprietary formulation of propofol] product information leaflet as a contraindication to use.",
+                keyPoints: [
+                    "Midazolam has an active metabolite that accumulates in renal failure, prolonging sedation.",
+                    "Ketamine is generally contraindicated in traumatic brain injury as it can increase intracranial pressure.",
+                    "Clonidine can cause significant bradycardia and hypotension, making it risky in a patient with sick sinus syndrome.",
+                    "Etomidate infusion causes adrenal suppression and is not suitable for ICU sedation.",
+                    "Propofol is a suitable choice. It has a favorable pharmacokinetic profile, and the purified egg phosphatide in its emulsion is not typically allergenic to those with egg protein allergy."
+                ]
+            },
+            {
+                id: "A19",
+                question: "Regarding the 12-lead ECG the following are true EXCEPT:",
+                options: [
+                    "The scale on the vertical axis is 0.1mV/mm.",
+                    "The QT interval is the time from the start of the QRS complex to the end of the T wave.",
+                    "A cardiac monitor has a broader frequency range than an ECG machine.",
+                    "Lead I measures the potential difference between the left and right arms.",
+                    "The amplitude of the measured ECG signal is much smaller than the actual biological potential across the heart."
+                ],
+                correctAnswer: "c",
+                explanation: "The scale on the vertical axis is 0.1mV/mm. The QT interval is as stated, normally <0.44s when corrected for heart rate (QTc = QT/ÖR-R interval). A cardiac monitor has a typical frequency range of around 0.5-40Hz, compared with a diagnostic ECG which has a broader range (0.05-100Hz). The cardiac monitor therefore filters out high frequency interference (e.g. capacitance linkage from other equipment) and low frequency interference (e.g. respiratory motion). P-wave morphology and S-T changes are more clearly defined with the high frequency range of a diagnostic ECG machine. Lead I measures the potential difference between the right and left arms, with the left leg acting as neutral. The measured amplitude of the ECG signal is 1-2mV, whereas the true potential in the heart is around 90mV. This potential is attenuated by passage through the tissues.",
+                keyPoints: [
+                    "A diagnostic 12-lead ECG machine has a **broader** frequency range (e.g., 0.05-100Hz) than a standard bedside cardiac monitor (e.g., 0.5-40Hz).",
+                    "The broader range of the diagnostic ECG allows for more accurate representation of low-frequency signals like ST segments and high-frequency signals like P waves.",
+                    "Bedside monitors use a narrower, filtered range to reduce artifact and provide a stable rhythm strip, but this sacrifices diagnostic detail.",
+                    "Standard ECG calibration is 10 mm/mV, which means 1 mm on the vertical axis represents 0.1 mV.",
+                    "Lead I correctly measures the potential difference between the left arm (+) and right arm (-)."
+                ]
+            },
+            {
+                id: "A20",
+                question: "A 28-year-old fit and well nurse requiring elective femoral hernia repair is anaesthetised with propofol, atracurium and sevoflurane and her trachea is intubated. Thirty minutes into the procedure she becomes progressively more difficult to ventilate. Her BP falls to 60/40mmHg, her HR is 150bpm and widespread bronchospasm is heard on auscultation of the chest. The MOST LIKELY diagnosis is:",
+                options: [
+                    "Anaphylaxis to atracurium.",
+                    "Vagal reaction to surgical stimulation.",
+                    "Laryngospasm.",
+                    "Latex allergy.",
+                    "Pneumothorax."
+                ],
+                correctAnswer: "d",
+                explanation: "Latex allergy can present as an IgE mediated anaphylaxis. Symptoms usually occur some time (20-30 mins) following exposure, unlike drug anaphylaxis which occurs immediately following intravenous injections. It is more common in those routinely exposed to latex (e.g. healthcare workers) and those with a variety of food allergies including avocado, chestnut and kiwi. Patients with spina bifida and cerebral palsy are also at risk, probably due to repeated urinary catheterisation. Immediate management is the same as that for drug anaphylaxis; in addition all latex products should be removed. Vagal reactions may cause bronchospasm, but not tachycardia. Laryngospasm is not possible with a correctly positioned endotracheal tube. Pneumothorax might cause the same cardiovascular picture but not usually widespread bronchospasm.",
+                keyPoints: [
+                    "The delayed onset of symptoms (30 minutes into the procedure) is characteristic of latex-induced anaphylaxis, as opposed to drug-induced anaphylaxis which is typically immediate.",
+                    "The patient is a nurse, a healthcare worker with frequent latex exposure, which is a significant risk factor.",
+                    "The clinical picture of profound hypotension, tachycardia, bronchospasm, and difficulty ventilating is classic for anaphylaxis.",
+                    "Anaphylaxis to atracurium would have occurred immediately upon injection.",
+                    "Laryngospasm is impossible with a secured endotracheal tube in place."
+                ]
+            },
+            {
+                id: "A21",
+                question: "A 68-year-old man is admitted to the ICU with septic shock. A few days later he is clinically improving but becomes increasingly agitated and hyper-aroused. A diagnosis of ICU delirium is made. The most appropriate pharmacological intervention would be:",
+                options: [
+                    "Low-dose propofol infusion titrated to the level of arousal.",
+                    "Night sedation with trazodone.",
+                    "Intravenous haloperidol 0.5-10mg.",
+                    "Intravenous lorazepam 0.05-0.1mg/kg.",
+                    "Maintenance of a normal sleep-wake cycle."
+                ],
+                correctAnswer: "c",
+                explanation: "Numerous guidelines now exist regarding the management of ICU delirium. Non-pharmacological strategies include maintenance of a normal sleep-wake cycle as far as possible (lights off at night), orientation of the patient (clock on the wall), ensuring spectacles and hearing aids are available if required, and eliminating organic drivers of delirium such as pain and hypoxia. Benzodiazepines are not considered first-line therapy unless to treat a benzodiazepine or alcohol withdrawal delirium. A propofol infusion may mask the outward signs of delirium, but is likely to delay weaning time and length of ICU stay. It may be useful to gain control in an extremely agitated patient who is at risk of harming themselves or others. Haloperidol either enterally or parenterally titrated to the level of agitation is recommended, with vigilance for side effects including long Q-T syndrome, extrapyramidal signs and, rarely, the neuroleptic-malignant syndrome.",
+                keyPoints: [
+                    "While non-pharmacological interventions are crucial (and option 'e' is a strategy, not an intervention for an acute episode), the question asks for the most appropriate pharmacological intervention.",
+                    "For hyperactive delirium, low-dose antipsychotics like haloperidol are the recommended first-line pharmacological treatment.",
+                    "Benzodiazepines (like lorazepam) are generally avoided as they can worsen or prolong delirium, except in cases of alcohol or benzodiazepine withdrawal.",
+                    "Propofol is a sedative, not a treatment for delirium, and its use can prolong ICU stay and ventilation time.",
+                    "Haloperidol should be used cautiously, with monitoring for side effects like QTc prolongation."
+                ]
+            },
+            {
+                id: "A22",
+                question: "Which statement regarding Lundberg waves is FALSE?",
+                options: [
+                    "Three Lundberg waves are described.",
+                    "Type A waves have a duration of 5-20 seconds.",
+                    "Type B waves have the shortest duration.",
+                    "Type C waves have the lowest amplitude.",
+                    "Type A waves are never benign."
+                ],
+                correctAnswer: "b",
+                explanation: "Lundberg described three types of abnormal intracranial pressure (ICP) waves found in cases of raised intracranial pressure. Type A (plateau waves) are largest in amplitude (50-100mmHg above baseline ICP) and duration (5-20 minutes). They are thought to be due to cerebral vasodilatation in response to critically low cerebral perfusion. This dilatation further raises ICP, compromising cerebral perfusion and increasing the risk of brain herniation. Type B waves have an amplitude of up to 50mmHg, and a duration of <2 minutes. They also reflect reduced intracranial compliance, but are a less sinister finding than A waves. Type C waves (also known as Hering-Traube waves) have a duration of approximately 5 minutes and an amplitude of <20mmHg. They may be pathological but can also be seen in normal individuals and are of less clinical significance than type A and B waves. Lundberg waves occur over a period of time and should not be confused with the three peaks of the normal intracranial pressure waveform seen in normal individuals and related to the arterial waveform.",
+                keyPoints: [
+                    "Lundberg A waves (plateau waves) are sustained elevations of ICP lasting for **5 to 20 minutes**, not seconds.",
+                    "These waves are the most pathological, representing critically low cerebral perfusion and impending herniation.",
+                    "Lundberg B waves are shorter (duration <2 minutes) and also indicate reduced intracranial compliance.",
+                    "Lundberg C waves are the smallest in amplitude and shortest in duration, and can sometimes be seen in normal individuals.",
+                    "The duration of A waves is a key distinguishing feature and reflects a prolonged period of cerebral circulatory compromise."
+                ]
+            },
+            {
+                id: "A23",
+                question: "An 81-year-old man develops sudden shortness of breath on the orthopaedic ward 1 week after a right total knee replacement. A history of previous deep vein thrombosis following left total knee replacement 2 years ago is noted. On examination he is tachycardic (110bpm) and tachypnoeic (23 breaths per minute). Blood tests reveal an arterial PaO2 of 6.5kPa (49mmHg) and a PaCO2 of 4.4kPa (33mmHg) on room air. D-dimer is <250ng/ml, and troponin T is 0.5ng/ml (normal range <0.1ng/ml). An ECG shows right axis deviation. Which statement is TRUE?",
+                options: [
+                    "The pretest probability of pulmonary embolism is low.",
+                    "The normal D-dimer excludes a diagnosis of pulmonary embolism.",
+                    "A V/Q scan is a useful investigation in this case.",
+                    "CT contrast arteriography has low specificity for the detection of pulmonary embolism.",
+                    "The elevated troponin is against the diagnosis of pulmonary embolism."
+                ],
+                correctAnswer: "c",
+                explanation: "The appropriate investigation of suspected pulmonary embolism is influenced by the pretest probability of the condition. This can be assessed with reference to various scoring systems (e.g. the Geneva score, the Canadian Pulmonary Embolism score). Factors such as a previous history of thromboembolic disease, recent predisposing surgery, suggestive blood gas values, tachycardia and old age all increase the pretest probability. A positive D-dimer result is 96-98% sensitive, meaning that false negatives are possible though rare, and further investigation should be pursued if clinical suspicion is high. A high-probability V/Q scan in a patient without pre-existing cardiopulmonary disease is diagnostic of pulmonary embolism. If the scan is equivocal, however, further imaging should be pursued. While contrast CT may miss subsegmental emboli, false positives are rare (high specificity). An elevated troponin is often found in significant pulmonary embolism. It is not a useful diagnostic feature, but may be useful in risk stratification of patients with a confirmed diagnosis.",
+                keyPoints: [
+                    "This patient has a high pretest probability for PE (recent major surgery, previous DVT, tachycardia, hypoxia).",
+                    "In patients with high clinical suspicion, a negative D-dimer is not sufficient to rule out PE and further imaging is required.",
+                    "A V/Q scan is a valid and useful investigation for PE, especially in patients with contraindications to CT contrast (like renal impairment, which is common in the elderly).",
+                    "CT pulmonary angiography (CTPA) has high specificity for PE; false positives are rare.",
+                    "Elevated troponin is common in significant PE due to right ventricular strain and is a marker of severity, not a finding against the diagnosis."
+                ]
+            },
+            {
+                id: "A24",
+                question: "One hour following rapid sequence induction of anaesthesia for appendicectomy a 15-year-old boy is becoming increasingly unwell. On examination, he has a temperature of 39.8°C and a sinus tachycardia (HR 135bpm). Arterial blood gas analysis reveals hyperkalaemia and a metabolic acidosis. The most appropriate treatment is:",
+                options: [
+                    "Intravenous analgesia.",
+                    "Intravenous antibiotics.",
+                    "Paracetamol for its antipyretic action.",
+                    "Propofol bolus to deepen anaesthesia.",
+                    "Intravenous dantrolene."
+                ],
+                correctAnswer: "e",
+                explanation: "Malignant hyperthermia is a rare disorder of calcium homeostasis in skeletal muscle caused by a defect in the ryanodine receptor. Suxamethonium and volatile anaesthetic agents can trigger excessive release of calcium ions from the sarcoplasmic reticulum causing generalised excessive muscle contraction in susceptible individuals. Masseter spasm is common but not universal. Excessive metabolic activity leads to pyrexia (temperature rise of 1-2°C/hour), metabolic acidosis, rhabdomyolysis, renal failure, hyperkalaemia, arrhythmias, hypoxia, hypercarbia, disseminated intravascular coagulation and cerebral and pulmonary oedema. Treatment involves active cooling and dantrolene administration (2-3mg/kg bolus initially followed by a further 1mg/kg bolus p.r.n., up to a maximum dose of 10mg/kg). The patient requires invasive monitoring in a critical care area. Mortality remains above 10%.",
+                keyPoints: [
+                    "The combination of rapid-onset hyperthermia, tachycardia, hyperkalaemia, and metabolic acidosis during or shortly after general anaesthesia with triggering agents (volatiles, suxamethonium) is classic for Malignant Hyperthermia (MH).",
+                    "MH is a hypermetabolic crisis of skeletal muscle.",
+                    "The specific and definitive treatment for MH is intravenous dantrolene.",
+                    "Dantrolene works by inhibiting calcium release from the sarcoplasmic reticulum in muscle cells.",
+                    "Supportive care (stopping triggers, active cooling, treating acidosis/hyperkalaemia) is also critical, but dantrolene is the essential pharmacological intervention."
+                ]
+            },
+            {
+                id: "A25",
+                question: "Which ONE of the following will increase plateau pressure in a patient receiving continuous mandatory ventilation (CMV) for community-acquired pneumonia?",
+                options: [
+                    "Increasing the I:E ratio to 2:1.",
+                    "A decelerating flow pattern.",
+                    "An accelerating flow pattern.",
+                    "Increasing the inspiratory flow rate.",
+                    "Increasing the set tidal volume."
+                ],
+                correctAnswer: "e",
+                explanation: "Plateau pressure is measured after a 0.5 second end-inspiratory pause. It reflects lung compliance and is distinct from peak pressure which is a measure of both compliance and resistive forces. A decelerating flow pattern will reduce peak airway pressure compared with a flat or accelerating waveform. High inspiratory flow rates will increase peak pressure but not plateau pressure if the tidal volume remains unchanged. Plateau pressure and peak pressure are both increased by increasing tidal volume, and by any condition causing reduced pulmonary compliance (pulmonary oedema, pneumothorax, ascites, etc.).",
+                keyPoints: [
+                    "Plateau pressure (Pplat) is measured during an end-inspiratory pause and reflects the static compliance of the respiratory system (Pplat = Tidal Volume / Compliance + PEEP).",
+                    "Peak inspiratory pressure (PIP) is affected by both compliance and resistance, while Pplat is primarily affected by compliance.",
+                    "Increasing the tidal volume directly increases the pressure required to distend the lungs, thus increasing the plateau pressure.",
+                    "Changes in flow rate or flow pattern primarily affect the resistive component of pressure (PIP - Pplat), but do not change the plateau pressure if the tidal volume is constant.",
+                    "Pneumonia reduces lung compliance, which would also increase plateau pressure for a given tidal volume."
+                ]
+            },
+            {
+                id: "A26",
+                question: "The following drugs are known to cause thrombocytopaenia with the exception of:",
+                options: [
+                    "Heparin.",
+                    "Linezolid.",
+                    "Vancomycin.",
+                    "Sulphonamides.",
+                    "Fentanyl."
+                ],
+                correctAnswer: "e",
+                explanation: "Heparin may cause heparin-induced thrombocytopaenia by immune mechanisms. A huge number of drugs may cause thrombocytopaenia including cephalosporins, penicillins, vancomycin, linezolid, non-steroidal anti-inflammatory drugs, diuretics, anticonvulsants and tricyclic antidepressants. Opiates are not implicated.",
+                keyPoints: [
+                    "Many drugs can cause immune-mediated or direct bone marrow suppression leading to thrombocytopenia.",
+                    "Heparin is famous for causing Heparin-Induced Thrombocytopenia (HIT), a prothrombotic condition.",
+                    "Antibiotics like Linezolid, Vancomycin, and Sulphonamides are well-known causes of drug-induced thrombocytopenia.",
+                    "Opioids, including fentanyl, are not typically associated with causing thrombocytopenia.",
+                    "When a patient develops thrombocytopenia, a thorough drug history review is essential."
+                ]
+            },
+            {
+                id: "A27",
+                question: "A 44-year-old woman with acute severe asthma requires intubation and ventilation following failure of maximal medical treatment. At the time of intubation she has the following observations: BP of 150/90mmHg, HR of 110bpm, RR of 28 breaths per minute. Following intubation she is sedated with a propofol infusion running at 150mg/h and alfentanil at 2mg/h. Over the next 30 minutes a steady cardiovascular deterioration occurs with a fall in BP to 85/65mmHg, and a rise in HR to 130bpm (sinus tachycardia). Clinical examination is unremarkable other than the presence of diffuse expiratory wheeze in both lung fields. The most appropriate action to restore cardiovascular stability is:",
+                options: [
+                    "Reduce the rate of the propofol infusion.",
+                    "Commence a noradrenaline infusion.",
+                    "Stop the aminophylline infusion.",
+                    "Disconnect the ventilator.",
+                    "Insert a large-bore cannula in the second intercostal space in the mid-clavicular line."
+                ],
+                correctAnswer: "d",
+                explanation: "Given that the deterioration coincided with mechanical ventilation, a likely explanation is progressive hyperinflation of the chest reducing venous return and compromising cardiac output. This may result from inadequate expiratory time and/or excessive tidal volume being set on the ventilator. Disconnection of the circuit would allow complete passive exhalation and should restore venous return and cardiac output. Cardiovascular deterioration is a common complication following intubation and mechanical ventilation of such patients. The clinical information suggests a vasoconstricted circulation (narrow pulse pressure), and commencing noradrenaline in such circumstances is likely to further decrease cardiac output. The propofol infusion is not set at an especially high rate, and the narrow pulse pressure and tachycardia do not suggest that oversedation is the primary issue. The clinical examination findings do not suggest tension pneumothorax.",
+                keyPoints: [
+                    "The most likely cause of post-intubation hypotension in a severe asthmatic is dynamic hyperinflation (auto-PEEP or gas trapping).",
+                    "Positive pressure ventilation in the setting of severe bronchoconstriction prevents complete exhalation, leading to a build-up of pressure in the chest (auto-PEEP).",
+                    "This high intrathoracic pressure impedes venous return, causing obstructive shock (hypotension and tachycardia).",
+                    "The immediate, life-saving maneuver is to **disconnect the patient from the ventilator**, allowing the chest to decompress and venous return to be restored.",
+                    "After decompression, ventilator settings must be adjusted to allow for a longer expiratory time (e.g., lower respiratory rate, lower I:E ratio)."
+                ]
+            },
+            {
+                id: "A28",
+                question: "A 27-year-old brittle asthmatic develops wheeze and dyspnoea during labour. She also has a small post-partum haemorrhage requiring pharmacological control. The following drugs may be safely used EXCEPT:",
+                options: [
+                    "Prednisolone.",
+                    "Syntocinon.",
+                    "Methylxanthines.",
+                    "Prostaglandin F2a.",
+                    "Nebulised ß2 agonists."
+                ],
+                correctAnswer: "d",
+                explanation: "Pregnancy tends to improve asthma in a third of sufferers, and worsen symptoms in another third. Symptoms are usually worst between weeks 24-36, improving in the peripartum period (acute severe asthma is very rare during labour). Almost all asthma drugs can be given as normal, since the very small risks of foetal harm are outweighed by the problems of poorly controlled asthma in pregnancy, which is associated with premature birth, low birth weight and increased perinatal mortality. Methylxanthines and ß2 agonists have not been shown to be teratogenic. Prednisolone has a weak association with cleft lip and palate but should be used if necessary for symptom control. Little data are available on the use of leukotriene antagonists in pregnancy, and these should be avoided. Of the ‘obstetric’ drugs, syntocinon and prostaglandin E2 are safe, but prostaglandin F2a (occasionally required to stimulate uterine contraction for haemorrhage control) is a potent cause of bronchospasm and should be avoided.",
+                keyPoints: [
+                    "Prostaglandin F2-alpha (PGF2α), also known as carboprost, is a potent bronchoconstrictor.",
+                    "While it is an effective uterotonic agent used to control post-partum haemorrhage, it is contraindicated in patients with asthma.",
+                    "Standard asthma treatments like nebulised beta-2 agonists, corticosteroids (prednisolone), and methylxanthines are safe and necessary to manage the exacerbation.",
+                    "Syntocinon (oxytocin) is the first-line uterotonic and does not cause bronchospasm, making it safe in asthmatics.",
+                    "The risk of severe, life-threatening bronchospasm from PGF2α outweighs its benefit in an asthmatic patient."
+                ]
+            },
+            {
+                id: "A29",
+                question: "The following physiological changes occur in the proned patient with acute respiratory distress syndrome (ARDS) EXCEPT:",
+                options: [
+                    "Perfusion is largely redistributed to the ventral lung.",
+                    "Ventilation is more homogenously distributed.",
+                    "A reduction in physiological shunt occurs.",
+                    "Compression of dorsal lung regions by the heart is reduced.",
+                    "Anterior chest wall compliance is decreased."
+                ],
+                correctAnswer: "a",
+                explanation: "The physiology of proning is complex and summarised in numerous reviews. In general, ventilation seems to be more homogenously distributed in the prone position. This may be due to greater compliance of the dorsal lung which is no longer compressed by the cardiac mass, decreased anterior chest wall compliance causing a relative redistribution of ventilation to the dorsal regions, and a more evenly distributed pleural pressure gradient. Perfusion is thought to remain largely dorsal in the prone position (i.e. not greatly affected by gravity). The net effect is an improvement in V/Q matching and a reduction in physiological shunt.",
+                keyPoints: [
+                    "In the prone position, blood flow (perfusion) remains predominantly in the dorsal (now dependent) lung regions; it is not significantly redistributed to the ventral lung.",
+                    "Ventilation, however, becomes more homogenous. The previously compressed dorsal lung regions can now expand better, and the weight of the mediastinum is on the sternum, not the lungs.",
+                    "This improved distribution of ventilation to well-perfused dorsal areas leads to better V/Q matching.",
+                    "The improved V/Q matching results in a reduction of physiological shunt and improved oxygenation.",
+                    "The anterior chest wall becomes less compliant as it is splinted against the bed, which also helps redirect ventilation dorsally."
+                ]
+            },
+            {
+                id: "A30",
+                question: "A 28-year-old previously well woman is seen in the Emergency Room with sudden onset palpitations. The ECG shows atrial fibrillation with a ventricular rate of 140bpm. On examination she complains of a feeling of breathlessness but is able to talk in sentences. Her BP is 100/70mmHg, SpO2 is 99% on 6L/min oxygen. The most appropriate first-line treatment of her arrhythmia would be:",
+                options: [
+                    "Oral digoxin 250-500μg over 30 minutes.",
+                    "Intravenous metoprolol 2.5-5mg over 1 minute.",
+                    "Intravenous flecainide 100-150mg over 30 minutes.",
+                    "Synchronised DC shock under sedation or anaesthesia.",
+                    "Intravenous verapamil 5mg intravenous bolus."
+                ],
+                correctAnswer: "c",
+                explanation: "Overall, there is no evidence to support rhythm control over rate control in terms of long-term mortality benefit. However, in a young patient with acute onset atrial fibrillation cardioversion is desirable and achievable. Digoxin, metoprolol and verapamil are all useful rate controlling drugs, but will not restore sinus rhythm. From the clinical information given, this lady has no ‘high-risk’ features (chest pain, critical perfusion, heart rate >150bpm), and therefore electrical cardioversion is not warranted in the first instance. Flecainide is a Vaughn-Williams class Ic antiarrhythmic agent and is an appropriate choice in a young patient with no structural heart disease.",
+                keyPoints: [
+                    "The patient is young, haemodynamically stable, and has new-onset atrial fibrillation without structural heart disease.",
+                    "In this specific scenario, a rhythm control strategy (pharmacological cardioversion) is a very appropriate first-line approach.",
+                    "Flecainide is a Class Ic antiarrhythmic effective for cardioverting AF in patients with structurally normal hearts.",
+                    "Metoprolol, verapamil, and digoxin are primarily rate-control agents and would not aim to restore sinus rhythm.",
+                    "Synchronised DC cardioversion is reserved for haemodynamically unstable patients or if pharmacological cardioversion fails."
+                ]
+            },
+            {
+                id: "A31",
+                question: "Which of the following best distinguishes non-ST-segment-elevation myocardial infarction (NSTEMI) from unstable angina?",
+                options: [
+                    "Severe chest pain.",
+                    "ST depression in two or more contiguous leads on the ECG.",
+                    "Raised troponin level.",
+                    "Chest pain lasting more than 15 minutes.",
+                    "Previous confirmed myocardial infarction."
+                ],
+                correctAnswer: "c",
+                explanation: "Non ST-segment elevation myocardial infarction (NSTEMI) is by definition confirmed retrospectively by the presence of elevated cardiac enzymes, of which cardiac troponin is the most specific. The risk of reinfarction and cardiac death correlates with the magnitude of the rise in troponin. ST changes do not necessarily imply myocardial infarction, but the presence of 2mm ST depression in two contiguous leads on the ECG is associated with a ten-fold increase in 1-year mortality, reflecting widespread subendocardial ischaemia.",
+                keyPoints: [
+                    "Unstable Angina (UA) and NSTEMI are part of the same spectrum of acute coronary syndrome and can present with identical symptoms and ECG changes (ST depression, T-wave inversion).",
+                    "The definitive feature that distinguishes NSTEMI from UA is the presence of myocardial necrosis.",
+                    "Myocardial necrosis is detected by a rise in cardiac biomarkers, with troponin being the most sensitive and specific marker.",
+                    "In UA, there is myocardial ischaemia without infarction, so troponin levels remain normal.",
+                    "In NSTEMI, there is ischaemia leading to infarction, causing troponin levels to rise."
+                ]
+            },
+            {
+                id: "A32",
+                question: "A 65-year-old man is ventilated on the ICU after an emergency laparotomy for a perforated sigmoid diverticulum. He has critical aortic stenosis and is being considered for an aortic valve replacement. Which of the following is NOT an appropriate management strategy?",
+                options: [
+                    "Maintenance of a high left ventricular preload.",
+                    "Swift cardioversion of any atrial fibrillation that develops.",
+                    "Intra-aortic balloon counterpulsation.",
+                    "Use of vasopressors to elevate systemic vascular resistance.",
+                    "Avoidance of all diuretics."
+                ],
+                correctAnswer: "c",
+                explanation: "The left ventricle will be hypertrophied and poorly compliant, and will require a high preload and high filling pressures. The ‘atrial kick’ is of greater importance to help fill the stiff left ventricle, and arrhythmias such as atrial fibrillation should be aggressively cardioverted. The intra-aortic balloon pump inflates in diastole improving coronary perfusion, and deflates in ventricular systole reducing afterload. It is useful in reducing cardiac work. It is contraindicated in severe aortic regurgitation since it increases the regurgitant fraction. Maintenance of a high systemic vascular resistance is important to maintain coronary perfusion pressure. Diuretics may be used in cases of fluid overload or pulmonary oedema, but should be used with caution since a drop in preload can severely compromise cardiac output in these patients.",
+                keyPoints: [
+                    "An intra-aortic balloon pump (IABP) reduces afterload by deflating just before systole. In critical aortic stenosis, afterload is fixed by the stenotic valve.",
+                    "Reducing systemic vascular resistance (afterload) with an IABP can cause profound hypotension and cardiovascular collapse because the heart cannot increase its output across the fixed obstruction.",
+                    "Management of critical AS focuses on maintaining sinus rhythm, adequate preload, and high systemic vascular resistance to ensure coronary perfusion.",
+                    "Atrial fibrillation is poorly tolerated as the loss of 'atrial kick' significantly reduces ventricular filling and cardiac output.",
+                    "While an IABP is contraindicated in significant aortic regurgitation, it is the afterload reduction that makes it inappropriate for critical aortic stenosis."
+                ]
+            },
+            {
+                id: "A33",
+                question: "A 27-year-old woman presents to the Emergency Room 1 month after giving birth. She complains of a severe headache which has been getting steadily worse over the last 3 weeks. Previous medical history is unremarkable except for a previous miscarriage. On examination she is drowsy (GCS 14), but has no focal neurological deficit. Papilloedema is visible on fundoscopy. The headache is not relieved by changes in posture. A CT brain scan shows no abnormality. Cerebrospinal fluid analysis is also normal. The most likely diagnosis is:",
+                options: [
+                    "Post-dural puncture headache.",
+                    "Tension headache.",
+                    "Cerebral venous sinus thrombosis.",
+                    "Subarachnoid haemorrhage.",
+                    "Normal pressure hydrocephalus."
+                ],
+                correctAnswer: "c",
+                explanation: "Cerebral venous sinus thrombosis may prevent in various ways. Headache which may be insidious in onset and progressive in nature is present in 80%. Occlusion of the cerebral venous drainage (most commonly the superior sagittal sinus and the lateral sinuses) develops over a period of days or weeks, allowing collateral flow to develop which may account for the slow onset of symptoms. Haemorrhagic infarction of the cortex and adjacent white matter may complicate the picture. Signs include ophthalmoplegia, focal neurological deficits, drowsiness and fits. A contrast CT brain scan may show the classic (but subtle) ‘empty delta sign’ where a triangular area of enhancement is seen on multiple contiguous transverse CT images in the region of the superior sagittal sinus. However, a CT scan is entirely normal in 10-20% of cases. Magnetic resonance venography is the imaging technique of choice. The condition is more likely in young women, especially in the puerperium, and is also associated with any hypercoagulable state (this woman has a previous miscarriage which could be relevant). Systemic or localised infections may also precipitate the condition. Therapeutic anticoagulation is indicated even in the presence of venous infarction; when treated appropriately, 57-86% of patients make a full functional recovery.",
+                keyPoints: [
+                    "The patient has multiple risk factors for Cerebral Venous Sinus Thrombosis (CVST): the postpartum period and a history of miscarriage (suggesting a possible underlying hypercoagulable state).",
+                    "The presentation of a progressive, severe headache with signs of raised intracranial pressure (drowsiness, papilloedema) is classic for CVST.",
+                    "A non-contrast CT brain scan can be normal in 10-20% of CVST cases.",
+                    "The definitive imaging modality is MR Venography (MRV) or CT Venography (CTV).",
+                    "Post-dural puncture headache is typically postural, which this is not."
+                ]
+            },
+            {
+                id: "A34",
+                question: "A 45-year-old man has been ventilated on the ICU for 2 weeks for a community-acquired pneumonia. He is proving difficult to wean despite adequate nutrition, good gas exchange and correction of his electrolytes. He appears to have developed weakness of his arms and legs, and a diagnosis of critical illness polyneuromyopathy is entertained. Which of the following features is NOT consistent with this diagnosis?",
+                options: [
+                    "Ventilation for >7 days.",
+                    "Flaccid quadriparesis.",
+                    "Elevated serum creatinine kinase.",
+                    "Extensor plantars and hyperreflexia.",
+                    "Four twitches of equal height with train-of-four nerve stimulation."
+                ],
+                correctAnswer: "d",
+                explanation: "Critical illness polyneuromyopathy (CIP) is a common cause of weakness in the ICU patient, and is especially prevalent in patients ventilated for more than a week. Other causes must be considered, however, with a careful history, examination and further tests where indicated. The mnemonic ‘MUSCLES’ may be of value in assessing such patients: • Medications. • Undiagnosed neuromuscular conditions. • Spinal cord disease. • Critical illness polyneuromyopathy. • Loss of muscle mass. • Electrolyte disorders. • Systemic disease. A flaccid quadriparesis is a common presentation of CIP, but extensor plantars and hyperreflexia should raise suspicion of an upper motor neurone problem, and necessitates urgent imaging of the brain and spinal cord. Serum creatinine kinase is elevated in 50% of cases of critical illness myopathy. Four equal twitches is a normal response to train-of-four nerve stimulation. If fade or a reduced count is present this should raise suspicion of residual neuromuscular blockade.",
+                keyPoints: [
+                    "Critical Illness Polyneuromyopathy (CIP/CIM) is a disorder of the peripheral nerves and muscles, causing a lower motor neuron (LMN) pattern of weakness.",
+                    "LMN signs include flaccid paralysis, reduced or absent reflexes, and muscle wasting.",
+                    "Extensor plantars (Babinski sign) and hyperreflexia are classic signs of an upper motor neuron (UMN) lesion, affecting the brain or spinal cord.",
+                    "The presence of UMN signs is inconsistent with a diagnosis of CIP/CIM and points towards a central nervous system pathology that requires urgent investigation.",
+                    "Prolonged ventilation and sepsis are major risk factors for developing CIP/CIM."
+                ]
+            },
+            {
+                id: "A35",
+                question: "Which one of the following requires antimicrobial treatment in a catheterised ICU patient in the absence of other clinical indicators?",
+                options: [
+                    "Candida isolated from urine culture.",
+                    "Pyuria.",
+                    "Urine culture showing >103 colony forming units/ml bacteria.",
+                    "Positive urine dipstick for leukocyte esterase and/or nitrate.",
+                    "None of the above."
+                ],
+                correctAnswer: "e",
+                explanation: "Diagnosis of clinically significant urinary tract infection in the catheterised ICU patient is difficult and must be based on the clinical picture as well as microbiological evidence. Candida isolated from urine is a common finding in ICU patients. In general this does not require treatment unless isolated from multiple sites, although treatment should be considered if high levels are present (>104cfu/ml), signs of infection are present, and no other source of infection is apparent. Pyuria is defined as >10 white blood cells/ml urine. In isolation it does not mandate antimicrobial treatment, although it should prompt a search for urinary pathogens. Non-infectious causes of pyuria include recent antibiotic treatment, systemic inflammatory conditions, nephrolithiasis and drugs including corticosteroids. A urine culture >103cfu/mL bacteria mandates antibiotic therapy only in the presence of clinical indicators of infection, and may represent simple colonisation if such indicators are absent. While a positive nitrite and leukocyte esterase on dipstick testing mandates further investigation, it is not sufficiently specific to justify antibiotic treatment in the absence of supporting evidence of urinary tract infection.",
+                keyPoints: [
+                    "In a catheterized, asymptomatic ICU patient, positive urine findings often represent asymptomatic bacteriuria or colonization, not a true infection.",
+                    "Treatment of asymptomatic bacteriuria is not recommended as it does not improve outcomes and promotes antibiotic resistance.",
+                    "Pyuria (white cells in urine) is non-specific and can be caused by the catheter itself or other inflammatory conditions.",
+                    "A positive urine culture or dipstick, in isolation, does not define a catheter-associated urinary tract infection (CAUTI).",
+                    "The decision to treat should be based on clinical signs and symptoms of infection (e.g., fever, suprapubic tenderness, sepsis) in conjunction with laboratory findings."
+                ]
+            },
+            {
+                id: "A36",
+                question: "A 33-year-old woman presents with right upper quadrant pain and generalised abdominal swelling. She is previously well and takes no medication other than oral contraception. Past medical history is unremarkable apart from a deep vein thrombosis in pregnancy. Hepatomegaly, ascites and peripheral oedema are present on clinical examination. Ascitic fluid analysis reveals a neutrophil count of 10/mm3 and a serum-to-ascites albumin gradient of 1.3. 24-hour urine protein concentration is 90mg/L. She denies alcohol excess. The most likely diagnosis from the list below is:",
+                options: [
+                    "Acute alcoholic hepatitis.",
+                    "Budd-Chiari syndrome.",
+                    "Spontaneous bacterial peritonitis.",
+                    "Metastatic disease.",
+                    "Nephrotic syndrome."
+                ],
+                correctAnswer: "b",
+                explanation: "The Budd-Chiari syndrome is caused by occlusion of the hepatic venous outflow by a variety of conditions including inherited thrombophilias, use of the oral contraceptive pill, pregnancy, chronic inflammatory conditions and various tumours. It may present acutely with the classic triad of ascites, hepatomegaly and abdominal pain, or may present insidiously. In the latter case, a collateral circulation has time to develop and ascites may be minimal. Doppler ultrasonography is a reasonably sensitive and specific screening investigation, but the gold standard is hepatic venography. Management of the Budd-Chiari syndrome includes medical treatment of ascites (diuretics, sodium restriction), anticoagulation and reduction of the venous pressure which may require a portosystemic shunt. The serum-ascites albumin gradient differentiates between portal hypertensive ascites (>1.1) and other causes, and is considered more accurate than the older classification of exudates and transudates based on ascitic fluid protein concentration. Nephrotic syndrome can cause ascites and peripheral oedema, but is defined as a urine protein excretion of >3g/day. Spontaneous bacterial peritonitis is likely if a neutrophil count of >250/mm3 is found in the ascitic fluid sample.",
+                keyPoints: [
+                    "The classic triad of abdominal pain, ascites, and hepatomegaly points towards Budd-Chiari syndrome (hepatic vein obstruction).",
+                    "Risk factors are present: use of the oral contraceptive pill and a history of DVT in pregnancy suggest a prothrombotic state.",
+                    "The serum-to-ascites albumin gradient (SAAG) is 1.3, which is >1.1, indicating the ascites is due to portal hypertension, consistent with Budd-Chiari.",
+                    "Spontaneous bacterial peritonitis is ruled out by the low ascitic neutrophil count (<250/mm3).",
+                    "Nephrotic syndrome is ruled out by the low level of proteinuria (<3g/day)."
+                ]
+            },
+            {
+                id: "A37",
+                question: "A 65-year-old man is admitted to the ICU following emergency abdominal aortic aneurysm repair. Past medical history includes ischaemic heart disease, congestive cardiac failure and benign prostatic hypertrophy. On day 3 liver function tests show an aspartate aminotransferase level of 3,400U/L, a lactate dehydrogenase level of 5,500IU/L and a bilirubin of 52μmol/L (3.04mg/dL). Ultrasound of the biliary tract is unremarkable. The most likely diagnosis is:",
+                options: [
+                    "ICU jaundice.",
+                    "Acalculous cholecystitis.",
+                    "Intravascular haemolysis.",
+                    "Ischaemic hepatitis.",
+                    "Transfusion reaction."
+                ],
+                correctAnswer: "d",
+                explanation: "Ischaemic hepatitis is characterised by a marked elevation in aminotransferase levels in the absence of other causes. It is thought to be caused by hepatocyte hypoxia secondary to a period of profound hypotension. Patients with cardiac failure causing hepatic venous congestion seem to be at much greater risk. The histological hallmark of the condition is centrilobular necrosis. In addition to raised AST and ALT, lactate dehydrogenase is also typically elevated, as is the prothrombin time. Mild elevation of bilirubin is also common. Acalculous cholecystitis and ICU jaundice are not associated with dramatic elevation of transaminases, and ultrasound abnormalities of the gallbladder wall are usual with the former.",
+                keyPoints: [
+                    "Ischaemic hepatitis, or 'shock liver', is characterized by a rapid and massive rise in transaminases (AST and ALT often in the thousands) following a period of systemic hypotension or hypoperfusion.",
+                    "Emergency AAA repair is a procedure with a high risk of significant haemodynamic instability.",
+                    "The pattern of markedly elevated AST and LDH with only a mild rise in bilirubin is classic for this condition.",
+                    "The underlying pathology is acute necrosis of centrilobular hepatocytes due to hypoxia.",
+                    "Other causes like acalculous cholecystitis would not cause such a dramatic transaminitis and would likely show gallbladder wall changes on ultrasound."
+                ]
+            },
+            {
+                id: "A38",
+                question: "The following drugs require dose modification in renal failure (creatinine clearance <20ml/min) EXCEPT:",
+                options: [
+                    "Tazocin® (tazobactam + piperacillin).",
+                    "Digoxin.",
+                    "Atenolol.",
+                    "Amiodarone.",
+                    "Metformin."
+                ],
+                correctAnswer: "d",
+                explanation: "Tazocin is largely excreted unchanged in the urine. Dose should be dropped from t.d.s. to b.d. in severe renal impairment. Dose adjustments are required for most antibiotics except metronidazole and macrolides. Digoxin is excreted unchanged in the urine; the terminal elimination half-life is 30-40 hours with normal renal function, rising to 100 hours in patients with severe renal impairment. Atenolol is eliminated by renal excretion and requires dose adjustment in severe renal impairment. Metformin is also excreted unchanged in the urine and may cause hypoglycaemia if given in severe renal impairment. Amiodarone has a long terminal elimination half-life (25 days). It is metabolised by the cytochrome P450 CYP34A family to N-desethylamiodarone, which may have some antiarrhythmic effect. Both the parent compound and metabolite are excreted almost completely in bile and no dose adjustment is required in renal impairment.",
+                keyPoints: [
+                    "Amiodarone is primarily metabolized by the liver and its metabolites are excreted in the bile.",
+                    "Because it has negligible renal excretion, no dose adjustment is required for amiodarone in patients with renal failure.",
+                    "Piperacillin/tazobactam, digoxin, atenolol, and metformin are all significantly cleared by the kidneys.",
+                    "These drugs will accumulate to toxic levels in patients with severe renal impairment unless their doses are reduced or dosing intervals are extended.",
+                    "Metformin is particularly dangerous in renal failure due to the risk of life-threatening lactic acidosis."
+                ]
+            },
+            {
+                id: "A39",
+                question: "Which of the following is both a sensitive and specific marker of nutritional status in the critically ill patient?",
+                options: [
+                    "Serum albumin.",
+                    "Triceps skin fold thickness.",
+                    "Serial measurement of body mass.",
+                    "Creatinine height index.",
+                    "None of the above."
+                ],
+                correctAnswer: "e",
+                explanation: "Numerous markers of malnutrition are available, but in the absence of a gold standard test their validity in the critically ill patient is questionable. Hepatic secretory proteins such as albumin are markers of visceral protein stores. However, the half-life of albumin is 18 days. In addition, several factors affect hepatic albumin synthesis apart from malnutrition, such as the systemic inflammatory response and/or acute infection. Anthropometric measurements such as triceps skin fold thickness are standardised but not validated in ICU patients. A loss of >10% ideal body weight is a specific indicator of malnutrition, but most critically ill patients develop oedema which masks such a drop in weight. The creatinine height index estimates lean body mass from a 24-hour urinary creatinine assay compared with standard values for a given height. It is influenced by factors such as systemic stress and renal impairment, both common in ICU patients.",
+                keyPoints: [
+                    "There is no single, reliable (both sensitive and specific) marker for nutritional status in the critically ill.",
+                    "Serum albumin and other pre-albumins are negative acute phase reactants; their levels fall due to inflammation and capillary leak, not just malnutrition.",
+                    "Anthropometric measurements like skin fold thickness are difficult to perform accurately and are affected by fluid shifts.",
+                    "Body weight is unreliable due to significant fluid resuscitation and oedema common in ICU patients.",
+                    "The creatinine height index is confounded by renal impairment and the stress response, which are ubiquitous in critical illness."
+                ]
+            },
+            {
+                id: "A40",
+                question: "A 22-year-old man is admitted to the ICU with cocaine toxicity. He is agitated with a HR of 130bpm (sinus tachycardia on the ECG) and a BP of 200/120mmHg. The LEAST appropriate therapy would be:",
+                options: [
+                    "Labetalol.",
+                    "Lorazepam.",
+                    "Phentolamine.",
+                    "Atenolol.",
+                    "Midazolam."
+                ],
+                correctAnswer: "d",
+                explanation: "Cocaine is an indirectly acting sympathomimetic drug which may cause hypertensive crises due to reduced reuptake of noradrenaline at sympathetic nerve terminals. The mainstay of treatment is administration of a benzodiazepine which ameliorates both the cerebral and cardiovascular manifestations of cocaine toxicity. If blood pressure control is required despite such therapy, alpha-blockade is preferable to beta-blockade; the latter may increase the blood pressure due to unopposed alpha stimulation.",
+                keyPoints: [
+                    "Cocaine causes massive stimulation of both alpha and beta-adrenergic receptors.",
+                    "Using a pure beta-blocker like atenolol is dangerous because it leaves alpha-adrenergic stimulation unopposed.",
+                    "Unopposed alpha-stimulation leads to severe peripheral vasoconstriction, which can paradoxically worsen hypertension and increase cardiac workload.",
+                    "The mainstay of treatment is benzodiazepines (lorazepam, midazolam) to control agitation and sympathetic drive.",
+                    "If a beta-blocker is used, it must be one with combined alpha and beta-blocking properties, such as labetalol. A pure alpha-blocker like phentolamine is also a valid choice."
+                ]
+            },
+            {
+                id: "A41",
+                question: "A 26-year-old man is brought to the Emergency Room following a night out. His friends say he has 'taken something' in a nightclub and was previously 'high'. Now he has a GCS of 5. On examination he is a muscular young man, BP is 90/45mmHg and HR is 40bpm. The ECG shows a sinus bradycardia. His temperature is 34.5°C. Arterial blood gas analysis shows a mild respiratory acidosis. There is no response to intravenous naloxone. The emergency physician decides to intubate the patient without sedation, but on direct laryngoscopy he becomes violently agitated. The most likely drug ingested is:",
+                options: [
+                    "3,4-methylene-dioxymethamphetamine (‘ecstasy’).",
+                    "Phencyclidine.",
+                    "Ketamine.",
+                    "Gamma-hydroxybutyrate.",
+                    "Heroin."
+                ],
+                correctAnswer: "d",
+                explanation: "Gamma-hydroxybutyrate (GHB) is an increasingly popular recreational drug, and is also a muscle-bulking agent used by bodybuilders. It is derived from gamma-hydroxybutyric acid (GABA) and induces a state of euphoria when taken in small doses. Features of toxicity include hypothermia, bradycardia, reduced conscious level, respiratory acidosis and emesis. Patients may require intubation to protect the airway and normalise gas exchange for a short period of time; the effects of overdose usually wear off after several hours. A typical case of GHB overdose is one of respiratory depression interspersed with periods of violent agitation provoked by stimulation. Serious harm is unusual provided the airway is protected, and management is supportive. Evidence of trauma or other drug ingestion should be sought. Ecstasy poisoning is characterised by tachycardia and hyperpyrexia. Phencyclidine is a hallucinogen which induces a dissociative state and may cause coma in overdose, but hypertension, nystagmus, salivation, bronchorrhoea are characteristic findings. Ketamine is a dissociative anaesthetic and recreational drug of abuse which causes loss of awareness with preservation of airway and cardiovascular reflexes. It causes hypertension and increases heart rate in large doses. A pure heroin overdose would respond to naloxone.",
+                keyPoints: [
+                    "The clinical picture of coma (low GCS), bradycardia, hypotension, and hypothermia is characteristic of GHB overdose.",
+                    "A key feature of GHB toxicity is profound CNS depression that is interspersed with periods of extreme, paradoxical agitation upon stimulation (such as laryngoscopy).",
+                    "The respiratory acidosis is consistent with the respiratory depression caused by the drug.",
+                    "Lack of response to naloxone rules out an opioid like heroin.",
+                    "Other drugs listed typically cause tachycardia and/or hypertension (Ecstasy, Ketamine, Phencyclidine)."
+                ]
+            },
+            {
+                id: "A42",
+                question: "The following parameters are directly set by the operator of a high frequency oscillatory ventilator EXCEPT:",
+                options: [
+                    "Frequency.",
+                    "Tidal volume.",
+                    "I:E ratio.",
+                    "Driving pressure.",
+                    "Mean airway pressure."
+                ],
+                correctAnswer: "b",
+                explanation: "High frequency oscillatory ventilation (HFOV) delivers small tidal volumes at an extremely high frequency (from 3-15Hz). Despite the fact that tidal volumes are typically 1-3ml/kg, less than the physiological dead space, gas exchange is effected by a variety of mechanisms including direct bulk flow, pendelluft, cardiogenic mixing and molecular diffusion 1. When used in patients with acute respiratory distress syndrome (ARDS), oxygenation typically improves although elimination of CO2 is modestly reduced. The frequency, I:E ratio, driving pressure and mean airway pressure are all set by the clinician; the tidal volume is provided by oscillations of pressure around the mean value (delta P). This is directly related to the driving pressure, and inversely related to the frequency.",
+                keyPoints: [
+                    "On a high-frequency oscillatory ventilator (HFOV), the operator does not directly set a tidal volume.",
+                    "The tidal volume is an outcome, not a setting. It is determined by the set driving pressure (amplitude or delta P) and the frequency.",
+                    "The operator directly controls: Mean Airway Pressure (MAP) for oxygenation, Driving Pressure (delta P) for ventilation (CO2 removal), Frequency (in Hz), and Inspiratory Time % (which determines the I:E ratio).",
+                    "A higher driving pressure or a lower frequency will result in a larger tidal volume.",
+                    "HFOV uses tidal volumes that are often smaller than the anatomical dead space."
+                ]
+            },
+            {
+                id: "A43",
+                question: "The following are true of the syndrome of haemolysis, elevated liver enzymes and low platelets (HELLP) in pregnancy EXCEPT:",
+                options: [
+                    "Schistocytes are seen on the blood film.",
+                    "Lactate dehydrogenase is elevated.",
+                    "By definition HELLP syndrome occurs in association with pre-eclampsia.",
+                    "Delivery of the foetus is the mainstay of treatment.",
+                    "Hypoglycaemia and acute liver failure are uncommon."
+                ],
+                correctAnswer: "c",
+                explanation: "The syndrome of haemolysis, elevated liver enzymes and low platelets (HELLP) is commonly associated with hypertensive disease of pregnancy, and is present in 4-12% of cases of pre-eclampsia. However, 20% of cases of HELLP have no antecedent history of hypertension or proteinuria. The pathogenesis is poorly understood and may overlap with pre-eclampsia. The ensuing systemic microvascular injury causes microangiopathic haemolytic anaemia, thrombocytopenia and periportal hepatic necrosis. Haemolysis is reflected on the blood film as fragmented red cells (schistocytes) and in a raised lactate dehydrogenase and unconjugated bilirubin. The condition is clinically similar to the acute fatty liver of pregnancy (AFLP), but hypoglycaemia, prolonged prothrombin time and progression to acute hepatic failure are uncommon in HELLP. The mainstay of treatment is delivery of the foetus. Corticosteroids do not improve mortality but are useful since they improve clinical and laboratory parameters and delay the need for induction of labour. This buys time for foetal lung maturation.",
+                keyPoints: [
+                    "While HELLP syndrome is frequently associated with pre-eclampsia, it can occur in the absence of hypertension or proteinuria in up to 20% of cases.",
+                    "Therefore, it is not part of the definition of pre-eclampsia and can be a standalone diagnosis.",
+                    "The syndrome is defined by its name: Haemolysis (evidenced by schistocytes on blood film and high LDH), Elevated Liver enzymes, and Low Platelets.",
+                    "The definitive treatment for HELLP syndrome is delivery of the fetus and placenta.",
+                    "Unlike Acute Fatty Liver of Pregnancy (AFLP), severe hypoglycemia and progression to acute liver failure are uncommon in HELLP."
+                ]
+            },
+            {
+                id: "A44",
+                question: "A patient on the ICU is on low-dose aspirin following a myocardial infarction 2 years previously. Which one of the following statements is FALSE?",
+                options: [
+                    "Aspirin has greater effect on platelet cyclo-oxygenase than endothelial cyclo-oxygenase in low doses.",
+                    "In high doses (>600mg) aspirin is a more effective analgesic than most other non-steroidal anti-inflammatory drugs (NSAIDs).",
+                    "Aspirin irreversibly inhibits platelet cyclo-oxygenase.",
+                    "Aspirin may potentiate the effect of warfarin.",
+                    "Haemodialysis is a useful treatment for overdose."
+                ],
+                correctAnswer: "b",
+                explanation: "Aspirin in a low dose selectively inhibits platelet cyclo-oxygenase, reducing thromboxane A2 production and platelet aggregation. Vessel wall epoprostanol (prostacyclin) production (which opposes platelet aggregation and enhances vasodilatation) is unaffected. Even in high doses aspirin is a less effective analgesic agent than most non-steroidal anti-inflammatory drugs. Aspirin irreversibly inhibits cyclo-oxygenase, and its antiplatelet effects are terminated only with the synthesis of new platelets. All NSAIDs can displace warfarin from its albumin binding site, promoting anticoagulation. Haemodialysis is a useful treatment for enhancing elimination of aspirin in overdose since a significant proportion is not protein bound (30%).",
+                keyPoints: [
+                    "Aspirin is a relatively weak analgesic and anti-inflammatory agent compared to other NSAIDs like ibuprofen or diclofenac, even at higher doses.",
+                    "Aspirin's primary clinical utility comes from its antiplatelet effect, which is achieved at low doses (75-150mg).",
+                    "At low doses, aspirin preferentially and irreversibly inhibits platelet COX-1, reducing thromboxane A2 synthesis, with less effect on endothelial COX-2 (prostacyclin synthesis).",
+                    "Aspirin can displace warfarin from albumin, increasing the free fraction and potentiating its anticoagulant effect.",
+                    "Aspirin (salicylate) is dialyzable, making haemodialysis an effective treatment for severe overdose."
+                ]
+            },
+            {
+                id: "A45",
+                question: "Regarding the hepatic clearance of drugs all the following are true EXCEPT:",
+                options: [
+                    "Drugs with a high extraction ratio exhibit flow-dependent metabolism.",
+                    "Midazolam has a low extraction ratio.",
+                    "Enzyme induction significantly increases clearance of drugs with a low extraction ratio.",
+                    "Phenytoin has a low extraction ratio.",
+                    "A drug with a high extraction ratio will have low bioavailability."
+                ],
+                correctAnswer: "b",
+                explanation: "The hepatic extraction ratio is the fraction of the drug entering the liver in the blood which is extracted during one pass of the blood through the liver. This can range from 0 to 100%. Drugs such as midazolam have a high extraction ratio. Since there are plenty of enzymes to metabolise such drugs as they pass through the liver, increasing the blood flow through the liver will increase hepatic clearance of the drug. Metabolism of such drugs is therefore ‘flow-limited’. Drugs such as phenytoin have a low extraction ratio reflecting a paucity of enzymes available to metabolise the drug. For such drugs, increasing liver blood flow will not significantly increase hepatic extraction, since the enzyme system is working to maximum capacity already; more drug will simply ‘bypass’ this system if flow is increased. Such drugs are ‘metabolism-limited’. Drugs with a high hepatic extraction ratio have low bioavailability since first pass metabolism is high.",
+                keyPoints: [
+                    "Midazolam is a classic example of a drug with a **high** hepatic extraction ratio, not low.",
+                    "Drugs with a high extraction ratio (like midazolam, lidocaine, propofol) have their clearance primarily determined by liver blood flow ('flow-dependent').",
+                    "Drugs with a low extraction ratio (like phenytoin, warfarin) have their clearance limited by the metabolic capacity of the liver enzymes ('capacity-dependent' or 'metabolism-limited').",
+                    "For low extraction ratio drugs, enzyme induction will significantly increase clearance.",
+                    "High extraction ratio drugs undergo extensive first-pass metabolism, resulting in low oral bioavailability."
+                ]
+            },
+            {
+                id: "A46",
+                question: "A 44-year-old patient with sickle cell disease is transferred to the ICU for observation following a laparotomy. He is prone to sickling crises. Appropriate management of this patient should include all of the following measures EXCEPT:",
+                options: [
+                    "Good hydration.",
+                    "Exchange transfusion to maintain HbS levels of <15%.",
+                    "Maintenance of normothermia.",
+                    "Avoidance of hypoxaemia.",
+                    "Chest physiotherapy."
+                ],
+                correctAnswer: "b",
+                explanation: "Sickle cell disease is characterised by an abnormal haemoglobin (HbS) in which an amino acid substitution on the beta-chain renders haemoglobin susceptible to sickling in conditions of acidosis, hypothermia, hypoxia and stress. The principles of peri-operative care include adequate hydration, maintenance of normothermia, correction of acidosis, excellent analgesia and avoidance of hypoxaemia. Exchange transfusion may be appropriate before major surgery to HbS levels of <30%, although this is not routinely indicated and should be based on consultation with a haematologist.",
+                keyPoints: [
+                    "The goal of pre-operative exchange transfusion is typically to reduce the percentage of sickle haemoglobin (HbS) to **less than 30%**, not less than 15%.",
+                    "A target of <15% is unnecessarily aggressive and increases transfusion-related risks.",
+                    "Key management principles to prevent a sickling crisis include avoiding triggers: dehydration, hypoxaemia, hypothermia, and acidosis.",
+                    "Therefore, good hydration, maintaining normothermia, and ensuring adequate oxygenation are all crucial.",
+                    "Chest physiotherapy is important to prevent acute chest syndrome, a common and serious complication in postoperative sickle cell patients."
+                ]
+            },
+            {
+                id: "A47",
+                question: "A 55-year-old man on the ICU develops Clostridium difficile diarrhoea following a course of ciprofloxacin for community-acquired pneumonia. He is initially treated with enteral metronidazole but has large nasogastric aspirates and is thought to have an ileus. The most appropriate treatment for his infection is:",
+                options: [
+                    "Oral vancomycin.",
+                    "Intravenous metronidazole.",
+                    "Intravenous vancomycin.",
+                    "Probiotics.",
+                    "Intravenous immunoglobulin."
+                ],
+                correctAnswer: "b",
+                explanation: "Clostridium difficile infection may be caused by one of over 150 different strains (ribotypes). In recent years the incidence of infection with ribotype 027 is increasing; this form is more virulent due to prolonged production of the exotoxins responsible for symptoms. For uncomplicated cases oral metronidazole is the treatment of choice since it is generally effective and cheap. In addition, the antibiotic associated with the outbreak should be stopped if possible; quinolones, clindamycin and cephalosporins all increase the risk of C. difficile infection dramatically. If an ileus is present oral administration of either metronidazole or vancomycin will be ineffective. Intravenous vancomycin is of no use since it does not penetrate the large bowel in sufficient dose. Intravenous metronidazole is effective, however, and is the treatment of choice for this patient. Probiotics have a weak evidence base and are not currently recommended for the treatment of this condition. Intravenous pooled human immunoglobulin has been shown to be effective in small case series for treatment-refractory cases, and may be an option if antibiotic therapy is unsuccessful. It is not a first-line treatment however.",
+                keyPoints: [
+                    "In a patient with C. difficile infection and an ileus, oral medications will not reach the colon effectively.",
+                    "Oral vancomycin is a standard treatment but requires gut motility to reach the site of infection.",
+                    "Intravenous vancomycin is not effective for C. difficile colitis because it is not excreted into the gut lumen.",
+                    "Intravenous metronidazole achieves therapeutic concentrations in the inflamed colon via the bloodstream and is the treatment of choice for severe or complicated C. difficile infection when the oral route is compromised.",
+                    "Probiotics and IVIG are not first-line treatments."
+                ]
+            },
+            {
+                id: "A48",
+                question: "A 72-year-old man with chronic renal impairment is admitted to the ICU following an emergency laparotomy. During his stay he develops fast atrial fibrillation and is placed on maintenance amiodarone therapy. He subsequently develops systemic candidaemia requiring treatment. Which is the most appropriate antifungal therapy?",
+                options: [
+                    "Voriconazole.",
+                    "Amphotericin B.",
+                    "Fluconazole.",
+                    "Nystatin.",
+                    "Caspofungin."
+                ],
+                correctAnswer: "e",
+                explanation: "Voriconazole may cause QT prolongation in susceptible individuals, and should be avoided in the presence of other risk factors for long-QT syndrome; this patient is on amiodarone which also prolongs the QT interval. Amphotericin B has a wide spectrum of activity and is effective against most Candida species, but it has a significant risk of renal impairment and should not be first-line treatment in a man with precarious renal function. Fluconazole is effective against C. albicans but less so against other forms of Candida including C. glabrata which is resistant in 60% of cases 1. Since the species is not stated, fluconazole may not be suitable in this case. Nystatin is used in the treatment of C. albicans infection of the skin and mucous membranes, but is not suitable for systemic candidiasis in a critically ill patient. Caspofungin has a broad spectrum of activity and is suitable for the treatment of invasive Candida and Aspergillus infections.",
+                keyPoints: [
+                    "Echinocandins, like Caspofungin, are the recommended first-line therapy for most cases of invasive candidiasis in critically ill patients, especially when the species is unknown.",
+                    "Amphotericin B is highly nephrotoxic and should be avoided in a patient with pre-existing renal impairment.",
+                    "Azoles like Voriconazole and Fluconazole have significant drug interactions (e.g., with amiodarone via CYP enzymes) and can prolong the QT interval, which is risky in a patient already on amiodarone.",
+                    "Fluconazole also has gaps in its coverage, particularly for C. glabrata and C. krusei.",
+                    "Caspofungin has a favorable safety profile, broad anti-Candida activity, and fewer significant drug interactions, making it the best choice in this complex patient."
+                ]
+            },
+            {
+                id: "A49",
+                question: "The commonest late complication of tracheostomy is:",
+                options: [
+                    "Tracheal stenosis.",
+                    "Tracheo-innominate artery fistula.",
+                    "Tracheo-oesophageal fistula.",
+                    "Tracheomalacia.",
+                    "Localised infection."
+                ],
+                correctAnswer: "a",
+                explanation: "Tracheal stenosis is the commonest late complication of tracheostomy. Narrowing of the tracheal lumen occurs most commonly at the level of the stoma or directly above it. Some patients may have stenosis more caudally at the site of the tracheostomy tube cuff or distal tip. Commonly, granulation tissue develops as a result of bacterial infection and chondritis which weakens the anterior and lateral tracheal walls. Subsequent fibrosis and stenosis then occur. In other cases tracheal wall ischaemia may be the precipitating insult for granulation tissue formation. The overall incidence of tracheal stenosis may be high (31% of patients had >10% stenosis in one bronchoscopic study following percutaneous tracheostomy), but clinically significant stenosis requiring intervention occurs in 3-12% of patients. Risk factors include prolonged transtracheal intubation prior to stoma creation, stomal site infection, old age, sepsis, oversized cannulae, excessive tube motion and prolonged placement. Patients may be asymptomatic until 75% airway narrowing has occurred; cough and inability to clear secretions, exertional dyspnoea and stridor may all occur with increasing degree of stenosis. Since symptoms are non-specific, a high index of clinical suspicion is required. A tracheo-innominate artery fistula is a rare but almost universally fatal complication of tracheostomy. The innominate artery crosses the trachea at the level of the ninth tracheal ring, and therefore risk is increased with a low cannula placement. Most cases occur within 3-4 weeks, with bleeding, massive haemoptysis and near-100% mortality. Tracheo-oesophageal fistula occurs in <1% of cases, and is more commonly seen with injury to the posterior tracheal wall during tracheostomy. Excessive secretion production and recurrent aspiration may suggest this complication. Tracheomalacia is a result of ischaemic injury to the trachea followed by chondritis and subsequent destruction and necrosis of supporting tracheal cartilage. As with tracheal stenosis, symptoms may be non-specific. Flow-volume loops may show a variable intrathoracic obstruction (expiratory collapse of the trachea). Localised infection is usually an early complication of tracheostomy.",
+                keyPoints: [
+                    "Tracheal stenosis is the most common late complication following tracheostomy.",
+                    "It typically occurs at the stoma site or the cuff site due to granulation tissue formation, fibrosis, and scarring.",
+                    "While other complications like tracheo-innominate fistula are more dramatic and life-threatening, they are much rarer.",
+                    "Tracheomalacia (weakening of tracheal cartilage) is another late complication but is less common than stenosis.",
+                    "Localised infection is considered an early complication."
+                ]
+            },
+            {
+                id: "A50",
+                question: "Regarding the ethics of intensive care medicine, which of the following is the least appropriate principle on which to base decisions regarding patient care?",
+                options: [
+                    "Autonomy.",
+                    "Non-maleficence.",
+                    "Utility.",
+                    "Paternalism.",
+                    "Beneficence."
+                ],
+                correctAnswer: "d",
+                explanation: "Autonomy means respect for the patient’s wishes and attitudes regarding the treatment they wish to receive. Non-maleficence is the duty of the physician not to do harm to the patient or members of the healthcare team or wider community. Benificence reflects the duty of the healthcare team to ‘do good’ to the patient by effecting a cure, relieving suffering and generally acting in their best interests. Utility is the principle of doing the greatest good for the greatest number of patients with the resources available; it may also be viewed as the obligation to provide a net balance of benefits over harms with limited resources, and is considered a subset of beneficence by some authors. Justice is the obligation to distribute benefits and harms fairly. Paternalism implies that ‘the doctor knows best’ for the patient. While this may be true in some contexts (e.g. which antibiotic is the appropriate treatment for the patient’s infection), in the wider sense it contradicts the principle of patient autonomy. The physician has a duty to act as the patient would wish him to act rather than imposing his own beliefs. Giving a blood transfusion to a devout Jehovah’s Witness would be an extreme example of paternalism.",
+                keyPoints: [
+                    "Modern medical ethics is founded on four core principles: Autonomy, Beneficence, Non-maleficence, and Justice.",
+                    "Paternalism, the principle that 'the doctor knows best', directly conflicts with the principle of patient autonomy (the patient's right to self-determination).",
+                    "While physicians provide guidance, the ultimate decision-making should be a shared process that respects the patient's values and wishes.",
+                    "Therefore, making decisions based purely on paternalism is the least appropriate approach in contemporary ethical practice.",
+                    "Utility (doing the greatest good for the greatest number) is a principle of public health and resource allocation, often considered under the umbrella of Justice or Beneficence."
+                ]
+            }
+        ];
+
+
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryContainer = document.getElementById('summary-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        const finalScore = document.getElementById('final-score');
+        const wrongQuestionsList = document.getElementById('wrong-questions-list');
+        const noWrongAnswersMsg = document.getElementById('no-wrong-answers');
+        const wrongSerialNumbers = document.getElementById('wrong-serial-numbers');
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            feedbackContainer.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            feedbackContainer.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.innerHTML = `<span class="font-bold text-blue-700">${currentQuestion.id}:</span> ${currentQuestion.question}`;
+            optionsContainer.innerHTML = '';
+
+            const optionLetters = ['a', 'b', 'c', 'd', 'e'];
+            currentQuestion.options.forEach((option, index) => {
+                const optionBtn = document.createElement('button');
+                optionBtn.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-gray-300', 'rounded-lg', 'hover:bg-blue-50', 'hover:border-blue-400', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400', 'disabled:opacity-70', 'disabled:cursor-not-allowed');
+                optionBtn.innerHTML = `<span class="font-bold mr-2">${optionLetters[index].toUpperCase()}.</span> ${option}`;
+                optionBtn.dataset.answer = optionLetters[index];
+                optionBtn.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(optionBtn);
+            });
+
+            updateProgress();
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.currentTarget;
+            const selectedAnswer = selectedBtn.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedAnswer === currentQuestion.correctAnswer;
+
+            // Disable all option buttons
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                if (button.dataset.answer === currentQuestion.correctAnswer) {
+                    button.classList.add('correct');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                selectedBtn.classList.add('correct');
+                showFeedback(true, currentQuestion.keyPoints);
+            } else {
+                selectedBtn.classList.add('incorrect');
+                wrongAnswers.push(currentQuestion);
+                showFeedback(false, currentQuestion.explanation);
+            }
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, content) {
+            feedbackContainer.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackTitle.textContent = 'Correct!';
+                feedbackTitle.className = 'text-lg font-bold text-green-700';
+                feedbackContainer.className = 'p-4 rounded-lg space-y-2 bg-green-50 border border-green-200';
+                feedbackContent.innerHTML = '<h4 class="font-semibold mb-2">Key Exam Points:</h4><ul class="list-disc list-inside space-y-1">' + content.map(p => `<li>${p}</li>`).join('') + '</ul>';
+            } else {
+                feedbackTitle.textContent = 'Incorrect';
+                feedbackTitle.className = 'text-lg font-bold text-red-700';
+                feedbackContainer.className = 'p-4 rounded-lg space-y-2 bg-red-50 border border-red-200';
+                feedbackContent.innerHTML = `<h4 class="font-semibold mb-2">Explanation:</h4><p>${content}</p>`;
+            }
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+        
+        function handleNextQuestion() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            quizContainer.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            const scorePercentage = Math.round((score / quizData.length) * 100);
+            finalScore.textContent = `${scorePercentage}%`;
+            finalScore.className = `text-5xl font-extrabold ${scorePercentage >= 70 ? 'text-green-600' : scorePercentage >= 50 ? 'text-yellow-500' : 'text-red-600'}`;
+
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersMsg.classList.remove('hidden');
+                wrongQuestionsList.innerHTML = '';
+                wrongSerialNumbers.textContent = "None";
+
+            } else {
+                noWrongAnswersMsg.classList.add('hidden');
+                wrongQuestionsList.innerHTML = wrongAnswers.map(q => {
+                    const correctAnswerLetter = q.correctAnswer.toUpperCase();
+                    const correctAnswerText = q.options[['a', 'b', 'c', 'd', 'e'].indexOf(q.correctAnswer)];
+                    return `
+                        <div class="p-4 border rounded-lg bg-gray-50">
+                            <p class="font-bold text-gray-800 mb-2"><span class="text-blue-700">${q.id}:</span> ${q.question}</p>
+                            <p class="text-green-700 font-semibold">Correct Answer: ${correctAnswerLetter}. ${correctAnswerText}</p>
+                            <p class="mt-2 text-sm text-gray-600"><span class="font-semibold">Explanation:</span> ${q.explanation}</p>
+                        </div>
+                    `;
+                }).join('');
+                wrongSerialNumbers.textContent = wrongAnswers.map(q => q.id).join(', ');
+            }
+        }
+
+        nextBtn.addEventListener('click', handleNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial load
+        startQuiz();
+    </script>
+</body>
+</html>

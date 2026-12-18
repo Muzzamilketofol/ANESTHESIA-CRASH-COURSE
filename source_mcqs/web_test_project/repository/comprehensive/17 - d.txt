@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacology Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Quiz Header -->
+        <div id="quiz-header" class="mb-6">
+            <h1 class="text-2xl sm:text-3xl font-bold text-center text-gray-700 mb-2">Pharmacology Quiz</h1>
+            <p class="text-center text-gray-500">Test your knowledge with these board review questions.</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+            <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area" class="mb-6">
+            <h2 id="question-number" class="text-lg font-semibold text-blue-700 mb-2"></h2>
+            <p id="question-text" class="text-lg text-gray-800 leading-relaxed"></p>
+        </div>
+
+        <!-- Options Area -->
+        <div id="options-container" class="grid grid-cols-1 gap-4">
+            <!-- Option buttons will be inserted here by JS -->
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden">
+            <h3 id="feedback-title" class="text-xl font-bold mb-2"></h3>
+            <div id="feedback-text" class="text-base"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 flex justify-end">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors duration-200 hidden">Next Question</button>
+        </div>
+
+        <!-- Summary Screen -->
+        <div id="summary-screen" class="hidden">
+            <h2 class="text-2xl sm:text-3xl font-bold text-center text-gray-700 mb-4">Quiz Complete!</h2>
+            <p class="text-center text-xl mb-6">Your score: <span id="score" class="font-bold"></span></p>
+            
+            <div id="wrong-answers-summary">
+                <h3 class="text-xl font-semibold text-red-600 border-b-2 border-red-200 pb-2 mb-4">Review Your Incorrect Answers</h3>
+                <p id="no-wrong-answers" class="text-center text-gray-600 hidden">Great job! You answered all questions correctly.</p>
+                <p id="wrong-questions-list" class="text-center text-gray-600 mb-6">Questions answered incorrectly: <span class="font-semibold"></span></p>
+                <div id="wrong-answers-container" class="space-y-6">
+                    <!-- Incorrect questions will be listed here -->
+                </div>
+            </div>
+            <div class="mt-8 text-center">
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-2 px-8 rounded-lg hover:bg-blue-700 transition-colors duration-200">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                questionNumber: 62,
+                question: "A 76-year-old woman broke her left hip when she slipped on the snow. Other than metoprolol and hydrochlorothiazide for hypertension, she takes no medication and is generally in good health. Preoperatively, thromboprophylaxis (once-daily enoxaparin SC) is started. You decide to perform a neuraxial block using an indwelling catheter. When would be the best time to perform the block to decrease the risk of neuraxial bleeding?",
+                options: [
+                    "A. Patients on low-molecular-weight heparins should not receive neuraxial blocks.",
+                    "B. 20 to 24 hours aft er the last dose",
+                    "C. 10 to 12 hours aft er the last dose",
+                    "D. Approximately 4 hours aft er the last dose",
+                    "E. Any time is fi ne; the risk of neuraxial hemorrhage is minimal with once-daily low-molecular-weight heparin regimens."
+                ],
+                correctAnswer: "C. 10 to 12 hours aft er the last dose",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>IV heparin has an immediate onset. Its T½β of 1 to 2 hours is prolonged in patients with liver or kidney dysfunction, or with doses exceeding 100 U/kg.</li>
+                        <li>aPTT and ACT are used to monitor the eff ect of heparin but not of the LMWHs.</li>
+                        <li>1 mg of protamine inactivates 80 to 100 units of heparin.</li>
+                        <li>Antiplatelet drugs and heparins increase the risk of bleeding from neuraxial techniques. Guidelines are available for timing and doses.</li>
+                    </ul>`,
+                explanation: `
+                    <p class="font-semibold mb-2">CONSIDERATIONS FOR REGIONAL AND NEURAXIAL ANESTHESIA</p>
+                    <p>Combinations of antiplatelet drugs and LMWH increase the risk of epidural and spinal bleeding aft er neuraxial techniques. Aft er traumatic attempts, the fi rst LMWH dose should be delayed for 24 hours postoperatively. Attempts to place a neuraxial blockade or to remove an indwelling neuraxial catheter in patients on once-daily LMWH thromboprophylaxis should be timed 10 to 12 hours aft er the last dose.</p>`
+            },
+            {
+                questionNumber: 63,
+                question: "Which is NOT an eff ect of dexmedetomidine?",
+                options: [
+                    "A. Bradycardia",
+                    "B. Sedation",
+                    "C. Hypotension",
+                    "D. Decreased gut motility",
+                    "E. Hypertension"
+                ],
+                correctAnswer: "D. Decreased gut motility",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Dexmedetomidine is an α2 agonist with sedative and anxiolytic eff ects.</li>
+                        <li>It is metabolized by the liver, with a T½β of ±2 hours in healthy persons.</li>
+                        <li>Patients sedated with dexmedetomidine can be woken up easily.</li>
+                        <li>Hypotension and bradycardia are common, but dexmedetomidine does not cause respiratory depression or inhibition of gut motility.</li>
+                    </ul>`,
+                explanation: `
+                    <p class="font-semibold mb-2">SPECIFIC ADVANTAGES AND TRADE-OFFS</p>
+                    <p>Dexmedetomidine can be administered via many routes, including IM, IV, oral, and mucosal (as a nasal spray). Its use is associated with reduced opioid and hypnotic agent requirements around anesthesia, without producing signifi cant respiratory depression. Patients sedated with dexmedetomidine can be roused easily. Added benefi ts are its relatively short duration of action, lack of eff ect on gut motility, and the absence of active metabolites, which makes dexmedetomidine useful in procedural sedation and fast-track surgery.</p>`
+            },
+            {
+                questionNumber: 64,
+                question: "Which of the following statements about ketorolac is correct?",
+                options: [
+                    "A. Ketorolac-induced renal failure is irreversible.",
+                    "B. Platelet aggregation inhibition induced by ketorolac is irreversible.",
+                    "C. Ketorolac use is associated with increased risk of gastrointestinal bleeding aft er prolonged use but not short-term use.",
+                    "D. An advantage of ketorolac over aspirin is that it does not induce asthmatic reactions.",
+                    "E. Perioperative use of ketorolac is not commonly associated with increased surgical blood loss."
+                ],
+                correctAnswer: "E. Perioperative use of ketorolac is not commonly associated with increased surgical blood loss.",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Ketorolac is an unselective COX inhibitor with a T½β of ±5.3 hours.</li>
+                        <li>The risk of gastrointestinal ulceration and bleeding is increased in the elderly.</li>
+                        <li>NSAIDs impair kidney function, but healthy patients are usually not aff ected.</li>
+                        <li>Asthma and chronic rhinitis predispose to ketorolac-induced bronchospasm.</li>
+                        <li>Ketorolac should always be used in the smallest possible dose and for not more than 5 days.</li>
+                    </ul>`,
+                explanation: `
+                    <p class="font-semibold mb-2">ADVERSE EFFECTS</p>
+                    <p>Gastrointestinal irritation, ulceration, and bleeding are seen with long-term use but may also occur acutely with short-term use. The risk is dose-dependent, and increased in the elderly. The ketorolac dose should be reduced in this group of patients, and agents for gastric protection should be considered.</p>
+                    <p>In contrast to aspirin, which irreversibly modifi es COX in platelets, the eff ect of ketorolac on COX in platelets is reversible. Ketorolac is not normally associated with increased surgical blood loss. However, the perioperative combination of anticoagulants or antiplatelet drugs and NSAIDs does pose a risk of bleeding.</p>
+                    <p>Although NSAIDs are known to impair renal function, this is not usually a signifi cant problem in patients with good kidney function. However, attention must be paid when other insults to kidney function are anticipated (e.g., gentamicin use or hypovolemia).</p>
+                    <p>Patients with asthma and chronic rhinitis are at increased risk of developing bronchospasm when given NSAIDs, particularly aspirin. Ketorolac should be withheld from patients with a history of NSAID-induced bronchospasm.</p>`
+            },
+            {
+                questionNumber: 65,
+                question: "Which statement about the hepatotoxic eff ect of acetaminophen is INCORRECT?",
+                options: [
+                    "A. Hepatotoxicity occurs rarely with therapeutic doses.",
+                    "B. Hepatotoxicity is treated with n-acetylcysteine.",
+                    "C. Approximately 10% of a dose of acetaminophen is metabolized to the toxic NAPQI metabolite.",
+                    "D. Hepatotoxicity is seen at normal doses in patients with chronic liver disease.",
+                    "E. Hepatotoxicity is caused by the glutathione reaction products of acetaminophen’s toxic metabolites."
+                ],
+                correctAnswer: "E. Hepatotoxicity is caused by the glutathione reaction products of acetaminophen’s toxic metabolites.",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Acetaminophen is an eff ective, safe, well-tolerated, and inexpensive fi rst-line analgesic.</li>
+                        <li>Its mechanism of action is complex and poorly understood.</li>
+                        <li>Acetaminophen has virtually no antiplatelet or gastrointestinal eff ects.</li>
+                        <li>At normal doses, hepatotoxicity is extremely rare. Fulminant hepatotoxicity is seen with large overdoses. N-acetylcysteine can be given to limit these eff ects.</li>
+                    </ul>`,
+                explanation: `
+                    <p class="font-semibold mb-2">PHARMACOLOGY</p>
+                    <p>The liver metabolizes 90% of the acetaminophen dose to nontoxic glucuronides and sulphites, which are eliminated by the kidneys. The other 10% is transformed into the highly toxic N-acetyl-p-benzoquinoneimine (NAPQI) by cytochrome P450. Reaction of NAPQI with glutathione results in conjugates that can be eliminated by the kidneys. When large amounts of paracetamol (>6 to 8 g) are ingested, glutathione becomes depleted and NAPQI accumulates, leading to hepatic necrosis, which may be fulminant in very high doses.</p>`
+            },
+            {
+                questionNumber: 66,
+                question: "Select the correct statement about the diff erences between nitroglycerin and nitroprusside.",
+                options: [
+                    "A. Nitroglycerin predominantly produces venodilation; nitroprusside produces venous and arteriolar dilation.",
+                    "B. Unlike nitroprusside, nitroglycerin does not cause methemoglobinemia.",
+                    "C. Nitroprusside causes cyanide toxicity, which leads to methemoglobinemia.",
+                    "D. Nitroglycerin and nitroprusside cause similar degrees of hypotension in equipotent doses when administered to patients with congestive heart failure.",
+                    "E. Nitroprusside aff ects capacitance vessels, nitroglycerin resistance vessels."
+                ],
+                correctAnswer: "A. Nitroglycerin predominantly produces venodilation; nitroprusside produces venous and arteriolar dilation.",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Nitroglycerin predominantly dilates veins and large coronary arteries and reduces pulmonary vascular resistance.</li>
+                        <li>Nitroprusside produces equivalent venous and arterial vasodilation.</li>
+                        <li>Therapy for more than 48 hours or at high doses (>250 μg/min) with nitroprusside carries a risk of cyanide toxicity.</li>
+                        <li>Inspired NO produces selective pulmonary vasodilation and bronchodilation.</li>
+                        <li>All nitrovasodilators can induce methemoglobinemia.</li>
+                    </ul>`,
+                explanation: `
+                    <p class="font-semibold mb-2">NITROGLYCERIN</p>
+                    <p>The eff ect of nitroglycerin is dose-dependent: at 30 to 40 μg/min, it causes venodilation and dilation of large coronary arteries. At much higher doses (±250 μg/min), it also causes arteriolar dilation. In other words, it predominantly dilates capacitance vessels rather than resistance vessels.</p>
+                    <p class="font-semibold my-2">NITROPRUSSIDE</p>
+                    <p>Nitroprusside is an unstable molecule and rapidly degrades to NO and other metabolites. Unlike nitroglycerin, nitroprusside produces equivalent arterial and venous vasodilation.</p>`
+            },
+            {
+                questionNumber: 67,
+                question: "Select the correct order of receptor affi nity of dopamine from highest to lowest affi nity ( α = alpha, β = beta, D = dopamine):",
+                options: [
+                    "A. α > D > β",
+                    "B. α = β = D",
+                    "C. β > α > D",
+                    "D. D > α > β",
+                    "E. D > β > α"
+                ],
+                correctAnswer: "E. D > β > α",
+                keyPoints: `
+                    <p>Dopamine has dose-dependent effects:</p>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Low Dose (<2 mcg/kg/min):</strong> D1 receptors are primarily stimulated, causing vasodilation in coronary, splanchnic, and renal beds.</li>
+                        <li><strong>Medium Dose (2-5 mcg/kg/min):</strong> β1 receptors are stimulated, leading to positive inotropy.</li>
+                        <li><strong>High Dose (5-20 mcg/kg/min):</strong> α1 receptors are stimulated, causing generalized vasoconstriction.</li>
+                    </ul>`,
+                explanation: `
+                    <p>Dopamine is an endogenous precursor of norepinephrine, with dose-dependent cardiovascular eff ects. Its affinity for receptors follows the order of D > β > α. At low doses, it primarily stimulates dopamine (D1) receptors. As the dose increases, it begins to stimulate β1 receptors, and at the highest doses, its α1-agonist effects predominate.</p>`
+            },
+            {
+                questionNumber: 68,
+                question: "Select the correct statement: At lower doses, dobutamine produces (1), and at higher doses it produces (2).",
+                options: [
+                    "A. 1: bradycardia, 2: tachycardia",
+                    "B. 1: increased right ventricular preload, 2: decreased right ventricular preload",
+                    "C. 1: increased pulmonary vascular resistance, 2: decreased pulmonary vascular resistance",
+                    "D. 1: vasodilation, 2: vasoconstriction",
+                    "E. 1: increased myocardial oxygen consumption, 2: decreased myocardial oxygen consumption"
+                ],
+                correctAnswer: "D. 1: vasodilation, 2: vasoconstriction",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Dobutamine is a synthetic β1 and β2 agonist, producing positive inotropy and modest peripheral vasodilation.</li>
+                        <li>Dobutamine increases cardiac oxygen consumption.</li>
+                        <li>At doses above 5 μg/kg/min, an α1-agonistic eff ect occurs, preventing further vasodilation.</li>
+                    </ul>`,
+                explanation: `
+                    <p>Dobutamine is a synthetic catecholamine with β1- and β2-agonistic properties. Stimulation of β2 receptors on vascular smooth muscle results in modest peripheral vasodilation. At high doses, the α1-agonistic eff ect of (-)-dobutamine prevents further vasodilation and eventually results in vasoconstriction. Dobutamine has no eff ect on dopamine receptors.</p>`
+            },
+            {
+                questionNumber: 69,
+                question: "A 45-year-old man is admitted to the intensive care unit with severe sepsis. He is signifi cantly hypotensive despite aggressive volume therapy and requires pharmacologic hemodynamic support to keep up his blood pressure. Which agent will, in this acute situation, produce the LEAST improvement in his hemodynamic profi le?",
+                options: [
+                    "A. Norepinephrine",
+                    "B. Dobutamine",
+                    "C. Dopamine",
+                    "D. Ephedrine",
+                    "E. Phenylephrine"
+                ],
+                correctAnswer: "D. Ephedrine",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Ephedrine has direct and indirect eff ects on adrenoreceptors.</li>
+                        <li>Ephedrine’s eff ects are similar to those of norepinephrine.</li>
+                        <li>Phenylephrine is a pure α1 agonist. Refl ex bradycardia accompanies the blood pressure increase.</li>
+                    </ul>`,
+                explanation: `
+                    <p class="font-semibold mb-2">EPHEDRINE</p>
+                    <p>Ephedrine has direct and indirect eff ects on adrenoreceptors. Ephedrine is transported into adrenergic presynaptic nerve terminals, where it displaces norepinephrine from intracellular binding sites. The excess free norepinephrine is subsequently released and stimulates postsynaptic adrenergic receptors. The eff ect of ephedrine is thus similar to that of norepinephrine: increased cardiac output, arterial blood pressure, and systemic vascular resistance. However, its eff ects depend on endogenous reserves of norepinephrine in nerve terminals. Ephedrine is thus not very eff ective in patients with depleted catecholamine stores (as seen in severe sepsis), and tachyphylaxis will develop quickly.</p>`
+            },
+            {
+                questionNumber: 70,
+                question: "Epinephrine can be used to prolong the duration of local anesthetic blocks. What is the recommended maximum total dose of epinephrine when admixed with a local anesthetic?",
+                options: [
+                    "A. 50 mL of a solution with epinephrine 1:200,000",
+                    "B. 40 mL of a solution with epinephrine 1:200,000",
+                    "C. 30 mL of a solution with epinephrine 1:100,000",
+                    "D. 20 mL of a solution with epinephrine 1:10,000",
+                    "E. 10 mL of a solution with epinephrine 1:10,000"
+                ],
+                correctAnswer: "B. 40 mL of a solution with epinephrine 1:200,000",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Epinephrine is an endogenous α1, β1, and β2 agonist, producing positive inotropy, positive chronotropy, positive dromotropy, increased systolic blood pressure, and peripheral vasoconstriction.</li>
+                        <li>The total epinephrine dose added to local anesthetic should not exceed 200 μg.</li>
+                        <li>Norepinephrine has less arrhythmogenic potential than epinephrine.</li>
+                    </ul>`,
+                explanation: `
+                    <p>The addition of epinephrine to local anesthetics produces local vasoconstriction and prevents rapid systemic uptake of the local anesthetic. This allows for higher doses of local anesthetic and prolongs the duration of block eff ect. The total injected dose of epinephrine should not exceed 200 μg. A 1:200,000 solution contains 5 μg/mL. Therefore, 40 mL of a 1:200,000 solution contains 40 mL * 5 μg/mL = 200 μg.</p>`
+            },
+            {
+                questionNumber: 71,
+                question: "Which statement about norepinephrine is INCORRECT?",
+                options: [
+                    "A. Norepinephrine does not have a clinically signifi cant β2-agonist eff ect.",
+                    "B. Norepinephrine has substantially more arrhythmogenic potential compared to epinephrine.",
+                    "C. Norepinephrine produces less tachycardia than epinephrine.",
+                    "D. Norepinephrine may decrease renal blood fl ow.",
+                    "E. Norepinephrine may increase renal blood fl ow."
+                ],
+                correctAnswer: "B. Norepinephrine has substantially more arrhythmogenic potential compared to epinephrine.",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Epinephrine is an endogenous α1, β1, and β2 agonist.</li>
+                        <li>The total epinephrine dose added to local anesthetic should not exceed 200 μg.</li>
+                        <li>Norepinephrine is an endogenous α1 and β1 agonist.</li>
+                        <li>Norepinephrine has less arrhythmogenic potential than epinephrine.</li>
+                    </ul>`,
+                explanation: `
+                    <p class="font-semibold mb-2">NOREPINEPHRINE</p>
+                    <p>The arrhythmogenic potential of norepinephrine is substantially less than that of epinephrine. It stimulates α1 and β1 adrenoreceptors and produces signifi cant vasoconstriction, positive inotropy, and increased arterial blood pressure. It has a less profound eff ect on heart rate because the normal baroreceptor refl ex response to vasoconstriction counteracts β1-induced chronotropic eff ects. It does not have signifi cant eff ects on β2 adrenoreceptors.</p>`
+            },
+            {
+                questionNumber: 72,
+                question: "Intravenous esmolol shares certain characteristics with remifentanil. Which of the following is NOT a property of esmolol?",
+                options: [
+                    "A. Rapid onset",
+                    "B. Short duration of action",
+                    "C. High relative potency compared to other agents in its pharmacologic group",
+                    "D. Esterase degradation",
+                    "E. High receptor selectivity"
+                ],
+                correctAnswer: "C. High relative potency compared to other agents in its pharmacologic group",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Propranolol is a nonselective beta blocker, its T½β is ±4 hours.</li>
+                        <li>Labetalol is an alpha and beta blocker.</li>
+                        <li>Esmolol is a relatively selective β1 blocker and minimally aff ects bronchial and vascular tone.</li>
+                        <li>Esmolol is rapidly degraded by aspecifi c esterases, with a T½β of ±10 minutes.</li>
+                    </ul>`,
+                explanation: `
+                    <p class="font-semibold mb-2">ESMOLOL</p>
+                    <p>Esmolol is the remifentanil of the beta blockers: it is rapidly degraded by aspecifi c and red blood cell esterases. Its metabolism is thus independent of liver and kidney function. It also has rapid onset and a very short duration of action. Its T½β is only 9 to 10 minutes. The analogy with remifentanil ends here, though, because esmolol is not very potent at all: it is approximately 50 times less potent than propranolol and metoprolol. It is a relatively selective β1 blocker and produces β2 blockade only with high doses.</p>`
+            },
+            {
+                questionNumber: 73,
+                question: "Which class of agents strongly potentiates the eff ects of directly as opposed to indirectly acting sympathicomimetics?",
+                options: [
+                    "A. Tricyclic antidepressants",
+                    "B. Selective serotonin reuptake inhibitors",
+                    "C. Lithium",
+                    "D. Monoamine oxidase inhibitors",
+                    "E. All of the above"
+                ],
+                correctAnswer: "A. Tricyclic antidepressants",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Rapid discontinuation of antidepressants may cause relapse and withdrawal.</li>
+                        <li>SSRIs and SNRIs are substrates and inhibitors of CYP450, mainly subtype 2D6.</li>
+                        <li>With TCAs, profound blood pressure increases may follow administration of direct-acting catecholamines.</li>
+                        <li>Drugs and hemodynamics may reduce the glomerular fi ltration rate and induce lithium toxicity.</li>
+                        <li>MAOIs should be discontinued 2 to 3 weeks prior to anesthesia.</li>
+                    </ul>`,
+                explanation: `
+                    <p class="font-semibold mb-2">TRICYCLIC ANTIDEPRESSANTS (TCAs)</p>
+                    <p>TCAs increase central and peripheral adrenergic tone by inhibiting reuptake of noradrenalin, serotonin, and dopamine into presynaptic nerve endings. The blood pressure response to directly acting sympathicomimetics (norepinephrine, epinephrine, and phenylephrine) is strongly increased: perilous increases in blood pressure may be seen.</p>`
+            },
+            {
+                questionNumber: 74,
+                question: "The eff ects of digoxin at therapeutic drug concentrations in a patient with heart failure are",
+                options: [
+                    "A. Negative inotropy, positive chronotropy, vasoconstriction",
+                    "B. Positive inotropy, negative chronotropy, positive dromotropy",
+                    "C. Vasodilatation, diuresis, negative inotropy",
+                    "D. Positive inotropy, negative chronotropy, reduced systemic vascular resistance",
+                    "E. Vasodilation, positive inotropy, positive chronotropy"
+                ],
+                correctAnswer: "D. Positive inotropy, negative chronotropy, reduced systemic vascular resistance",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Digoxin is used to control heart rate in AF, and together with beta blockers and ACE inhibitors in the treatment of heart failure.</li>
+                        <li>At therapeutic concentrations (1 to 2 ng/mL), it has positive inotropic, negative dromotropic, and negative chronotropic eff ects.</li>
+                        <li>At higher levels, toxicity (AV block, VT, VF, nausea, vomiting, electrolyte imbalance) occurs.</li>
+                        <li>Electrolyte imbalance and reduced glomerular fi ltration rate predispose to digoxin toxicity.</li>
+                    </ul>`,
+                explanation: `
+                    <p>Digoxin reversibly inhibits Na+/K+-ATPase in the cardiac myocyte, resulting in a more forceful contraction of the heart muscle (positive inotropy). Furthermore, digoxin increases the baroreceptor sensitivity, leading to decreased sympathetic drive and mild negative chronotropy. In patients with heart failure, digoxin reduces venous tone and systemic vascular resistance. In patients without heart failure, it is a direct vasoconstrictor.</p>`
+            },
+            {
+                questionNumber: 75,
+                question: "Which of the following statements about perioperative administration of antibiotics is INCORRECT?",
+                options: [
+                    "A. The anesthesiologist is responsible for the administration of antibiotics, even if they have been ordered by another physician.",
+                    "B. Neostigmine is very eff ective at reversing nondepolarizing neuromuscular blockade augmented by clindamycin.",
+                    "C. Ototoxicity may develop rapidly.",
+                    "D. Nephrotoxicity from antibiotics does not oft en occur when therapy lasts less than 1 day.",
+                    "E. Penicillins and aminoglycosides must not be administered via the same intravenous tubing."
+                ],
+                correctAnswer: "B. Neostigmine is very eff ective at reversing nondepolarizing neuromuscular blockade augmented by clindamycin.",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Aminoglycosides, tetracyclines, polymyxins, clindamycin, lincomycin, and bacitracin may potentiate neuromuscular blockade.</li>
+                        <li>Aminoglycosides are inactivated by contact with penicillins and cephalosporins.</li>
+                        <li>Oral anticoagulant eff ects are increased by cephalosporins, metronidazole, sulfonamides, and tetracyclines.</li>
+                        <li>Diuretic therapy, together with rapid administration of aminoglycosides or cephalosporins, increases the risk of nephrotoxicity and ototoxicity.</li>
+                    </ul>`,
+                explanation: `
+                    <p class="font-semibold mb-2">NEUROMUSCULAR BLOCKADE</p>
+                    <p>Although interaction between antibiotics and nondepolarizing muscle relaxants (NDMRs) is well recognized, it is not oft en clinically relevant. A potentiating eff ect of aminoglycosides, tetracyclines, polymyxins, clindamycin, lincomycin, and bacitracin should be considered when recovery from neuromuscular blockade is delayed, or when unexpected recurarization occurs. Neostigmine may not adequately reverse such augmented blocks. Calcium administration has been proposed as an alternative.</p>`
+            },
+            {
+                questionNumber: 76,
+                question: "Which of the following statements about buprenorphine use within the therapeutic dose range is INCORRECT?",
+                options: [
+                    "A. A ceiling eff ect occurs in respiratory depression.",
+                    "B. It behaves like a partial μ-opioid agonist.",
+                    "C. A ceiling eff ect occurs in analgesic potency.",
+                    "D. A lower risk of nausea is seen than with morphine.",
+                    "E. There is a ceiling eff ect to the strength of reward experienced."
+                ],
+                correctAnswer: "C. A ceiling eff ect occurs in analgesic potency.",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Buprenorphine is a highly lipophilic, highly potent opioid with partial μ-agonist and κ-antagonist characteristics, and also binds the ORL-1 receptor.</li>
+                        <li>It is available for transdermal, sublingual, and parenteral administration and has a slow onset but a long duration of action.</li>
+                        <li>At therapeutic doses, it behaves like a pure μ agonist and has no analgesic ceiling eff ect. Respiratory depression is rare with buprenorphine.</li>
+                    </ul>`,
+                explanation: `
+                    <p class="font-semibold mb-2">CLINICAL CHARACTERISTICS</p>
+                    <p>Contrary to popular belief, buprenorphine does not have a “ceiling eff ect” in humans within the therapeutic dose range. Within the normal dose range, buprenorphine behaves like a μ agonist and does not antagonize the eff ect of the pure μ agonists. It was also believed that buprenorphine could not be administered together with pure μ agonists, but clinical studies have contradicted this. Additive or even synergistic eff ects can be expected.</p>`
+            },
+            {
+                questionNumber: 77,
+                question: "A 32-year-old pregnant woman plans to give birth to her second child via cesarean section. When you discuss the neuraxial anesthetic with her, she tells you she had signifi cant itching aft er receiving intrathecal morphine for her fi rst cesarean. Which drug would you recommend to reduce risk of pruritus?",
+                options: [
+                    "A. Fentanyl",
+                    "B. Remifentanil",
+                    "C. Sufentanil",
+                    "D. Tramadol",
+                    "E. Nalbuphine"
+                ],
+                correctAnswer: "E. Nalbuphine",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Nalbuphine is a partial μ-agonist and a κ-agonist synthetic opioid.</li>
+                        <li>Similar to buprenorphine, respiratory depression occurs but has a ceiling eff ect.</li>
+                        <li>A specifi c advantage is its reduced risk of pruritus when used peripartum.</li>
+                    </ul>`,
+                explanation: `
+                    <p>Nalbuphine is a synthetic opioid for parenteral administration that is approximately equipotent to morphine. It is a partial agonist/antagonist at the μ-opioid receptor and an agonist at the κ-opioid receptor. Another specifi c advantage is its antipruritic eff ect. A 4-mg dose of IV nalbuphine reduces the severity of pruritus induced by postpartum intrathecal opioids. Nalbuphine itself can also be used intrathecally for cesarean section when added to local anesthetic. It provides a faster onset but a shorter duration of analgesia and less pruritus, nausea, and vomiting than morphine.</p>`
+            },
+            {
+                questionNumber: 78,
+                question: "A 69-year-old man is admitted to the intensive care unit for postoperative care aft er brain tumor resection. He must remain sedated and mechanically ventilated because he is suff ering from postoperative status epilepticus. On the second ICU day, he develops intolerance to his enteral feeds and appears to have developed a paralytic ileus. Select the correct statement.",
+                options: [
+                    "A. Metoclopramide is indicated because of the paralytic ileus.",
+                    "B. Metoclopramide is contraindicated in patients with epilepsy.",
+                    "C. Metoclopramide is contraindicated because its sedative eff ect may interfere with neurologic examination.",
+                    "D. Metoclopramide will facilitate feeding tube insertion.",
+                    "E. Metoclopramide will reduce the risk of pneumonia and mortality in this patient."
+                ],
+                correctAnswer: "B. Metoclopramide is contraindicated in patients with epilepsy.",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Use of a prokinetic agent may improve enteral feeding tolerance and facilitate feeding tube placement in patients with gastrointestinal dysmotility.</li>
+                        <li>Erythromycin may induce microbial resistance.</li>
+                        <li>Metoclopramide has signifi cant adverse eff ects, including sedation, extrapyramidal symptoms, and tardive dyskinesia.</li>
+                        <li>Metoclopramide is contraindicated in patients using levodopa, and patients with epilepsy or pheochromocytoma. It is ineff ective in patients with ileus.</li>
+                    </ul>`,
+                explanation: `
+                    <p class="font-semibold mb-2">METOCLOPRAMIDE</p>
+                    <p>Metoclopramide is not eff ective in paralytic ileus. Metoclopramide has many (central) adverse eff ects, including sedation, extrapyramidal symptoms, and tardive dyskinesia. Metoclopramide is relatively contraindicated in patients with epilepsy because it has been reported to elicit seizures. In patients with pheochromocytoma, metoclopramide may induce severe hypertension.</p>`
+            },
+            {
+                questionNumber: 79,
+                question: "You are taking care of a fi refi ghter who collapsed and suff ered convulsions aft er a rescue operation in a burning plastics factory. A police offi cer informs you that cyanide inhalation is a possibility, and you decide to initiate cyanide toxicity treatment. Which treatment option is contraindicated until reliable carboxyhemoglobin levels are known?",
+                options: [
+                    "A. Hydroxocobalamin",
+                    "B. Sodium nitrite",
+                    "C. Amyl nitrate inhalation",
+                    "D. Sodium thiosulfate",
+                    "E. Sodium bicarbonate"
+                ],
+                correctAnswer: "B. Sodium nitrite",
+                keyPoints: `
+                    <p>Key Management Steps for Cyanide Intoxication:</p>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Administer 100% oxygen and secure the airway.</li>
+                        <li>Administer hydroxocobalamin (Cyanokit).</li>
+                        <li>Alternatively, administer the Cyanide Antidote Kit (amyl nitrate, sodium nitrite, sodium thiosulfate).</li>
+                        <li><strong>Crucially, do not administer sodium nitrite to smoke inhalation victims</strong>, as profound methemoglobinemia in combination with CO-Hb will dramatically reduce oxygen carrying capacity.</li>
+                    </ul>`,
+                explanation: `
+                    <p class="font-semibold mb-2">MANAGEMENT OF CYANIDE INTOXICATION</p>
+                    <p>The Cyanide Antidote Kit contains amyl nitrate for inhalation, and sodium nitrite and sodium thiosulfate for injection. Follow the instructions in the package insert. Do not administer sodium nitrite to smoke inhalation victims, as profound methemoglobinemia in combination with the presence of carbon monoxide (CO-Hb) will dramatically reduce oxygen carrying capacity.</p>`
+            },
+            {
+                questionNumber: 80,
+                question: "Which volatile agent is capable of increasing the toxic potential of methotrexate, potentially leading to severe bone marrow suppression?",
+                options: [
+                    "A. Nitrous oxide",
+                    "B. Sevofl urane",
+                    "C. Isofl urane",
+                    "D. Desfl urane",
+                    "E. Halothane"
+                ],
+                correctAnswer: "A. Nitrous oxide",
+                keyPoints: `
+                    <p>Anesthesia Considerations with Anticancer Agents:</p>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Cyclophosphamide:</strong> Inhibits plasma cholinesterase, prolonging the effect of succinylcholine.</li>
+                        <li><strong>Doxorubicin:</strong> Associated with cardiomyopathy; patients may have decreased cardiac capacity.</li>
+                        <li><strong>Methotrexate:</strong> Nitrous oxide increases its toxic potential.</li>
+                        <li><strong>Bleomycin:</strong> May cause pulmonary fibrosis; use the lowest acceptable FiO2.</li>
+                    </ul>`,
+                explanation: `
+                    <p class="font-semibold mb-2">METHOTREXATE</p>
+                    <p>This agent is used for many indications in oncology and rheumatology. NSAIDs are capable of reducing the clearance of methotrexate. When methotrexate is administered aft er nitrous oxide-based anesthesia, severe bone marrow suppression and mucositis may occur. Nitrous oxide seems to increase the toxic potential of methotrexate, and the two agents should not be combined.</p>`
+            },
+            {
+                questionNumber: 81,
+                question: "Which of the following is NOT described by the term “pharmacokinetics”?",
+                options: [
+                    "A. Elimination",
+                    "B. Absorption",
+                    "C. Distribution",
+                    "D. Receptor binding profi le",
+                    "E. Metabolism"
+                ],
+                correctAnswer: "D. Receptor binding profi le",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Pharmacokinetics:</strong> What the body does to the drug (Absorption, Distribution, Metabolism, Elimination).</li>
+                        <li><strong>Pharmacodynamics:</strong> What the drug does to the body (e.g., receptor binding, mechanism of action).</li>
+                    </ul>`,
+                explanation: `
+                    <p>Pharmacokinetics is the study of how a drug molecule reaches its target and then disappears from the system. This encompasses drug absorption, distribution, metabolism, and elimination and depends upon which (organ) systems are capable of metabolizing and excreting a drug. More simply put, pharmacokinetics is about what the body does with the drug, whereas pharmacodynamics describes what the drug does within the body (e.g., receptor binding).</p>`
+            },
+            {
+                questionNumber: 82,
+                question: "A 52-year-old woman weighing 80 kg requires an intravenous loading dose of the fi ctional drug rapturamine, which has an eff ective plasma concentration of 10 mg/L. The volume of distribution of IV rapturamine is 0.75 L/kg. Calculate the loading dose.",
+                options: [
+                    "A. 60 mg",
+                    "B. 7.5 mg",
+                    "C. 80 mg/kg",
+                    "D. 600 mg",
+                    "E. 75 μg/kg"
+                ],
+                correctAnswer: "D. 600 mg",
+                keyPoints: `
+                    <p>The formula for calculating a loading dose is:</p>
+                    <p class="font-mono bg-gray-200 p-2 rounded">Loading Dose = Target Plasma Concentration (Cp) × Volume of Distribution (Vd)</p>
+                    <p>First, calculate the total Vd for the patient: Vd = Vd (L/kg) × Weight (kg).</p>`,
+                explanation: `
+                    <p>The loading dose of a particular drug can be calculated by multiplying the Volume of Distribution (Vd) with the target plasma concentration (Cp) of that drug.</p>
+                    <ol class="list-decimal list-inside space-y-2">
+                        <li><strong>Calculate total Volume of Distribution (Vd):</strong>
+                            <br>Vd = 0.75 L/kg × 80 kg = 60 L</li>
+                        <li><strong>Calculate Loading Dose:</strong>
+                            <br>Loading Dose = Target Cp × Vd
+                            <br>Loading Dose = 10 mg/L × 60 L = 600 mg</li>
+                    </ol>`
+            },
+            {
+                questionNumber: 83,
+                question: "The degree to which a drug is able to produce a defi ned, desired response is termed",
+                options: [
+                    "A. Potency",
+                    "B. Eff ective dose (ED50)",
+                    "C. Bioavailability",
+                    "D. Lethal dose (LD50)",
+                    "E. Effi cacy"
+                ],
+                correctAnswer: "E. Effi cacy",
+                keyPoints: `
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Efficacy:</strong> The maximum response a drug can produce.</li>
+                        <li><strong>Potency:</strong> The amount of drug needed to produce 50% of its maximal response (related to ED50).</li>
+                        <li><strong>Therapeutic Index (TI):</strong> A measure of drug safety, calculated as LD50 / ED50.</li>
+                    </ul>`,
+                explanation: `
+                    <p class="font-semibold mb-2">EFFICACY</p>
+                    <p>This is defi ned as the degree to which a drug is able to produce the desired response. Drugs diff er in the degree to which they can produce the largest response that their target tissue is capable of giving. In general, full agonists of a particular receptor in suffi cient doses will eventually produce the maximum response, whereas partial agonists can produce only a submaximal response, even when they occupy all available target receptors.</p>`
+            }
+        ];
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        // DOM Elements
+        const progressBar = document.getElementById('progress-bar');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryScreen = document.getElementById('summary-screen');
+        const scoreEl = document.getElementById('score');
+        const wrongAnswersContainer = document.getElementById('wrong-answers-container');
+        const noWrongAnswersEl = document.getElementById('no-wrong-answers');
+        const wrongQuestionsListEl = document.getElementById('wrong-questions-list').querySelector('span');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryScreen.classList.add('hidden');
+            quizContainer.children[0].style.display = 'block'; // header
+            quizContainer.children[1].style.display = 'block'; // progress bar
+            quizContainer.children[2].style.display = 'block'; // question area
+            optionsContainer.style.display = 'grid';
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset feedback and buttons for the new question
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+
+            const currentQuestion = quizData[currentQuestionIndex];
+
+            // Update question text and number
+            questionNumberEl.textContent = `Question ${currentQuestion.questionNumber}`;
+            questionTextEl.textContent = currentQuestion.question;
+
+            // Create and append option buttons
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border', 'border-gray-300', 'rounded-lg', 'bg-white', 'hover:bg-gray-50');
+                button.onclick = () => selectAnswer(button, option, currentQuestion);
+                optionsContainer.appendChild(button);
+            });
+
+            // Update progress bar
+            const progress = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+        
+        function selectAnswer(selectedButton, selectedOption, question) {
+            const isCorrect = selectedOption === question.correctAnswer;
+            
+            // Disable all buttons after an answer is selected
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                // Highlight the correct answer
+                if (button.innerHTML === question.correctAnswer) {
+                    button.classList.remove('bg-white', 'border-gray-300');
+                    button.classList.add('bg-green-100', 'border-green-500', 'text-green-800', 'font-semibold');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.remove('bg-white', 'border-gray-300');
+                selectedButton.classList.add('bg-green-100', 'border-green-500', 'text-green-800', 'font-semibold');
+                showFeedback(true, question.keyPoints);
+            } else {
+                wrongAnswers.push(question);
+                selectedButton.classList.remove('bg-white', 'border-gray-300');
+                selectedButton.classList.add('bg-red-100', 'border-red-500', 'text-red-800', 'font-semibold');
+                showFeedback(false, question.explanation);
+            }
+            
+            // Update progress bar after answering
+            const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, text) {
+            feedbackArea.classList.remove('hidden', 'bg-green-50', 'bg-red-50', 'text-green-700', 'text-red-700');
+            if (isCorrect) {
+                feedbackArea.classList.add('bg-green-50', 'text-green-700');
+                feedbackTitle.textContent = 'Correct! Key Points:';
+            } else {
+                feedbackArea.classList.add('bg-red-50', 'text-red-700');
+                feedbackTitle.textContent = 'Incorrect. Explanation:';
+            }
+            feedbackText.innerHTML = text;
+        }
+
+        function showSummary() {
+            // Hide quiz elements
+            quizContainer.children[0].style.display = 'none'; // header
+            quizContainer.children[1].style.display = 'none'; // progress bar
+            quizContainer.children[2].style.display = 'none'; // question area
+            optionsContainer.style.display = 'none';
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            // Show summary screen
+            summaryScreen.classList.remove('hidden');
+            scoreEl.textContent = `${score} / ${quizData.length}`;
+            
+            wrongAnswersContainer.innerHTML = '';
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersEl.classList.remove('hidden');
+                document.getElementById('wrong-questions-list').classList.add('hidden');
+            } else {
+                noWrongAnswersEl.classList.add('hidden');
+                document.getElementById('wrong-questions-list').classList.remove('hidden');
+                const wrongQuestionNumbers = wrongAnswers.map(q => q.questionNumber).join(', ');
+                wrongQuestionsListEl.textContent = wrongQuestionNumbers;
+
+                wrongAnswers.forEach(question => {
+                    const summaryItem = document.createElement('div');
+                    summaryItem.classList.add('p-4', 'border', 'border-gray-200', 'rounded-lg', 'bg-gray-50');
+                    summaryItem.innerHTML = `
+                        <p class="font-semibold text-gray-800 mb-2">Q${question.questionNumber}: ${question.question}</p>
+                        <p class="text-green-700 font-medium mb-2">Correct Answer: ${question.correctAnswer}</p>
+                        <div class="text-sm text-gray-600">${question.explanation}</div>
+                    `;
+                    wrongAnswersContainer.appendChild(summaryItem);
+                });
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial call to start the quiz
+        startQuiz();
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesiology Quiz</title>
+    <script src="https://cdn.tailwindcss.com">
+
+        function decodeHTMLEntities(str) {
+            if (!str) return '';
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .correct-answer {
+            background-color: #d1fae5; /* Tailwind green-100 */
+            border-color: #10b981; /* Tailwind green-500 */
+        }
+        .incorrect-answer {
+            background-color: #fee2e2; /* Tailwind red-100 */
+            border-color: #ef4444; /* Tailwind red-500 */
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-2xl shadow-2xl p-6 md:p-8 transition-all duration-500">
+        
+        <!-- Progress Bar -->
+        <div class="mb-6">
+            <div class="flex justify-between mb-1">
+                <span class="text-base font-medium text-slate-700">Progress</span>
+                <span id="progress-text" class="text-sm font-medium text-slate-700">Question 1 of 35</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Section -->
+        <div id="question-section">
+            <h2 id="question-text" class="text-xl md:text-2xl font-bold mb-6 text-slate-900">Question text will load here...</h2>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Section -->
+        <div id="feedback-container" class="mt-6 p-4 rounded-lg bg-slate-50 border border-slate-200 hidden">
+            <h3 id="feedback-title" class="text-lg font-semibold mb-2"></h3>
+            <div id="feedback-content"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 flex justify-end">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors duration-300 disabled:bg-slate-400 disabled:cursor-not-allowed" disabled>Next</button>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-container" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-slate-900 mb-4">Quiz Complete!</h2>
+            <p class="text-xl mb-2">Your Score: <span id="score-text" class="font-bold"></span></p>
+            <p class="text-lg mb-6 text-slate-600">You answered <span id="correct-count"></span> out of <span id="total-count"></span> questions correctly.</p>
+            
+            <div id="wrong-answers-summary" class="mt-8 text-left">
+                <h3 class="text-2xl font-bold border-b-2 border-slate-300 pb-2 mb-4">Review Your Incorrect Answers</h3>
+                <p class="mb-4">Questions answered incorrectly: <span id="wrong-serial-numbers" class="font-semibold"></span></p>
+                <div id="wrong-answers-list" class="space-y-6">
+                    <!-- Incorrect answers will be listed here -->
+                </div>
+            </div>
+
+            <button id="restart-btn" class="mt-8 bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors duration-300">Restart Quiz</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        // This data is parsed directly from the text provided by the user.
+        const quizData = [
+            {
+                question: "1. A 56-year-old, 75-kg man is undergoing general anesthesia for a right colectomy. After induction the patient develops a junctional arrhythmia. Which inhalational anesthetic would most likely be associated with this arrhythmia?",
+                options: ["A. Nitrous oxide", "B. Desflurane", "C. Isoflurane", "D. Halothane", "E. Sevoflurane"],
+                answer: "D. Halothane",
+                keyPoints: [
+                    "Decreases MAP by direct cardiac depression and thus a decrease in CO but not a decrease in SVR",
+                    "Unchanged HR due to blunting of baroreceptor reflex that decreases the vagal response to hypotension",
+                    "Decreased myocardial oxygen consumption because it depresses the myocardium",
+                    "Slows conduction through SA node, predisposing patients to junctional arrhythmias and bradycardia",
+                    "Arrhythmias can result from sensitization of the myocardium to catecholamines."
+                ],
+                explanation: "Halothane is a halogenated alkane that is nonflammable due to its carbon–fluoride bonds. Its cardiac effects are important to know. Halothane slows conduction through the SA node, causing both junctional arrhythmias and bradycardia. Halothane interferes with sodium–calcium exchange, resulting in direct cardiac depression and a subsequent dose-dependent decrease in mean arterial blood pressure. Systemic vascular resistance is unchanged. Halothane blunts the baroreceptor reflex that normally results in increases in the heart rate in response to hypotension detected by the aortic arch and carotid baroreceptors. Halothane sensitizes the myocardium to the effects of epinephrine and other endogenous catecholamines. It is recommended to limit concomitant epinephrine doses to less than 1.5 mcg/kg, and to avoid halothane use in patients with pheochromocytoma to avoid arrhythmias."
+            },
+            {
+                question: "2. Isoflurane is chosen for maintenance of general anesthesia in an elderly patient with severe coronary artery disease. Which of the following is most responsible for maintenance of cardiac output during isoflurane administration?",
+                options: ["A. Coronary artery vasodilation", "B. Increased systemic vascular resistance", "C. Increased venous capacitance", "D. Increased heart rate", "E. Decreased myocardial oxygen demand"],
+                answer: "D. Increased heart rate",
+                keyPoints: [
+                    "Coronary artery vasodilation",
+                    "Decrease in mean arterial pressure due to decreased systemic vascular resistance",
+                    "Increase in heart rate due to baroreceptor reflex activation",
+                    "Cardiac output is maintained due to an increase in heart rate."
+                ],
+                explanation: "Isoflurane anesthesia results in maintenance of cardiac output due to a preserved carotid baroreceptor reflex that senses a decrease in mean arterial pressure (as a result of decreased systemic vascular resistance) and responds by decreasing vagal stimulation to increase the heart rate. It is this increase in heart rate that allows for maintenance of cardiac output in the presence of decreased mean arterial pressure. Isoflurane also causes coronary artery vasodilation, which, in theory, could direct blood flow away from fixed stenotic lesions. This risk of coronary steal syndrome has not been validated in clinical practice."
+            },
+            {
+                question: "3. Which of the following would result in an INCREASE in the production of Compound A from the interaction between soda lime and sevoflurane?",
+                options: ["A. Low soda lime absorbent temperatures", "B. Low alveolar partial pressure of sevoflurane", "C. Soda lime desiccation", "D. High fresh gas flows", "E. Short duration of sevoflurane administration"],
+                answer: "C. Soda lime desiccation",
+                keyPoints: [
+                    "Long-duration anesthetics",
+                    "Low fresh gas flow",
+                    "High inhaled concentrations of sevoflurane",
+                    "High absorbent temperatures",
+                    "Absorbent desiccation"
+                ],
+                explanation: "Compound A (trifluoroethyl vinyl ether) is a nephrotoxic end product that results from the interaction of either sevoflurane or halothane with soda lime or barium hydroxide lime. Compound A accumulation is associated with long-duration anesthetics, low fresh gas flow, higher inhaled concentrations of sevoflurane, higher absorbent temperatures, and absorbent desiccation. Compound A has been shown to be nephrotoxic in rats after prolonged exposure. Human studies have not shown an association between Compound A and postoperative elevation in serum creatinine levels. Current recommendations are to maintain fresh gas flows greater than 2 L/min to avoid rebreathing of Compound A."
+            },
+            {
+                question: "4. A 45-year-old, 100-kg man with coronary artery disease undergoes general anesthesia for resection of his intracranial astrocytoma. Which of the following statements supports the choice of desflurane for anesthetic maintenance in this patient?",
+                options: ["A. Desflurane will increase coronary blood flow.", "B. Desflurane will increase mean arterial pressure.", "C. Desflurane will decrease cerebral blood flow.", "D. Desflurane has a low incidence of airway irritation.", "E. Desflurane allows for rapid emergence."],
+                answer: "E. Desflurane allows for rapid emergence.",
+                keyPoints: [
+                    "Rapid emergence due to low blood-gas coefficient (0.42)",
+                    "Decreased CMRO2",
+                    "Increased CBF",
+                    "Vasculature remains responsive to PaCO2 so hyperventilation decreases ICP.",
+                    "No coronary artery vasodilation"
+                ],
+                explanation: "Desflurane is an excellent choice for anesthetic maintenance in long neurosurgical cases where rapid emergence and prompt neurologic assessment are important. Its low solubility is responsible for both rapid induction and emergence with this agent. Like other volatile anesthetics, desflurane causes a decrease in cerebral metabolic rate and directly increases cerebral blood through cerebral vasodilatation. This increase in cerebral blood flow can result in intracranial pressure elevations, but with desflurane cerebral vasculature remains responsive to changes in PaCO2, so increased intracranial pressure can be prevented by hyperventilation. Desflurane also results in EEG suppression, which can be neuroprotective during episodes of ischemia. Desflurane is similar to isoflurane in terms of cardiovascular side effects. It results in a decrease in mean arterial pressure primarily though a decline in systemic vascular resistance. A concomitant rise in heart rate maintains a near-normal cardiac output. Desflurane is different from isoflurane in that it does not cause coronary artery vasodilation. Rapid elevations in desflurane concentrations can result in transient hypertension, tachycardia, and elevation in endogenous catecholamines that are more severe than the mild increases in these parameters that can be caused by a rapid elevation in isoflurane concentrations. This can be worrisome, especially in patients with concomitant coronary artery disease. This effect can be attenuated with fentanyl, clonidine, or esmolol. Desflurane’s respiratory effects are similar to other volatile anesthetics (increased respiratory rate, decreased tidal volume, decreased alveolar ventilation, increased resting PaCO2, decreased ventilatory response to PaCO2 and PaO2). Desflurane is not an ideal induction agent however, because it is associated with a high incidence of airway irritation, laryngospasm, coughing, breath-holding, and salivation."
+            },
+            {
+                question: "5. Induction will be the most rapid with which of the following anesthetic agents?",
+                options: ["A. Sevoflurane", "B. Isoflurane", "C. Enflurane", "D. Halothane", "E. Desflurane"],
+                answer: "E. Desflurane",
+                keyPoints: [
+                    "Blood-gas coefficient indicates its solubility.",
+                    "Rate of rise of FA/FI determines the rate of induction.",
+                    "Agents with a low blood-gas partition coefficient are less soluble, so less anesthetic agent leaves the alveoli, resulting in an increase in FA/FI and a quick induction.",
+                    "Since desflurane has the lowest blood-gas partition coefficient, it is the least soluble agent and will result in the quickest induction."
+                ],
+                explanation: "The rate of rise of FA/FI determines the rate of induction. FA is the alveolar concentration and FI is the inspiratory concentration of an inhaled agent. The solubility of an anesthetic agent plays the most significant role in the rate of induction because of its effect on the rate of rise of FA/FI. The blood-gas partition coefficient of a volatile anesthetic indicates its solubility. An agent with a low blood-gas partition coefficient is minimally soluble in blood, so very little anesthetic agent will be taken up by blood passing the alveoli. This results in a rapid rise in alveolar gas concentrations, and a quicker induction. The exact opposite happens for agents with high blood-gas partition coefficients. These soluble agents are absorbed into the blood, causing the alveolar concentrations to be lower. This will result in a slowed induction due to a slower rate of rise of FA/FI. Since desflurane has the lowest blood-gas partition coefficient, it is the least soluble agent and will result in the quickest induction."
+            },
+            {
+                question: "6. A 22-year-old man is taken to the operating room for repair of his retinal detachment. The ophthalmologist discusses intraocular injection of either air or sulfur hexafluoride (SF6) to facilitate retinal reattachment. Which is true regarding the administration of nitrous oxide to this patient?",
+                options: [
+                    "A. An intraocular air bubble will expand more quickly during N2O administration compared to an SF6 bubble.",
+                    "B. Discontinuing N2O 15 minutes prior to bubble injection can avoid the risk of gas expansion.",
+                    "C. An SF6 bubble will slowly shrink in the first 24 hours after injection.",
+                    "D. N2O can be safely administered to this patient 1 day after intraocular air injection.",
+                    "E. N2O can be safely administered to this patient 5 days after intraocular SF6 injection."
+                ],
+                answer: "B. Discontinuing N2O 15 minutes prior to bubble injection can avoid the risk of gas expansion.",
+                keyPoints: [
+                    "Nitrous oxide is more soluble than both air and sulfur hexafluoride in the blood.",
+                    "Rapid increases in bubble size and intraocular pressure can occur with N2O administration.",
+                    "N2O should be discontinued for 15 minutes prior to the placement of a gas bubble in the eye to prevent the bubble from expanding.",
+                    "Air: completely reabsorbed within 5 days, so no N2O for 5 days.",
+                    "Sulfur hexafluoride: completely reabsorbed within 10 days, so no N2O for 10 days."
+                ],
+                explanation: "Both air and sulfur hexafluoride are injected into the eye by ophthalmologists to flatten the retina and promote healing in retinal detachment procedures. The presence of gas bubbles in the eye has a significant impact on the use of nitrous oxide, both for the anesthetic used during the initial procedure and for subsequent procedures in the near future. Nitrous oxide is much more soluble than nitrogen in blood so it tends to diffuse from the blood into air-filled spaces such as bubbles in the eye. This can result in rapid expansion and increases in intraocular pressure. It is recommended that nitrous oxide be discontinued for 15 minutes prior to the placement of a gas bubble in the eye to prevent the bubble from expanding as a result of the nitrous oxide diffusion. If air is used, the bubble will slowly decrease in size and be completely reabsorbed within 5 days of administration. Nitrous oxide should not be administered within 5 days of placement of an intraocular air bubble. Sulfur hexafluoride, an inert gas, can be used by ophthalmologists instead of air to create a gas bubble in the eye. This gas is much less soluble in blood than nitrous oxide and also less soluble than nitrogen. Slowly over the first 24 hours after placement the bubble will expand as a result of nitrogen from the blood diffusing into the bubble more slowly than sulfur hexafluoride diffuses out of it. This process is very slow and does not result in a significant increase in intraocular pressure. Nitrous oxide administration, however, will result in rapid bubble expansion and increases in pressure. The sulfur hexafluoride bubble is not completely reabsorbed until 10 days after placement, so nitrous oxide administration should be avoided for this time period."
+            },
+            {
+                question: "7. A 15-year-old, 55-kg patient with scoliosis undergoes general anesthesia for a posterior spinal fusion. Somatosensory evoked potentials are performed. The addition of 1 MAC of isoflurane will result in which of the following changes to the cortical component of the evoked potentials?",
+                options: [
+                    "A. Increased amplitude and decreased latency",
+                    "B. Decreased amplitude and increased latency",
+                    "C. Increased amplitude and unchanged latency",
+                    "D. Unchanged amplitude and increased latency",
+                    "E. Decreased amplitude and decreased latency"
+                ],
+                answer: "B. Decreased amplitude and increased latency",
+                keyPoints: [
+                    "SSEPs are performed to assess intraoperative neuronal pathway dysfunction.",
+                    "Increases in latency or decreases in amplitude from baseline indicate neurologic compromise.",
+                    "Inhalational anesthetics at concentrations greater than 0.5 MAC result in decreases in amplitude and increases in latency."
+                ],
+                explanation: "Somatosensory evoked potentials can be performed to assess the function of a patient’s central nervous system after possible hypoperfusion or manipulation to either the spinal cord or spinal nerves during surgery. They are performed by applying electrical stimulation to peripheral nerves and recording the subsequent signal, which travels from the patient’s peripheral nerve through the posterior column-medial lemniscus pathway and is measured at the patient’s scalp. The most common peripheral nerves that are stimulated include the posterior tibial nerve, median nerve, and ulnar nerve. The two variables that are carefully analyzed during somatosensory evoked potential monitoring are the latency and amplitude of the waveform. Baseline waveforms are obtained at the onset of the case to compare subsequent waveforms. Increases in latency or decreases in amplitude from baseline indicate neurologic compromise. The addition of inhalational anesthetics of more than 0.5 MAC can result in dramatic changes to the cortical component of the somatosensory waveform that include BOTH an increase in the latency of response and a decrease in the amplitude of the response. Both of these effects mimic the changes that are seen during episodes of neurologic dysfunction. For this reason it is important to limit inhalational anesthetics to less than 0.5 MAC, and to avoid any abrupt changes in inhaled concentrations of volatile anesthetics during somatosensory evoked potential monitoring."
+            },
+            {
+                question: "8. Which of the following respiratory changes are consistent with the administration of volatile anesthetics?",
+                options: ["A. Decrease in PaCO2", "B. Decreased respiratory rate", "C. Increased tidal volume", "D. Increased dead-space ventilation", "E. Increased functional residual capacity"],
+                answer: "D. Increased dead-space ventilation",
+                keyPoints: ["Increased RR", "Decreased VT", "Decreased FRC", "Increased dead-space ventilation/alveolar ventilation", "Increased PaCO2", "Preserved minute ventilation", "Blunting of hypoxic respiratory drive", "Blunting of hypercarbic respiratory drive"],
+                explanation: "Volatile anesthetics have several effects on ventilation during general anesthesia. As the anesthetic concentration rises, patients experience an increase in respiratory rate and a decrease in tidal volume that results in maintenance of near-normal minute ventilation. Gas exchange progressively worsens with increasing anesthetic concentrations and PaCO2 rises. This occurs despite minute ventilation being maintained, because dead-space ventilation increases compared to alveolar ventilation due to the decrease in tidal volume. Functional residual capacity also decreases because patients experience an enhancement in expiratory muscle activity that causes both cephalad displacement of the diaphragm and inward displacement of the ribcage. Volatile anesthetics blunt both the hypoxic respiratory drive and the hypercarbic respiratory drive."
+            },
+            {
+                question: "9. Desflurane is administered via a heated vaporizer. Heating this volatile anesthetic allows for its accurate administration by which of the following mechanisms?",
+                options: [
+                    "A. Lowering the partial pressure of desflurane within the vaporizer",
+                    "B. Raising the partial pressure of desflurane within the vaporizer",
+                    "C. Lowering the partial pressure of fresh gas flow through the desflurane sump",
+                    "D. Raising the partial pressure of fresh gas flow through the desflurane sump",
+                    "E. Minimizing the creation of bubbles within the vaporizer"
+                ],
+                answer: "B. Raising the partial pressure of desflurane within the vaporizer",
+                keyPoints: [
+                    "Vapor pressure of desflurane at room temperature is 660 mm Hg, which is very close to sea level barometric pressure (760 mm Hg) at that same temperature.",
+                    "Desflurane is heated to 39 degrees Celsius to raise its partial pressure to approximately 1,500 mm Hg to ensure a consistent concentration of desflurane released from the vaporizer independent of changes in barometric pressure or temperature.",
+                    "Desflurane vaporizer dial must be set HIGHER at higher elevations to ensure the same anesthetic effect due to the decrease in partial pressure of the anesthetic gas delivered to the patient at lower barometric pressures.",
+                    "Partial pressure is the important parameter physiologically, not the concentration delivered."
+                ],
+                explanation: "Desflurane’s vapor pressure of 660 mm Hg is very close to 760 mm Hg, which is the sea level atmospheric pressure at room temperature. This means that at sea level, desflurane is close to boiling even at room temperature. This fact causes even small changes in either gas temperature or barometric pressure to have a large impact on vaporizer output if desflurane was administered by either a standard measured-flow or variable-bypass vaporizer. Special desflurane vaporizers have been developed to circumvent this problem. Desflurane is heated to 39 degrees Celsius to raise its partial pressure inside the vaporizer to approximately 1,500 mm Hg. This allows for accurate administration of desflurane despite fluctuations with both atmospheric temperature and pressure. The concentration of desflurane selected on the vaporizer dial will be the concentration of gas that is delivered to the patient. At high elevations (low atmospheric pressure) the anesthesiologist must manually increase the set desflurane vaporizer concentration to ensure adequate anesthetic administration because the desflurane vaporizer will continue to output the same concentration of desflurane. At higher elevations, the partial pressure of the inhaled agent will be decreased; thus, an increase in the delivered concentration is required to achieve the same anesthetic effect. It is the partial pressure of the anesthetic gas that determines its effect on the patient, not the delivered concentration. Fresh gas does not flow through the desflurane sump in this type of vaporizer, but instead the desflurane vapor is mixed with the fresh gas flow before it exits the vaporizer."
+            },
+            {
+                question: "10. The addition of nitrous oxide is contraindicated in which of the following cases?",
+                options: [
+                    "A. Thyroidectomy for thyroid nodule",
+                    "B. Exploratory laparotomy for small bowel obstruction",
+                    "C. External fixation for femur fracture",
+                    "D. Strabismus surgery for diplopia",
+                    "E. Posterior spinal fusion for scoliosis"
+                ],
+                answer: "B. Exploratory laparotomy for small bowel obstruction",
+                keyPoints: ["Venous air embolism", "Pneumocephalus", "Pneumothorax", "COPD with blebs", "Acute intestinal obstructions", "Tympanic membrane grafting", "Intraocular procedures involving gas bubbles"],
+                explanation: "Nitrous oxide is 34 times more soluble than nitrogen in blood. This means that it can diffuse from the blood into an air-filled cavity much more rapidly than nitrogen (the main component of air) can diffuse out of the space into the blood. This results in rapid expansion of either volume or pressure inside air-filled cavities when nitrous oxide is added to the administered anesthetic. If the air-filled area has a noncompliant wall, the pressure in the space will expand rather than the volume. If the cavity has a compliant wall, the size of the cavity will expand. Air bubbles in the blood will expand more rapidly than air bubbles in a defined cavity, such as the middle ear. When in the blood nitrous oxide can diffuse directly into the air bubble, whereas in the middle ear, nitrous oxide has to cross several cell membranes prior to entering the air-filled cavity. The rate of increase of either the volume or pressure within an air-filled space is dependent on several factors, including the blood flow to the cavity, the alveolar partial pressure of nitrous oxide, and the duration of nitrous administration. Animal models demonstrate that the volume of a pneumothorax can double in size after 10 minutes of 75% nitrous administration."
+            },
+            {
+                question: "11. Which of the following is LEAST likely to affect the potency of an inhaled anesthetic agent?",
+                options: ["A. Pregnancy", "B. Hypernatremia", "C. Chronic alcoholism", "D. Hypothermia", "E. Hyperthyroidism"],
+                answer: "E. Hyperthyroidism",
+                keyPoints: [
+                    "MAC is decreased (potency increased) by: Hypothermia, Hypoxia, Hypercarbia, Severe hypotension, Elderly, Pregnancy, Acute alcohol intoxication, and various medications.",
+                    "MAC is increased (potency decreased) by: Young age, Hyperthermia > 42C, Hypernatremia, Acute amphetamine/cocaine use, Chronic alcohol abuse, Ephedrine.",
+                    "MAC is unaffected by: Hyper/Hypothyroidism, Gender, Duration of anesthetic, Hemoglobin < 4, pH alterations."
+                ],
+                explanation: "Minimum alveolar concentration (MAC) is used to describe the potency of volatile anesthetics. It is defined as the alveolar concentration that will prevent 50% of patients from moving in response to a standard surgical stimulation. MAC can be affected by various pharmacologic and physiologic factors. There is a roughly 6% decrease in MAC per decade of life, demonstrating that MAC decreases with age."
+            },
+            {
+                question: "12. What mechanism is responsible for the fact that the rate of emergence from isoflurane is quicker than the rate of induction?",
+                options: [
+                    "A. Significant metabolism by cytochrome P-450 isoenzymes",
+                    "B. Significant transcutaneous losses",
+                    "C. Significant reductive metabolism",
+                    "D. Continued uptake of isoflurane into peripheral tissues such as adipose tissue during emergence",
+                    "E. Ongoing release of isoflurane from peripheral tissues such as adipose tissue during emergence"
+                ],
+                answer: "D. Continued uptake of isoflurane into peripheral tissues such as adipose tissue during emergence",
+                keyPoints: [
+                    "Essentially no transcutaneous elimination of isoflurane",
+                    "Only 0.2% is metabolized in the liver by cytochrome P-450 to produce trifluoroacetic acid.",
+                    "Majority of isoflurane elimination is a result of alveolar ventilation.",
+                    "Emergence is quicker than induction because of volatile agent that continues to be absorbed by peripheral tissues during emergence.",
+                    "Administration over a long duration negates this phenomenon because tissues are saturated and no further tissue uptake can occur."
+                ],
+                explanation: "Emergence coincides with decreasing isoflurane brain partial pressures. There are three primary mechanisms that account for the elimination of inhalation anesthetics: exhalation, metabolism, and transcutaneous loss. There is essentially no transcutaneous elimination of isoflurane and only 0.2% is metabolized in the liver to produce trifluoroacetic acid. Most isoflurane elimination is a result of alveolar ventilation. Isoflurane, along with the other volatile agents, continues to be absorbed by peripheral tissues such as adipose tissue once its administration is discontinued. This will occur until the alveolar partial pressure of the agent is less than the tissue partial pressure. This allows for a more rapid emergence than induction with inhalational anesthetics. If the administration of an inhalational agent continues for a long duration, the peripheral tissues can become saturated and this phenomenon of quicker emergence than induction does not occur because no further tissue uptake of agent can occur."
+            },
+            {
+                question: "13. A 50-year-old patient is undergoing general anesthesia maintained with 53% nitrous oxide, 0.9% isoflurane, and 46% oxygen. What is the approximate minimum alveolar concentration (MAC) delivered to this patient?",
+                options: ["A. 0.5 MAC", "B. 0.75 MAC", "C. 1 MAC", "D. 1.25 MAC", "E. 1.5 MAC"],
+                answer: "D. 1.25 MAC",
+                keyPoints: [
+                    "Minimum alveolar concentration (MAC) is defined as the alveolar concentration that will prevent 50% of patients from moving in response to a standard surgical stimulation.",
+                    "The MAC values for different anesthetic agents administered together are roughly additive."
+                ],
+                explanation: "Minimum alveolar concentration (MAC) is defined as the alveolar concentration that will prevent 50% of patients from moving in response to a standard surgical stimulation. The MAC values for different anesthetic agents administered at the same time are roughly additive. 1 MAC of nitrous oxide is 105%, so 53% divided by 105% is approximately 0.5 MAC of nitrous oxide. 1 MAC of isoflurane is 1.2%, so 0.9% divided by 1.2% is 0.75 MAC of isoflurane. Since MAC values are additive, 0.5 MAC of nitrous oxide plus 0.75 MAC of isoflurane equals 1.25 MAC."
+            },
+            {
+                question: "14. Collectively, the brain, heart, liver, kidneys, and endocrine system represent 10% of the total body weight. What percentage of total cardiac output is delivered to these organs?",
+                options: ["A. 10%", "B. 25%", "C. 50%", "D. 75%", "E. 90%"],
+                answer: "D. 75%",
+                keyPoints: [
+                    "Vessel-rich organs: brain, heart, liver, kidneys, endocrine system; 10% of the body weight; receive 75% of the cardiac output; small volume; moderate solubility; rapid saturation",
+                    "Muscle group: 50% of body weight; receives 20% of the cardiac output; continued uptake as a result of greater volume; uptake can last for hours",
+                    "Fat group: 20% of total body weight; receives 6% of cardiac output; high solubility for anesthetic agent so can have sustained uptake for days",
+                    "Vessel-poor group: 20% of body weight; minimal cardiac output; uptake is insignificant"
+                ],
+                explanation: "The uptake of anesthetics by the pulmonary circulation is dependent on the concentration gradient between the venous blood and the alveolar gas. This concentration gradient depends upon anesthetic uptake by the peripheral tissues, which are divided into four groups based on perfusion and solubility of the tissues. The vessel-rich organs are the brain, heart, liver, kidneys, and endocrine system. They make up 10% of the body weight and receive 75% of the cardiac output. This tissue group is the first to become saturated with anesthetic agent due to its small volume and moderate solubility. The muscle group, receiving 20% of the cardiac output, takes up inhalational agent much more slowly than the vessel-rich group because it has a greater volume: 50% of body weight. Its solubility is similar to the vessel-rich group. Uptake into the muscle group can last for hours. The fat group receives only 6% of cardiac output, makes up 20% of total body weight, and has a high solubility for anesthetic agent, so it can have sustained uptake for days. The vessel-poor group is 20% of body weight but receives minimal cardiac output, so uptake of inhalational agent is insignificant."
+            },
+            {
+                question: "15. Which inhalational anesthetic undergoes the slowest metabolism?",
+                options: ["A. Desflurane", "B. Isoflurane", "C. Sevoflurane", "D. Enflurane", "E. Halothane"],
+                answer: "A. Desflurane",
+                keyPoints: [
+                    "Inhalational anesthetics are eliminated via exhalation, biotransformation, and transcutaneous loss.",
+                    "Percent Metabolized: Halothane 15% to 40%, Sevoflurane 5% to 8%, Isoflurane 0.2%, Desflurane <0.1%",
+                    "Desflurane is the most slowly metabolized inhaled anesthetic."
+                ],
+                explanation: "Recovery from anesthesia is accomplished by lowering the concentration of anesthetics in the brain. Inhalational anesthetics are eliminated via exhalation, biotransformation, and transcutaneous loss. Transcutaneous loss of volatile anesthetics is very minimal. Exhalation accounts for the bulk of volatile anesthetic elimination. There are several parameters that decrease the alveolar concentration of the inhalational agent and speed recovery from the inhaled anesthetic. These include decreased solubility of the anesthetic agent, low absorption by the anesthetic circuit, elimination of rebreathing, high fresh gas flows, increased ventilation, and increased cerebral blood flow. Desflurane undergoes very little metabolism and less than 0.1% is actually eliminated in this manner. Desflurane is the most slowly eliminated inhaled anesthetic. Only 0.2% of isoflurane is biotransformed into trifluoroacetic acid by the cytochrome P-450 isoenzymes. 5% to 8% of sevoflurane is metabolized by cytochrome P-450 isoenzymes. Fluoride ions can be produced and nephrotoxicity is possible, especially after long anesthetic durations. Enflurane undergoes oxidative metabolism and may produce fluoride ions, which can lead to high-output renal failure. Approximately 15% to 40% of halothane is broken down into trifluoroacetic acid, bromide, and chloride by the cytochrome P-450 isoenzymes. Halothane is more extensively metabolized than isoflurane and is thus eliminated more rapidly, even though isoflurane is less soluble. Reductive metabolism can also occur with halothane and is evident by elevated fluoride levels."
+            },
+            {
+                question: "16. An E compressed O2 cylinder is used to supply oxygen for a patient during transport. The pressure gauge reads 500 psi. If the oxygen is set at 10 L/min, how long do you have until this cylinder is empty?",
+                options: ["A. 3 minutes", "B. 15 minutes", "C. 45 minutes", "D. 120 minutes", "E. 150 minutes"],
+                answer: "B. 15 minutes",
+                keyPoints: [
+                    "Boyle’s law: the volume of a given quantity of gas is inversely proportional to its pressure, given a constant temperature and amount.",
+                    "A full O2 cylinder contains 625 L of oxygen at 2,000 psi.",
+                    "Calculation: (500 psi / 2000 psi) * 625 L = 156.25 L. Then 156.25 L / 10 L/min ≈ 15.6 minutes."
+                ],
+                explanation: "Boyle’s law states that for an ideal gas at a stable temperature and fixed mass, the volume of a given quantity of gas is inversely proportional to its pressure. P1V1 = P2V2. This concept allows us to accurately estimate the volume remaining in a compressed gas cylinder using a known pressure and volume and the current pressure. When an O2 cylinder is full, it contains 625 L of oxygen at 2,000 psi. (2000 psi / 625 L) = (500 psi / V2). Solve for V2: V2 = (500 psi * 625 L) / 2000 psi = 156 L. If the flow is set at 10 L/minute, then 156 L / 10 L/min = 15.6 minutes."
+            },
+            {
+                question: "17. Which of the following are incorrectly paired?",
+                options: [
+                    "A. Carbon monoxide toxicity and desflurane",
+                    "B. High-output renal failure and methoxyflurane",
+                    "C. Compound A toxicity and sevoflurane",
+                    "D. Macrocytic anemia and nitrous oxide",
+                    "E. Fulminant hepatic necrosis and enflurane"
+                ],
+                answer: "E. Fulminant hepatic necrosis and enflurane",
+                keyPoints: [
+                    "Carbon monoxide can accumulate due to desflurane degradation by dry CO2 absorbent.",
+                    "High-output renal failure can result from fluoride levels produced by methoxyflurane metabolism.",
+                    "Compound A accumulation results from sevoflurane degradation with soda lime or barium hydroxide lime.",
+                    "Macrocytic anemia can be caused by nitrous oxide exposure because it irreversibly oxidizes the cobalt atom in vitamin B12.",
+                    "Fulminant hepatic necrosis and less severe hepatic dysfunction have been associated with halothane exposure."
+                ],
+                explanation: "Carbon monoxide can accumulate during desflurane administration as a result of desflurane being degraded by dry CO2 absorbent into carbon monoxide. Most of this accumulation occurred with the use of barium hydroxide lime, but it can also occur with other types of CO2 absorbents. High-output renal failure results from breakdown of methoxyflurane into inorganic fluoride. Compound A (trifluoroethyl vinyl ether) is a nephrotoxic end product that results from the interaction of either sevoflurane or halothane with soda lime or barium hydroxide lime. Macrocytic anemia is caused by a deficiency in either vitamin B12 or folic acid that results in inhibition of DNA synthesis in red blood cell production. Nitrous oxide irreversibly oxidizes the cobalt atom in vitamin B12 and renders it inactive. Fulminant hepatic necrosis and less severe hepatic dysfunction have been associated most frequently with halothane exposure. Although halothane hepatitis is the most tested, hepatic insufficiency can also occur with administration with halothane, sevoflurane, isoflurane, and desflurane."
+            },
+            {
+                question: "18. Volatile anesthetics independently cause skeletal muscle relaxation by interacting with which of the following areas?",
+                options: ["A. Cerebral cortex", "B. Spinal cord", "C. Peripheral nerves", "D. Neuromuscular junction", "E. Muscle fibers"],
+                answer: "B. Spinal cord",
+                keyPoints: [
+                    "Skeletal muscle relaxation during inhalation anesthesia is primarily due to the anesthetic’s action on the spinal cord.",
+                    "Nitrous oxide, however, is known to increase skeletal muscle tone.",
+                    "Volatile anesthetics potentiate neuromuscular blockade, with desflurane being the most potent."
+                ],
+                explanation: "To varying degrees, most volatile anesthetics cause amnesia, unconsciousness, analgesia, and immobility. The dose-related skeletal muscle relaxation resulting from inhalational anesthetics is primarily due to their effect on the spinal cord. Nitrous oxide, however, is known to increase skeletal muscle tone. Inhalational anesthetics also potentiate both succinylcholine and nondepolarizing muscle relaxants. Desflurane seems to result in the most potentiation of muscle relaxants compared to the other volatile anesthetics."
+            },
+            {
+                question: "19. The cerebral metabolic rate for oxygen is INCREASED during the administration of which of the following inhalational anesthetics?",
+                options: ["A. Halothane", "B. Isoflurane", "C. Sevoflurane", "D. Desflurane", "E. Nitrous oxide"],
+                answer: "E. Nitrous oxide",
+                keyPoints: [
+                    "Nitrous oxide, alone: Increases CMRO2, Increases CBF, Cerebral vasodilation",
+                    "Halothane, isoflurane, sevoflurane, desflurane: Decrease CMRO2, Increase CBF, if >1 MAC delivered, Cerebral vasodilation"
+                ],
+                explanation: "Nitrous oxide administration is associated with an increase in the cerebral metabolic rate for oxygen (CMRO2). It also results in cerebral vasodilation, which causes an increase in cerebral blood flow (CBF). These effects can be overcome by the administration of propofol, barbiturates, or opioids when administering nitrous oxide. The increase in cerebral metabolic oxygen consumption is primarily seen when nitrous oxide is administered alone and not in conjunction with another volatile anesthetic. Administration of all of the other inhalational anesthetic agents listed (halothane, isoflurane, sevoflurane, desflurane) will cause a DECREASE in cerebral metabolic oxygen consumption. Like nitrous oxide, however, they will cause cerebral vasodilation. Normally cerebral blood flow does not increase until concentrations exceed 1 MAC."
+            },
+            {
+                question: "20. Which of the following contributes to the rapid transfer of inhalational anesthetics across the placenta when a general anesthetic is required for a cesarean section?",
+                options: [
+                    "A. Volatile anesthetics have a high degree of ionization.",
+                    "B. Volatile anesthetics have low lipid solubility.",
+                    "C. Volatile anesthetics have a high degree of protein binding.",
+                    "D. Volatile anesthetics have a low molecular weight.",
+                    "E. Volatile anesthetics have a small concentration gradient between the maternal and fetal blood."
+                ],
+                answer: "D. Volatile anesthetics have a low molecular weight.",
+                keyPoints: [
+                    "Volatile anesthetics transfer across the placenta rapidly because of: Low molecular weight, Nonionized, High lipid solubility",
+                    "Minimize agent concentration to lessen uterine relaxation and to reduce fetal exposure to the anesthetic.",
+                    "Fetal presentation of anesthetic overdose includes cardiopulmonary depression and hypotonia."
+                ],
+                explanation: "When general anesthesia is utilized for a cesarean section, inhalational anesthetics are administered at approximately 0.5 MAC to decrease incidence of maternal recall. The inhalational agent concentration is minimized in an attempt to minimize bleeding as a result of agent-induced uterine relaxation and to minimize fetal exposure to the anesthetic. The placental transfer of volatile anesthetics is rapid because these agents have a low molecular weight, are nonionized, and are highly lipid soluble. The extent to which the fetus is exposed is dependent upon both the maternal blood concentrations of the agent (creating a larger maternal-to-fetus concentration gradient) and the duration of the exposure. Fetal presentation of increased concentrations of volatile agents normally consists of hypotonia, decreased respiratory drive, and cardiac depression. Treatment is supportive, including assisted ventilation to exhale the anesthetic agents."
+            },
+            {
+                question: "21. Which of the following best describes how inhalational anesthetic agent exposure results in anesthetic ischemic preconditioning in patients at risk for myocardial ischemia?",
+                options: ["A. Decreased myocardial oxygen consumption", "B. Coronary vasodilation", "C. Decreased afterload", "D. Interaction with Na channels", "E. Interaction with K channels"],
+                answer: "E. Interaction with K channels",
+                keyPoints: [
+                    "Ischemic preconditioning describes short episodes of ischemia conferring protection against subsequent more severe episodes of ischemia.",
+                    "Volatile anesthetics can result in ischemic preconditioning.",
+                    "The mechanism involves activation of ATP-sensitive potassium channels that decrease calcium levels in the myocyte."
+                ],
+                explanation: "Ischemic preconditioning is the concept that short episodes of ischemia prior to a larger insult will confer protection to the tissues and delay the onset of necrosis. Observations have been made that after the initial insult, there are two time periods during which the patient has cardioprotection. Initially this benefit lasts 1 to 2 hours after the brief period of ischemia. This passes, but later, between 24 hours and 3 days after ischemia, you get another period of time where if a second, more severe insult occurs, the myocardium has some protection from severe necrosis. Volatile anesthetics have been shown to cause pharmacologic preconditioning. Inhalation anesthetics have several effects on the cardiovascular system that improve the oxygen supply-versus-demand ratio, including directly decreasing myocardial oxygen consumption, causing coronary vasodilation, and decreasing afterload, but none of these explains how these agents cause anesthetic preconditioning. This mechanism involves activation of mitochondrial ATP-sensitive potassium channels, which ultimately results in decreased calcium levels in the myocyte and confers cytoprotection."
+            },
+            {
+                question: "22. Which of the following accounts for why nitrous oxide E cylinders have to be weighed to determine the amount of N2O that is remaining?",
+                options: [
+                    "A. N2O is a liquid at normal room temperature and barometric pressure.",
+                    "B. N2O exists as both a gas and a liquid at room temperature and barometric pressure.",
+                    "C. N2O’s critical temperature is below room temperature.",
+                    "D. N2O’s critical temperature is above room temperature.",
+                    "E. N2O has a high vapor pressure."
+                ],
+                answer: "D. N2O’s critical temperature is above room temperature.",
+                keyPoints: [
+                    "Critical temperature of N2O is 36.5 degrees Celsius.",
+                    "Critical temperature is the temperature at and above which vapor of the substance cannot be liquefied, no matter how much pressure is applied.",
+                    "N2O can be easily stored at room temperature as a liquid if enough pressure is applied.",
+                    "In the E cylinder, N2O exists as both a liquid and a gas because the temperature is below its critical temperature.",
+                    "The only reliable method of determining the volume is to weigh the cylinder."
+                ],
+                explanation: "Nitrous oxide is a colorless, odorless inhalational agent that is a gas at room temperature and ambient pressure. The critical temperature of N2O is 36.5 degrees Celsius, which is above room temperature. The critical temperature of a substance is the temperature at and above which vapor of the substance cannot be liquefied, no matter how much pressure is applied. Therefore, N2O is a gas at room temperature, but it can be easily stored at room temperature as a liquid if enough pressure is applied. In the E cylinder, N2O exists as both a liquid and a gas because of the pressure applied and the fact that the temperature is below its critical temperature. Oxygen has a critical temperature of minus 118 degrees Celsius, so it can only be stored as a liquid if it is pressurized at a temperature of less than minus 118 degrees Celsius. In an E cylinder, nitrous oxide exists as both a liquid and gas because the cylinder is pressurized at a temperature that is below its critical temperature. Since both gas and liquid exist in the E cylinder, its volume is not inversely proportional to its pressure. As nitrous gas is expelled from the cylinder, the nitrous that exists as a liquid is vaporized to replace the volume of gas that has been released. This results in a constant pressure within the nitrous cylinder until ALL of the liquid is vaporized. The only reliable method of determining the volume in an E cylinder containing nitrous oxide is to weigh the cylinder. Once the liquid is depleted, the pressure in the cylinder will drop in proportion to the volume in accordance with Boyle’s law."
+            },
+            {
+                question: "23. Which of the following factors will increase the rate of an inhalational induction?",
+                options: ["A. Hypoventilation", "B. Decreased cardiac output", "C. High blood-gas partition coefficient", "D. Right-to-left intracardiac shunt", "E. Endobronchial intubation"],
+                answer: "B. Decreased cardiac output",
+                keyPoints: [
+                    "Faster induction is caused by: High inspired concentration, Hyperventilation, Small breathing circuit volume, Decreased cardiac output, Insoluble agent (low blood-gas coefficient), Hyperthermia.",
+                    "Slower induction is caused by: Low inspired concentration, Hypoventilation, Large breathing circuit volume, Increased cardiac output, Soluble agent (high blood-gas coefficient), Hypothermia, Right-to-left intracardiac shunt, Transpulmonary shunt."
+                ],
+                explanation: "The alveolar partial pressure of inhaled anesthetics is used as an indicator of anesthetic depth because it mirrors the anesthetic partial pressure in the brain. There are many factors that influence the alveolar partial pressure of a volatile anesthetic, but it is ultimately determined by the input of the anesthetic into the alveoli and the uptake of the anesthetic into the pulmonary veins. Increases in cardiac output cause more anesthetic agent to be taken up into the pulmonary veins, resulting in a decrease in the alveolar partial pressure and a slowing of induction. Decreases in cardiac output thus result in an increased rate of induction. An agent with a low solubility or low blood-gas partition coefficient will not diffuse readily into the blood, the alveolar partial pressure will remain elevated, and the rate of induction is quick. Endobronchial intubation is a type of transpulmonary shunt that will slow the rate of induction. Right-to-left intracardiac shunts result in similar effects."
+            },
+            {
+                question: "24. A patient in septic shock presents to the OR for an exploratory laparotomy. The induction rate of which of the following agents will be most affected by this clinical presentation?",
+                options: ["A. Isoflurane", "B. Desflurane", "C. Sevoflurane", "D. Halothane", "E. Nitrous oxide"],
+                answer: "D. Halothane",
+                keyPoints: [
+                    "A rise in cardiac output, as occurs in septic shock, results in more uptake of the anesthetic agent into the pulmonary veins, causing a decrease in the alveolar partial pressure and a slowing of induction.",
+                    "Cardiac output changes will have a greater effect on the induction time if a soluble anesthetic agent is administered compared to an insoluble agent.",
+                    "Halothane is the most soluble volatile anesthetic agent."
+                ],
+                explanation: "The depth of an anesthetic is indicated by the alveolar partial pressure of the anesthetic gas. The speed of induction parallels the rate of rise in the alveolar partial pressure compared to the inspired partial pressure. A rise in cardiac output, as occurs in septic shock, results in more uptake of the anesthetic agent into the pulmonary veins, causing a decrease in the alveolar partial pressure. This decrease in alveolar partial pressure compared to inspired partial pressure results in a slowing of the rate of induction. The solubility of the agent also plays a role in the amount of uptake of an inhaled agent into the pulmonary vasculature. An agent with a low solubility will not diffuse readily into the blood, the alveolar partial pressure will remain elevated, and the rate of induction is quick. An anesthetic agent with a high blood-gas partition coefficient will diffuse readily into the blood, be washed away, and lower the alveolar partial pressure, causing a slow induction. When comparing both of these variables at once, it is clear to see that changing the cardiac output will have a greater effect on the induction time if a soluble anesthetic agent is administered compared to an insoluble agent. Inhalational agents that are insoluble will have very little diffusion into the pulmonary blood compared to soluble agents, so the increases in cardiac output that occur with septic shock will cause more soluble anesthetic to be washed away relative to insoluble agents. Halothane is the most soluble agent in the list, so its induction rate will be most affected."
+            },
+            {
+                question: "25. Which of the following parameters is most responsible for the potency of an inhalational anesthetic?",
+                options: ["A. Vapor pressure", "B. Oil-gas partition coefficient", "C. Blood-gas partition coefficient", "D. Brain-blood partition coefficient", "E. Molecular weight"],
+                answer: "B. Oil-gas partition coefficient",
+                keyPoints: [
+                    "Oil-gas partition coefficient determines the potency of an inhaled anesthetic.",
+                    "Oil-gas coefficient is inversely related to MAC.",
+                    "If an agent has a high potency, it will have a low MAC and a high oil-gas partition coefficient.",
+                    "Inhalation agents in order of most potent to least potent are as follows: Methoxyflurane > Halothane > Isoflurane > Sevoflurane > Desflurane > N2O."
+                ],
+                explanation: "The oil-gas partition coefficient determines the potency of an inhaled anesthetic. This is inversely related to MAC, which is the minimum alveolar concentration that will prevent 50% of patients from moving in response to a standard surgical stimulation. If an agent has a high potency, it will have a low MAC and a high oil-gas partition coefficient. An ideal anesthetic agent would have a high oil-gas partition coefficient (high potency) and a low blood-gas solubility coefficient (low solubility). Inhalation agents in order of most to least potent are as follows: Methoxyflurane > Halothane > Isoflurane > Sevoflurane > Desflurane > N2O."
+            },
+            {
+                question: "26. The transient hypertension and tachycardia seen with abrupt increases of desflurane are most likely a result of which of the following mechanisms?",
+                options: ["A. Diminished baroreceptor reflexes", "B. Increased endogenous catecholamines", "C. Direct decrease in parasympathetic tone", "D. Vasopressin receptor stimulation", "E. Acute carbon dioxide elevation"],
+                answer: "B. Increased endogenous catecholamines",
+                keyPoints: [
+                    "Rapid increases in desflurane concentrations cause abrupt increases in HR and MAP.",
+                    "Mechanism: increase in release of these endogenous catecholamines, resulting in activation of the sympathetic nervous system",
+                    "Attenuated with esmolol, clonidine, or fentanyl administration",
+                    "Can also be seen with isoflurane"
+                ],
+                explanation: "When administered at less than 1 MAC, desflurane rarely causes a change in either heart rate or mean arterial pressure, but when greater than 1 MAC is delivered, there is a linear, dose-related increase in heart rate. When the concentration of desflurane is rapidly increased, an abrupt increase in both mean arterial pressure and heart rate is observed that coincides with increased plasma concentrations of epinephrine and norepinephrine. The mechanism for this is most likely an increase in release of these endogenous catecholamines, resulting in activation of the sympathetic nervous system. This response can be reliably blunted with the administration of esmolol, clonidine, or fentanyl. This effect is also seen in isoflurane administration."
+            },
+            {
+                question: "27. Which of the following is the best mechanism to prevent fatal arrhythmias in patients with long QT syndrome who are undergoing general anesthesia?",
+                options: ["A. Perioperative beta-blockade", "B. Perioperative alpha-blockade", "C. Sevoflurane administration", "D. Avoidance of lidocaine", "E. Perioperative amiodarone"],
+                answer: "A. Perioperative beta-blockade",
+                keyPoints: [
+                    "Long QT syndrome involves delayed repolarization following depolarization that results in prolongation of the QT interval to greater than 420 milliseconds.",
+                    "Associated with ventricular arrhythmias (torsades de pointes and ventricular fibrillation) that can cause syncope and sudden death",
+                    "Inhaled anesthetics prolong the QT interval.",
+                    "Avoid sevoflurane in patients with long QT syndrome.",
+                    "Perioperative beta-blockade is the best prevention for fatal arrhythmias in these patients."
+                ],
+                explanation: "Long QT syndrome is a condition involving delayed repolarization following depolarization that results in prolongation of the QT interval to greater than 420 milliseconds. This syndrome is associated with ventricular arrhythmias (torsades de pointes and ventricular fibrillation) that can cause syncope and sudden death. Inhaled anesthetics have been found to prolong the QT interval, placing any patient with underlying long QT syndrome at risk for clinical deterioration. No inhalational anesthetic has been shown to prevent further prolongation or arrhythmia, but it is recommended that sevoflurane be avoided in such patients. Perioperative beta-blockade is thought to be the best mechanism to prevent fatal arrhythmias in these patients. Amiodarone can induce prolonged QT syndrome. Lidocaine has been shown to diminish prolongations in the QT interval."
+            },
+            {
+                question: "28. The time constant for sevoflurane is approximately 2 minutes. During induction, how long will it take for the brain partial pressure of sevoflurane to approximate the arterial partial pressure of this gas?",
+                options: ["A. 2 minutes", "B. 6 minutes", "C. 12 minutes", "D. 24 minutes", "E. 36 minutes"],
+                answer: "B. 6 minutes",
+                keyPoints: [
+                    "Time constant is the amount of anesthetic agent dissolved by the tissue divided by tissue blood flow.",
+                    "Three time constants are required for complete equilibration.",
+                    "Sevoflurane: time constant is 2 minutes, so (2 × 3) = 6 minutes.",
+                    "Isoflurane: time constant is 4 minutes, so (4 × 3) = 12 minutes."
+                ],
+                explanation: "The time that is necessary for equilibration of inhaled anesthetic partial pressures between tissues can be predicted based on time constants. Time constant = (Inhaled anesthetic amount that can be dissolved by a tissue) / (Tissue Blood Flow). Time constants of inhaled anesthetics are based on each agent’s brain-blood partition coefficient. The time constant for isoflurane is 4 minutes, whereas the time constants for sevoflurane and desflurane are 2 minutes. It takes three time constants for complete equilibration of any tissue with the arterial partial pressure, so brain partial pressures will equal arterial partial pressures in 12 minutes for isoflurane (4 min × 3) and 6 minutes for sevoflurane or desflurane (2 min × 3)."
+            },
+            {
+                question: "29. Which of the following accounts for the transient increase in PaO2 that occurs when nitrous oxide is initially administered to a patient?",
+                options: ["A. Diffusion hypoxia", "B. Solubility differences during induction", "C. Concentrating effect", "D. Concentration effect", "E. Second gas effect"],
+                answer: "E. Second gas effect",
+                keyPoints: [
+                    "Second gas effect results from the uptake of a large volume of one gas resulting in an increased rate of rise of alveolar partial pressure of another co-administered gas.",
+                    "Diffusion hypoxia is when nitrous oxide enters the alveoli after it is discontinued and results in hypoxia by physically displacing oxygen in the alveoli. Prevention is best accomplished by 100% oxygen administration once the nitrous oxide is turned off.",
+                    "Concentrating effect occurs when one gas is absorbed into the blood, resulting in a smaller volume for the remaining gas to occupy and thus “concentrating” the second gas.",
+                    "Concentration effect occurs when there is a high inspired gas concentration that offsets the diffusion of inhaled agent into the blood. The greater the initial inhaled concentration of gas, the greater the rate of rise of FA/FI, and the quicker rate of induction."
+                ],
+                explanation: "Second gas effect occurs when the uptake of one gas enhances the rate of rise of alveolar partial pressure of another gas that is administered at the same time. The second gas effect causes an acute increase in the arterial partial pressure of oxygen by 10% when nitrous oxide is initially administered. This is called alveolar hyperoxygenation. Diffusion hypoxia results from significant volumes of nitrous oxide moving from the blood into the alveoli during the first several minutes after nitrous oxide is discontinued. This large volume of nitrous oxide can result in hypoxia by physically displacing oxygen in the alveoli. Prevention is best accomplished by 100% oxygen administration once the nitrous oxide is turned off. Concentrating effect occurs when the absorption of one gas into the blood results in concentrating a second gas in the alveoli because loss of the first gas causes an overall decrease in alveolar volume. The same amount of gas within a smaller volume results in an increase in the concentration of the gas. Thus removal of one gas “concentrates” the second gas. Concentration effect occurs during the initial phases of anesthesia induction when the inspired partial pressure of an anesthetic gas is so high that it causes the alveolar concentration of the gas to rise rapidly. The high inspired concentrations of gas offset the diffusion of inhaled agent into the blood. This results in a quicker induction. Thus, the greater the initial inhaled concentration of gas, the greater the rate of rise of FA/FI, and the quicker rate of induction."
+            },
+            {
+                question: "30. Which of the following is the most significant factor that determines the rate of both induction and recovery from general anesthesia?",
+                options: ["A. Alveolar ventilation", "B. Fresh gas flow", "C. Blood-gas coefficient", "D. Cardiac output", "E. MAC of inhalational agent"],
+                answer: "C. Blood-gas coefficient",
+                keyPoints: [
+                    "The blood-gas coefficient of a volatile anesthetic indicates its solubility.",
+                    "This is the most important determinant in the rate of induction and recovery from inhalational anesthetics.",
+                    "High solubility → Greater uptake into blood → Lower alveolar partial pressure → Slower induction/recovery",
+                    "Low solubility → Less uptake into blood → Higher alveolar partial pressure → Faster induction/recovery"
+                ],
+                explanation: "The solubility of volatile agents is dependent on the blood-gas coefficient. This is the most important factor in determining the rate of induction and rate of recovery from inhalational agents."
+            },
+            {
+                question: "31. During induction and maintenance with an inhalational anesthetic, which of the following parameters does NOT influence alveolar partial pressure?",
+                options: ["A. Cardiac output", "B. Alveolar ventilation", "C. Inspired volatile anesthetic partial pressure", "D. Metabolism of the volatile anesthetic", "E. Blood-gas partition coefficient"],
+                answer: "D. Metabolism of the volatile anesthetic",
+                keyPoints: [
+                    "Metabolism of volatile anesthetics plays a role in recovery",
+                    "Exhalation accounts for the bulk of volatile anesthetic elimination.",
+                    "Transcutaneous loss is negligible.",
+                    "The extent of metabolism varies between the anesthetic agents."
+                ],
+                explanation: "Metabolism of volatile anesthetics plays a role in recovery but not induction or maintenance of inhalational anesthesia. There are three mechanisms of volatile anesthetic elimination: exhalation, metabolism, and transcutaneous loss. Exhalation accounts for the bulk of volatile anesthetic elimination, and transcutaneous loss is negligible. The extent of metabolism varies between the anesthetic agents."
+            },
+            {
+                question: "32. Mask induction is accelerated in neonates compared to adults because of which of the following parameters?",
+                options: ["A. Increased cardiac output", "B. Increased tidal volume", "C. Right-to-left shunt through PDA", "D. Increased ratio of minute ventilation/functional residual capacity", "E. Increased cerebral blood flow"],
+                answer: "D. Increased ratio of minute ventilation/functional residual capacity",
+                keyPoints: [
+                    "Both neonates and pregnant women experience an increased rate of inhalational induction as a result of an increase in minute ventilation to functional residual capacity ratio."
+                ],
+                explanation: "Mask induction in neonates is faster than in adults due to an increase in the ratio of minute ventilation to functional residual capacity. The increase in this ratio allows for an increase in alveolar ventilation that is nearly double the alveolar ventilation in adults. This also accounts for the increased rate of induction during pregnancy. Increases in cardiac output and the presence of a right-to-left shunt would both decrease the rate of mask induction. Neonates have tidal volumes of approximately 6 mL/kg, which is equal to adult parameters."
+            },
+            {
+                question: "33. A 62-year-old woman presents for a total abdominal hysterectomy. A sevoflurane vaporizer incorrectly filled with which other volatile agent will result in a nearly accurate anesthetic concentration delivery to the patient?",
+                options: ["A. Desflurane", "B. Isoflurane", "C. Halothane", "D. Enflurane", "E. Methoxyflurane"],
+                answer: "D. Enflurane",
+                keyPoints: [
+                    "Modern vaporizers are agent-specific and calibrated to each volatile anesthetic’s vapor pressure.",
+                    "Filling a modern vaporizer with an agent that has a similar vapor pressure results in the output being similar to the dialed concentration. Sevoflurane (160 mmHg) and enflurane (172 mmHg) have similar vapor pressures and can be used interchangeably. Isoflurane (240 mmHg) and halothane (244 mmHg) have similar vapor pressures and can be used interchangeably."
+                ],
+                explanation: "Modern vaporizers are calibrated to a specific agent’s vapor pressure so if a vaporizer is filled with an agent that has a similar vapor pressure, its output would closely match the concentration selected on the dial. Since sevoflurane and enflurane have similar vapor pressures, they can be administered at accurate concentrations when filled into the other vaporizer. The same is true for both halothane and isoflurane. These volatile anesthetics can be used interchangeably. If a vaporizer is filled with an anesthetic gas that has a greater vapor pressure than the gas it was originally calibrated for, the concentration delivered will be HIGHER than expected by the dial. If a vaporizer is filled with an anesthetic gas that has a lower vapor pressure than the gas it was originally calibrated for, the concentration delivered will be LOWER than expected by the dial."
+            },
+            {
+                question: "34. A bubble-through vaporizer is filled with sevoflurane at sea level. What is the required flow rate of the carrier gas entering the vaporizing chamber in mL/min to achieve a vaporizer output of 40 mL/min?",
+                options: ["A. 40 mL/min", "B. 150 mL/min", "C. 200 mL/min", "D. 335 mL/min", "E. 500 mL/min"],
+                answer: "B. 150 mL/min",
+                keyPoints: [
+                    "The formula for vaporizer output is: VO = (CG flow * SVP agent) / (PB - SVP agent)",
+                    "Given: VO=40, SVP=160, PB=760. Solve for CG flow.",
+                    "40 = (CG * 160) / (760 - 160) -> 40 = (CG * 160) / 600 -> CG = (40 * 600) / 160 = 150 mL/min"
+                ],
+                explanation: "Four variables are required to determine the flow rate of the carrier gas required to achieve a set vaporizer output. Vaporizer Output = (Carrier Gas Flow * Saturated Vapor Pressure of agent) / (Barometric Pressure - Saturated Vapor Pressure of agent). Vaporizer Output: 40 mL/min. Saturated Vapor Pressure: 160 mm Hg. Barometric Pressure at sea level: 760 mm Hg. 40 mL/min = (Carrier Gas Flow * 160 mmHg) / (760 mmHg - 160 mmHg). 40 = (Carrier Gas Flow * 160) / 600. Carrier Gas Flow = (40 * 600) / 160 = 150 mL/min."
+            },
+            {
+                question: "35. A stabilizing agent, thymol, is added to which of the following inhalational agents?",
+                options: ["A. Desflurane", "B. Isoflurane", "C. Sevoflurane", "D. Halothane", "E. Enflurane"],
+                answer: "D. Halothane",
+                keyPoints: [
+                    "Thymol is a preservative added to halothane that helps decrease the rate of spontaneous oxidative decomposition.",
+                    "Halothane is stored in amber-colored bottles.",
+                    "Ultraviolet light quickens the breakdown of halothane."
+                ],
+                explanation: "Thymol is a preservative added to halothane that helps decrease the rate of spontaneous oxidative decomposition. Halothane is also stored in amber-colored bottles because ultraviolet light quickens its decomposition."
+            }
+        ];
+
+        // --- DOM Elements ---
+        const quizContainer = document.getElementById('quiz-container');
+        const questionSection = document.getElementById('question-section');
+        const resultsContainer = document.getElementById('results-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const scoreText = document.getElementById('score-text');
+        const correctCountEl = document.getElementById('correct-count');
+        const totalCountEl = document.getElementById('total-count');
+        const wrongAnswersList = document.getElementById('wrong-answers-list');
+        const wrongSerialNumbersEl = document.getElementById('wrong-serial-numbers');
+
+        // --- State Variables ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        // --- Functions ---
+
+        /**
+         * Initializes or restarts the quiz.
+         */
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            questionSection.style.display = 'block';
+            resultsContainer.style.display = 'none';
+            feedbackContainer.style.display = 'none';
+            nextBtn.style.display = 'block';
+            showQuestion();
+        }
+
+        /**
+         * Displays the current question and its options.
+         */
+        function showQuestion() {
+            // Reset state from previous question
+            feedbackContainer.style.display = 'none';
+            nextBtn.disabled = true;
+            optionsContainer.innerHTML = '';
+
+            // Get current question object
+            const currentQuestion = quizData[currentQuestionIndex];
+
+            // Update question text
+            questionText.innerText = currentQuestion.question;
+
+            // Create and append option buttons
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerText = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-slate-300', 'rounded-lg', 'hover:bg-slate-100', 'hover:border-blue-500', 'transition-colors', 'duration-200');
+                button.addEventListener('click', () => selectAnswer(button, option, currentQuestion.answer));
+                optionsContainer.appendChild(button);
+            });
+
+            // Update progress bar
+            updateProgress();
+        }
+
+        /**
+         * Handles the logic when an answer is selected.
+         * @param {HTMLElement} selectedButton - The button element that was clicked.
+         * @param {string} selectedOption - The text of the selected option.
+         * @param {string} correctAnswer - The correct answer for the current question.
+         */
+        function selectAnswer(selectedButton, selectedOption, correctAnswer) {
+            // Disable all option buttons to prevent multiple answers
+            const optionButtons = optionsContainer.querySelectorAll('.option-btn');
+            optionButtons.forEach(btn => btn.disabled = true);
+
+            const isCorrect = selectedOption === correctAnswer;
+
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct-answer');
+                showFeedback(true);
+            } else {
+                selectedButton.classList.add('incorrect-answer');
+                // Highlight the correct answer
+                optionButtons.forEach(btn => {
+                    if (decodeHTMLEntities(btn.innerText) === decodeHTMLEntities(String(correctAnswer))) {
+                        btn.classList.add('correct-answer');
+                    }
+                });
+                wrongAnswers.push(quizData[currentQuestionIndex]);
+                showFeedback(false);
+            }
+
+            // Enable the next button
+            nextBtn.disabled = false;
+        }
+
+        /**
+         * Displays feedback (key points or explanation) after an answer.
+         * @param {boolean} isCorrect - Whether the selected answer was correct.
+         */
+        function showFeedback(isCorrect) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            if (isCorrect) {
+                feedbackTitle.innerText = 'Key Exam Points';
+                feedbackTitle.className = 'text-lg font-semibold mb-2 text-green-700';
+                const pointsList = currentQuestion.keyPoints.map(point => `<li>- ${point}</li>`).join('');
+                feedbackContent.innerHTML = `<ul class="list-none space-y-1 text-slate-700">${pointsList}</ul>`;
+            } else {
+                feedbackTitle.innerText = 'Explanation';
+                feedbackTitle.className = 'text-lg font-semibold mb-2 text-red-700';
+                feedbackContent.innerHTML = `<p class="text-slate-700">${currentQuestion.explanation}</p>`;
+            }
+            feedbackContainer.style.display = 'block';
+        }
+
+        /**
+         * Updates the progress bar and text.
+         */
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        /**
+         * Moves to the next question or shows results if the quiz is over.
+         */
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        /**
+         * Displays the final quiz results and summary of wrong answers.
+         */
+        function showResults() {
+            questionSection.style.display = 'none';
+            feedbackContainer.style.display = 'none';
+            nextBtn.style.display = 'none';
+            resultsContainer.style.display = 'block';
+
+            scoreText.innerText = `${score} / ${quizData.length}`;
+            correctCountEl.innerText = score;
+            totalCountEl.innerText = quizData.length;
+
+            if (wrongAnswers.length > 0) {
+                wrongAnswersList.innerHTML = wrongAnswers.map(q => `
+                    <div class="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                        <p class="font-bold text-slate-800 mb-2">${q.question}</p>
+                        <p class="mb-2"><span class="font-semibold">Correct Answer:</span> <span class="text-green-600 font-medium">${q.answer}</span></p>
+                        <p><span class="font-semibold">Explanation:</span> ${q.explanation}</p>
+                    </div>
+                `).join('');
+                
+                const wrongNumbers = wrongAnswers.map(q => q.question.split('.')[0]).join(', ');
+                wrongSerialNumbersEl.innerText = wrongNumbers;
+                document.getElementById('wrong-answers-summary').style.display = 'block';
+
+            } else {
+                wrongAnswersList.innerHTML = '<p class="text-center text-green-600 font-semibold p-4 bg-green-50 rounded-lg">Congratulations! You answered all questions correctly.</p>';
+                 document.getElementById('wrong-answers-summary').style.display = 'none';
+            }
+        }
+
+        // --- Event Listeners ---
+        nextBtn.addEventListener('click', handleNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // --- Initial Call ---
+        startQuiz();
+    </script>
+</body>
+</html>

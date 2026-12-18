@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulmonary Physiology Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .correct-answer {
+            background-color: #d1fae5 !important; /* Tailwind green-100 */
+            border-color: #10b981 !important; /* Tailwind green-500 */
+            color: #065f46; /* Tailwind green-800 */
+        }
+        .incorrect-answer {
+            background-color: #fee2e2 !important; /* Tailwind red-100 */
+            border-color: #ef4444 !important; /* Tailwind red-500 */
+            color: #991b1b; /* Tailwind red-800 */
+        }
+        .disabled-option {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+    <div class="w-full max-w-3xl mx-auto">
+        <div id="quiz-container" class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg transition-all duration-500">
+            <!-- Progress Bar and Header -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2 text-slate-600">
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-800">Pulmonary Physiology Quiz</h1>
+                    <span id="progress-text" class="text-sm font-semibold">Question 1/35</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 3%"></div>
+                </div>
+            </div>
+
+            <!-- Question Area -->
+            <div id="question-area" class="mb-6">
+                <p id="question-text" class="text-lg text-slate-700 leading-relaxed"></p>
+            </div>
+
+            <!-- Options Area -->
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+
+            <!-- Feedback Area -->
+            <div id="feedback-container" class="mt-6 p-4 rounded-lg text-sm" style="display: none;"></div>
+            
+            <!-- Navigation Button -->
+            <div class="mt-8 text-right">
+                <button id="next-btn" class="bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform transform hover:scale-105" style="display: none;">Next</button>
+            </div>
+        </div>
+
+        <!-- Summary Screen -->
+        <div id="summary-container" class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg" style="display: none;">
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-4">Quiz Complete!</h2>
+            <p id="score-text" class="text-lg text-slate-600 mb-6"></p>
+            
+            <div id="summary-details">
+                <h3 class="text-xl font-bold text-slate-700 mb-2">Incorrectly Answered Questions:</h3>
+                <p id="wrong-serial-numbers" class="text-slate-600 mb-4"></p>
+                <div id="wrong-questions-list" class="space-y-6">
+                    <!-- Incorrect questions will be listed here -->
+                </div>
+            </div>
+             <div class="mt-8 text-center">
+                <button id="restart-btn" class="bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform transform hover:scale-105">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        // This data is parsed directly from the provided text.
+        const quizData = [
+            {
+                id: 1,
+                question: "Anatomic dead space begins at the mouth and/or nose and ends at the",
+                options: { A: "Lobar bronchi", B: "Respiratory bronchioles", C: "Terminal bronchioles", D: "Alveolar ducts", E: "Alveolar sacs" },
+                answer: "C",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>Conducting airways do not participate in gas exchange because they lack alveoli.</li><li>They begin at the mouth/nose and end at the terminal bronchioles.</li><li>Respiratory bronchioles are the first structures that participate in gas exchange.</li></ul>",
+                explanation: "<strong>Explanation:</strong> Conducting airways do not participate in gas exchange because they contain no alveoli. The conducting airways begin at the mouth and/or nose and end at the end of the terminal bronchioles. Respiratory bronchioles do participate in gas exchange."
+            },
+            {
+                id: 2,
+                question: "Anatomic dead space for a 70-kg man is approximately",
+                options: { A: "140 mL", B: "240 mL", C: "350 mL", D: "500 mL", E: "630 mL" },
+                answer: "A",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>In adults, anatomic dead space is approximately <strong>2 mL/kg</strong>.</li><li>For a 70-kg man, this calculates to 70 kg * 2 mL/kg = 140 mL.</li><li>This can be measured using Fowler’s method.</li></ul>",
+                explanation: "<strong>Explanation:</strong> In adults anatomic dead space is approximately 2 mL/kg. Dead space may be measured using Fowler’s method, in which the subject takes a single breath of 100% oxygen and then exhales. The nitrogen concentration is measured continuously. As exhalation begins there is no nitrogen exhaled because the conducting airways contain 100% oxygen. As gas begins to empty from the alveoli, nitrogen levels rise steadily up to a plateau. The anatomic dead space is the volume of gas exhaled from the start of exhalation to the midpoint of the rising phase of the exhaled nitrogen."
+            },
+            {
+                id: 3,
+                question: "A patient with a normal dead-space-to-tidal-volume ratio ( V D / V T ) of 30% is breathing 12 times per minute with a tidal volume of 500 mL. The patient then suffers a pulmonary embolism with the resultant increase of V D / V T to 50%. To maintain constant alveolar ventilation, the patient will",
+                options: { A: "Decrease tidal volume to 340 mL", B: "Increase respiratory frequency to 16 breaths per minute", C: "Decrease respiratory frequency to 8 breaths per minute", D: "Maintain current tidal volume", E: "Maintain current respiratory frequency" },
+                answer: "B",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>Alveolar ventilation = (Tidal Volume - Dead Space) x Respiratory Rate.</li><li>Initially, alveolar ventilation is (500mL - 150mL) * 12 = 4.2 L/min.</li><li>After embolism, dead space increases. To maintain 4.2 L/min alveolar ventilation with 50% dead space, minute ventilation must increase significantly.</li><li>Increasing respiratory frequency is the physiological response to compensate for increased dead space.</li></ul>",
+                explanation: "<strong>Explanation:</strong> The patient’s minute ventilation (VT) can be calculated, 500 mL × 12 breaths/min = 6 L/min. Dead space (VD) can then be calculated, VT × (VD / VT); thus, 6 L/min × 30% = 1.8 L. Alveolar ventilation is determined by subtracting dead space from tidal volume. VT of 6 L/min minus VD of 1.8 L yields alveolar ventilation of 4.2 L/min. Pulmonary embolism increases physiologic dead space because the alveoli affected by the embolism will continue to be ventilated but not perfused. To maintain an alveolar ventilation of approximately 4 L/min the patient would need to maintain a minute ventilation of 8 L/min [alveolar ventilation (4 L/min) = VT (8 L/min) – 0.5 × VT (8 L/min)]. Increasing the respiratory frequency is a way to achieve this increased minute ventilation."
+            },
+            {
+                id: 4,
+                question: "Please fill in the gaps. Surfactant _____ surface tension, ______ compliance of the lung, ______ work of breathing, and is produced by _______ in the lung.",
+                options: { A: "Decreases, increases, decreases, endothelial cells", B: "Increases, increases, decreases, type 2 alveolar epithelial cells", C: "Decreases, decreases, decreases, type 1 alveolar epithelial cells", D: "Increases, decreases, increases, type 1 alveolar epithelial cells", E: "Decreases, increases, decreases, type 2 alveolar epithelial cells" },
+                answer: "E",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>Surfactant is produced by <strong>type 2 alveolar epithelial cells</strong>.</li><li>Its primary function is to <strong>decrease surface tension</strong> in the alveoli.</li><li>By decreasing surface tension, it <strong>increases lung compliance</strong> (making it easier to inflate).</li><li>This ultimately <strong>decreases the work of breathing</strong>.</li></ul>",
+                explanation: "<strong>Explanation:</strong> Surfactant is a mixture of phospholipids, lipids, fatty acids, and proteins produced by type 2 alveolar epithelial cells. Surfactant decreases surface tension and increases compliance of the lung, thereby decreasing work of breathing."
+            },
+            {
+                id: 5,
+                question: "All of the following can be measured with a spirometer EXCEPT",
+                options: { A: "Vital capacity", B: "Tidal volume", C: "Functional residual capacity", D: "Inspiratory capacity", E: "Forced expiratory volume in 1 second (FEV1)" },
+                answer: "C",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>Spirometry measures volumes of air moved during breathing maneuvers.</li><li>It cannot measure volumes that include the <strong>Residual Volume (RV)</strong>.</li><li><strong>Functional Residual Capacity (FRC)</strong> is composed of Expiratory Reserve Volume (ERV) + Residual Volume (RV).</li><li>Therefore, FRC, RV, and Total Lung Capacity (TLC) cannot be measured by simple spirometry.</li></ul>",
+                explanation: "<strong>Explanation:</strong> Spirometry is unable to measure functional residual capacity (FRC), residual volume (RV), and total lung capacity (TLC). FRC may be measured using the inert gas dilution technique or body plethysmography. FRC is the volume of gas in the lung at the end of quiet expiration and is normally 35 mL/kg or approximately 2.5 L in adult men. FRC is composed of expiratory reserve volume (ERV) and RV."
+            },
+            {
+                id: 6,
+                question: "At any given pressure, lung volumes during deflation will be",
+                options: { A: "Greater than lung volumes during inflation", B: "Less than lung volumes during inflation", C: "Equal to lung volumes during inflation", D: "Independent of transpulmonary pressure", E: "Independent of surface tension" },
+                answer: "A",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>This phenomenon is called <strong>hysteresis</strong>.</li><li>More pressure is required to overcome surface tension and recruit alveoli during inflation.</li><li>During deflation, the recoil pressure is less, resulting in a larger lung volume at the same pressure compared to inflation.</li></ul>",
+                explanation: "<strong>Explanation:</strong> The compliance of the lung is greater during deflation than during inflation. This behavior is called hysteresis. Hysteresis means that more than expected pressure is required during inflation, yet less than expected recoil pressure is present during deflation of the lungs. This is largely due to the effects of surface tension, which increases the energy needed to recruit alveoli during inspiration."
+            },
+            {
+                id: 7,
+                question: "Which of the following factors affect dynamic compliance of the lung?",
+                options: { A: "Tidal volume", B: "Airway resistance", C: "Respiratory rate", D: "All of the above", E: "None of the above" },
+                answer: "D",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li><strong>Dynamic compliance</strong> is measured during breathing, unlike static compliance.</li><li><strong>Tidal volume:</strong> Larger tidal volumes increase surfactant release, increasing dynamic compliance.</li><li><strong>Airway resistance:</strong> Increased resistance means some lung units don't have time to fill, decreasing overall dynamic compliance.</li><li><strong>Respiratory rate:</strong> Higher rates give less time for filling, especially in units with high resistance, thus decreasing dynamic compliance.</li></ul>",
+                explanation: "<strong>Explanation:</strong> Dynamic compliance is the change in lung volume divided by the distending pressure measured during the course of breathing. There are three factors that will influence dynamic but not static compliance: tidal volume, airway resistance, and respiratory rate. As airway resistance and respiratory rate increase, dynamic compliance decreases compared to static compliance."
+            },
+            {
+                id: 8,
+                question: "The relationship between pressure within a sphere and the tension in the wall is described by",
+                options: { A: "Laplace’s Law", B: "Dalton’s Law", C: "Boyle’s Law", D: "Poiseuille’s Law", E: "Fick’s Law" },
+                answer: "A",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li><strong>Laplace’s Law</strong> (P = 2T/r) describes the relationship between pressure (P), wall tension (T), and radius (r) in a sphere like an alveolus.</li><li>It explains why smaller alveoli would have higher pressure and tend to collapse into larger ones without surfactant.</li><li>Surfactant reduces surface tension (T), stabilizing alveoli of different sizes.</li></ul>",
+                explanation: "<strong>Explanation:</strong> The relationship between this surface tension and the pressure within a sphere, such as an alveoli, can be described by Laplace’s Law. According to Laplace’s Law the pressure within the sphere (Ps) is equal to two times the wall tension (T) divided by the radius of the sphere (r)."
+            },
+            {
+                id: 9,
+                question: "Which of the following factors would promote a change from turbulent to laminar airflow in a straight tube?",
+                options: { A: "Increasing average velocity of gas flow", B: "Increasing the radius of the tube", C: "Decreasing the density of the gas", D: "Decreasing the viscosity of the gas", E: "Independent of the Reynolds number." },
+                answer: "C",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>Flow type is determined by the <strong>Reynolds number (Re)</strong>. Low Re (<2000) indicates laminar flow.</li><li>The formula is Re = (2rvd)/n, where d is density.</li><li>To promote laminar flow, Re must be decreased.</li><li><strong>Decreasing the density (d)</strong> of the gas will lower the Reynolds number. This is the principle behind using Heliox (a low-density gas mixture).</li></ul>",
+                explanation: "<strong>Explanation:</strong> The nature of gas flow through a straight cylinder can be determined using the Reynolds number (Re). When the Reynolds number is less than 2,000, flow is predominantly laminar. The Reynolds number is calculated as Re = (2rvd)/n, where r is radius, v is velocity, d is density, and n is viscosity. Therefore, Re will be lower with decreasing the density of the gas, which would promote a change to laminar flow. The density of helium is the lowest of any gas except hydrogen, which is why it may be used in combination with oxygen, as Heliox, to treat upper airway obstruction or stridor."
+            },
+            {
+                id: 10,
+                question: "Which of the following airway types contributes LEAST to overall airway resistance?",
+                options: { A: "Large airways (>2 mm in diameter, first eight airway generations)", B: "Medium-sized airways (lobar and segmental)", C: "Medium-sized airways (subsegmental bronchi)", D: "Small airways (bronchioles, <2 mm in diameter)", E: "All contribute equally." },
+                answer: "D",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>While individual small airways have high resistance, they exist in massive parallel numbers.</li><li>The total cross-sectional area of the small airways is enormous.</li><li>Resistances in parallel add as reciprocals (1/R_total = 1/R1 + 1/R2 + ...), making the total resistance of this segment very low.</li><li>Therefore, the small airways (<2mm) contribute the least (about 20%) to total airway resistance.</li></ul>",
+                explanation: "<strong>Explanation:</strong> Small airways with a diameter of less than 2 mm contribute to approximately 20% of the total airway resistance. This apparent paradox is explained by the large number of small airways. At each new generation of airway branching the radius of the airway decreases, which increases the resistance. However, at each airway branching there is an exponential increase in the number of small airways that exist in parallel. The total resistance is therefore low."
+            },
+            {
+                id: 11,
+                question: "Which of the following neurohumoral factors has the LEAST effect of increasing airway resistance?",
+                options: { A: "Acetylcholine", B: "Prostacycline", C: "Serotonin", D: "Thromboxane A2", E: "cAMP" },
+                answer: "E",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>Airway resistance is increased by bronchoconstriction.</li><li>Acetylcholine, histamine, thromboxane A2, serotonin, and leukotrienes are all potent bronchoconstrictors.</li><li><strong>Cyclic AMP (cAMP)</strong> is an intracellular second messenger that mediates <strong>bronchodilation</strong>, thus decreasing airway resistance.</li></ul>",
+                explanation: "<strong>Explanation:</strong> Airway resistance is regulated by neurohumoral agents and autonomic neural input via their effects on the smooth muscle surrounding the airway. Stimulation of the parasympathetic nervous system causes airway smooth muscle constriction. Various neurohumoral agents will also cause smooth muscle constriction, including histamine, acetylcholine, thromboxane A2, serotonin, and prostacycline. Cyclic AMP has a direct bronchodilating effect."
+            },
+            {
+                id: 12,
+                question: "The ratio of carbon dioxide eliminated to oxygen consumed by the lungs is called",
+                options: { A: "Respiratory quotient", B: "Dead-space-to-tidal-volume ratio", C: "Alveolar ventilation", D: "Alveolar carbon dioxide equation", E: "Metabolic Equivalent" },
+                answer: "A",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>The <strong>Respiratory Quotient (RQ)</strong> is defined as CO2 produced / O2 consumed at the cellular level.</li><li>It reflects the type of fuel being metabolized (e.g., 1.0 for carbohydrates, ~0.7 for fats).</li><li>The average RQ is assumed to be 0.8 for calculations like the alveolar gas equation.</li></ul>",
+                explanation: "<strong>Explanation:</strong> The respiratory quotient is the ratio of carbon dioxide eliminated to oxygen consumed by the lungs. This ratio varies between 0.7 and 1.0 based on inputs to metabolism. When carbohydrates are consumed as energy, the ratio is 1. When fat is converted to ATP, the respiratory quotient is 0.7. The respiratory quotient is assumed to be 0.8 for use in the alveolar gas equation."
+            },
+            {
+                id: 13,
+                question: "Distribution of ventilation in the lung in a spontaneously breathing patient is",
+                options: { A: "Greatest at the apex", B: "Greatest in the mid-lung zone", C: "Greatest at the base", D: "Greatest in the upper two-thirds of the lung", E: "Evenly distributed" },
+                answer: "C",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>In an upright lung, gravity causes pleural pressure to be less negative at the base than at the apex.</li><li>This means basal alveoli are smaller and more compressed at rest (at FRC).</li><li>Because they are on a steeper part of the pressure-volume curve, they are more compliant and expand more with each breath.</li><li>Therefore, ventilation is greatest at the base.</li></ul>",
+                explanation: "<strong>Explanation:</strong> Distribution of ventilation is not even throughout the lung. Alveoli at the base receive a larger percentage of ventilation. At functional residual capacity, the basal alveoli are on the steeper portion of the pressure–volume curve and are therefore more compliant than apical segments because these alveoli are smaller due to larger (less negative) pleural pressures at the base. Therefore, they receive a larger volume for a given change in pressure."
+            },
+            {
+                id: 14,
+                question: "Which of the following interventions would most likely increase hypoxic pulmonary vasoconstriction?",
+                options: { A: "Increase of pulmonary arterial PO2", B: "Decrease of alveolar PO2", C: "Increase of pulmonary arterial Pco2", D: "Increase of alveolar Pco2", E: "Decrease of alveolar Pco2" },
+                answer: "B",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li><strong>Hypoxic Pulmonary Vasoconstriction (HPV)</strong> is a unique response of the pulmonary vasculature.</li><li>It is triggered by low oxygen levels in the alveoli to divert blood away from poorly ventilated areas.</li><li>The strongest stimulus for HPV is a <strong>decrease in alveolar PO2</strong>.</li><li>This mechanism helps to optimize ventilation/perfusion matching.</li></ul>",
+                explanation: "<strong>Explanation:</strong> Hypoxic pulmonary vasoconstriction (HPV) occurs in small pulmonary arterial vessels in response to a decrease of both pulmonary arterial PO2 as well as alveolar PO2. Both pulmonary arterial and alveolar PO2 stimulate HPV; however, there is a larger influence from decreasing alveolar PO2. Regional HPV helps divert pulmonary blood flow away from regions of the lung in which PO2 is low and is important in helping to maintain ventilation/perfusion relationships throughout the lung."
+            },
+            {
+                id: 15,
+                question: "The following muscles of respiration are used for inspiration EXCEPT",
+                options: { A: "Diaphragm", B: "Scalene muscles", C: "External intercostal", D: "Internal intercostal", E: "Sternocleidomastoid" },
+                answer: "D",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li><strong>Inspiration</strong> is an active process involving the diaphragm and external intercostals. Accessory muscles like scalenes and sternocleidomastoid are used during forceful inspiration.</li><li>Quiet <strong>expiration</strong> is a passive process.</li><li>Active or forceful expiration uses the abdominal muscles and the <strong>internal intercostal muscles</strong>, which pull the ribs down and inward.</li></ul>",
+                explanation: "<strong>Explanation:</strong> The forces generated by the muscles of inspiration are needed to inflate the lung. These muscles principally include the diaphragm and the external intercostal muscles. Expiration, on the other hand, is passive during normal quiet breathing but becomes active with exercise. The muscles of the abdominal wall are used during active expiration in conjunction with the internal intercostal muscles, which pull the ribs down and inward."
+            },
+            {
+                id: 16,
+                question: "Please fill in the gaps. Increasing lung volumes will _____ airway length and will _____airway diameter, with net effect of _____ airflow resistance.",
+                options: { A: "Increase, increase, decreased", B: "Increase, not change, increased", C: "Decrease, decrease, decreased", D: "Not change, increase, decreased", E: "Not change, decrease, decreased" },
+                answer: "A",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>As the lung inflates, airways are stretched, which <strong>increases their length</strong>.</li><li>The surrounding lung parenchyma pulls radially on the airways, which <strong>increases their diameter</strong>.</li><li>According to Poiseuille's law, resistance is inversely proportional to the radius to the fourth power (r⁴).</li><li>The increase in diameter has a much larger effect than the increase in length, resulting in a net <strong>decrease in airflow resistance</strong>.</li></ul>",
+                explanation: "<strong>Explanation:</strong> Increasing lung volume will increase airway length as well as increase airway diameter. The net effect of this change is to decrease airflow resistance because, according to Poiseuille’s law, resistance is proportional to changes in the length of a tube and inversely proportional to the fourth power of the radius. Thus, a small increase in the diameter of the airways will make a larger reduction in airway resistance than a small increase in length."
+            },
+            {
+                id: 17,
+                question: "In individuals with normal lungs, residual volume is determined by:",
+                options: { A: "Outward force generated by inspiratory muscles equal to inward recoil of the chest wall", B: "Inward force generated by inspiratory muscles equal to outward recoil of the chest wall", C: "Inward force generated by expiratory muscles equal to outward recoil of the chest wall", D: "Outward force generated by expiratory muscles greater than inward recoil of the chest wall", E: "Inward force generated by inspiratory muscles greater than outward recoil of the chest wall" },
+                answer: "C",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li><strong>Residual Volume (RV)</strong> is the volume of air left after maximal expiration.</li><li>At this point, you cannot exhale any more air.</li><li>This limit is reached when the maximum <strong>inward force generated by expiratory muscles</strong> (like the abdominals) is balanced by the natural <strong>outward recoil of the chest wall</strong>.</li></ul>",
+                explanation: "<strong>Explanation:</strong> The residual volume in young healthy lungs is reached when two competing forces are equal to one another. This occurs when the inward force generated by the muscles of expiration equals the outward recoil of the chest wall when residual volume is reached."
+            },
+            {
+                id: 18,
+                question: "Vital capacity consists of",
+                options: { A: "Functional residual capacity + inspiratory capacity", B: "Expiratory reserve volume + inspiratory reserve volume", C: "Expiratory reserve volume + inspiratory capacity", D: "Tidal volume + inspiratory reserve volume", E: "Functional residual capacity + expiratory reserve volume" },
+                answer: "C",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li><strong>Vital Capacity (VC)</strong> is the maximum volume of air that can be exhaled after a maximal inhalation.</li><li>It represents the total 'usable' volume of the lungs.</li><li><strong>Inspiratory Capacity (IC)</strong> = Tidal Volume (TV) + Inspiratory Reserve Volume (IRV).</li><li>Therefore, <strong>VC = IC + Expiratory Reserve Volume (ERV)</strong>.</li></ul>",
+                explanation: "<strong>Explanation:</strong> Vital capacity is the volume expired after a maximal inspiration followed by maximal expiration. Vital capacity comprises inspiratory capacity, which is the volume of maximal inspiration (tidal volume plus inspiratory reserve volume), and expiratory reserve volume, which is the volume of maximal expiration."
+            },
+            {
+                id: 19,
+                question: "A 30-year-old man is in the preoperative holding area with a heart rate of 70 beats per minute and an estimated stroke volume of 70 mL. He is breathing 10 times per minute with a tidal volume of 500 mL and an estimated dead space of 100 mL. What is this patient’s ventilation/perfusion ratio?",
+                options: { A: "0.5", B: "0.8", C: "1.0", D: "1.2", E: "1.5" },
+                answer: "B",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li><strong>Alveolar Ventilation (V)</strong> = (Tidal Volume - Dead Space) x Rate = (500 - 100) mL x 10/min = 4000 mL/min = 4.0 L/min.</li><li><strong>Perfusion (Q)</strong> = Heart Rate x Stroke Volume = 70 beats/min x 70 mL/beat = 4900 mL/min = 4.9 L/min.</li><li><strong>V/Q Ratio</strong> = 4.0 L/min / 4.9 L/min ≈ <strong>0.8</strong>.</li></ul>",
+                explanation: "<strong>Explanation:</strong> The ventilation/perfusion (V/Q) ratio can be quantified for the entire lung. Alveolar ventilation can be calculated by subtracting the dead space volume from the tidal volume and multiplying this difference by the respiratory rate. The cardiac output can be calculated by multiplying the stroke volume by the heart rate. In this example, alveolar ventilation is 4 L/min and cardiac output is 4.9 L/min, giving a V/Q ratio of 0.8."
+            },
+            {
+                id: 20,
+                question: "The ventilation/perfusion ratio throughout the lung can be described as",
+                options: { A: "Highest at the apex", B: "Highest in the middle of the lung", C: "Highest at the base", D: "Highest in lower two-thirds of the lung", E: "Constant throughout the lung" },
+                answer: "A",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>Both ventilation (V) and perfusion (Q) are greatest at the base of the lung and decrease towards the apex.</li><li>However, perfusion (Q) decreases much more rapidly than ventilation (V) from base to apex.</li><li>Therefore, the V/Q ratio (V divided by Q) is <strong>highest at the apex</strong> and lowest at the base.</li></ul>",
+                explanation: "<strong>Explanation:</strong> In the normal, upright lung both ventilation and perfusion increase from the apex to the base. The base of the lung receives more ventilation than the apex because alveoli are smaller and more compliant, and it receives more perfusion than the apex because there is greater intravascular pressure and lower resistance at the base. Moving inferiorly down the lung there is a greater increase in perfusion than ventilation. Therefore, the ventilation/perfusion ratio is greatest at the apex and lowest at the base."
+            },
+            {
+                id: 21,
+                question: "You are caring for a 25-year-old otherwise healthy patient in the PACU who is currently breathing room air with an oxygen saturation of 85%. A blood gas study reveals an arterial PO2 of 55 mm Hg and an arterial Pco2 of 70 mm Hg. Which of the following is the most likely cause of this patient’s hypoxemia?",
+                options: { A: "Right-to-left intracardiac shunt", B: "Hypoventilation", C: "Atelectasis", D: "Pulmonary embolism", E: "Intrinsic lung disease" },
+                answer: "B",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>The key finding is a <strong>high PaCO2 (70 mmHg)</strong>, which is the definition of hypoventilation.</li><li>Calculating the A-a gradient: Alveolar PO2 ≈ 150 - (70/0.8) = 62.5 mmHg. A-a gradient = 62.5 - 55 = 7.5 mmHg.</li><li>A <strong>normal A-a gradient</strong> with hypoxemia and hypercapnia points directly to hypoventilation as the cause.</li><li>Other causes like shunt, V/Q mismatch (atelectasis, PE), or diffusion impairment would cause a widened A-a gradient.</li></ul>",
+                explanation: "<strong>Explanation:</strong> Interpreting this patient’s blood gas study is helpful in determining the etiology of the hypoxemia. Knowing that the patient is breathing room air, we are able to calculate the expected PaO2 using the alveolar gas equation: expected PaO2 = (PB − PH2O) × FiO2 − (PaCO2/R). Assuming arterial PCO2 equals alveolar PCO2 and a respiratory quotient of 0.8, this patient’s expected PaO2 is 62.5 mm Hg. We can then evaluate the patient’s alveolar–arterial (A-a) gradient. In this case the A-a gradient is 62.5 − 55 = 7.5 mm Hg. This is a normal A-a gradient. Given a normal A-a gradient, it is most likely that this patient’s hypoxemia is secondary to hypoventilation."
+            },
+            {
+                id: 22,
+                question: "Which of the following would INCREASE diffusion of a gas across the alveolar–capillary surface?",
+                options: { A: "Decreased alveolar surface area", B: "Decreased molecular weight of the gas", C: "Decreased partial pressure difference of the gas", D: "Decreased solubility of the gas", E: "Decreased temperature of the gas" },
+                answer: "B",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>This is governed by <strong>Fick's Law of Diffusion</strong>.</li><li>Diffusion is directly proportional to surface area, the diffusion constant (D), and the partial pressure gradient.</li><li>The diffusion constant (D) is proportional to Solubility / √Molecular Weight.</li><li>Therefore, a <strong>decreased molecular weight</strong> increases the diffusion constant and thus increases overall diffusion.</li></ul>",
+                explanation: "<strong>Explanation:</strong> Fick’s law of diffusion states that the diffusion of a gas across a sheet of tissue is proportional to the surface area of the tissue (A), the diffusion constant for the specific gas (D), and the partial pressure difference on each side of the tissue (P1-P2), and is inversely related to the tissue thickness (T). Diffusion of gas α = [A × D × (P1-P2)]/T, where D = solubility/ √ molecular weight."
+            },
+            {
+                id: 23,
+                question: "According to the Bohr effect, the affinity of hemoglobin for oxygen is INCREASED with",
+                options: { A: "Increased temperature", B: "Increased 2,3-DPG", C: "Decreased 2,3-DPG", D: "Decreased Pco2", E: "Decreased pH" },
+                answer: "D",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>The <strong>Bohr effect</strong> describes how CO2 and H+ affect hemoglobin's affinity for O2.</li><li>In the lungs, where PCO2 is low, hemoglobin's affinity for oxygen is <strong>increased</strong>, promoting O2 uptake (a 'left shift').</li><li>In the tissues, where PCO2 is high, affinity is decreased, promoting O2 release (a 'right shift').</li><li>Increased affinity is also caused by increased pH (less H+).</li></ul>",
+                explanation: "<strong>Explanation:</strong> The Bohr effect refers to changes in hemoglobin’s affinity for oxygen with changes in PCO2 and pH. The affinity of hemoglobin for oxygen increases with a decrease in PCO2 and/or an increase in pH. This effect enhances oxygen uptake in the lung and the reverse enhances oxygen delivery in the tissues."
+            },
+            {
+                id: 24,
+                question: "Which of the following will increase the P50 of hemoglobin?",
+                options: { A: "Decreased 2,3-DPG", B: "Decreased temperature", C: "Decreased pH", D: "Increased concentration of fetal hemoglobin", E: "Decreased concentration of adult hemoglobin" },
+                answer: "C",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li><strong>P50</strong> is the partial pressure of oxygen at which hemoglobin is 50% saturated.</li><li>An <strong>increased P50</strong> means a lower affinity for oxygen and a <strong>'right shift'</strong> of the oxyhemoglobin dissociation curve.</li><li>Factors that cause a right shift include: increased temperature, increased 2,3-DPG, and <strong>decreased pH</strong> (acidosis).</li><li>This facilitates oxygen unloading in the tissues.</li></ul>",
+                explanation: "<strong>Explanation:</strong> The P50 represents the partial pressure at which hemoglobin is 50% saturated with oxygen. When the oxygen dissociation curve shifts to the right, the P50 increases. A decrease in the pH will shift the oxygen dissociation curve to the right and therefore increase the P50. Increasing the concentration of fetal hemoglobin will shift the oxygen dissociation curve to the left because fetal hemoglobin has greater affinity for oxygen than adult hemoglobin."
+            },
+            {
+                id: 25,
+                question: "Please fill in the gaps. Oxygen is primarily transported in the blood ______, while carbon dioxide is primarily transported_____.",
+                options: { A: "Dissolved in plasma; chemically bound to amino acids", B: "Bound to hemoglobin; dissolved", C: "Dissolved in plasma; as bicarbonate ions", D: "Bound to hemoglobin; as bicarbonate ions", E: "Bound to hemoglobin; chemically bound to amino acids" },
+                answer: "D",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>Over 98% of oxygen is transported <strong>bound to hemoglobin</strong> inside red blood cells.</li><li>Carbon dioxide is transported in three forms: dissolved in plasma (~7%), bound to hemoglobin as carbaminohemoglobin (~23%), and primarily as <strong>bicarbonate ions (HCO3-)</strong> in the plasma (~70%).</li></ul>",
+                explanation: "<strong>Explanation:</strong> The primary means of transporting oxygen is bound to hemoglobin with a minimal contribution made by dissolved oxygen. Carbon dioxide is transported either physically dissolved, chemically bound to amino acids, or as bicarbonate ions, with the major contribution coming from the bicarbonate ions. In red blood cells carbon dioxide is quickly converted to bicarbonate ions via a reaction catalyzed by carbonic anhydrase and the bicarbonate ions diffuse out of the cell in exchange for chloride ions."
+            },
+            {
+                id: 26,
+                question: "What is the approximate oxygen content in blood if the blood gas study reveals a PaO2 of 95 mm Hg with a hemoglobin concentration of 10 g/dL and an oxygen saturation of 98%?",
+                options: { A: "0.3 mL O2/dL blood", B: "1.0 mL O2/dL blood", C: "1.3 mL O2/dL blood", D: "10 mL O2/dL blood", E: "13 ml O2/dL blood" },
+                answer: "E",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li><strong>Oxygen Content (CaO2)</strong> = (O2 bound to Hb) + (O2 dissolved in plasma).</li><li><strong>O2 bound to Hb</strong> = 1.34 * Hb * SaO2 = 1.34 * 10 g/dL * 0.98 = 13.13 mL O2/dL.</li><li><strong>O2 dissolved</strong> = 0.003 * PaO2 = 0.003 * 95 = 0.285 mL O2/dL.</li><li><strong>Total CaO2</strong> = 13.13 + 0.285 ≈ <strong>13.4 mL O2/dL</strong>.</li></ul>",
+                explanation: "<strong>Explanation:</strong> The oxygen content in blood is the sum of the bound oxygen and the dissolved oxygen. The oxygen bound to hemoglobin = (1.34 mL O2/g Hgb) * (10 g Hgb/dL) * (98 % saturation/100) = 13.1 mL O2/dL blood. The dissolved O2 content = 95 mm Hg × 0.00304 mL O2/dL blood) = 0.3 mL O2/dL blood. Total oxygen content = 13.1 mL O2/dL + 0.3 mL O2/dL = 13.4 mL O2/dL blood."
+            },
+            {
+                id: 27,
+                question: "The P50 for normal adult hemoglobin is:",
+                options: { A: "5 mm Hg", B: "15 mm Hg", C: "20 mm Hg", D: "27 mm Hg", E: "35 mm Hg" },
+                answer: "D",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li><strong>P50</strong> is the partial pressure of oxygen at which hemoglobin is 50% saturated.</li><li>For normal adult hemoglobin (HbA) under standard conditions (pH 7.4, temp 37°C), the P50 is approximately <strong>27 mm Hg</strong>.</li><li>This value is a key reference point on the oxyhemoglobin dissociation curve.</li></ul>",
+                explanation: "<strong>Explanation:</strong> The P50 is the partial pressure at which hemoglobin is 50% saturated with oxygen. For normal adult hemoglobin the P50 is 27 mm Hg. As the hemoglobin dissociation curve shifts to the right in response to increasing temperature, increasing PCO2, increasing 2,3-DPG, or decreasing pH, the P50 increases. As the hemoglobin dissociation curve shifts to the left (hypothermia, alkalosis, decreasing 2,3-DPG), the P50 decreases."
+            },
+            {
+                id: 28,
+                question: "For an acute respiratory acidosis an increase in PaCO2 of 20 mm Hg will result in a decrease in pH of",
+                options: { A: "0.04 units", B: "0.08 units", C: "0.12 units", D: "0.16 units", E: "0.24 units" },
+                answer: "D",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>In an <strong>acute</strong> respiratory acidosis, there is no time for renal compensation.</li><li>The rule of thumb is that for every <strong>10 mm Hg increase in PaCO2</strong>, the pH decreases by <strong>0.08 units</strong>.</li><li>Therefore, for a 20 mm Hg increase in PaCO2, the pH will decrease by 2 * 0.08 = <strong>0.16 units</strong>.</li></ul>",
+                explanation: "<strong>Explanation:</strong> For a purely acute respiratory acidosis, the pH will change 0.08 units for every 10-mm Hg change in the PaCO2. For a purely chronic respiratory acidosis, the pH will change 0.03 units for every 10-mm Hg change in the PaCO2. For respiratory disorders that are a combination of acute and chronic, then the pH response will be between 0.03 units and 0.08 units for every 10-mm Hg change in the PaCO2."
+            },
+            {
+                id: 29,
+                question: "A patient’s blood gas study and metabolic profile reveal pH = 7.36, PaCO2 = 20 mm Hg, Na = 136, Cl = 102, HCO3− = 14. What is the patient’s expected PaCO2?",
+                options: { A: "24 ± 2", B: "24 ± 4", C: "29 ± 2", D: "29 ± 4", E: "34 ± 2" },
+                answer: "C",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>The primary disorder is a metabolic acidosis (low HCO3-).</li><li>To determine the expected respiratory compensation, use <strong>Winter's formula</strong>.</li><li>Expected PaCO2 = (1.5 * HCO3-) + 8 ± 2.</li><li>Expected PaCO2 = (1.5 * 14) + 8 ± 2 = 21 + 8 ± 2 = <strong>29 ± 2 mm Hg</strong>.</li></ul>",
+                explanation: "<strong>Explanation:</strong> We can assess the compensation using Winter’s formula, which states: Expected PaCO2 = 1.5 × HCO3− + 8 ± 2. In this example the expected PaCO2 = 29 ± 2 mm Hg."
+            },
+            {
+                id: 30,
+                question: "Which of the following best describes the acid–base status of the patient in Question 29?",
+                options: { A: "Metabolic acidosis", B: "Anion-gap metabolic acidosis", C: "Anion-gap metabolic acidosis and respiratory alkalosis", D: "Respiratory acidosis", E: "Metabolic alkalosis" },
+                answer: "C",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li><strong>Anion Gap</strong> = Na - (Cl + HCO3) = 136 - (102 + 14) = 20. This is an anion-gap metabolic acidosis.</li><li>From Q29, the <strong>expected PaCO2</strong> for compensation is 29 ± 2 mm Hg.</li><li>The patient's <strong>actual PaCO2 is 20 mm Hg</strong>, which is lower than expected.</li><li>This indicates a superimposed primary <strong>respiratory alkalosis</strong> in addition to the metabolic acidosis.</li></ul>",
+                explanation: "<strong>Explanation:</strong> The patient’s blood gas and metabolic information indicates that the patient is acidemic because the pH is less than 7.38. In this case the primary disturbance is a metabolic acidemia because the HCO3− is less than 24 mEq/L. The next step is to determine whether an anion gap exists. In this case the anion gap is 20 (136 − 102 − 14). We now know that we have an anion-gap metabolic acidemia. The measured PaCO2 on the blood gas study is 20 mm Hg, which is less than the expected range calculated using Winter’s formula. In this instance the respiratory system has compensated for the metabolic acidemia by hyperventilation, resulting in a respiratory alkalosis with decreased PaCO2."
+            },
+            {
+                id: 31,
+                question: "For a chronic respiratory acidosis an increase in PaCO2 of 30 mm Hg will result in a decrease in pH of",
+                options: { A: "0.06 units", B: "0.08 units", C: "0.09 units", D: "0.16 units", E: "0.24 units" },
+                answer: "C",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>In a <strong>chronic</strong> respiratory acidosis, the kidneys have time to compensate by retaining bicarbonate.</li><li>The rule of thumb is that for every <strong>10 mm Hg increase in PaCO2</strong>, the pH decreases by <strong>0.03 units</strong>.</li><li>Therefore, for a 30 mm Hg increase in PaCO2, the pH will decrease by 3 * 0.03 = <strong>0.09 units</strong>.</li></ul>",
+                explanation: "<strong>Explanation:</strong> In chronic respiratory acidosis the pH will change 0.03 units for every 10-mm Hg change in PaCO2. This is in contrast to acute respiratory acidosis, in which the pH will change 0.08 units for every 10-mm Hg change in PaCO2. The ability of the kidneys to compensate for chronic respiratory acidosis by excreting acids and retaining filtered bicarbonate accounts for this difference between acute and chronic respiratory conditions."
+            },
+            {
+                id: 32,
+                question: "A patient breathing 100% oxygen has an alveolar–arterial (A-a) gradient of 200 mm Hg. This patient’s estimated transpulmonary shunt is",
+                options: { A: "5%", B: "10%", C: "15%", D: "20%", E: "25%" },
+                answer: "B",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>When a patient is breathing 100% O2 (FiO2 = 1.0), the shunt fraction can be estimated from the A-a gradient.</li><li>The rule of thumb is that for every <strong>20 mm Hg of A-a gradient</strong>, there is approximately a <strong>1% shunt</strong>.</li><li>Therefore, an A-a gradient of 200 mm Hg corresponds to a shunt of 200 / 20 = <strong>10%</strong>.</li></ul>",
+                explanation: "<strong>Explanation:</strong> When the arterial PO2 is greater than 150 mm Hg, the degree of venous admixture can be estimated as approximately 1% for every 20-mm Hg increase in the A-a gradient. In this example, 200 mm Hg would equate to a transpulmonary gradient of 10%."
+            },
+            {
+                id: 33,
+                question: "Which of the following remains in the lung after a tidal volume breath is expired?",
+                options: { A: "Expiratory reserve volume", B: "Residual volume", C: "Functional residual capacity", D: "Inspiratory capacity", E: "Total lung capacity" },
+                answer: "C",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>A tidal volume breath is a normal, quiet breath.</li><li>The volume of air remaining in the lungs at the end of a normal, quiet expiration is the <strong>Functional Residual Capacity (FRC)</strong>.</li><li>FRC is the equilibrium point of the respiratory system and is composed of the <strong>Expiratory Reserve Volume (ERV) + Residual Volume (RV)</strong>.</li></ul>",
+                explanation: "<strong>Explanation:</strong> The remaining lung volume after a tidal volume breath is the functional residual capacity, which is the expiratory reserve volume plus the residual volume."
+            },
+            {
+                id: 34,
+                question: "Which is the site of greatest airway resistance?",
+                options: { A: "Trachea", B: "Largest bronchi", C: "Medium-sized bronchi", D: "Small bronchi", E: "Alveoli" },
+                answer: "C",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li>While the smallest airways have the highest individual resistance, the greatest total resistance occurs in the upper airways.</li><li>The site of greatest resistance is in the <strong>medium-sized bronchi</strong> (generations 2-5).</li><li>This is because they have a smaller total cross-sectional area compared to the vast number of parallel small airways, but are narrower than the trachea and large bronchi.</li></ul>",
+                explanation: "<strong>Explanation:</strong> In the normal lung most of the resistance to airflow occurs in the first eight airway generations, with the greatest resistance at the medium-sized bronchi."
+            },
+            {
+                id: 35,
+                question: "In patients with chronic obstructive pulmonary disease (COPD) ipratropium acts by",
+                options: { A: "Competitive inhibition of cholinergic M3 receptors", B: "Noncompetitive inhibition of cholinergic M3 receptors", C: "Noncompetitive inhibition of cholinergic M2 receptors", D: "Competitive inhibition of B2 receptors", E: "Competitive inhibition of B1 receptors" },
+                answer: "A",
+                examPoints: "<strong>Key Points:</strong><ul class='list-disc pl-5 mt-2'><li><strong>Ipratropium</strong> is an anticholinergic bronchodilator.</li><li>In COPD, there is increased vagal (cholinergic) tone causing bronchoconstriction.</li><li>Ipratropium works by being a <strong>competitive inhibitor (antagonist) at muscarinic M3 receptors</strong> on airway smooth muscle, blocking the action of acetylcholine and leading to bronchodilation.</li></ul>",
+                explanation: "<strong>Explanation:</strong> Ipratropium is a competitive inhibitor of cholinergic M3 receptors and is thus more effective at producing bronchodilation in patients with chronic bronchitis and emphysema than beta agonists, which are more effective in asthmatics."
+            }
+        ];
+
+        // --- DOM Elements ---
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryContainer = document.getElementById('summary-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const scoreText = document.getElementById('score-text');
+        const wrongQuestionsList = document.getElementById('wrong-questions-list');
+        const wrongSerialNumbers = document.getElementById('wrong-serial-numbers');
+        const summaryDetails = document.getElementById('summary-details');
+
+        // --- State Variables ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        // --- Functions ---
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryContainer.style.display = 'none';
+            quizContainer.style.display = 'block';
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            // Clear previous state
+            optionsContainer.innerHTML = '';
+            feedbackContainer.style.display = 'none';
+            nextBtn.style.display = 'none';
+
+            // Update progress
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1}/${quizData.length}`;
+
+            // Render current question
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.innerHTML = `${currentQuestion.id}. ${currentQuestion.question}`;
+
+            // Render options
+            for (const key in currentQuestion.options) {
+                const optionButton = document.createElement('button');
+                optionButton.className = "w-full text-left p-4 border-2 border-slate-300 rounded-lg hover:bg-slate-100 hover:border-indigo-400 transition-colors duration-200";
+                optionButton.innerHTML = `<span class="font-bold mr-2">${key}.</span> ${currentQuestion.options[key]}`;
+                optionButton.dataset.key = key;
+                optionButton.addEventListener('click', () => selectAnswer(key, optionButton, currentQuestion));
+                optionsContainer.appendChild(optionButton);
+            }
+        }
+
+        function selectAnswer(selectedKey, selectedButton, question) {
+            const isCorrect = selectedKey === question.answer;
+            
+            // Disable all option buttons
+            const allOptions = optionsContainer.querySelectorAll('button');
+            allOptions.forEach(btn => {
+                btn.classList.add('disabled-option');
+                // Highlight correct answer
+                if (btn.dataset.key === question.answer) {
+                    btn.classList.add('correct-answer');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                feedbackContainer.innerHTML = question.examPoints;
+                feedbackContainer.className = 'mt-6 p-4 rounded-lg text-sm bg-green-50 border border-green-300 text-green-800';
+            } else {
+                wrongAnswers.push(question);
+                selectedButton.classList.add('incorrect-answer');
+                feedbackContainer.innerHTML = question.explanation;
+                feedbackContainer.className = 'mt-6 p-4 rounded-lg text-sm bg-red-50 border border-red-300 text-red-800';
+            }
+
+            feedbackContainer.style.display = 'block';
+            nextBtn.style.display = 'inline-block';
+             if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = 'Show Summary';
+            }
+        }
+
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                renderQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            quizContainer.style.display = 'none';
+            summaryContainer.style.display = 'block';
+
+            const percentage = Math.round((score / quizData.length) * 100);
+            scoreText.innerHTML = `You answered <strong>${score}</strong> out of <strong>${quizData.length}</strong> questions correctly (${percentage}%).`;
+
+            if (wrongAnswers.length === 0) {
+                summaryDetails.style.display = 'none';
+            } else {
+                summaryDetails.style.display = 'block';
+                wrongQuestionsList.innerHTML = '';
+                const serials = wrongAnswers.map(q => q.id).join(', ');
+                wrongSerialNumbers.textContent = `Serial Numbers: ${serials}`;
+
+                wrongAnswers.forEach(q => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'p-4 border border-slate-200 rounded-lg';
+                    questionDiv.innerHTML = `
+                        <p class="font-semibold text-slate-800 mb-2">${q.id}. ${q.question}</p>
+                        <p class="text-green-600 font-medium mb-2">Correct Answer: ${q.answer}. ${q.options[q.answer]}</p>
+                        <p class="text-sm text-slate-600">${q.explanation}</p>
+                    `;
+                    wrongQuestionsList.appendChild(questionDiv);
+                });
+            }
+        }
+
+        // --- Event Listeners ---
+        nextBtn.addEventListener('click', handleNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // --- Initial Load ---
+        startQuiz();
+    </script>
+</body>
+</html>

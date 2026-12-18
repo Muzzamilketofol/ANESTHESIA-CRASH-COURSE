@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Medical Quiz</title>
+    <script src="https://cdn.tailwindcss.com">
+
+        function decodeHTMLEntities(str) {
+            if (!str) return '';
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* green-100 */
+            border-color: #22c55e !important; /* green-500 */
+            color: #166534; /* green-800 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* red-100 */
+            border-color: #ef4444 !important; /* red-500 */
+            color: #991b1b; /* red-800 */
+        }
+        .disabled-options .option-btn {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        #feedback-card ul {
+            list-style-type: disc;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Progress Bar -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <span id="progress-text" class="text-sm font-medium text-slate-600">Question 1 of 30</span>
+                <span id="progress-percent" class="text-sm font-bold text-blue-600">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-xl md:text-2xl font-bold mb-6">Loading question...</h2>
+            <div id="options-container" class="space-y-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback -->
+        <div id="feedback-card" class="hidden mt-6 p-4 rounded-lg border-l-4">
+            <h3 id="feedback-title" class="text-lg font-bold mb-2"></h3>
+            <div id="feedback-text" class="text-sm"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="hidden bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Next Question</button>
+        </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="results-container" class="hidden w-full max-w-4xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <h2 class="text-3xl font-bold text-center mb-4">Quiz Complete!</h2>
+        <p id="score-text" class="text-center text-lg text-slate-600 mb-8">You answered X out of Y questions correctly.</p>
+
+        <div id="incorrect-summary">
+            <h3 class="text-2xl font-semibold border-b pb-2 mb-6">Review of Incorrect Answers</h3>
+            <p id="no-incorrect-text" class="hidden text-center text-green-600 font-medium p-4 bg-green-50 rounded-lg">Great job! You answered all questions correctly!</p>
+            <div id="incorrect-list" class="space-y-6">
+                <!-- Incorrect questions will be dynamically inserted here -->
+            </div>
+            <div id="incorrect-numbers-summary" class="mt-8 p-4 bg-slate-100 rounded-lg">
+                 <h4 class="font-bold text-slate-700">Serial numbers of questions answered incorrectly:</h4>
+                 <p id="incorrect-numbers-list" class="text-red-600 font-semibold mt-2"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "1. Normally blood takes 0.75s to traverse the pulmonary capillaries at rest. If this time is reduced to 0.2s, which one of the following gases reaches equilibrium between the alveoli and capillary blood?",
+                options: ["a. Oxygen.", "b. Carbon dioxide.", "c. Carbon monoxide.", "d. Nitrous oxide.", "e. Nitrogen."],
+                answer: "d. Nitrous oxide.",
+                explanation: "The rate at which a gas reaches equilibrium between the alveoli and capillary blood depends on its reaction with the substances in blood. Nitrous oxide does not react and reaches equilibrium in about 0.1s. The uptake of nitrous oxide is not limited by diffusion but by flow through the capillaries (flow-limited). Carbon monoxide is taken up by haemoglobin at a high rate and equilibrium is not reached even at the end of 0.75s (diffusion-limited). Oxygen is intermediate and its transfer is perfusion-limited.",
+                keyPoints: [
+                    "Nitrous oxide reaches equilibrium quickly (~0.1s) because it doesn't react with blood substances.",
+                    "Its uptake is flow-limited, not diffusion-limited.",
+                    "Carbon monoxide is diffusion-limited due to its high affinity for haemoglobin.",
+                    "Oxygen's transfer is perfusion-limited, which is intermediate."
+                ]
+            },
+            {
+                question: "2. A young male patient has a haemoglobin concentration of 10g/dL and his peripheral oxygen saturation (SpO2) is 100%. The oxygen carrying capacity of his blood would be:",
+                options: ["a. 20.8ml/dL.", "b. 11.1ml/dL.", "c. 10.4ml/dL.", "d. 13.4ml/dL.", "e. 16.6ml/dL."],
+                answer: "d. 13.4ml/dL.",
+                explanation: "The maximum amount of O2 that can be combined with haemoglobin is called oxygen-carrying capacity. One gram of haemoglobin can combine with 1.39ml O2. The amount of O2 combined with Hb can be calculated by the formula: O2 bound to Hb = 1.34 x Hb x SpO2/100. Substituting the data given in the above equation: O2 bound to Hb = 1.34 x 10 x 100/100 = 13.4ml oxygen/dL.",
+                keyPoints: [
+                    "Oxygen-carrying capacity is the max O2 that can bind to haemoglobin.",
+                    "1 gram of haemoglobin binds with approximately 1.34ml of O2 (some sources use 1.39ml, but 1.34 is common).",
+                    "The formula is: O2 capacity = 1.34 × Hb concentration.",
+                    "Calculation: 1.34 ml/g * 10 g/dL = 13.4 ml/dL."
+                ]
+            },
+            {
+                question: "3. After general anaesthesia, the oxygen content of a preterm neonate is likely to fall because of all these reasons except:",
+                options: ["a. Possibility of apnoeic spells.", "b. Low haemoglobin concentration.", "c. Low oxygen reserve.", "d. Increased oxygen consumption.", "e. Respiratory muscle fatigue."],
+                answer: "b. Low haemoglobin concentration.",
+                explanation: "There is a higher incidence of apnoea of prematurity (AOP) following general anaesthesia. Neonates will have a low oxygen reserve and increased O2 consumption. There are fewer type I muscle fibres (slow contracting and highly oxidative) in the neonatal diaphragm and intercostal muscles which lead to increased respiratory muscle fatigue. All these factors can contribute towards hypoxaemia in preterm neonates. The haemoglobin concentration is expected to be in the range of 17-18g/dL in neonates.",
+                keyPoints: [
+                    "Preterm neonates are prone to hypoxemia post-anesthesia for several reasons.",
+                    "These include apnoeic spells, low oxygen reserves, and increased oxygen consumption.",
+                    "Respiratory muscle fatigue is also a factor due to fewer type I muscle fibres.",
+                    "However, neonates typically have high haemoglobin concentrations (17-18g/dL), not low."
+                ]
+            },
+            {
+                question: "4. A 60-year-old gentleman has presented with chronic severe pain in his right leg which could not be controlled with medication. His chronic pain physician plans a cordotomy. Which one of the following spinal tracts is interrupted during cordotomy?",
+                options: ["a. Left ventral spinothalamic tract.", "b. Left dorsal column.", "c. Right lateral spinothalamic tract.", "d. Right corticospinal tract.", "e. Left lateral spinothalamic tract."],
+                answer: "e. Left lateral spinothalamic tract.",
+                explanation: "Fibres mediating temperature and pain synapse with the neurons in the dorsal horn. The axons from these neurons cross the midline and ascend in the anterolateral quadrant of the spinal cord (lateral spinothalamic tract). Fibres mediating fine touch and proprioception ascend in the dorsal columns, whereas fibres mediating touch and pressure ascend in the ventral spinothalamic tract.",
+                keyPoints: [
+                    "Cordotomy is a procedure to relieve pain.",
+                    "Pain and temperature signals are carried by the lateral spinothalamic tract.",
+                    "These nerve fibres cross the midline (decussate) shortly after entering the spinal cord.",
+                    "Therefore, to block pain from the right leg, the left lateral spinothalamic tract must be interrupted."
+                ]
+            },
+            {
+                question: "5. Which one of the following plasma proteins has the greatest effect on plasma colloid osmotic pressure?",
+                options: ["a. Albumin.", "b. a-1 globulin.", "c. a-2 globulin.", "d. b globulin.", "e. Gamma globulin."],
+                answer: "a. Albumin.",
+                explanation: "Albumin accounts for 70% of the colloid osmotic pressure. 60% of plasma proteins are made up of albumin and approximately 30 to 40% of the body’s total albumin pool is found in the intravascular compartment. Albumin does not diffuse freely through intact vascular endothelium. Hence, it is the major protein providing the colloid osmotic or oncotic pressure that regulates the passage of water and diffusible solutes through the capillaries. Albumin has a negative charge at normal plasma pH and attracts and retains cations, especially Na+ in the vascular compartment. This is called the Gibbs-Donnan effect. Hence, it exerts a greater osmotic force than can be accounted for solely on the basis of the number of molecules dissolved in the plasma. Albumin also binds a small number of Cl- ions that increase its negative charge and ability to retain Na+ ions inside the capillaries. This enhanced osmotic force causes the colloid osmotic pressure to be 50% greater than it would be by protein concentration alone. Globulins make up 35% of plasma proteins and include carrier proteins, enzymes, complement and immunoglobulins.",
+                keyPoints: [
+                    "Albumin is the most abundant plasma protein.",
+                    "It is the primary contributor to colloid osmotic (oncotic) pressure, accounting for about 70%.",
+                    "It helps regulate water balance between blood vessels and tissues.",
+                    "The Gibbs-Donnan effect enhances its osmotic force by attracting cations like Na+."
+                ]
+            },
+            {
+                question: "6. A 60-year-old male patient with shortness of breath is diagnosed with pulmonary fibrosis. His other medical history includes atrial fibrillation, hyperchloesterolaemia and hypertension. Which one of the following medications could be responsible?",
+                options: ["a. Warfarin.", "b. Simvastatin.", "c. Amiodarone.", "d. Atenolol.", "e. Furosemide."],
+                answer: "c. Amiodarone.",
+                explanation: "One of the side effects of long-term treatment with amiodarone is pneumonitis and pulmonary fibrosis. The risk factors include underlying lung diseases, high dose (400mg/day or more) and recent chest infection such as pneumonia. Pulmonary toxicity can be diagnosed early by serial chest X-rays and lung function tests. Other drugs which can cause pulmonary fibrosis are bleomycin, methotrexate, cyclosporin, cyclophosphamide and nitrofurantoin.",
+                keyPoints: [
+                    "Amiodarone, an antiarrhythmic drug, is a known cause of drug-induced pulmonary fibrosis.",
+                    "Risk factors include high doses and pre-existing lung conditions.",
+                    "It's crucial to monitor for pulmonary toxicity in patients on long-term amiodarone.",
+                    "Other drugs like bleomycin and methotrexate can also cause this condition."
+                ]
+            },
+            {
+                question: "7. Analgesics such as fentanyl can be administered using a transdermal route. Which one of the following properties is most important for transdermal delivery of a drug?",
+                options: ["a. High molecular weight.", "b. Long terminal half-life.", "c. Non-ionised form.", "d. Low potency.", "e. Highly hydrophobic."],
+                answer: "c. Non-ionised form.",
+                explanation: "Non-invasive delivery of medication through the skin surface to produce systemic effects is known as transdermal delivery. The drug needs to be present in a high concentration within the patch for transdermal delivery to occur. The energy for drug release is derived from the concentration gradient existing between a saturated solution of drug in the delivery system and the much lower concentration in the skin. Drug movement occurs by diffusion; therefore, transdermal permeation is improved if the drug has the following properties: High potency ensures that the drug is effective at the lowest dose. Ionisation makes it much easier for the non-ionic component of the drug to cross the lipophilic membrane. Molecular weight less than 50Da. Affinity for both lipophilic and hydrophilic phases. Extreme partitioning characteristics are not conducive to successful drug delivery via the skin. A low melting point ensures easy release of the drug. Short half-life.",
+                keyPoints: [
+                    "Transdermal delivery relies on diffusion across the lipophilic skin barrier.",
+                    "The non-ionised (uncharged) form of a drug is more lipid-soluble and can cross cell membranes more easily.",
+                    "Other favorable properties include high potency, low molecular weight, and a balance of lipophilic/hydrophilic affinity.",
+                    "A high concentration gradient between the patch and the skin drives the diffusion process."
+                ]
+            },
+            {
+                question: "8. A 54-year-old male patient is undergoing an emergency laparotomy for a perforated duodenal ulcer. His medical history includes hypertension, depression and hypothyroidism. During the intraoperative period, a 9mg bolus of ephedrine was given to treat an episode of hypotension. Subsequently he developed severe tachycardia and hypertension. Which one of the following medications could have contributed to this?",
+                options: ["a. Doxazocin.", "b. Fosinopril.", "c. Thyroxine.", "d. Phenelzine.", "e. Aspirin."],
+                answer: "d. Phenelzine.",
+                explanation: "Phenelzine is a non-selective irreversible monoamine oxidase inhibitor (MAOI) used in the treatment of severe depression. Monoamine oxidases are enzymes involved in the breakdown of amine neurotransmitters (serotonin and norepinephrine). The most important anaesthetic consideration for patients taking MAOIs relates to the hypertensive crisis following indirectly-acting sympathomimetics and opioids such as pethidine. The metabolism of indirectly-acting sympathomimetics is inhibited, resulting in the potentiation of their action. Directly-acting sympathomimetics are preferable in the treatment of hypertension. They also should be used with extreme caution as they may cause exaggerated hypertension.",
+                keyPoints: [
+                    "Phenelzine is a Monoamine Oxidase Inhibitor (MAOI).",
+                    "MAOIs prevent the breakdown of neurotransmitters like norepinephrine.",
+                    "Ephedrine is an indirectly-acting sympathomimetic, meaning it causes the release of norepinephrine from nerve terminals.",
+                    "Giving ephedrine to a patient on an MAOI leads to a massive, uncontrolled release of norepinephrine, causing a hypertensive crisis."
+                ]
+            },
+            {
+                question: "9. There are a number of drugs that inhibit the various iso-enzymes of the phosphodiesterase (PDE) enzyme. Which of the following PDE inhibitors has an antiplatelet effect?",
+                options: ["a. Milrinone.", "b. Clopidogrel.", "c. Enoximone.", "d. Dipyridamole.", "e. Amrinone."],
+                answer: "d. Dipyridamole.",
+                explanation: "Milrinone, enoximone, dipyridamole and amrinone are phosphodiesterase (PDE) enzyme inhibitors. Drugs which inhibit the action of PDE increase the level of cyclic adenosine phosphate (cAMP) by reducing the breakdown of cAMP. There are a number of iso-enzymes of the PDE enzyme. The effect of the action of the inhibitors depends on the iso-enzyme they inhibit. Milrinone and amrinone act by inhibiting the PDE iso-enzyme 3, which is mainly present in the heart. Enoximone inhibits the PDE iso-enzyme 4 and possibly iso-enzyme 3, present in the heart and vascular smooth muscles. The clinical effects of milrinone and enoximone are similar. Both are used in the treatment of heart failure. Dipyridamole acts mainly by inhibiting the PDE iso-enzyme 5, which is present in platelets. Clopidogrel is an antiplatelet drug and acts by inhibiting adenosine diphosphate binding to its receptor on the platelet surface.",
+                keyPoints: [
+                    "Phosphodiesterase (PDE) inhibitors increase intracellular cAMP levels.",
+                    "Different PDE iso-enzymes are found in different tissues.",
+                    "Dipyridamole inhibits PDE-5, which is present in platelets, leading to an antiplatelet effect.",
+                    "Milrinone and amrinone inhibit PDE-3 in the heart, acting as inotropes.",
+                    "Clopidogrel is an antiplatelet but works via a different mechanism (ADP receptor inhibition), it is not a PDE inhibitor."
+                ]
+            },
+            {
+                question: "10. A young female patient that is suspected to have deliberately self-harmed is admitted to the emergency department. She gives a history of severe depression and was found with an empty bottle of aspirin. An arterial blood gas analysis was performed on arrival to the accident and emergency department. Which of the following parameters suggests an aspirin overdose?",
+                options: ["a. PaO2 of 10kPa.", "b. PaCO2 of 2.9kPa.", "c. pH of 7.32.", "d. BE of 4mmol/L.", "e. K+ of 5.0mmol/L."],
+                answer: "b. PaCO2 of 2.9kPa.",
+                explanation: "Aspirin (salicylate) is a non-steroidal anti-inflammatory drug (NSAID). In overdose, patients are typically conscious. Symptoms include nausea and vomiting, tinnitus, sweating and confusion. It directly stimulates the respiratory centre resulting in hyperventilation and respiratory alkalosis. The urine is initially alkaline due to bicarbonate excretion which compensates for the respiratory alkalosis. Following the loss of large amounts of urine, dehydration and hypokalaemia develops. A paradoxical aciduria then develops as the kidneys retain potassium in exchange for hydrogen ions. A metabolic acidosis may also result in the later stages of poisoning due to increased lactate and ketone body production following the uncoupling of oxidative phosphorylation.",
+                keyPoints: [
+                    "Aspirin (salicylate) overdose directly stimulates the brain's respiratory center.",
+                    "This stimulation leads to hyperventilation (breathing too fast and deep).",
+                    "Hyperventilation 'blows off' excess CO2, causing a low PaCO2 (hypocapnia).",
+                    "The initial acid-base disturbance is a respiratory alkalosis, which later becomes a mixed picture with metabolic acidosis."
+                ]
+            },
+            {
+                question: "11. Which one of the following most accurately represents the precautions taken to minimise the risk of fire and explosion in the theatre environment?",
+                options: ["a. The relative humidity in theatre should be at least 85%.", "b. Substitution of cotton fabric with nylon.", "c. Use of only CO2 as insufflation gas during laparoscopic surgery.", "d. Maintaining a 10cm zone of risk around the anaesthetic machine.", "e. Maintaining a maximum number of six air changes per hour."],
+                answer: "c. Use of only CO2 as insufflation gas during laparoscopic surgery.",
+                explanation: "Precautions to be taken to minimize the risk of fire and explosions in the operating theatre include: Avoidance of use of flammable agents in the operating room. Use of spark-free switches. Adequate air conditioning and scavenging with 15-20 changes of air per hour in the operating theatre. Maintaining a relative humidity of more than 50% in the operating theatre. A dry atmosphere promotes the generation of static electrical charges. However, working in an atmosphere with very high humidity (>80%) is quite uncomfortable. Preferable use of circle systems. Ensuring that flammable skin preparation solutions have evaporated completely before using the diathermy. Avoidance of build-up of static electricity. The components of a fire triangle include an ignition source, fuel and an oxidizing agent to support combustion. Static electricity is a known source of ignition in theatre. Materials that are likely to cause static charges such as nylon and wool should be avoided in the theatre environment. Bowel gas contains methane (up to 30%) and hydrogen (up to 44%) which are highly flammable. Liberation of these gases from accidental perforation of the bowel could potentially cause ignition in the abdomen during surgery. Only 100% CO2 should be used for gas insufflation during laparoscopy. Although the oxygen concentration in the intestines is low (less than 5%) and cannot support a fire, diffusion of nitrous oxide into the bowel and peritoneal cavity poses a potential danger. The zone of risk is the area of the operating room in which mixtures of anaesthetic agents may be explosive. It extends to 25cm from any part of the anaesthetic apparatus or the patient’s airway containing the anaesthetic mixture. Any flame or potential source of risk must be outside this zone.",
+                keyPoints: [
+                    "Bowel gas contains flammable gases like methane and hydrogen.",
+                    "During laparoscopic surgery, an ignition source (like diathermy) could ignite these gases if they leak.",
+                    "Using CO2, an inert and non-flammable gas, for insufflation prevents this risk of intra-abdominal fire.",
+                    "Other precautions include high air changes (15-20/hr), humidity >50%, and avoiding static-prone materials like nylon."
+                ]
+            },
+            {
+                question: "12. A young male has developed a spontaneous pneumothorax. On arrival to the accident and emergency department a chest drain has been inserted. Which one of the following features of the underwater seal chest drain system is most essential to facilitate safe and effective drainage?",
+                options: ["a. The drain should be at least 100cm below the level of the chest.", "b. The diameter of the drain tube should be as small as possible.", "c. The volume of the drain tube should be more than 50% of the patient’s maximal inspiratory volume.", "d. The drain tube should be at least 10cm below the surface of water.", "e. A suction of up to -50cm H2O should be applied."],
+                answer: "c. The volume of the drain tube should be more than 50% of the patient’s maximal inspiratory volume.",
+                explanation: "An underwater seal is used to allow air to escape through the drain but not to re-enter the pleural cavity. The drainage bottle should always be kept below the level of the patient, otherwise its contents will siphon back into the pleural cavity. It should be kept at least 45cm below the level of the patient’s chest. The diameter of the tube should be wide enough to minimise the resistance. The tube from the patient to the drain system must have a volume of more than 50% of the patient’s maximum inspiratory volume, or water may be aspirated into the chest during deep inspiration. The end of the tube within the drain bottle should not be more than 5cm below the surface of the water as it increases the resistance for the air to escape. The total volume of the water in the bottle should be more than the volume of the drainage tube to prevent in-drawing of air during inspiration. Suction should only be used for a non-resolving pneumothorax and should not exceed more than -20cm H2O.",
+                keyPoints: [
+                    "The underwater seal acts as a one-way valve.",
+                    "During a deep inspiration, a large negative pressure is generated in the chest.",
+                    "If the volume of the drainage tube is too small, this negative pressure could suck the water from the bottle up the tube and into the pleural space.",
+                    "Ensuring the tube volume is >50% of maximal inspiratory volume prevents this dangerous complication."
+                ]
+            },
+            {
+                question: "13. Which one of the following is the most appropriate technique to effectively disinfect a fibreoptic endoscope?",
+                options: ["a. Formaldehyde gas sterilisation.", "b. Ethylene oxide sterilisation.", "c. Immersion in quaternary ammonium compound solution for 20 minutes.", "d. Immersion in 2% glutaraldehyde solution.", "e. Steam sterilisation."],
+                answer: "d. Immersion in 2% glutaraldehyde solution.",
+                explanation: "A fibreoptic endoscope can be effectively disinfected with glutaraldehyde 2%. Glutaraldehyde is non-corrosive and does not damage the lens or the fibreoptic bundles of the scope. It is an irritant to the eyes, skin and mucous membranes. It is effective against bacteria, mycobacteria, viruses and spores. Formaldehyde is a highly toxic and flammable gas that has been used as a disinfectant and a sterilant in both a water-based solution (formalin) and in the gaseous state. Its uses are limited by its pungent odour and fumes, which irritate the skin, eyes, and respiratory tract. Ethylene oxide is a colourless, flammable gas. The gas is penetrative and non-corrosive. In particular it is used to sterilize single-use medical items that would be damaged by the excessive heat used in other sterilization methods. Disadvantages of ethylene oxide are that it is toxic and long periods of aeration are required after sterilisation. Quaternary ammonium compounds are low-level disinfectants. They are bactericidal, fungicidal, and virucidal but do not have sporicidal effects. Fibreoptic scopes cannot be steam sterilised as the temperature would damage the fibreoptic bundles and coating.",
+                keyPoints: [
+                    "Fibreoptic endoscopes are heat-sensitive and cannot be steam sterilized (autoclaved).",
+                    "Glutaraldehyde 2% is a high-level disinfectant (chemical sterilant) effective against a broad spectrum of microbes, including spores.",
+                    "It is non-corrosive and does not damage the delicate lenses and fibreoptic bundles.",
+                    "This process is known as 'cold sterilization' or high-level disinfection."
+                ]
+            },
+            {
+                question: "14. For spontaneous ventilation, the Mapleson system A (Magill’s circuit) is the most efficient system. What is the single most important reason for this?",
+                options: ["a. Requires low fresh gas flow.", "b. Does not allow wastage of fresh gas flow.", "c. Dead space gas is re-used.", "d. Fresh gas flow is equal to alveolar ventilation.", "e. It is cheap."],
+                answer: "c. Dead space gas is re-used.",
+                explanation: "Although all statements are correct, the most important reason is that the dead space gas is re-used. In a Mapelson A system, the spill valve (adjustable pressure relief valve) is located at the patient end and the reservoir bag at the machine end. During the initial part of expiration the dead space gas, which does not contain CO2, flows backwards towards the reservoir bag. The reservoir bag continues to fill with fresh gas flow. Once it is full the spill valve opens and alveolar gas containing CO2 from the patient is exhaled.",
+                keyPoints: [
+                    "In the Mapleson A circuit, the APL valve is at the patient end.",
+                    "The first part of an exhaled breath is from the anatomical dead space; it is essentially fresh gas, containing no CO2.",
+                    "This dead space gas flows back into the circuit's tubing, to be re-breathed in the next inspiration.",
+                    "The later part of exhalation, which is CO2-rich alveolar gas, is vented through the APL valve.",
+                    "This re-use of dead space gas makes the circuit highly efficient for spontaneous breathing."
+                ]
+            },
+            {
+                question: "15. Medical monitoring equipment is classified according to the means of protection it provides against electric shock. Which of the following statements best describes class 2 equipment?",
+                options: ["a. Any conducting part that is accessible to the user is connected to the earth without a fuse in the mains plug.", "b. It is double insulated equipment and is connected to the earth with a fuse in the main plug.", "c. It is double insulated equipment and the earth wire is not essential.", "d. It is internally powered equipment with minimal risk of electric shock.", "e. It is double insulated equipment with no risk of microshock."],
+                answer: "c. It is double insulated equipment and the earth wire is not essential.",
+                explanation: "To ensure safety and prevent electrical hazards, all medical equipment should meet the requirement of certain national and international standards. IEC (international electronic commission) 60601-1, introduced in 2005, describes the general requirements for basic safety and essential performance of medical equipment. Medical monitoring equipment is classified according to the means of protection against electrical shock: w Class 1: any conducting part of the equipment, which may contact the patient, is connected to earth by an earth wire. It incorporates a fuse in the mains plug that melts to break the circuit when a live supply comes into contact with the accessible part, and it also has a fuse in the live and neutral conductors for additional protection. w Class 2: this has a double insulation or reinforced insulation. An earth wire is not required. w Class 3: this is battery-powered equipment with a voltage not exceeding 25V AC or 60V DC. Even with this low voltage, the risk of microshock still exists.",
+                keyPoints: [
+                    "Electrical equipment is classified based on its protection against electric shock.",
+                    "Class 1 equipment relies on a connection to earth (ground) for safety.",
+                    "Class 2 equipment has two layers of insulation (double or reinforced insulation).",
+                    "This double insulation provides the necessary protection, so a safety connection to earth is not required."
+                ]
+            },
+            {
+                question: "16. Pre-oxygenation during induction of anaesthesia delays the onset of critical hypoxia during the period of apnoea. Which of the following best describes the mechanism involved in pre-oxygenation?",
+                options: ["a. It replaces nitrogen in the FRC with oxygen.", "b. It increases the concentration of inspired oxygen.", "c. It increases the amount of dissolved oxygen in blood.", "d. It increases the peripheral oxygen saturation.", "e. It decreases the shunt fraction."],
+                answer: "a. It replaces nitrogen in the FRC with oxygen.",
+                explanation: "Pre-oxygenation replaces nitrogen in the functional residual capacity (FRC) with oxygen (denitrogenation of the FRC). The FRC is the most important store of oxygen in the body. A longer period of apnoea can be tolerated if there is an increased oxygen store in the FRC, thus delaying critical hypoxia. Pre-oxygenation does increase the inspired oxygen concentration, which increases the partial pressure of oxygen in the alveolus. It also increases the dissolved oxygen in blood, but this is not clinically significant. Pre-oxygenation does not affect the shunt fraction.",
+                keyPoints: [
+                    "The Functional Residual Capacity (FRC) is the volume of air remaining in the lungs after a normal exhalation.",
+                    "Normally, this air is about 79% nitrogen.",
+                    "Pre-oxygenation (breathing 100% O2) washes out this nitrogen and replaces it with oxygen.",
+                    "This creates a large oxygen reservoir in the lungs, significantly extending the time to desaturation during apnoea."
+                ]
+            },
+            {
+                question: "17. An obese 80-year-old gentleman presents for a cystoscopy. He is previously fit and well. General anaesthesia is induced and the airway is secured with an LMA. He is breathing 28% oxygen spontaneously. Ten minutes later his oxygen saturation decreases from 99% to 96%. Which of the following statements best describes the reason for this?",
+                options: ["a. Increased sensitivity to hypoxia and hypercarbia in the elderly.", "b. Increased residual volume in the elderly.", "c. Absorption atelectasis.", "d. Reduced FRC due to supine position and general anaesthesia.", "e. The loss of auto-PEEP due to the presence of the LMA."],
+                answer: "d. Reduced FRC due to supine position and general anaesthesia.",
+                explanation: "The normal functional residual capacity (FRC) is approximately 30ml/kg, about 2100ml in a 70kg male. In elderly patients, the closing capacity increases, nearing functional residual capacity even in a sitting position. If the closing capacity exceeds the FRC, small airway closure will occur. Therefore, they are more prone to airway collapse, increasing ventilation/perfusion mismatch and hypoxia. The response to hypercarbia and hypoxia is blunted in elderly patients. The FRC is reduced by up to 1000ml when the supine position is adopted, due to the abdominal contents shifting towards the chest. During general anaesthesia, the FRC is reduced both during controlled and spontaneous ventilation. In obese patients, this reduction in FRC is more pronounced. Absorption atelectasis can occur particularly in alveoli with low V/Q units when a FiO2 of 1.0 is used.",
+                keyPoints: [
+                    "Functional Residual Capacity (FRC) is the lung's oxygen reserve.",
+                    "Both the supine position and general anaesthesia cause a significant reduction in FRC.",
+                    "Obesity and old age further exacerbate this reduction.",
+                    "When FRC falls below closing capacity, small airways collapse (atelectasis), leading to V/Q mismatch and hypoxia."
+                ]
+            },
+            {
+                question: "18. A young female is undergoing reconstructive free flap surgery as part of the removal of a malignant tumour. The surgeon is very concerned about flap survival. Which of the following describes the best way to promote blood flow and tissue perfusion in the free flap?",
+                options: ["a. Maintaining a MAP >65mmHg with vasopressors.", "b. Transfusing blood early to improve oxygen delivery.", "c. Aiming for a core/peripheral temperature difference of >2°C.", "d. Aiming for a haematocrit of 30% by administering boluses of intravenous fluids.", "e. Routine use of a vasodilator such as hydralazine."],
+                answer: "d. Aiming for a haematocrit of 30% by administering boluses of intravenous fluids.",
+                explanation: "For free flap survival, blood flow through the microvasculature must be maximized. This is best achieved by maintaining laminar flow. According to the principles of the Hagen Poiseuille equation, the flow rate is directly proportional to the driving pressure, the radius to the power 4, and inversely proportional to the viscosity of the blood. Therefore, the best flap perfusion is achieved by maintaining a good cardiac output, maintaining the haematocrit around 30% and by avoiding hypothermia and vasoconstriction. At a haematocrit >40%, viscosity increases dramatically. Although a MAP of >65mm Hg is essential, using vasopressors may cause vasoconstriction and reduce the blood flow. The core and peripheral temperature difference should be maintained at less than 2°C. Adequate vasodilation is usually achieved with anaesthetic agents.",
+                keyPoints: [
+                    "Blood flow is inversely proportional to blood viscosity (Hagen-Poiseuille equation).",
+                    "Haematocrit is the main determinant of blood viscosity.",
+                    "A very high haematocrit (>40%) increases viscosity and can impair microvascular blood flow.",
+                    "Aiming for a lower haematocrit (around 30%) via haemodilution reduces viscosity and improves perfusion in the delicate flap microcirculation."
+                ]
+            },
+            {
+                question: "19. The cardiac cycle describes the relationship between the electrical and mechanical events within the heart over time. Which of the following events is most likely to coincide with the second heart sound?",
+                options: ["a. Isovolumetric relaxation and the ST segment of the ECG.", "b. A rise in atrial pressure and the V wave of jugular venous pressure.", "c. The dicrotic notch of the aortic pressure trace and the y descent of the jugular venous pressure.", "d. The end of the T wave on the ECG and a fall in atrial pressure.", "e. Passive filling of the ventricles and the T wave on the aECG."],
+                answer: "b. A rise in atrial pressure and the V wave of jugular venous pressure.",
+                explanation: "The second heart sound (closure of the aortic and pulmonary valves) hails the onset of diastole. It occurs at the beginning of phase 4 (isovolumetric relaxation), which follows the end of the T wave on the ECG. It coincides with the dicrotic notch on the aortic trace, isovolumetric relaxation of the ventricle and the V wave of the CVP trace. Following isovolumetric relaxation, the mitral and tricuspid valves open and ventricular filling begins. During isovolumetric relaxation, the ventricles relax as a closed cavity and the pressure in the ventricles continues to drop. When the pressure within the ventricle drops below the atrial pressure, ventricular filling begins. The ST segment on the ECG corresponds to ventricular systole. The ST segment and T wave are both produced by ventricular repolarization. The first heart sound is produced by the vibrations set up by the closure of the mitral and tricuspid valves. The second heart sound is caused by the vibrations associated with closure of the aortic and pulmonary valves. The third heard sound is produced by rapid ventricular filling. A fourth heart sound can sometimes be heard immediately before the first heart sound. This is produced by atrial contraction resulting in rapid flow of blood from the atria to the ventricles.",
+                keyPoints: [
+                    "The second heart sound (S2) is caused by the closure of the aortic and pulmonary valves.",
+                    "This marks the beginning of diastole and isovolumetric relaxation.",
+                    "At this time, the atria are filling with blood from the veins, causing atrial pressure to rise.",
+                    "This rise in right atrial pressure corresponds to the peak of the 'v' wave on the CVP/JVP trace."
+                ]
+            },
+            {
+                question: "20. A 60-year-old male patient presents with a history of crushing central chest pain which started 9 hours ago and lasted for over an hour. Blood tests are taken immediately. Which of the following cardiac enzymes is the most sensitive marker in acute coronary syndrome?",
+                options: ["a. Aspartate aminotransferase (AST).", "b. Creatine kinase-MB (CK-MB).", "c. Lactic dehydrogenase (LDH).", "d. Troponin I.", "e. Troponin C."],
+                answer: "d. Troponin I.",
+                explanation: "Many enzymes are released from within cardiac cells into the blood following an acute injury. A cardiospecific isoform of creatinine kinase (CK-MB) starts to rise 4-6 hours after myocardial injury and peaks at about 12 hours. Creatinine kinase levels also increase following skeletal muscle injury and defibrillation. Troponin T and I are the most sensitive markers. They are released within 4-6 hours and remain elevated for up to 2 weeks. Normally cardiac troponins are not detectable. Monoclonoal antibody tests for cardiac-specific troponin I and cardiac-specific troponin T are highly sensitive markers of myocyte necrosis. Troponin I has a 90% sensitivity and 95% specificity for myocardial infarction 8 hours after the onset of symptoms and troponin T has an 84% sensitivity and 81% specificity for myocardial infarction 8 hours after the onset of symptoms. Both these enzymes rise 3-6 hours after onset of symptoms and peak at about 20 hours.",
+                keyPoints: [
+                    "Troponins (I and T) are structural proteins unique to cardiac muscle.",
+                    "They are normally not present in the blood.",
+                    "Following myocardial injury (necrosis), they are released into the bloodstream.",
+                    "Their high specificity and sensitivity make them the gold standard biomarker for diagnosing acute coronary syndrome (ACS)."
+                ]
+            },
+            {
+                question: "21. A 20-year-old female patient with a recent diagnosis of lymphoma is receiving chemotherapy. Which one of the following would be the most effective regime in the prevention of nausea/vomiting?",
+                options: ["a. Metoclopramide 10mg IV and cyclizine 50mg IV.", "b. Droperidol 1.25mg IV and prochlorperazine 12.5mg IV.", "c. Metoclopramide 10mg IV and ondansetron 8mg IV.", "d. Ondansetron 8mg IV and dexamethasone 8mg IV.", "e. Prochlorperazine 12.5mg IV and dexamethasone 8mg IV."],
+                answer: "d. Ondansetron 8mg IV and dexamethasone 8mg IV.",
+                explanation: "Ondansetron is a 5HT3 antagonist used both for the prophylaxis and treatment of postoperative nausea and vomiting (PONV). It is particularly useful in the treatment of nausea and vomiting associated with chemotherapy and radiotherapy. Dexamethasone is also used in the treatment of nausea and vomiting associated with chemotherapy. A combination of dexamethasone (8-10mg IV) and ondansetron (8mg IV) is indicated as prophylaxis for moderate to high emetogenic chemotherapy. Cyclizine is used as an anti-emetic in treating PONV associated with opioids and in motion sickness. Metoclopramide is a prokinetic agent and is less effective in treating PONV when compared to other anti-emetics such as 5HT3 antagonists and anti-histamines. Prochlorperazine is a dopamine antagonist effective in the prevention of PONV.",
+                keyPoints: [
+                    "Chemotherapy-induced nausea and vomiting (CINV) is a major side effect of cancer treatment.",
+                    "The most effective regimens target multiple neurotransmitter pathways.",
+                    "Ondansetron is a potent 5-HT3 receptor antagonist, a key pathway in CINV.",
+                    "Dexamethasone, a corticosteroid, has powerful anti-emetic properties, and works synergistically with 5-HT3 antagonists.",
+                    "This combination is the standard of care for preventing CINV from moderately to highly emetogenic chemotherapy."
+                ]
+            },
+            {
+                question: "22. A 45-year-old man of Afro-Caribbean descent presents with three elevated blood pressure measurements of 165/105 over a 6-week period. Which of the following would be the most appropriate medication to start treatment with?",
+                options: ["a. Ramipril.", "b. Valsartan.", "c. Doxazosin.", "d. Carvedilol.", "e. Amlodipine."],
+                answer: "e. Amlodipine.",
+                explanation: "Amlodipine is a calcium channel blocker with a half-life of 40 hours. It is suitable for once daily administration. If blood pressure over 160/105 persists over a 4-12 week period or if target organ damage or diabetes is present, treatment should be instituted. First-line therapy in a patient 55 years or older or a black patient of any age is a calcium channel blocker or thiazide-type diuretic. In all other younger patients the treatment of choice is an angiotensin-converting enzyme (ACE) inhibitor. Second-line therapy for all groups is a combination of an ACE inhibitor and a calcium channel blocker or an ACE inhibitor and a thiazide-type diuretic. Third-line management is a combination of all three.",
+                keyPoints: [
+                    "Hypertension treatment guidelines (like NICE in the UK) provide specific recommendations based on age and ethnicity.",
+                    "For patients of black African or Caribbean descent of any age, first-line treatment is a calcium channel blocker (like Amlodipine).",
+                    "ACE inhibitors (like Ramipril) are generally less effective in this population as first-line monotherapy.",
+                    "This is because this population tends to have lower renin levels."
+                ]
+            },
+            {
+                question: "23. A patient with severe refractory depression is scheduled for a mastectomy due to breast cancer. She is on phenelzine for her depression. What is the most appropriate management regarding her phenelzine?",
+                options: ["a. Continue phenelzine to the day of surgery and omit the morning dose.", "b. Discontinue phenelzine 2 weeks prior to surgery and start fluoxetine.", "c. Discontinue phenelzine 2 weeks prior to surgery, start moclobemide and omit moclobemide on the day of surgery.", "d. Discontinue phenelzine 2 weeks prior to surgery.", "e. Discontinue phenelzine 2 weeks prior to surgery, start moclobemide and continue till surgery."],
+                answer: "c. Discontinue phenelzine 2 weeks prior to surgery, start moclobemide and omit moclobemide on the day of surgery.",
+                explanation: "A patient on an MAOI (monoamine oxidase inhibitor) is a clear indication that the psychiatric treatment has had a complicated course and that conventional therapy was unsuccessful. Abrupt discontinuation of the MAOI can result in severe withdrawal symptoms or disease recurrence presenting with severe depression, delusions and hallucinations. MAOIs can be involved in serious life-threatening interactions with sympathomimetics (especially the indirectly-acting sympathomimetics), nefopam and opioid analgesia (especially pethidine). Therefore, consideration should be given to decide whether to continue or discontinue the drug. The consequences of these interactions are twofold: firstly, significant hypertension due to the release of intracellular stores of norepinephrine and epinephrine and, secondly, a CNS effect due to serotonergic over-activity. There are irreversible MAOIs (phenelzine and tranylcypromine) and reversible MAOIs (moclobemide). With irreversible inhibitors it takes 1-4 weeks for the enzyme to regain activity and with reversible MAOIs the effects are reversed within 16 hours. It is recommended that in the instance where an irreversible MAOI is used, that the drug is discontinued 2 weeks prior to surgery and a reversible MAOI started with the dose being omitted on the day of surgery. In an emergency when there is no time to discontinue the irreversible MAOI, the anaesthetist needs to avoid pethidine and only use directly-acting sympathomimetics with extreme caution. Fluoxetine is a selective serotonin-reuptake inhibitor (SSRI) and is less likely to be successful in controlling symptoms in this patient.",
+                keyPoints: [
+                    "Phenelzine is an irreversible MAOI, which has dangerous interactions with many anaesthetic drugs.",
+                    "It needs to be stopped ~2 weeks before surgery to allow the MAO enzyme to regenerate.",
+                    "To prevent relapse of severe depression, the patient can be 'bridged' with a reversible MAOI like moclobemide.",
+                    "Moclobemide has a much shorter duration of action and can be safely omitted on the morning of surgery, minimizing interaction risks."
+                ]
+            },
+            {
+                question: "24. A 29-year-old female patient with porphyria presents for an emergency laparotomy for a ruptured ectopic pregnancy. Her heart rate is 92/minute and blood pressure is 110/60mmHg. Which one of the following anaesthetic drugs is most unsafe in this patient?",
+                options: ["a. Isoflurane.", "b. Thiopentone.", "c. Propofol.", "d. Ketamine.", "e. Suxamethonium."],
+                answer: "b. Thiopentone.",
+                explanation: "This patient has porphyria, which restricts the choices of drugs which can be used in an emergency. Barbiturates (thiopentone, methohexitone) are definitely unsafe. Judicious use of propofol (along with boluses or infusion of vasopressors) would be the preferred drug for induction. As this patient requires rapid sequence induction and there is no contraindication for using suxamethonium, it can be used. Ketamine is probably safe and is unlikely to provoke acute porphyria. Similarly volatile agents such as isoflurane have been used safely in patients with porphyria.",
+                keyPoints: [
+                    "Porphyrias are a group of genetic disorders caused by problems with heme synthesis.",
+                    "Certain drugs can induce the enzymes in this pathway (e.g., ALA synthase), leading to a buildup of toxic porphyrin precursors.",
+                    "This can trigger a life-threatening acute porphyric crisis.",
+                    "Barbiturates, like Thiopentone, are potent enzyme inducers and are absolutely contraindicated in patients with acute porphyrias."
+                ]
+            },
+            {
+                question: "25. A 21-year-old ASA1 patient needs an intravenous infusion of drug A. The following are the available data for drug A: 1) the desired steady-state plasma concentration is 0.2mg/ml; 2) the volume of distribution at steady state is 5000ml; 3) the clearance is 200ml/minute. Which one of the following correctly represents the intravenous loading dose for drug A?",
+                options: ["a. 1000mg.", "b. 400mg.", "c. 200mg.", "d. 40mg.", "e. 2000mg."],
+                answer: "a. 1000mg.",
+                explanation: "When a drug is administered intravenously, dosage regimens can be used to produce accurate and constant plasma concentrations. The required loading dose in milligrams is calculated by the equation: Cp x V and the rate of infusion is calculated by the equation: Cp x CL Where Cp = the desired steady-state plasma concentration required to produce a given effect (mg/ml); CL = the clearance of a drug (ml/min); V = volume of distribution at steady state.",
+                keyPoints: [
+                    "A loading dose is given to rapidly achieve the target therapeutic plasma concentration.",
+                    "The formula for loading dose is: Loading Dose = Target Plasma Concentration (Cp) × Volume of Distribution (Vd).",
+                    "The volume of distribution represents the theoretical volume the drug occupies in the body.",
+                    "Calculation: 0.2 mg/ml × 5000 ml = 1000 mg."
+                ]
+            },
+            {
+                question: "26. A piece of medical monitoring equipment is designed to have a leakage current of less than 50mA and contains a floating circuit. Which of the following classes does this equipment belong to?",
+                options: ["a. Class BF.", "b. Class CF.", "c. Class B.", "d. Class II F.", "e. Class I."],
+                answer: "b. Class CF.",
+                explanation: "Medical monitoring equipment is classified according to the maximum leakage currents permissible for a particular application. Equipment with electrodes that may contact the heart directly is termed type CF, indicating it is for cardiac use and has a floating circuit. The leakage current allowed for CF equipment is less than 50mA. For type B or BF equipment, the maximum leakage current is less than 500mA.",
+                keyPoints: [
+                    "Medical equipment is classified by its level of electrical protection for the patient.",
+                    "The 'F' denotes a 'floating' circuit, which is isolated from the earth to protect against electric shock.",
+                    "Type 'C' stands for 'Cardiac' and has the most stringent requirements.",
+                    "Type CF equipment is safe for direct application to the heart (e.g., internal pacing wires, CVP catheters) and has a very low maximum leakage current (<50 microamps, not milliamps as stated in the prompt text).",
+                ]
+            },
+            {
+                question: "27. A study is conducted to compare the efficacy of 5% hypertonic saline and 20% mannitol in reducing intracranial pressure (ICP) in patients with traumatic brain injury. Mean ICP values are available for two groups before and after the intervention. Assuming that the ICP values are normally distributed (Gaussian distribution), which of the following statistical tests would be most appropriate in comparing the two groups?",
+                options: ["a. Wilcoxon signed rank test.", "b. Student’s t-test.", "c. ANOVA paired test.", "d. Paired student’s t-test.", "e. Mann-Whitney U test."],
+                answer: "d. Paired student’s t-test.",
+                explanation: "A student’s t-test is most commonly used when comparing data from two normally distributed samples. It calculates t, using the formula: t = Difference between means / Standard error of difference. Data in the above study can be considered as paired since the variables under test are from the same patient. The ICP is measured before and after the intervention (saline or mannitol), hence, these measurements are paired. Since the data are normally distributed, a paired student’s t-test is the appropriate statistical test to be used for this study. Paired statistical tests are sensitive and require fewer patients in each group to achieve statistical significance. If the data are not distributed normally, a Wilcoxon signed rank test may be used for paired data and the Mann-Whitney U test for unpaired data. The Mann-Whitney U test is a non-parametric test that can be used in place of an unpaired t-test. It is used to test the null hypothesis that two samples come from the same population (i.e. have the same median) or, alternatively, whether observations in one sample tend to be larger than observations in the other. An ANOVA test is used for normally distributed data where more than two groups are involved in the study.",
+                keyPoints: [
+                    "The data involves comparing 'before' and 'after' measurements within the same subjects.",
+                    "This is known as paired or repeated-measures data.",
+                    "The data is stated to be normally distributed.",
+                    "A paired Student's t-test is the correct parametric test for comparing the means of two related (paired) groups."
+                ]
+            },
+            {
+                question: "28. A 60-year-old male patient is undergoing a craniotomy and blood pressure is being invasively monitored via an arterial cannula inserted through the left radial artery. Half way through the procedure you wish to perform a square wave test (fast flush test) to ensure that the arterial system is optimally damped. Which of the following describes under-damping of the system?",
+                options: ["a. The waveform settles to zero without any oscillations.", "b. The waveform settles to zero after several oscillations.", "c. The waveform settles to zero after 2 or 3 oscillations.", "d. The waveform never settles to zero.", "e. The waveform settles to zero after one oscillation."],
+                answer: "b. The waveform settles to zero after several oscillations.",
+                explanation: "To determine the optimum damping of the system a square wave test (fast flush test) is used. To perform the square wave test the system is flushed by applying a pressure of 300mm Hg (the flush button is compressed and released or the lever located near the transducer is pulled). This results in a square waveform followed by oscillations. In an optimally damped system, there will be two or three oscillations before settling to zero. An over-damped system settles to zero without any oscillations. In an under-damped system, the waveform settles to zero after several oscillations. The damping coefficient indicates how fast the oscillating system will come to rest. If the damping coefficient = 0, then there is no damping, so oscillation will continue indefinitely. If the damping coefficient =1 (critically damped), there is just enough damping to prevent oscillations. For a fluid-filled catheter system, a damping coefficient = 0.67 is considered as optimal damping.",
+                keyPoints: [
+                    "The square wave test assesses the dynamic response of an arterial line system.",
+                    "Under-damping means the system oscillates excessively, which can artificially overestimate systolic blood pressure.",
+                    "This is seen on the test as multiple, 'ringing' oscillations after the flush.",
+                    "Optimal damping shows 1-2 oscillations before returning to the waveform.",
+                    "Over-damping (no oscillations) can underestimate systolic pressure."
+                ]
+            },
+            {
+                question: "29. You are performing an interscalene nerve block using a peripheral nerve locator on a 25-year-old woman with a BMI of 23. Which of the following is the most suitable needle for this block?",
+                options: ["a. A 22G, 50mm long insulated needle.", "b. A 20G, 100mm long insulated needle.", "c. A 22G, 25mm long non-insulated needle with a non-cutting tip.", "d. A 22G, 50mm long insulated needle with a non-cutting tip.", "e. A 22G, 25mm long insulated needle with a non-cutting tip."],
+                answer: "e. A 22G, 25mm long insulated needle with a non-cutting tip.",
+                explanation: "Purpose designed thin insulated needles are used in conjunction with the nerve locator to precisely locate the nerve. When a non-insulated needle is used, the a current disperses in all directions and, hence, a larger current is needed to stimulate the nerve. In this patient (with a BMI of 23), the brachial plexus is superficial in the interscalene groove. Therefore, a needle longer than 25mm is unnecessary. A non-cutting needle reduces the chance of nerve damage. A larger diameter needle can increase the risk of tissue damage. Hence, a 22G, 25mm insulated needle is preferred in this scenario.",
+                keyPoints: [
+                    "Insulated needle: Focuses the electrical current at the tip for precise nerve location.",
+                    "Non-cutting tip (e.g., B-bevel or pencil point): Reduces the risk of nerve injury compared to a sharp, cutting tip.",
+                    "22G: A common and appropriate gauge (thickness) for this block.",
+                    "25mm length: The brachial plexus in the interscalene groove is very superficial, especially in a patient with a normal BMI, so a short needle is sufficient and safer."
+                ]
+            },
+            {
+                question: "30. An electromagnetic radiation has a wavelength of 10-9 and frequency of 1018 and it is in the ultraviolet spectrum. In which one of the following applications is this electromagnetic radiation most suitable for use?",
+                options: ["a. As an X-ray.", "b. As a LASER.", "c. In an infrared analyser.", "d. In a paging system.", "e. In refractometry."],
+                answer: "a. As an X-ray.",
+                explanation: "In a spectrum of electromagnetic radiation used in medicine, X-rays and gamma rays have the highest frequency (1018 to 1021Hz) and shortest wavelength (10-9 to 10-12). These rays are in the ultraviolet spectrum. The electromagnetic radiation used in infrared red analysers and paging systems are in the infrared light spectrum, which has the longest wavelength and lowest frequency. Visible light radiation is used in a LASER and refractometer.",
+                keyPoints: [
+                    "The electromagnetic spectrum is ordered by wavelength and frequency.",
+                    "High frequency and short wavelength correspond to high energy radiation.",
+                    "A wavelength of 10^-9 meters (1 nanometer) and a frequency of 10^18 Hz falls into the X-ray portion of the spectrum.",
+                    "This high energy allows X-rays to penetrate soft tissues, making them suitable for medical imaging."
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let incorrectQuestions = [];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const progressPercent = document.getElementById('progress-percent');
+        const feedbackCard = document.getElementById('feedback-card');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            incorrectQuestions = [];
+            quizContainer.style.display = 'block';
+            resultsContainer.style.display = 'none';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            const questionNumber = currentQuestionIndex + 1;
+
+            questionText.innerText = currentQuestion.question;
+            progressText.innerText = `Question ${questionNumber} of ${quizData.length}`;
+            
+            const percentage = (questionNumber / quizData.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+            progressPercent.innerText = `${Math.round(percentage)}%`;
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerText = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border', 'border-slate-300', 'rounded-lg', 'bg-white', 'hover:bg-slate-100');
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextBtn.classList.add('hidden');
+            feedbackCard.classList.add('hidden');
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = decodeHTMLEntities(selectedBtn.innerText) === decodeHTMLEntities(String(currentQuestion.answer));
+
+            if (isCorrect) {
+                score++;
+                selectedBtn.classList.add('correct');
+                showFeedback(true, currentQuestion.keyPoints);
+            } else {
+                selectedBtn.classList.add('incorrect');
+                incorrectQuestions.push({
+                    ...currentQuestion,
+                    questionNumber: currentQuestionIndex + 1
+                });
+                showFeedback(false, currentQuestion.explanation);
+            }
+
+            Array.from(optionsContainer.children).forEach(button => {
+                if (decodeHTMLEntities(button.innerText) === decodeHTMLEntities(String(currentQuestion.answer))) {
+                    button.classList.add('correct');
+                }
+                button.disabled = true;
+            });
+            optionsContainer.classList.add('disabled-options');
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, content) {
+            feedbackCard.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackCard.className = 'mt-6 p-4 rounded-lg border-l-4 border-green-500 bg-green-50';
+                feedbackTitle.className = 'text-lg font-bold mb-2 text-green-800';
+                feedbackTitle.innerText = 'Correct! Key Points:';
+                feedbackText.innerHTML = `<ul>${content.map(point => `<li>${point}</li>`).join('')}</ul>`;
+            } else {
+                feedbackCard.className = 'mt-6 p-4 rounded-lg border-l-4 border-red-500 bg-red-50';
+                feedbackTitle.className = 'text-lg font-bold mb-2 text-red-800';
+                feedbackTitle.innerText = 'Incorrect. Explanation:';
+                feedbackText.innerHTML = `<p>${content}</p>`;
+            }
+        }
+
+        function showResults() {
+            quizContainer.style.display = 'none';
+            resultsContainer.style.display = 'block';
+
+            const scoreText = document.getElementById('score-text');
+            scoreText.innerText = `You answered ${score} out of ${quizData.length} questions correctly.`;
+
+            const incorrectList = document.getElementById('incorrect-list');
+            const noIncorrectText = document.getElementById('no-incorrect-text');
+            const incorrectNumbersList = document.getElementById('incorrect-numbers-list');
+            const incorrectNumbersSummary = document.getElementById('incorrect-numbers-summary');
+
+            incorrectList.innerHTML = '';
+            
+            if (incorrectQuestions.length === 0) {
+                noIncorrectText.classList.remove('hidden');
+                incorrectNumbersSummary.style.display = 'none';
+            } else {
+                noIncorrectText.classList.add('hidden');
+                incorrectNumbersSummary.style.display = 'block';
+                const incorrectSerials = [];
+
+                incorrectQuestions.forEach(q => {
+                    incorrectSerials.push(q.questionNumber);
+                    const questionElement = document.createElement('div');
+                    questionElement.classList.add('p-4', 'border', 'border-slate-200', 'rounded-lg');
+                    questionElement.innerHTML = `
+                        <p class="font-semibold mb-2">${q.question}</p>
+                        <p class="text-green-700 font-medium mb-2"><strong>Correct Answer:</strong> ${q.answer}</p>
+                        <p class="text-sm text-slate-600"><strong>Explanation:</strong> ${q.explanation}</p>
+                    `;
+                    incorrectList.appendChild(questionElement);
+                });
+                incorrectNumbersList.innerText = incorrectSerials.join(', ');
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        startQuiz();
+    </script>
+
+</body>
+</html>

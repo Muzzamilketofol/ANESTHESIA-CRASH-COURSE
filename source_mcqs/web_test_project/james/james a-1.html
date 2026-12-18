@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Medical Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            touch-action: manipulation; /* Prevents double-tap zoom on mobile */
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .feedback-card {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-8">
+        <!-- Progress Bar and Counter -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2 text-sm text-slate-600">
+                <p>Question <span id="question-counter"></span></p>
+                <p id="progress-text">0%</p>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500 ease-out"></div>
+            </div>
+        </div>
+
+        <!-- Question -->
+        <div id="question-area" class="mb-6">
+            <h2 id="question-text" class="text-xl md:text-2xl font-bold leading-tight"></h2>
+        </div>
+
+        <!-- Options -->
+        <div id="options-container" class="grid grid-cols-1 gap-4">
+            <!-- Options will be dynamically inserted here -->
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 hidden"></div>
+
+        <!-- Navigation -->
+        <div class="mt-8 flex justify-end">
+            <button id="next-btn" class="hidden bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-indigo-700 transition-colors duration-200 disabled:bg-slate-400 disabled:cursor-not-allowed">Next Question</button>
+        </div>
+    </div>
+
+    <!-- Summary Screen -->
+    <div id="summary-container" class="hidden w-full max-w-3xl mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-8">
+        <h2 class="text-3xl font-bold text-center mb-4">Quiz Complete!</h2>
+        <p class="text-center text-lg text-slate-600 mb-2">Your Score:</p>
+        <p id="final-score" class="text-center text-5xl font-extrabold text-indigo-600 mb-8"></p>
+        
+        <div id="wrong-answers-summary">
+            <h3 class="text-2xl font-bold border-b-2 border-slate-200 pb-2 mb-4">Review Your Incorrect Answers</h3>
+            <p id="no-wrong-answers" class="text-center text-slate-500 py-4 hidden">Great job! You answered all questions correctly.</p>
+            <p id="wrong-questions-list" class="mb-6 text-slate-700"></p>
+            <div id="wrong-answers-container" class="space-y-6">
+                <!-- Incorrect answers will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <div class="mt-8 flex justify-center">
+            <button id="restart-btn" class="bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-indigo-700 transition-colors duration-200">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Regarding albumin, the following statements are true EXCEPT which one?",
+                options: {
+                    a: "Albumin is a negative acute phase protein",
+                    b: "A common cause of hypoalbuminaemia is starvation or malnutrition",
+                    c: "In health the liver produces approximately 10 g per day of albumin",
+                    d: "The circulation half-life of albumin is approximately 18 days",
+                    e: "The majority of total body albumin is found in the extravascular compartment"
+                },
+                answer: "b",
+                keyPoints: [
+                    "Albumin is the most abundant plasma protein, responsible for maintaining colloid oncotic pressure and transporting various substances.",
+                    "Only 40% of total body albumin is intravascular; the majority (60%) is in the extravascular (interstitial) compartment.",
+                    "Albumin is a negative acute phase reactant, meaning its synthesis decreases during inflammation.",
+                    "Serum albumin levels are not a reliable marker of nutritional status in simple starvation, as the body maintains its production at the expense of other proteins.",
+                    "The half-life of albumin in circulation is approximately 18 days."
+                ],
+                explanation: "Albumin is a single polypeptide of 585 amino acids and molecular weight 66kDa produced by the liver. Its molecular weight is variably quoted between 66 and 69kDa, which seems to be related to the degree of glycosylation. It is negatively charged and very soluble, and performs a number of crucial physiological roles. It is the most abundant plasma protein, responsible for maintenance of colloid oncotic pressure and transport, via protein-binding, of drugs, bilirubin, thyroid hormones, calcium ions and more. Despite its domination of plasma proteins, only 40% of total body albumin is intravascular. The rest is in the interstitial compartment having been filtered from the intravascular compartment (the transcapillary escape rate is 5% per hour) and slowly returned to the circulation via the thoracic duct. It performs similar roles in the interstitium, including exerting an oncotic pressure (consider Starling forces). However, although the interstitial albumin content is greater, the volume in which it resides is significantly greater such that resultant oncotic pressure is low and the gradient is maintained. It is a common misconception that serum albumin concentration is a marker of nutritional status and that it falls in starvation. It is correct that albumin is not stored in the liver so levels do reflect synthetic activity but during starvation with normal liver function, albumin will be maintained at the expense of proteolysis elsewhere. Albumin is not catabolised during starvation. It is common, however, that malnutrition accompanies disease states that are associated with hypoalbuminaemia. The causes of low albumin states are categorised into decreased synthesis (liver dysfunction), increased loss (e.g. renal dysfunction), redistribution (i.e. capillary leak) and very rarely increased catabolism. Acute and chronic inflammatory states provoke elements of each of these. Also albumin is referred to as a negative acute phase reactant as its manufacture is diminished as part of the inflammatory process."
+            },
+            {
+                question: "Which of the following statements regarding sugammadex is TRUE?",
+                options: {
+                    a: "It is a modified α-cyclodextrin",
+                    b: "The drug forms complexes with steroidal neuromuscular blocking drugs with a ratio of 1:2",
+                    c: "Following sugammadex administration to reverse rocuronium-induced neuromuscular blockade the measured total plasma rocuronium concentration will rise",
+                    d: "The majority of the drug is metabolised and excreted by the kidneys",
+                    e: "Sugammadex exerts its effect by binding with rocuronium at the neuromuscular junction"
+                },
+                answer: "c",
+                keyPoints: [
+                    "Sugammadex is a modified gamma (γ)-cyclodextrin, not alpha (α).",
+                    "It forms a tight 1:1 complex with steroidal neuromuscular blockers (e.g., rocuronium) in the plasma.",
+                    "This encapsulation in the plasma creates a concentration gradient, drawing the neuromuscular blocker away from the neuromuscular junction.",
+                    "Because the drug is encapsulated in plasma, the total plasma concentration of the neuromuscular blocker (rocuronium) increases after sugammadex administration.",
+                    "Sugammadex is excreted unchanged in the urine; it is not metabolized."
+                ],
+                explanation: "Sugammadex is a modified g-cyclodextrin of which there are three types (α, β and g) all of which are doughnut shaped, have a hydrophobic, lipophilic cavity and a hydrophilic exterior. To create sugammadex, g-cyclodextrin has been modified by the addition of eight side-chains to extend the cavity and negatively charged carboxyl groups to increase binding affinity. This has created a molecule that is able to bind with the steroidal neuromuscular blocking drugs (rocuronium > vecuronium > pancuronium). Sugammadex forms tight 1:1 complexes with these drugs in plasma, resulting in movement of neuromuscular blocker away from the neuromuscular junction into the plasma down a concentration gradient. Sugammadex has no effect on acetylcholinesterase or any receptor system in the body. The majority of sugammadex is excreted unchanged in the urine. For complete reversal of neuromuscular blockade to take place sugammadex need only reduce post-synaptic receptor occupancy from 100% to 70%. Several dose-finding studies have been carried out and suggested doses range between 2.0 to 4.0 mg/kg following reappearance of the second train-of-four twitch after administration of rocuronium. There is also emerging evidence that sugammadex, at a dose of 16 mg/kg, can promptly reverse high-dose rocuronium (1.0–1.2 mg/kg). This may lead to the intriguing possibility of rocuronium challenging the place of suxamethonium as the muscle relaxant of choice in rapid sequence induction."
+            },
+            {
+                question: "Pulmonary vasoconstriction may be caused by",
+                options: {
+                    a: "Hypothermia",
+                    b: "Smoking ‘Crack’ cocaine",
+                    c: "Volatile anaesthetic agents",
+                    d: "Calcium channel blockers",
+                    e: "Positive end expiratory pressure"
+                },
+                answer: "b",
+                keyPoints: [
+                    "Smoking 'Crack' cocaine is known to cause pulmonary vasoconstriction.",
+                    "Hypoxic pulmonary vasoconstriction (HPV) is a physiological protective mechanism.",
+                    "Several factors inhibit HPV, including hypothermia, volatile anaesthetic agents, and calcium channel blockers.",
+                    "Positive end-expiratory pressure (PEEP) can also inhibit pulmonary vasoconstriction."
+                ],
+                explanation: "‘Crack’ or free-base cocaine is a Class A illicit drug, which is used widely in the ‘hard’ drug taking community. In 2001, in the USA, 4.7% of young adults admitted to having used ‘Crack’ cocaine. Due to the illegal nature of the drug, ‘Crack’ has not been the subject of formal randomised controlled trials. There is a substantial body of case reports and good animal-model work to suggest that smoking ‘Crack’ puts a patient at risk of developing pulmonary vasoconstriction. All the other options here are known to inhibit pulmonary vasoconstriction."
+            },
+            {
+                question: "Regarding central neuraxial blocks, which one of the following is MOST likely to cause permanent neurological injury?",
+                options: {
+                    a: "An epidural sited for obstetric indications",
+                    b: "An epidural sited for adult general surgical indications",
+                    c: "An epidural sited for paediatric general surgical indications",
+                    d: "A spinal sited rather than an epidural",
+                    e: "An epidural sited for chronic pain indications"
+                },
+                answer: "b",
+                keyPoints: [
+                    "The NAP3 audit found the risk of permanent neurological injury from central neuraxial blocks (CNB) to be lower than previously thought.",
+                    "Epidurals carry a higher risk of harm than spinals (6.1 vs. 2.2 cases per 100,000).",
+                    "The highest risk group for epidural-related injury is in adult general peri-operative care.",
+                    "This increased risk is likely due to sicker patients, thoracic epidural placement, and co-existing derangements in the clotting cascade."
+                ],
+                explanation: "In 2009, the ‘NAP3’ study was published on the website of the Royal College of Anaesthetists. It is an impressive body of work that has given a numerator and denominator for injury following central neuraxial blocks (CNB). To ascertain the denominator they estimated the total number of CNB performed in a year by looking at a two-week snapshot. All of the units using epidurals in the UK returned information for the snapshot and a denominator figure of just over 700 000CNBs per year was found. Potential cases of permanent neurological injury following CNB were reported and reviewed to determine the likelihood of the injury being due to the CNB. This allowed the reporters to attach an optimistic figure (in which only the highly likely to be due to the CNB were included) and a pessimistic figure (in which some of the more tenuous associations between CNB and injury were included). The findings showed that the risk was generally lower than people had previously thought. Epidurals caused more harm than spinals (6.1 vs. 2.2 cases per 100 000 for the ‘pessimistic’ interpretation) and the highest risk group for epidurals was in adult general peri-operative care. This was probably due to the high incidence of sicker patients having thoracic epidurals on a background of pharmacological or pathological derangement of their clotting cascade."
+            },
+            {
+                question: "A nasogastric tube is sited in a patient ventilated on the critical care unit. Which one of the following is considered the MOST ACCURATE way of confirming correct positioning?",
+                options: {
+                    a: "Measurement of the aspirate using pH indicator strips",
+                    b: "Auscultation of air insufflated through the nasogastric tube (the ‘whoosh’ test)",
+                    c: "Testing the acidity/alkalinity of aspirate from the nasogastric tube using litmus paper",
+                    d: "Observing the appearance of the aspirate from the nasogastric tube",
+                    e: "Chest radiograph"
+                },
+                answer: "e",
+                keyPoints: [
+                    "The most accurate method for confirming nasogastric (NG) tube placement is a chest radiograph.",
+                    "The two nationally recommended methods are chest radiography and pH testing of aspirate.",
+                    "A pH of less than 5.5 is a useful cut-off, as pulmonary aspirates are not known to have a pH this low.",
+                    "The 'whoosh' test, observing aspirate appearance, and using litmus paper are considered unsafe and unreliable methods.",
+                    "NG tube position must be re-checked regularly, especially before feeding and after episodes of coughing or vomiting."
+                ],
+                explanation: "There have been a number of safety alerts involving the misplacement of nasogastric tubes. The only two recommended methods for confirming correct nasogastric tube placement are chest radiography and the use of pH indicator strips or paper. No other methods including the other three options listed in the question are considered safe. The most accurate method for confirming correct tube placement is accurately reported chest radiography. However, there have been multiple reports of X-rays being misinterpreted and minimising X-ray exposure is also important, particularly in the critically ill patient. pH testing may be influenced by co-administration of medication that could elevate the pH level of gastric contents, e.g. antacids, H2 antagonists and proton pump inhibitors. There are no known reports of pulmonary aspirates with a pH of less than 5.5 so this is a useful cut-off point. If the pH is greater than this then one should wait an hour then re-check, as the commonest reason for a higher pH is the presence in the stomach of enteral feed. The gold standard is radiography. In addition to following insertion, nasogastric tube position should be re-checked before administration of feed, at least once daily during continuous feed, following episodes of vomiting, retching or coughing and if there has been any evidence of tube displacement."
+            },
+            {
+                question: "Which of the following patient groups is NOT thought to be at increased risk of infective endocarditis and therefore does NOT require prophylaxis against infective endocarditis when undergoing an interventional procedure?",
+                options: {
+                    a: "Moderate mitral regurgitation",
+                    b: "A patient with a history of previous endocarditis but a structurally normal heart",
+                    c: "Isolated atrial septal defect",
+                    d: "Hypertrophic cardiomyopathy",
+                    e: "Pulmonary stenosis"
+                },
+                answer: "c",
+                keyPoints: [
+                    "NICE guidelines state that antibiotic prophylaxis for infective endocarditis (IE) is not routinely offered for most dental or non-dental procedures.",
+                    "High-risk conditions for IE include previous IE, prosthetic valves, acquired valvular disease, hypertrophic cardiomyopathy, and most structural congenital heart diseases.",
+                    "An isolated atrial septal defect (ASD) is specifically excluded from the at-risk congenital heart disease category.",
+                    "Fully repaired VSDs and patent ductus arteriosus are also excluded.",
+                ],
+                explanation: "Infective endocarditis (IE) is a rare condition with significant morbidity and mortality. Until relatively recently, in an attempt to prevent this disease, at-risk patients were given antibiotic prophylaxis before dental and certain non-dental interventional procedures. This status quo was challenged for a number of reasons including the lack of efficacy of antibiotic prophylaxis regimes, the lack of association between episodes of IE and prior interventional procedures, and the prevalence of bacteraemias arising from everyday activities such as brushing teeth. As a result, in 2008 the National Institute for Health and Clinical Excellence (NICE) produced new guidelines on the prevention of IE. These guidelines identified patients at risk of IE. This included those with valve replacement, acquired valvular heart disease with stenosis or regurgitation, structural congenital heart disease (including surgically corrected or palliated structural conditions but excluding isolated atrial septal defects, fully repaired ventricular septal defects, fully repaired patent ductus arteriosus and closure devices that are considered to have epithelialised), hypertrophic cardiomyopathy or a previous episode of IE. The guidelines also stated that prophylaxis against IE should not, routinely, be offered to people undergoing dental procedures and those undergoing non-dental procedures at the following sites: upper and lower gastrointestinal (GI) tract, genitourinary (GU) tract (including childbirth) and the upper and lower respiratory tract unless they fall into the ‘at-risk’ group for IE. The antibiotic given to an ‘at-risk’ patient receiving antimicrobial therapy because they are undergoing a GI or GU procedure at a site where there is suspected infection should be broad enough to include those organisms known to cause IE."
+            },
+            {
+                question: "A 40-year-old woman known to have myasthenia gravis presents to the emergency department with severe global weakness. She is pale, sweaty and cyanosed. Her partner explains that she was diagnosed some time ago and she is, to the best of his knowledge, compliant with her oral pyridostigmine therapy. She is a smoker and has been coughing more than usual recently. He has been worried about her low mood in past months. In order to distinguish between an excess or inadequacy of her myasthenia treatment, which one of the following features is likely to be the MOST HELPFUL?",
+                options: {
+                    a: "Rapid onset of ventilatory failure",
+                    b: "Response to dose of cholinesterase inhibitor",
+                    c: "Flaccid muscle paralysis",
+                    d: "Presence of bronchospasm",
+                    e: "Loss of deep tendon reflexes"
+                },
+                answer: "b",
+                keyPoints: [
+                    "Distinguishing between a myasthenic crisis (too little medication) and a cholinergic crisis (too much medication) is difficult as they share many features like flaccid paralysis and respiratory failure.",
+                    "The most helpful diagnostic tool is the response to a test dose of a short-acting cholinesterase inhibitor, like edrophonium (Tensilon test).",
+                    "In a myasthenic crisis, the patient's strength will transiently improve.",
+                    "In a cholinergic crisis, symptoms will worsen, potentially causing bradycardia or SLUDGE syndrome (Salivation, Lacrimation, Urination, Defecation, GI hypermotility, Emesis).",
+                    "Deep tendon reflexes are preserved in both myasthenic and cholinergic crises."
+                ],
+                explanation: "Distinguishing myasthenic crisis from cholinergic crisis is difficult because the two conditions share many clinical features. A myasthenic crisis may be precipitated by non-compliance with medications, concurrent infection or any physiological insult, but the condition naturally varies in severity and it is expected that cholinesterase inhibitor therapy will have to be regularly adjusted. A cholinergic crisis is caused by relative overdosage of cholinesterase inhibitor medication causing acetylcholine excess and stimulation at nicotinic and muscarinic receptors in the locomotor and autonomic nervous systems. This produces a syndrome similar to organophosphate poisoning. Both may present with rapid onset flaccid paralysis. A curiosity of myasthenia gravis and cholinergic crisis is that deep tendon reflexes are preserved. Bronchospasm is a described feature of cholinergic crisis but may equally be present in myasthenic crisis, as inability to cough causes retained secretions and airway irritation. Both may cause sweating and cyanosis via ventilatory failure. Cholinergic crisis is associated with the SLUDGE syndrome (salivation, lacrimation, urinary incontinence, diarrhoea, gastrointestinal hypermotility and emesis) but is not consistently present and does not distinguish from myasthenic crisis. Despite the fact that one of these emergencies is caused by an excess of cholinesterase inhibitor, the conditions are differentiated by administration of intravenous edrophonium at escalating doses (1 mg, 3 mg, 5 mg). Myasthenic crisis will show transient improvement whereas in cholinergic crisis the SLUDGE syndrome, bradycardia or very rarely asystole may be precipitated. This is only acceptable as a diagnostic tool as the half-life of edrophonium is short. Atropine should be immediately available to administer, if required. The arrangement of this test should not distract from appropriate airway and ventilatory management with a small dose of non-depolarising muscle relaxant, if necessary, to facilitate endotracheal intubation."
+            },
+            {
+                question: "Which of the following is NOT a recognised cause of the toxic effects of tricyclic antidepressant poisoning?",
+                options: {
+                    a: "Inhibition of noradrenaline reuptake at nerve terminals",
+                    b: "A myocardial membrane stabilising effect",
+                    c: "An anticholinergic action",
+                    d: "Indirect activation of GABAA receptors",
+                    e: "Direct alpha adrenergic action"
+                },
+                answer: "d",
+                keyPoints: [
+                    "Tricyclic antidepressant (TCA) toxicity is mediated by four main mechanisms.",
+                    "These are: 1) Inhibition of noradrenaline reuptake, 2) Anticholinergic action, 3) Myocardial membrane stabilization (sodium channel blockade), and 4) Direct alpha-adrenergic blockade.",
+                    "TCAs do not act on GABAA receptors.",
+                    "The major toxic effect is cardiac, related to slowing of depolarization (QRS widening) due to sodium channel inhibition.",
+                    "Treatment is primarily supportive, with intravenous sodium bicarbonate used to reduce the unbound, active fraction of the drug."
+                ],
+                explanation: "Tricyclic antidepressant drugs are among the most commonly ingested substances in self-poisoning along with benzodiazepines, paracetamol and alcohol. They are rapidly absorbed from the GI tract, are highly protein bound, have a large volume of distribution and therefore have a long elimination half-life. The toxic effects are mediated in four main ways, direct alpha adrenergic blockade, an anticholinergic action, a membrane stabilising effect on the myocardium and inhibition of noradrenaline reuptake at nerve terminals. The clinical features of overdose may be divided into effects on the cardiovascular system, central nervous system (mainly sedative but also proconvulsant) and anticholinergic effects. The latter effects are common and include pyrexia, urinary retention, absent bowel sounds and dilated pupils. Sinus tachycardia and hypotension are the commonest cardiovascular effects but the major toxic effect is related to the slowing of depolarisation of the cardiac action potential by sodium current inhibition. Treatment following overdose is, in the main, supportive. Specific treatments include alkalinisation with intravenous sodium bicarbonate. This works by reducing the pharmacologically active unbound proportion of the drug by raising pH. Anti-arrhythmic treatment should be avoided where possible but there may be a role for magnesium in the treatment of ventricular arrhythmias. Tricyclic-specific antibody fragments have been developed but their use is limited by cost and the potential renal toxicity due to the large dose required."
+            },
+            {
+                question: "Regarding the use of tourniquets in the theatre environment, the following statements are true EXCEPT which one?",
+                options: {
+                    a: "Exsanguination and tourniquet inflation is associated with immediate rise in central venous pressure, arterial blood pressure and heart rate",
+                    b: "After two hours’ inflation time, a significant decrease in core temperature can be expected on deflation of the tourniquet",
+                    c: "Pre-inflation, ketamine 0.25 mg/kg intravenously can prevent the hypertensive response to tourniquets",
+                    d: "When using a double-cuff tourniquet for intravenous regional anaesthesia the proximal cuff is the first to be used",
+                    e: "If the continuous tourniquet inflation time exceeds two hours, the ischaemic cell damage and lesions associated with acidosis are irreversible"
+                },
+                answer: "e",
+                keyPoints: [
+                    "Tourniquet inflation after exsanguination causes an autotransfusion, increasing CVP, BP, and heart rate.",
+                    "Tourniquet pain and a characteristic resistant hypertension are often seen after about one hour of inflation.",
+                    "Upon deflation, the release of cold, acidotic blood and metabolites from the limb can cause a drop in core temperature and other systemic effects.",
+                    "Cell damage and acidosis from tourniquet use are reversible even after two hours of inflation, although this duration is often used as a practical limit.",
+                    "For IV regional anaesthesia (Bier's block), the proximal cuff is inflated first to allow the area under the distal cuff to become anaesthetised before it is inflated."
+                ],
+                explanation: "The use of a tourniquet for prevention of haemorrhage during limb surgery requires a pneumatic cuff of width at least half the diameter of the limb. The limb is exsanguinated and the cuff inflated to 50mmHg greater than the systolic blood pressure for the upper limb or 100mmHg greater than the systolic blood pressure for the lower limb. Exsanguination causes an autotransfusion of blood volume to the central compartment with consequent increase in central venous pressure, heart rate and blood pressure. This is exacerbated by the acute increase in systemic vascular resistance. The temperature of the ischaemic limb drops and metabolites accumulate in it. It is the release of these metabolites, and cold to the circulation, which causes the physiological changes seen on deflation. After about one hour of cuff inflation, characteristic resistant hypertension is seen. This may be avoided with pre-inflation ketamine as described or regional anaesthesia. An arbitrary inflation duration limit of two hours is often applied but some centres use in excess of this and at two hours’ duration, cell lesions secondary to local acidosis are reversible. During intravenous regional anaesthesia the proximal cuff is inflated first before the local anaesthetic is injected in order that the site of the distal cuff is rendered insensate before the distal cuff is inflated such that tourniquet pain is avoided."
+            },
+            {
+                question: "You are called to the resuscitation room where an unwell, 34-year-old man is undergoing assessment. You agree to take the venous blood sample for investigations. The bottles and syringes required are all listed below. Select the sample that you would draw and fill THIRD.",
+                options: {
+                    a: "Standard gold-topped sample bottle containing gel activator (SST) for urea and electrolytes",
+                    b: "Standard grey-topped sample bottle containing fluoride oxalate for glucose",
+                    c: "Standard blue-topped sample bottle containing citrate coagulation screen",
+                    d: "Standard purple-topped sample bottle containing EDTA for full blood count",
+                    e: "Blood culture bottles"
+                },
+                answer: "a",
+                keyPoints: [
+                    "The 'order of draw' for blood samples is crucial to prevent cross-contamination of additives between tubes.",
+                    "The standard order is: 1. Blood Cultures (to maintain sterility).",
+                    "2. Coagulation tube (blue top, citrate) to prevent contamination with clot activators.",
+                    "3. Serum tube with or without clot activator (gold or red top).",
+                    "4. Heparin tube (green top), followed by EDTA tube (purple top), then Glycolytic inhibitor (grey top)."
+                ],
+                explanation: "Typically, a blood culture sample would be drawn and filled first. This is to reduce the chance of bacterial contamination during sampling. Following that, the clotting screen in the citrate bottle should be filled next as the minimum amount of time for the blood to be out of contact with the circulation is ideal. This also reduces the risk of contamination with coagulants or anticoagulants in other bottles. Next comes the gold-topped SST bottle. If this is filled after the purple-topped bottle, EDTA contamination can interfere with biochemistry analysis. Finally the grey-topped oxalate bottle is filled. SST tubes used to appear higher up in the order of draw but have dropped down as they are now considered additive tubes, containing silica particles to promote clotting."
+            },
+            {
+                question: "A 55-year-old male smoker presents with lethargy, cough and intermittent chest pains. He requires assessment because of progressive respiratory failure. On examination he has a central trachea and reduced chest expansion. On the right he has a dull percussion note, easily audible breath sounds and whispering pectoriloquy. On the left his breath sounds seem less audible but there are no added sounds and vocal resonance is normal. Which of the following is the MOST likely diagnosis?",
+                options: {
+                    a: "Right pleural effusion",
+                    b: "Left pneumothorax",
+                    c: "Right pneumonic consolidation",
+                    d: "Left lobar collapse with patent major bronchi",
+                    e: "Right bronchial proximal obstructing lesion"
+                },
+                answer: "c",
+                keyPoints: [
+                    "Consolidation (e.g., from pneumonia) makes lung tissue more solid, which enhances the transmission of sound.",
+                    "Clinical signs of consolidation include: dull percussion note, increased vocal resonance (whispering pectoriloquy), and bronchial (louder, harsher) breath sounds.",
+                    "A pleural effusion would cause stony dull percussion and reduced/absent breath sounds and vocal resonance.",
+                    "A pneumothorax would cause hyperresonant percussion and reduced/absent breath sounds.",
+                    "The description of 'less audible' sounds on the left is likely a relative finding compared to the pathologically loud sounds from the consolidated right lung."
+                ],
+                explanation: "Unilateral differences in breath sounds may represent a reduction in breath sounds in one hemithorax or an increase in audibility on the contralateral side. Bronchial breathing, as caused by increased sound transmission through a consolidated lobe, might be overlooked in favour of describing reduced breath sounds on the contralateral side. The examination is consistent with a right-sided pneumonia although crepitations were not mentioned in this case. A right-sided collapsed lobe with patent major bronchi may give virtually identical examination findings. This is intuitive, as in both cases tissues have been rendered more solid and conductive to sound. With a pleural effusion, the accumulated liquid fails to transmit sound – breath sounds and vocal resonance are reduced and the percussion note is stony dull. Similar findings might be seen where there is lobar collapse with an obstructed main bronchus as there is no air flow into the collapsed lobe. A pneumothorax will produce a hyperresonant percussion note as well as reduced breath sounds and vocal resonance with no added sounds."
+            },
+            {
+                question: "Regarding meta-analysis, which one of the following statements is TRUE?",
+                options: {
+                    a: "Is analagous to a systematic review",
+                    b: "The size of a ‘blob’ in a ‘blobbogram’ reflects the degree of significance found in the individual study",
+                    c: "If the centre line is crossed by the confidence interval of the combined result, there is no association between the variables",
+                    d: "The ‘x’ axis of the results graph is usually expressed as relative risk",
+                    e: "The funnel plot helps to identify selection bias"
+                },
+                answer: "e",
+                keyPoints: [
+                    "A meta-analysis is a statistical technique to combine results from multiple studies; it is not the same as a systematic review, but is often part of one.",
+                    "In a forest plot ('blobbogram'), the size of the blob represents the weighting of that study in the overall analysis, usually based on sample size.",
+                    "If the confidence interval of the combined result (the diamond) crosses the line of no effect (e.g., odds ratio of 1), the result is not statistically significant.",
+                    "A funnel plot is a scatterplot of treatment effect against a measure of study size, used to detect publication bias (a type of selection bias).",
+                    "Asymmetry in a funnel plot suggests that smaller studies with negative or non-significant findings may be missing from the analysis."
+                ],
+                explanation: "Meta-analysis continues to suffer from criticism but remains a cornerstone of evidence-based medicine. As such, a good working knowledge of how meta-analysis works is essential. Systematic review is a rigorous technique for examining the medical literature. It usually starts with asking a question; working out which database(s) to examine; performing a search; selecting and then reviewing the best evidence; and synthesising an answer to the question with a level of recommendation. Meta-analysis is a statistical technique for combining the results of small trials to provide power through strength of numbers allowing questions to be answered. All meta-analyses start with a systematic review, but not all systematic reviews involve meta-analysis. The size of the ‘blob’ in a ‘blobbogram’ indicates theweighting towards the overall analysis that has been assigned to an individual study. It has nothing to do with the findings in the individual study, just the study’s contribution to the meta-analysis. If the centre line is crossed by the confidence interval of the combined result, there may still be an association but the metaanalysis has failed to demonstrate it. The ‘x’ axis is usually either the odds ratio or favours treatment/favours control. Typically in meta-analysis, selection bias involves the study team missing small studies with negative findings as these are often less likely to be published. Big studies will tend to sit closer to the truemean,whereas smaller studieswill spread out further from the mean in both directions. A funnel plot involves the studies plotted with decreasing size up the ‘y’ axis and demonstrated effect on the ‘x’ axis. They will show asymmetry at the broader part of the funnel if such a selection bias exists."
+            },
+            {
+                question: "Negative pressure may be applied to the chest drainage tube of the affected hemithorax in the following circumstances EXCEPT which one?",
+                options: {
+                    a: "Post-pneumonectomy",
+                    b: "Known bronchopleural fistula",
+                    c: "Known haemothorax",
+                    d: "Known empyema",
+                    e: "Post-oesophagectomy"
+                },
+                answer: "a",
+                keyPoints: [
+                    "Low-pressure suction (10-20 cmH2O) can be applied to a chest drain to encourage drainage when the natural pressure gradient is insufficient.",
+                    "Suction is absolutely contraindicated post-pneumonectomy.",
+                    "After pneumonectomy, the empty space fills with serous fluid; applying suction would evacuate this fluid, causing mediastinal shift and potentially disrupting the bronchial stump.",
+                    "Suction can be used cautiously in cases of bronchopleural fistula, haemothorax, and empyema, though its use can be controversial.",
+                ],
+                explanation: "Chest drainage tubes are sited intra-operatively or elsewhere to allowegress of fluid (such as air, blood, pus or effusion) from the intrapleural space. Often the pressure gradient between intrapleural space and atmospheric pressure are adequate to encourage outward flow. In cases where the gradient is insufficient, suctionmay be applied to the chest tube. Unlike ‘wall-suction’, chest tube suction is low-pressure (10 to 20cmH2O), high-flow suction. If a chest drain has been used for a pneumothorax and high-pressure, low-flow suction is applied (incorrectly), the rate of volume evacuation may not be sufficient thus allowing accumulation in the chest and potentially a tension pneumothorax.With bronchopleural fistula (BPF) there is no doubt that suction evacuation of the cavity may encourage further air leakage across the BPF causing increased volume of ‘wasted ventilation’. It is recommended that if it is necessary in cases of BPF, suction should be maintained at the minimumeffective level. The options quoted have caused controversy with respect to whether application of suction is appropriate. In cases of haemothorax, with potentially ongoing haemorrhage, might suction encourage bleeding? This is not thought to be the case. The role of chest tube suction with pleural infection is not agreed but it is not contraindicated. Following pneumonectomy the operative side fills with serous fluid. Although a chest tube is sited, it is usually left clamped and must not have negative pressure applied to it as doing this will evacuate the serous fluid, potentially disrupting the stump and shifting themediastinumenough to produce a similar effect to a tension pneumothorax. Post-oesophagectomy the use of facemask non-invasive ventilation is contraindicated as it could cause anastomotic strain/leak."
+            },
+            {
+                question: "The following are direct or indirect measurements of acute phase proteins EXCEPT which one?",
+                options: {
+                    a: "C-reactive protein",
+                    b: "Plasma viscosity",
+                    c: "Haptoglobin",
+                    d: "Rheumatoid factor",
+                    e: "Erythrocyte sedimentation rate"
+                },
+                answer: "d",
+                keyPoints: [
+                    "Acute phase proteins are proteins whose plasma concentrations change in response to inflammation/tissue injury.",
+                    "C-reactive protein (CRP) and haptoglobin are direct measurements of acute phase proteins.",
+                    "Erythrocyte sedimentation rate (ESR) and plasma viscosity are indirect measures, as they are affected by the levels of acute phase proteins (like fibrinogen).",
+                    "Rheumatoid factor (RhF) is an autoantibody, not an acute phase protein.",
+                    "While RhF is found in rheumatoid arthritis (an inflammatory condition), its level indicates disease presence/severity, not an acute inflammatory flare-up."
+                ],
+                explanation: "C-reactive protein (CRP) and haptoglobin are acute phase proteins. These are proteins whose levels fluctuate in response to tissue injury. C-reactive protein is elevated in a wide range of inflammatory diseases such as infections, connective tissue diseases and neoplasias. C-reactive protein was so called, when it was discovered, because it reacted with the C polysaccharide of Streptococcus pneumoniae. Haptoglobin is elevated in haemolysis, but also in many inflammatory processes. Erythrocyte sedimentation rate (ESR) measures how quickly red cells fall through a column of blood and as such is an indirect test of acute phase proteins. ESR has a number of factors, such as gender and haematocrit, that influence the value generated by the test. It is, however, cheap, quick and easy to perform but is fairly non-specific with regard to the type of inflammatory process detected. Plasma viscosity is also an indirect test of acute phase proteins with results that mirror ESR. It is not, however, affected by haematocrit and is therefore more reliable than ESR. Rheumatoid factor (RhF) is an autoantibody, found in about 75% of people known to have rheumatoid arthritis. It is also elevated in a number of other autoimmune diseases such as Sjögren’s syndrome. The level of RhF may give some indication of severity of the rheumatoid arthritis but is not predictive of an acute inflammatory flare-up."
+            },
+            {
+                question: "A patient has a CT-confirmed retroperitoneal haemorrhage. He is on warfarin for atrial fibrillation. His international normalised ratio (INR) is usually stable between two and three. It is now eight, and this may be explained by the recent commencement of a new drug. Of the following drugs, which is the LEAST LIKELY to be responsible for the derangement?",
+                options: {
+                    a: "Clopidogrel",
+                    b: "Paracetamol",
+                    c: "Amiodarone",
+                    d: "Fluconazole",
+                    e: "Metronidazole"
+                },
+                answer: "a",
+                keyPoints: [
+                    "Clopidogrel is an antiplatelet agent; it increases bleeding risk but does not affect the INR.",
+                    "Many drugs increase INR by inhibiting the cytochrome P450 isoenzyme (CYP2C9) that metabolizes S-warfarin.",
+                    "Common inhibitors include amiodarone, metronidazole, and fluconazole.",
+                    "Paracetamol can also elevate INR, thought to be by inhibiting vitamin K-dependent carboxylase.",
+                    "The key distinction is between drugs that affect the coagulation cascade (and thus INR) and those that affect platelet function."
+                ],
+                explanation: "Warfarin inhibits the effective synthesis of biologically active forms of the vitamin K-dependent clotting factors: II, VII, IX and X, as well as the regulatory factors: protein C, protein S and protein Z. The precursors of these factors require carboxylation of their glutamic acid residues to allow the coagulation factors to bind to phospholipid surfaces. This carboxylation is linked to oxidation of vitamin K to form vitamin K epoxide, which is in turn recycled back to the reduced form by the enzyme vitamin K epoxide reductase (VKOR). Warfarin inhibits VKOR thereby diminishing available vitamin K stores and inhibiting production of functioning coagulation factors. Most clinically relevant drug interactions with warfarin involve drugs from only a few classes and occur by only a handful of mechanisms. Drugs that impair platelet function (e.g. acetylsalicylic acid, clopidogrel and interestingly some selective serotonin reuptake inhibitors) increase the risk of bleeding in patients on warfarin but without raising the INR, hence option (a) is incorrect. The effect of NSAIDs on the gastric mucosa is another important cause of increased bleeding risk in a warfarinised patient with an INR within therapeutic range. Many antibiotics enhance the effects of warfarin by either reducing vitamin K levels by altering the intestinal microflora or by directly inhibiting hepatic warfarin metabolism. Commercially produced warfarin exists as a racemic mixture of two isomers, the S-isomer of which is five times more active and is metabolised by the cytochrome P450 isoenzyme 2C9. Drugs reducing the activity of this enzyme, e.g. antifungals, fluoxetine, metronidazole and amiodarone, will therefore lead to elevated warfarin levels and raised INR. The other major drug interaction of warfarin is with paracetamol. Research evidence suggests that N-acetyl (P)-benzoquinoneimine (the highly reactive paracetamol metabolite that causes hepatocellular injury in paracetamol overdose) inhibits vitamin K-dependent carboxylase thus interrupting the vitamin K cycle and augmenting the clinical effect of warfarin. For reasons that are unclear, some patients may experience a rapid rise in INR following standard doses of paracetamol."
+            },
+            {
+                question: "A horse rider falls at a jump and sustains a closed head injury without impairment of consciousness at any stage and a femoral shaft fracture, which is internally fixated with an intramedullary nail soon after admission. At 48 hours post-injury she becomes confused, tachypnoeic, hypoxaemic and pyrexial (38.2 °C). An atypical rash is also noted. Which one of the following statements is MOST APPROPRIATE?",
+                options: {
+                    a: "Immediately alert the orthopaedic surgeons",
+                    b: "Based on these features, anticoagulation is indicated",
+                    c: "Transfusion of packed red cells is indicated",
+                    d: "A chest X-ray will contribute to resolving the situation",
+                    e: "An urgent CT head scan is highest priority"
+                },
+                answer: "d",
+                keyPoints: [
+                    "The clinical picture (long bone fracture, confusion, respiratory distress, petechial rash) is suspicious for fat embolism syndrome (FES).",
+                    "However, FES is a diagnosis of exclusion and is rare. Common, treatable conditions must be ruled out first.",
+                    "A chest X-ray is a crucial initial investigation to look for other causes of hypoxemia like pneumonia, pneumothorax, or ARDS.",
+                    "Immediate priorities are always resuscitation (e.g., applying oxygen) and basic investigations.",
+                    "Starting anticoagulation or ordering a CT head scan without further investigation would be inappropriate at this stage."
+                ],
+                explanation: "The question is written to give rise to suspicion of fat embolism syndrome. Remember, however, that this is rare, and sensible exclusion of common, treatable diagnoses is required. The characteristic rash is present in less than half of cases of fat embolism syndrome and this diagnosis is less treatable than other differentials. Although the patient’s orthopaedic team should be kept up to date, they will have little to contribute currently. There is no mention as to the presence or absence of blunt chest trauma during the accident, but at 48 hours a lower respiratory tract infection is a possibility, as might be a slowly worsening pneumothorax. Immediate introduction of supportive care and a prompt portable chest X-ray (and other basic investigations) will help work towards a solution. Red cell transfusion would be indicated for haemorrhage, or sometimes fat embolism, but further investigation would be required in advance of this. Pulmonary embolism is a possibility but again anticoagulation should not be initiated based on these features. The history and chronology of the head injury prompts a low suspicion of primary intracranial pathology, but the possibility of a secondary bleed must be borne in mind. Beware any option that suggests that the ‘highest priority’ is anything other than applying oxygen and instigating resuscitation measures."
+            },
+            {
+                question: "A 54-year-old male requires emergency laparotomy. He has long-standing depression and is taking a monoamine oxidase inhibitor. Which one of the following monoamine oxidase inhibitors is LEAST LIKELY to cause incident during conduct of general anaesthesia?",
+                options: {
+                    a: "Moclobemide",
+                    b: "Phenelzine",
+                    c: "Isocarboxazid",
+                    d: "Tranylcypromine",
+                    e: "Iproniazid"
+                },
+                answer: "a",
+                keyPoints: [
+                    "Older monoamine oxidase inhibitors (MAOIs) like phenelzine and tranylcypromine are irreversible and non-selective.",
+                    "They cause a build-up of amines and can lead to severe reactions with certain drugs (e.g., pethidine, ephedrine).",
+                    "Type I reaction (excitatory) causes hypertension and hyperpyrexia; Type II (depressive) causes respiratory depression and hypotension.",
+                    "Moclobemide is a selective, reversible inhibitor of MAO-A (RIMA).",
+                    "Due to its reversible nature and shorter half-life, moclobemide is much safer and less likely to cause significant interactions during anaesthesia."
+                ],
+                explanation: "The popularity of monoamine oxidase inhibitors (MAOIs) for the treatment of depressive disorders, obsessive syndromes and chronic back pain rose in the 1970s and 1980s but has subsequently declined due to the emergence of superior medications with more favourable side-effect profiles. Nevertheless, patients still taking these medications will be encountered and awareness of the potential interactions should be maintained. Amine neurotransmitters and neurohumoural messengers are metabolised by monoamine oxidase (MAO) and catechol-O-methyl transferase (COMT). Inhibition of MAO causes indiscriminate increase in concentration of amines in the central nervous system and elsewhere. Co-administration with agents that rely on MAO for their metabolism (e.g. indirectly acting sympathomimetics, ephedrine) or agents that also increase concentration of amines (notably pethidine, which blocks neuronal reuptake of serotonin) can produce dramatic clinical syndromes. The type I reaction is excitatory and involves hypertension, hyperpyrexia, convulsions, coma and can be fatal. The type II reaction is depressive, producing respiratory depression, hypotension and coma essentially resembling opioid overdose. Iproniazid was the prototype MAOI, originally introduced in the 1950s as a treatment for tuberculosis for which its efficacy was limited. Tranylcypromine is the most hazardous as it possesses stimulant activity independent of its enzyme inhibition properties. Moclobemide is a selective reversible inhibitor of monoamine oxidase-A, thus is devoid of many of the side-effects and interactions of its historical counterparts. Unlike the older agents, which form covalent bonds with the enzyme, moclobemide’s action is reversible spontaneously with a half-life of two to four hours. It may be continued peri-operatively but pethidine and indirectly acting sympathomimetics should still be avoided. Carefully titrated morphine would be the opioid of choice where regional anaesthesia cannot be employed."
+            },
+            {
+                question: "You are asked to see a 65-year-old patient on the ICU who had been admitted 24 hours previously following emergency laparotomy for a bleeding duodenal ulcer. He had been extubated 24 hours previously. His haematology, coagulation and biochemistry profiles are normal and he was on 30% oxygen but has suddenly become very short of breath with some pleuritic central chest pain. He is cardiovascularly stable. You suspect a possible pulmonary embolism (PE) and start him on high-flow oxygen. Which of the following statements represents your BEST immediate management plan?",
+                options: {
+                    a: "12-lead electrocardiogram (ECG), blood for cardiac troponin, computerised tomography pulmonary angiogram (CTPA) and therapeutic dose unfractionated heparin if the CTPA shows a significant PE",
+                    b: "12-lead ECG, CTPA and thrombolytic therapy if the CTPA shows a significant PE",
+                    c: "12-lead ECG, CTPA and therapeutic dose unfractionated heparin if the CTPA shows a significant PE",
+                    d: "CTPA and therapeutic dose enoxaparin sodium if the CTPA shows a significant PE",
+                    e: "12-lead ECG, D-dimer and if both are normal no further immediate interventions"
+                },
+                answer: "c",
+                keyPoints: [
+                    "In a patient with suspected PE, the immediate steps are resuscitation (high-flow oxygen) and investigation.",
+                    "A CTPA is the gold standard imaging for diagnosing PE. An ECG is essential to rule out cardiac causes like an MI.",
+                    "Given the recent major surgery for a bleeding ulcer, thrombolysis carries a very high risk of catastrophic haemorrhage and is contraindicated in a stable patient.",
+                    "Unfractionated heparin is preferred over low molecular weight heparin (LMWH) in this high-risk patient because its effect can be more easily monitored and rapidly reversed if bleeding occurs.",
+                    "D-dimer is not useful in a postoperative patient as it will be non-specifically elevated."
+                ],
+                explanation: "There is a great deal of information in this question that takes some sifting through. Option (a) is incorrect because cardiac troponin taken at the onset of chest pain is of little prognostic significance, particularly in a patient who has been critically ill. Option (e) is incorrect because a combination of a negative 12-lead ECG and D-dimer is not sensitive enough to exclude a diagnosis of PE. Option (d) can be discounted because an ECG should be done to exclude any obvious ST elevation or other evidence of myocardial ischaemia, and it would be unwise to start a low molecular weight heparin rather than unfractionated heparin in a patient on critical care following recent surgery, due to the risk of bleeding. Of note the often-quoted, classic ‘S1, Q3, T3’ pattern seen on an ECG in pulmonary embolus is extremely uncommon. This leaves Options (b) and (c). A 2006 Cochrane Review showed that, based on the limited available evidence, it was unclear whether thrombolytic therapy was better than heparin for pulmonary embolism. The reviewers felt that more double-blind randomised controlled trials, with subgroup analysis of patients presenting with haemodynamically stable acute pulmonary embolism compared to those patients with a haemodynamic unstable condition, were required. In addition, thrombolytic therapy in a patient who has recently undergone laparotomy for a bleeding duodenal ulcer may be potentially hazardous."
+            },
+            {
+                question: "Regarding electrical equipment designed to optimise patient safety, which one of the following statements is TRUE?",
+                options: {
+                    a: "Under single fault conditions, type I, CF equipment should have a leakage current in the order of 5mA",
+                    b: "Type BF equipment is safe because the patient circuit is earthed",
+                    c: "To promote patient safety a theatre suite should have an uninterruptible power supply (UPS)",
+                    d: "Class III equipment is defined as that which operates at ‘safety extra-low voltage’ of less than 12V",
+                    e: "A current-operated earth-leakage circuit breaker relies on an unacceptable current causing disintegration of a fuse that then breaks the circuit"
+                },
+                answer: "c",
+                keyPoints: [
+                    "An uninterruptible power supply (UPS) is crucial in a theatre suite to ensure critical equipment continues to function during a power failure.",
+                    "Type CF ('cardiac floating') equipment, which may have direct contact with the heart, has extremely low allowable leakage currents, in the order of microamps (µA), not milliamps (mA), to prevent microshock.",
+                    "Type BF equipment has a 'floating' patient circuit, meaning it is electrically isolated from earth for safety.",
+                    "Class III equipment operates at 'safety extra-low voltage' (SELV), which is defined as less than 24V.",
+                    "An earth-leakage circuit breaker (COELCB or RCD) works by detecting an imbalance in current between the live and neutral wires, which trips a solenoid to break the circuit, it does not involve a fuse disintegrating."
+                ],
+                explanation: "A patient’s safety may be jeopardised by a lack of electricity as well as an excess of it. UPS ensure continued operation of safety-critical equipment in the event of a mains power failure. Rather frustratingly for the purposes of exams, values for allowable leakage currents vary according to source. However, the order of magnitude is incorrect in Option (a) – any device potentially forming a direct electrical link with the heart and thus with the potential to cause microshock, should have leakage currents in the order of microA, not mA. The ‘F’ of type BF equipment indicates a floating circuit – one in which there is no electrical contact with any other circuit or earth. The only current that flows in it is induced by a step-down transformer. Safety extra-low voltage (SELV) is less than 24V. A current-operated earth-leakage circuit breaker (COELCB) incorporates equal coils of live and neutral wires inducing a self-cancelling magnetic field. In the presence of an unacceptable current the magnetic fields no longer match: one dominates and operates a solenoid that breaks the circuit."
+            },
+            {
+                question: "A 57-year-old woman is listed for elective abdominal surgery. She has a history of rheumatoid arthritis. On auscultation of her praecordium, a murmur is detected. Regarding this patient, the following statements are true EXCEPT for which one?",
+                options: {
+                    a: "If this murmur is related to a left-sided valve abnormality it will be heard louder in expiration than inspiration",
+                    b: "The most likely murmurs would be an apical pansystolic murmur radiating to the axilla or a diastolic murmur heard best at the left sternal edge",
+                    c: "If this murmur was secondary to aortic stenosis then a grade one sounding murmur is of less significance than a grade five sounding murmur",
+                    d: "If this murmur was secondary to mitral regurgitation, a quiet first heart sound would be not altogether unsurprising",
+                    e: "Atrial fibrillation would prompt suspicion of a mitral source of the murmur"
+                },
+                answer: "c",
+                keyPoints: [
+                    "The loudness (grade) of an aortic stenosis murmur does not always correlate with its severity.",
+                    "A quiet murmur can indicate severe stenosis if there is co-existing left ventricular failure, leading to low flow across the valve.",
+                    "Rheumatoid arthritis is associated with aortic and mitral regurgitation.",
+                    "Left-sided murmurs are generally louder on expiration, while right-sided murmurs are louder on inspiration.",
+                    "Atrial fibrillation is most commonly associated with mitral valve disease."
+                ],
+                explanation: "The usual heart sounds S1 and S2 are due to closure of the mitral and tricuspid valves and the aortic and pulmonary valves respectively. Extra heart sounds S3 and S4 may be normal (e.g. heard in athletes and young children) or abnormal, as in congestive cardiac failure. Mitral regurgitation will therefore give a quiet S1. The audibility of murmurs is graded from one to six – the higher the number, the louder the murmur. A patient with aortic stenosis and a failing left ventricle will have a quieter murmur than a similar degree of stenosis with a vigorous ventricle, so beware the quiet but significant aortic stenosis! Rheumatoid arthritis is associated with both mitral and aortic regurgitation, as is ankylosing spondylitis. Atrial fibrillation (AF) is most commonly associated with mitral valve lesions, and the breathlessness associated with mitral stenosis often worsens considerably with the onset of AF. In general, diastolic murmurs are always pathological, mixed valve disease is common, and the valve lesion you don’t want to miss as an anaesthetist is tight aortic stenosis. In general, murmurs related to left-sided valve abnormalities will be heard louder in expiration than inspiration, and vice versa for murmurs related to right-sided valve lesions. This is because inspiration leads to increased venous return causing an increased blood volume in the right side of the heart. This increased volume restricts the amount of blood entering the left side of the heart, hence why left-sided murmurs are then quieter. The opposite is true for expiration due to the reduced venous return that is seen."
+            },
+            {
+                question: "Regarding colloid preparations for intravenous infusion, which one of the following statements is CORRECT?",
+                options: {
+                    a: "Gelofusine® consists of urea-linked gelatin component molecules",
+                    b: "Regarding pentastarches, the ‘pent’ refers to 50% esterification with succinyl groups",
+                    c: "Dextran 70 and 110 interfere with platelet aggregation and have an anticoagulant action, whereas Dextran 40 does not",
+                    d: "Gelatin used for medical colloids is derived from exposing collagen from sheep bones to a strong alkali then boiling water",
+                    e: "Hetastarch contains molecules with mean molecular weight of 450 kDa"
+                },
+                answer: "e",
+                keyPoints: [
+                    "Hetastarch is a type of hydroxyethyl starch (HES) with a mean molecular weight of 450 kDa and 70% hydroxyethyl substitution.",
+                    "Gelofusine® is a succinylated gelatin; Haemaccel® is the urea-linked gelatin.",
+                    "The prefix in starches (penta-, hexa-, heta-) refers to the degree of hydroxyethyl substitution (50%, 60%, 70% respectively), not succinyl groups.",
+                    "All dextrans (including Dextran 40) can interfere with platelet aggregation and blood cross-matching.",
+                    "Medical gelatin is typically derived from cattle (bovine) bones, not sheep."
+                ],
+                explanation: "A colloid is a suspension of molecules of a particular size in another continuous medium. It is someway between a true suspension and a true solution because although the added molecules are not dissolved in the carrier liquid, they will not settle out of it under the action of gravity. The suspended particles will not traverse a semi-permeable membrane, which is the rationale for their use as a plasma substitute in hypovolaemia as the infused volume will remain in the intravascular compartment (or at least it will not be distributed over larger fluid compartments as quickly as crystalloid solutions). Aside from blood component therapy there are three main categories of colloid solutions: gelatin preparations, hydroxyethyl starches and dextrans. Gelatin is a collagen-like substance manufactured by boiling cattle bones (thermal degradation) following alkali treatment (although it may be derived from boiling up most animal connective tissues). The gelatin molecules are then urea-linked to form the colloid particles in Haemaccel® or succinylated for use in Gelofusine®. They have average molecular weights of 35 and 40 kDa respectively. Hydroxyethyl starches are glucose backbones with hydroxyethyl esterification to different extents, which lends them their name. Hetastarches have 70% substitution, hexastarches 60%, pentastarches 50% and tetrastarches 40% hydroxyethyl substitution. They have mean molecular weights of 450, 250, 200 and 130 kDa respectively. Haes-steril® is a pentastarch while Voluven® is a tetrastarch. Dextrans are polysaccharides derived from the action of the bacterium Leuconostoc mesenteroides on sucrose. They are presented in preparations of average molecular weights 40, 70 and 110 kDa, hence their names. They all interfere with platelet aggregation and have at least the potential to interfere with blood cross-matching. Each of the colloid preparations has different intravascular residence time, metabolism/excretion rate and rate of immune-mediated adverse reactions, as well as lists of other advantages and disadvantages."
+            },
+            {
+                question: "During an emergency in the hospital you are evacuated with an anaesthetised patient into the hospital car park. You want to measure the patient’s blood pressure and are handed a stethoscope and a sphygmomanometer. What sounds on auscultation would you use to identify the systolic and diastolic blood pressure?",
+                options: {
+                    a: "The peak of the first Korotkoff sound and the muffling of the fourth Korotkoff sound",
+                    b: "The start of the first Korotkoff sound and the start of the fifth Korotkoff sound",
+                    c: "The start of the first Korotkoff sound and the muffling of the fourth Korotkoff sound",
+                    d: "The peak of the first Korotkoff sound and the peak of the fifth Korotkoff sound",
+                    e: "The start of the first Korotkoff sound and the peak of the fifth Korotkoff sound"
+                },
+                answer: "b",
+                keyPoints: [
+                    "Blood pressure is measured using the five Korotkoff sounds heard during cuff deflation.",
+                    "Systolic blood pressure is recorded at the onset of the first Korotkoff sound (K1), which is the first 'snapping' sound heard.",
+                    "Diastolic blood pressure is recorded at the onset of the fifth Korotkoff sound (K5), which is the point where all sounds disappear (silence).",
+                    "Previously, the muffling of the fourth sound (K4) was used for diastolic, but using K5 is now standard as it is more reproducible."
+                ],
+                explanation: "In these days of non-invasive blood pressure monitoring with machines, the older skills of measuring blood pressure in a way that uses no electricity may seem irrelevant. Equipment malfunction, power failure, or remote anaesthesia are circumstances where the technique is still necessary thus knowledge of it is core. Judging by recent short answer questions set for the Final FRCA, the College shares this opinion. The five Korotkoff sounds are heard as the sphygmomanometer cuff is deflated from a pressure above systolic. The first sound is the snapping sound first heard, the second is quieter murmurs, the third is a snapping sound, the fourth is thumping or muting of the sound and the fifth is the onset of silence. Traditionally systolic pressure has been measured at the onset of the first sound and diastolic has been at the last audible point of the fourth sound (muffling). Since 2000, there has been a change over to using the start of the fifth Korotkoff sound as diastolic pressure as this was thought to be more reproducible between different operators as it was a quantitative assessment rather than a qualitative one. Some have argued that, sometimes, the fourth sound never disappears. The cause for this is thought to usually be excessive pressure on the head of the stethoscope, and a lighter touch is recommended."
+            },
+            {
+                question: "You are told to draw up a new inotrope for infusion to be administered to an 80 kg patient. The drug comes as an ampoule containing 200mg in 20 mL. You are instructed to draw the whole ampoule up with water for injection to make a final volume of 50 mL. You only have a basic syringe driver that runs in mL/h. The product information recommends starting the infusion at 20 mcg/kg/min. How many mL/h would you set the syringe driver to?",
+                options: {
+                    a: "9.6 mL/h",
+                    b: "12.0 mL/h",
+                    c: "16.7 mL/h",
+                    d: "18.0 mL/h",
+                    e: "24.0 mL/h"
+                },
+                answer: "e",
+                keyPoints: [
+                    "Step 1: Calculate the total dose per minute: 20 mcg/kg/min * 80 kg = 1600 mcg/min.",
+                    "Step 2: Calculate the total dose per hour: 1600 mcg/min * 60 min/hr = 96000 mcg/hr.",
+                    "Step 3: Calculate the concentration of the solution: 200 mg in 50 mL = 200,000 mcg in 50 mL = 4000 mcg/mL.",
+                    "Step 4: Calculate the required rate in mL/hr: (96000 mcg/hr) / (4000 mcg/mL) = 24 mL/hr."
+                ],
+                explanation: "200mg in 50mL gives a concentration of 4mg/mL or 4000 mcg/mL. The required dose is 20 mcg/kg/min for an 80kg patient, which is 20 * 80 = 1600 mcg/min. To convert this to an hourly rate, multiply by 60: 1600 * 60 = 96000 mcg/h. To find the volume rate in mL/h, divide the required dose rate by the concentration: 96000 mcg/h ÷ 4000 mcg/mL = 24 mL/h."
+            },
+            {
+                question: "Of the following techniques, which one may be used to measure residual volume?",
+                options: {
+                    a: "Carbon monoxide dilution",
+                    b: "Total body plethysmography",
+                    c: "Bohr’s method",
+                    d: "Pendelluft analysis",
+                    e: "Wet spirometry"
+                },
+                answer: "b",
+                keyPoints: [
+                    "Residual Volume (RV) is the volume of air remaining in the lungs after a maximal exhalation.",
+                    "RV cannot be measured by simple spirometry because the air cannot be exhaled.",
+                    "Total body plethysmography (body box) measures Functional Residual Capacity (FRC) using Boyle's Law, from which RV can be derived.",
+                    "Other methods to measure FRC/RV include gas dilution techniques like helium dilution or nitrogen washout.",
+                    "Carbon monoxide is used to measure diffusion capacity (DLCO), not RV."
+                ],
+                explanation: "Total body plethysmography involves sitting the subject in a closed box while they make a series of respiratory efforts against an open and closed valve. Collection of measurable pressure and volume changes with the application of Boyle’s law allows the derivation of functional residual capacity and subsequently residual volume. Other methods include helium dilution (carbon monoxide is involved in determining diffusion capacity), and single- and multiple-breath nitrogen washout analysis. The former is Fowler’s method and can be used to determine anatomical dead space and closing capacity as well. The multiple-breath nitrogen washout technique is also used in studies of uniformity of ventilation. Bohr’s method is used to measure physiological dead space. Wet spirometry can measure every volume of gas that may pass the subject’s lips but cannot deduce what volume remains in the subject’s lungs at the end of a maximal expiration. Pendelluft is the phenomenon where gross mismatching of compliance in different lung regions (classically caused by a flail chest but also occurring in acute respiratory distress syndrome) causes gas transfer between lung regions during the respiratory cycle, rather than in and out of the trachea."
+            },
+            {
+                question: "Listed below are five descriptions of a cardiotocograph trace. With regards to signs of foetal distress, which one of the following is the SECOND most concerning trace?",
+                options: {
+                    a: "Heart rate 90 beats/min, late decelerations, variability 5 beats/min",
+                    b: "Heart rate 145 beats/min, early decelerations, variability 25 beats/min",
+                    c: "Heart rate 40 beats/min, no decelerations, variability 2 beats/min",
+                    d: "Heart rate 160 beats/min, variable decelerations, variability 30 beats/min",
+                    e: "Heart rate 100 beats/min, early decelerations, variability 20 beats/min"
+                },
+                answer: "a",
+                keyPoints: [
+                    "A normal foetal heart rate (FHR) is 110-160 bpm with variability of 5-25 bpm.",
+                    "The most sinister trace is (c): a severe, sustained bradycardia (40 bpm) with minimal variability, indicating impending collapse.",
+                    "The second most sinister trace is (a): a pathological bradycardia (90 bpm) combined with late decelerations and reduced variability, which are strong signs of foetal hypoxia.",
+                    "Late decelerations (indicating uteroplacental insufficiency) are more concerning than early (head compression) or variable (cord compression) decelerations.",
+                    "Trace (b) is the most reassuring/normal trace."
+                ],
+                explanation: "A healthy cardiotocograph (CTG) has foetal heart rate in the range of 110 to 150 beats/min; decelerations of the heart rate only occur early with respect to uterine contractions, and variability is in the range of 5 to 25 beats/min. Bradycardia between 100 and 110 is suspicious, and below 100 is almost always pathological. If sustained, this is a sign of foetal distress and the foetus should be delivered. Tachycardia in the range of 150 to 170 beats/min is suspicious. Over 170 is likely to be pathological, usually indicating problems such as foetal infection or distress. Early decelerations are worst at the peak of uterine contraction, are caused by foetal head compression and are usually benign. Variable decelerations occur after the peak of contraction, but their timing is erratic. They may be a sign of umbilical artery obstruction. Late decelerations are worst after the peak of contraction and may be a sign of foetal hypoxia. Sustained reduction of variability, especially in combination with sinister decelerations, would be indicative of foetal distress. In the question, the traces would rank (c), (a), (e), (d), (b) with (c) the most sinister. Option (c) describes an arresting bradycardia; (a) is a pathological bradycardia; (e) is a suspicious bradycardia; (d) is a borderline tachycardia and (b) is normal."
+            },
+            {
+                question: "A 25-year-old female presents with significant haemorrhage secondary to a ruptured ectopic pregnancy. Which blood component transfusion practice is MOST LIKELY to cause harm?",
+                options: {
+                    a: "Transfusion of A +ve packed red cells to an AB –ve recipient",
+                    b: "Transfusion of A –ve packed red cells to an AB +ve recipient",
+                    c: "Transfusion of AB +ve fresh frozen plasma to AB –ve recipient",
+                    d: "Transfusion of B +ve cryoprecipitate to an O –ve recipient",
+                    e: "Transfusion of AB –ve platelets to an O +ve recipient"
+                },
+                answer: "a",
+                keyPoints: [
+                    "The most dangerous practice listed is giving RhD-positive red cells to an RhD-negative female of childbearing age.",
+                    "This can cause RhD isoimmunisation, where the mother develops anti-D antibodies.",
+                    "These antibodies can cross the placenta in a future pregnancy and cause haemolytic disease of the newborn if the foetus is RhD-positive.",
+                    "An AB-negative recipient has no A or B antibodies, but giving them A-positive cells exposes them to the D antigen.",
+                    "While other options involve some incompatibility, the risk of RhD sensitisation in this patient population is the most significant long-term harm."
+                ],
+                explanation: "The issues here are ABO compatibility and rhesus D compatibility requirements of various blood components and awareness of the risk of rhesus D isoimmunisation in a Rh –ve woman of childbearing age. Cryoprecipitate need not be ABO or Rh compatible. Fresh frozen plasma (FFP) must be ABO compatible but Rh compatibility is not considered. Platelets should ideally be ABO and Rh identical, or at least compatible. However, there is only a very low risk of any sort of reaction. If matching is not possible due to scarce resources, ABO incompatible platelets are acceptable (with some exceptions), but with the potential for reduced efficacy. In terms of red cells, the AB +ve patient is the universal recipient and can be transfused any type if cross-matched, identical-type red cells are not available. Type AB recipients may receive type A red cells as the small amount of anti-B antibodies from the donor seldom causes a problem. Haemolytic disease of the newborn occurs where maternal Anti-Rh-D antibodies (produced in response to a previous sensitisation event in a Rh –ve mother) cross the placenta and destroy foetal Rh +ve cells. The resultant foetal anaemia can have disastrous consequences. This is why it is crucial that Rh –ve women are not transfused Rh +ve components – red cells clearly carrying the greatest risk. We are accustomed to using O –ve blood in an emergency but in fact for males over 16 or females beyond childbearing, use of O +ve blood in an emergency is acceptable and indeed written into the transfusion practice guidelines in some US centres."
+            },
+            {
+                question: "Regarding malignant carcinoid syndrome, the following statements are true EXCEPT which one?",
+                options: {
+                    a: "Malignant carcinoid syndrome occurs in around 50% of those patients with a carcinoid tumour",
+                    b: "Fibrosis of heart valves is more commonly seen on the right side of the heart than the left",
+                    c: "Carcinoid tumours can produce insulin",
+                    d: "For a patient to have malignant carcinoid syndrome they are likely to have liver metastases",
+                    e: "Carcinoid tumours originating in the appendix are likely to be benign"
+                },
+                answer: "a",
+                keyPoints: [
+                    "Malignant carcinoid syndrome (MCS) occurs in only about 15% of patients with carcinoid tumours, not 50%.",
+                    "MCS symptoms (flushing, diarrhoea, bronchospasm) occur when vasoactive substances from the tumour bypass liver metabolism.",
+                    "This typically happens when there are liver metastases or if the primary tumour is outside the portal circulation (e.g., bronchial carcinoid).",
+                    "Vasoactive substances are metabolized by the lungs, which is why cardiac effects (fibrosis) are predominantly right-sided.",
+                    "Carcinoid tumours can produce a wide variety of hormones, very rarely including insulin."
+                ],
+                explanation: "The term carcinoid can be applied to all tumours of the diffuse endocrine system. Carcinoid tumours may produce a wide variety of vasoactive substances, polypeptides and amines including histamine, somatostatin, 5-hydroxytryptamine and very rarely insulin. Malignant carcinoid syndrome (MCS) is the constellation of symptoms typically exhibited by patients where the vasoactive substances they produce bypass and hence are not broken down by the liver. This circumstance usually arises in those patients with metastatic liver deposits, but is not exclusively limited to it (e.g. bronchial carcinoid tumours). MCS occurs in around 15% of patients with a carcinoid tumour. Patients with MCS can present a significant anaesthetic challenge. Their clinical presentation mainly depends on the site(s) of the tumour(s) and the substance(s) they secrete. Flushing, diarrhoea and bronchospasm are the commonest presenting features. Greater than 90% of carcinoid tumours originate from the distal ileum of appendix. Those originating from outside the gut have the highest incidence of MCS. Patients with MCS tend to have right-sided heart problems including tricuspid and pulmonary valve lesions and right-sided heart failure, as the vasoactive substances are metabolised by the lungs so tend not to reach the left side of the heart."
+            },
+            {
+                question: "Regarding asthma in pregnancy, which one of the following statements is TRUE?",
+                options: {
+                    a: "Asthma attacks in brittle asthmatics are more common during labour than at any other stage of the pregnancy",
+                    b: "Theophyllines are contraindicated for treating asthmatics in pregnancy",
+                    c: "Oral steroid therapy should be avoided in gravid patients with acute severe asthma",
+                    d: "Intravenous magnesium sulphate should not be administered to an asthmatic in labour",
+                    e: "Uncontrolled asthma is associated with pre-eclampsia"
+                },
+                answer: "e",
+                keyPoints: [
+                    "Uncontrolled asthma during pregnancy is a significant risk factor for adverse maternal and foetal outcomes, including pre-eclampsia, hypertension, premature delivery, and low birth weight.",
+                    "Asthma symptoms follow the 'rule of thirds' in pregnancy: 1/3 improve, 1/3 worsen, 1/3 stay the same.",
+                    "Asthma attacks are very unusual during labour due to high levels of endogenous steroids.",
+                    "Standard asthma medications, including inhaled therapies, theophyllines, magnesium, and oral steroids for acute attacks, are considered safe and should be used to maintain control.",
+                    "The risk of untreated severe asthma far outweighs the potential risks of medication."
+                ],
+                explanation: "One third of asthmatic patients will experience an improvement in their symptoms during pregnancy, one third will suffer a worsening and one third notice no change. In those that deteriorate, the peak severity is between weeks 24 and 36 after which symptoms improve with attacks being very unusual in labour because of endogenous steroid production. No adverse outcomes have been demonstrated with the use of inhaled β2 agonists, inhaled steroids, theophyllines or magnesium during pregnancy. Oral steroids do not have convincing evidence of harm and the British Thoracic Society concludes that the detriment to mother and foetus by not adequately treating acute severe asthma outweighs the potential, unproven risk of systemic steroids in pregnancy. Uncontrolled asthma during pregnancy is associated with hyperemesis, hypertension, pre-eclampsia, premature delivery and low birthweight babies. Emphasis is therefore on maintaining good control with the patient’s pre-pregnancy medications, regular clinical review and rapid treatment of acute severe asthma with drug therapy as for the non-pregnant patient."
+            },
+            {
+                question: "A lactic acidosis will be accompanied by a normal anion gap in the presence of which one of the following circumstances?",
+                options: {
+                    a: "Concurrent diabetic ketoacidosis",
+                    b: "Hypoalbuminaemia",
+                    c: "Lithium poisoning",
+                    d: "Intractable vomiting",
+                    e: "Hypoaldosteronism"
+                },
+                answer: "b",
+                keyPoints: [
+                    "The anion gap (AG) is calculated as Na+ – (Cl− + HCO3−). It represents unmeasured anions.",
+                    "Albumin is the main unmeasured anion, accounting for about 80% of the normal anion gap.",
+                    "A high anion gap metabolic acidosis (HAGMA) occurs when an acid (like lactic acid) is added, consuming HCO3− and increasing the unmeasured anion (lactate).",
+                    "In significant hypoalbuminaemia, the baseline anion gap is low. Therefore, a new HAGMA (like lactic acidosis) may 'fill' this reduced gap, resulting in a total AG that falls within the normal range.",
+                    "This can mask the presence of a serious underlying acidosis, so the AG should always be corrected for albumin levels."
+                ],
+                explanation: "The anion gap describes the apparent discrepancy between the summed concentrations of the anions and cations that are commonly measured in the plasma. It is relevant when considering the origin of a metabolic acidosis. It is, of course, an artefact of measurement as laws of electrochemical neutrality dictate that the summed concentrations of the anions and cations must be equal. It is the ‘unmeasured’ anions that account for the gap. Commonlymeasured anions are Cl−, HCO3− and PO4− while commonlymeasured cations are K+, Na+, Mg2+ and Ca2+. There are typically more unmeasured anions, and around 80% of these are the negatively charged molecule, albumin. Others include sulphate (SO42–), bromide (Br−), and other plasma proteins. Unmeasured cations consist of some normal plasma proteins and notably the paraproteins found in multiple myeloma. Although strictly one should sum all the cations measurable and compare to the sumof all the measurable anions, the anion gap is simplified to Na+ – (HCO3−+Cl−)with a reference range of 8 to 12mEq/L. Renal physicians often include potassium (K+) in the calculation, thus their range is a little higher. If acid is added to plasma, it will be buffered by HCO3− whose concentration will fall. If the acid added is hydrochloric acid (H+Cl−) then the corresponding rise in Cl− concentration will render the anion gap unchanged. However, any other acid will decrease the HCO3− level while adding unmeasured anions to the plasma and the anion gap will increase. Typical examples of this include ketoacids, lactic acid, urea, aspirin, ethylene glycol, methanol and ethanol. If HCO3− is lost from the plasma (e.g. diarrhoea, renal tubular acidosis, hypoaldosteronism) and endogenous or exogenous Cl− restores electroneutrality then the anion gap is normal and a hyperchloraemic acidosis has developed. Given that albumin accounts for the large majority of ‘unmeasured’ anions, its significant influence on the anion gap should not be overlooked. A fall in serum albumin concentration will cause a corresponding drop in the anion gap, such that a hypoalbuminaemic patient with even a severe lactic acidosis may have a normal anion gap."
+            },
+            {
+                question: "Regarding the calculation of number needed to treat (NNT), which one of the following formulae is used?",
+                options: {
+                    a: "1/absolute risk reduction",
+                    b: "1/the odds ratio",
+                    c: "The odds ratio/absolute risk reduction",
+                    d: "Relative risk reduction/absolute risk reduction",
+                    e: "1/relative risk reduction"
+                },
+                answer: "a",
+                keyPoints: [
+                    "Number Needed to Treat (NNT) is a measure of the effectiveness of an intervention.",
+                    "It represents the average number of patients who need to be treated to prevent one additional bad outcome.",
+                    "Absolute Risk Reduction (ARR) is the difference in event rates between the control group and the treatment group (Control Event Rate - Experimental Event Rate).",
+                    "The formula for NNT is the reciprocal of the ARR: NNT = 1 / ARR.",
+                    "A lower NNT indicates a more effective treatment."
+                ],
+                explanation: "The number needed to treat (NNT) is the reciprocal of the absolute risk reduction expressed as a decimal. For example, if a new agent reduces the risk of postoperative vomiting from 25% to 15%, the absolute risk reduction is 10%, or 0.1. In 100 patients, the 75 not suffering from vomiting and the 25 who were initially suffering would all have to have the treatment to stop 10 from vomiting. You would treat 100 to stop 10 vomiting, or 10 to stop 1 vomiting; NNT is 10 or 1/0.1. ‘Number needed to treat’ is bandied around regularly when doctors discuss papers, it is loosely understood and a simple statistical concept that is easy to define."
+            },
+            {
+                question: "Based on their associated biochemical derangements, which one of the following surgical pathologies is the odd one out?",
+                options: {
+                    a: "Pyloric stenosis",
+                    b: "Enteric fistula",
+                    c: "Ureterosigmoidostomy",
+                    d: "Toxic megacolon",
+                    e: "Villous adenoma of the rectum"
+                },
+                answer: "a",
+                keyPoints: [
+                    "Pyloric stenosis causes persistent vomiting of acidic stomach contents (HCl).",
+                    "This leads to a characteristic hypochloraemic, hypokalaemic metabolic alkalosis.",
+                    "All the other options cause a loss of bicarbonate-rich fluid from the lower gastrointestinal tract or via the kidneys into the bowel.",
+                    "This loss of base (bicarbonate) results in a normal anion gap, hyperchloraemic metabolic acidosis."
+                ],
+                explanation: "Pyloric stenosis is associated with a hypochloraemic metabolic alkalosis. Enteric fistulas, ureterosigmoidostomies, severe diarrhoea (e.g. that caused by inflammatory bowel disease flare) and villous adenomas are all responsible for hyperchloraemic acidoses. In pyloric stenosis, persistent vomiting with loss of stomach contents rich in hydrochloric acid causes the alkalaemia and hypochloraemia. Potassium ions are lost at the kidneys in favour of preserving hydrogen ions to correct the alkalosis. This, as well as potassium ion loss in the vomitus, means hypokalaemia is also a problem. Hypernatraemia may be present if the patient is very dehydrated but hyponatraemia may also be seen. In health, the acidic stomach contents are usually rendered neutral soon after arrival in the duodenum by the abundant bicarbonate ions secreted by the pancreas, biliary system and duodenum. These bicarbonate ions are effectively reabsorbed in the jejunum so minimal bicarbonate is ultimately lost in the faeces. Any diarrhoeal state where this process is jeopardised results in bicarbonate loss. Alternatively if bowel contents, biliary or pancreatic juices are externally drained, bypassing reabsorption, a similar consequence ensues. Villous adenomas secrete bicarbonate-rich mucus. Renal chloride retention, resulting in hyperchloraemia, is a compensatory response to the bicarbonate loss."
+            },
+            {
+                question: "The FLACC scale is a commonly used tool for assessing pain in a population who may not be able to verbalise postoperative pain or discomfort. Which one of the following statements is CORRECT?",
+                options: {
+                    a: "The tool is applicable to the age range: two months to seven years",
+                    b: "The ‘A’ in FLACC stands for ‘Arms’",
+                    c: "The maximum score, indicating the worst possible pain, is 15",
+                    d: "A child who is kicking with their legs drawn up would score 1 for legs",
+                    e: "The nature of the child’s crying has no impact on the score"
+                },
+                answer: "a",
+                keyPoints: [
+                    "The FLACC scale is a behavioural pain assessment tool validated for children aged 2 months to 7 years.",
+                    "FLACC is an acronym for Face, Legs, Activity, Cry, and Consolability.",
+                    "Each of the 5 categories is scored from 0 to 2, making the maximum total score 10.",
+                    "A child who is kicking or has their legs drawn up would score a 2 for 'Legs'.",
+                    "The nature of crying is scored: moans/whimpers score 1, while steady crying/screaming scores 2."
+                ],
+                explanation: "The tool scores from zero to two points each for five parameters: face, legs, activity, cry and consolability. The sum of these gives the final score – a score of ten being the maximum, indicating the worst pain. As described, the tool is validated for children between two months and seven years of age. The scale has not been validated for children with developmental delay. This is a behavioural tool as opposed to one that relies upon patient participation. A child who is kicking and drawing their legs up scores a maximum 2 points for legs. With respect to the nature of crying: moans or whimpers score 1, whereas steady screaming scores 2. In the literature the tool has been compared with other paediatric behavioural pain assessment tools: CHEOPS (Children’s Hospital of Eastern Ontario pain scale), OPS (Objective pain scale), TPPPS (Toddler-pre-school postoperative pain scale). The Wong & Baker FACES scale and visual analogue scales are patient-reporting tools."
+            },
+            {
+                question: "Regarding normal physiological changes in a healthy pregnancy, which one of the following changes would NOT be consistent with expected changes?",
+                options: {
+                    a: "10% increase in heart rate by 12 weeks gestation",
+                    b: "20% increase in stroke volume by 12 weeks gestation",
+                    c: "20% increase in red cell volume by 28 weeks gestation",
+                    d: "20% increase in anatomical dead space by 28 weeks gestation",
+                    e: "50% increase in glomerular filtration rate by 12 weeks gestation"
+                },
+                answer: "d",
+                keyPoints: [
+                    "Progesterone-mediated smooth muscle relaxation causes dilation of the large conducting airways during pregnancy.",
+                    "This leads to a significant reduction in airway resistance and a marked increase in anatomical dead space, by up to 45% in the third trimester, not 20%.",
+                    "Cardiac output increases significantly, driven by early increases in stroke volume and later increases in heart rate.",
+                    "Plasma volume increases by ~50%, while red cell volume increases by only ~20%, leading to physiological anaemia.",
+                    "Renal blood flow and glomerular filtration rate (GFR) increase by ~50% early in pregnancy."
+                ],
+                explanation: "Virtually every organ system exhibits physiological change during pregnancy to compensate for the increased demands of sustaining the mother and growing foetus and in preparation for the enormous physiological challenge of parturition. Causing some frustration to candidates is that authoritative sources occasionally differ in their account of some of the variations. An example of this is the calibre, volume and resistance of large conducting airways. Some argue that capillary engorgement and oedema reduce calibre whereas others propose that prostaglandin-mediated smooth muscle relaxation causes dilation of conducting airways resulting in a marked reduction in resistance and an increase in anatomical dead space by up to 45% at the third trimester. Either way, Option (d) stands out as incorrect when compared to the correctness of the other four options. The 20% increase in red cell volume is tempered by the 50% increase in plasma volume in the same period giving rise to the ‘physiological anaemia of pregnancy’. Total blood volume increases by 40%. Other changes are not listed here but it aids recall if they are categorised into cardiovascular, respiratory, gastrointestinal (and hepatic), renal, haematological (including volumes), neurological and those other changes secondary to the placenta as an endocrine organ."
+            },
+            {
+                question: "You are providing general anaesthesia to a 47-year-old patient having an open hemicolectomy. You have been infusing all fluids through a fluid warmer but notice that the patient’s temperature has dropped to 35 °C. The patient will be losing MOST heat by which one of the following processes?",
+                options: {
+                    a: "Conduction into the patient’s general surroundings",
+                    b: "Convection with the room air",
+                    c: "Radiation to the patient’s general surroundings",
+                    d: "Evaporation from wound and skin",
+                    e: "Respiratory losses from conduction, convection and evaporation"
+                },
+                answer: "c",
+                keyPoints: [
+                    "The primary mechanism of heat loss for an anaesthetised patient in a standard operating room is radiation.",
+                    "Radiation accounts for approximately 40% of initial heat loss.",
+                    "Convection (heat loss to moving air) is the second largest contributor, at about 30%.",
+                    "Evaporation from the surgical wound and skin accounts for about 15%.",
+                    "Conduction and respiratory losses make up the smallest percentages."
+                ],
+                explanation: "Radiation is responsible for about 40% of the initial heat loss from an anaesthetised patient. Convection into the operating room air accounts for another 30%. Evaporative losses from the wound contribute another 15%, with respiratory losses and general conduction only responsible for the small remaining heat loss. All of this may be further complicated by factors such as infusing-room-temperature fluids or fridgetemperature blood. The allocation of resources to combat peri-operative cooling should be considered with these figures in mind."
+            },
+            {
+                question: "Which one of the following statements regarding antimicrobials is TRUE?",
+                options: {
+                    a: "Carbapenems are not β-lactam antibacterial drugs",
+                    b: "Action against Gram-negative bacteria was superior with the earlier generations of cephalosporins but Gram-positive cover has been sequentially improved",
+                    c: "Fluoroquinolones include norfloxacin, ofloxacin and lomefloxacin",
+                    d: "Tazocin® is the trade name for the generic antimicrobial tazobactam",
+                    e: "Aminoglycoside antibacterial drugs include gentamicin, netilmicin, vancomycin and tobramycin"
+                },
+                answer: "c",
+                keyPoints: [
+                    "The fluoroquinolone class of antibiotics includes ciprofloxacin, norfloxacin, ofloxacin, and lomefloxacin.",
+                    "Carbapenems (e.g., meropenem) are a class of β-lactam antibiotics.",
+                    "With cephalosporins, Gram-negative coverage improves with each successive generation, while Gram-positive coverage is generally maintained or slightly reduced.",
+                    "Tazocin® is the trade name for a combination product: piperacillin (a penicillin) and tazobactam (a β-lactamase inhibitor).",
+                    "Vancomycin is a glycopeptide antibiotic, not an aminoglycoside."
+                ],
+                explanation: "β-lactam antibacterial drugs may be subdivided into four groups: penicillins, cephalosporins, carbapenems and monobactams. Each of these four may be further subclassified. Cephalosporins maintain good Gram-positive action, and with each successive generation Gram-negative cover is improved. Tazocin® is the trade name for the combination preparation piperacillin (a broad spectrum agent with anti-pseudomonal action) with tazobactam (a β-lactamase inhibitor with no intrinsic antimicrobial activity of its own). Vancomycin is a glycopeptide antibacterial agent. It is synergistic with aminoglycosides. Ciprofloxacin is the most commonly encountered fluoroquinolone but the others do have their specific indications."
+            },
+            {
+                question: "Regarding misplacement of limb leads prior to recording a 12-lead electrocardiogram, the following misplacements would mimic the stated condition EXCEPT which one?",
+                options: {
+                    a: "Left-arm electrode and right-arm electrode switch – dextrocardia",
+                    b: "Right-leg electrode and right-arm electrode switch – pericardial effusion",
+                    c: "Left-arm electrode and left-leg electrode switch – inferior myocardial infarction",
+                    d: "Right-leg electrode and left-leg electrode switch – true posteriormyocardial infarction",
+                    e: "Clockwise rotated limb leads (with right leg correctly sited) – extra-nodal atrial rhythm"
+                },
+                answer: "d",
+                keyPoints: [
+                    "A true posterior myocardial infarction is diagnosed by looking for 'mirror' changes (tall R waves, ST depression) in the anterior chest leads (V1-V3).",
+                    "Limb lead misplacement affects the limb leads (I, II, III, aVR, aVL, aVF) and the frontal plane axis, but would not create the specific V1-V3 changes of a posterior MI.",
+                    "Switching the right and left arm leads reverses the polarity of Lead I and swaps aVL/aVR, mimicking dextrocardia.",
+                    "Switching the right arm (active) and right leg (indifferent) leads results in very low amplitude complexes, mimicking a pericardial effusion.",
+                    "Switching the left arm and left leg leads can create Q waves in leads II, III, and aVF, mimicking an inferior MI."
+                ],
+                explanation: "When making a diagnosis from any investigation, recognition of an artefact is as important as identification of a pathology. A 12-lead electrocardiogram (ECG) uses ten wires and electrodes: six chest leads plus four limb leads (the right leg of which is the ground or indifferent electrode). As the display of this electrical activity uses a positive deflection to represent current in the direction of that electrode and from which territory of pathology is deduced, it is easy to see why lead misplacement can cause misleading changes. In this question the false statement is recognisable without knowledge of the correctness of the others. True posterior myocardial infarctions provoke ‘mirror’ changes in the anterior chest leads (V1-V3) and do not (unless there is an inferior component) produce changes in the limb leads. For this reason limb lead misplacement and misleading changes in the limb leads could not lead to erroneous diagnosis of posterior myocardial infarction. It is intuitive why switching right- and left-arm leads would mimic dextrocardia as the heart axis would appear grossly deviated to the right. Switching the right-arm and right-leg electrode would involve putting the indifferent electrode at the main origin of activity so all complexes would be reduced in magnitude as seen in pericardial effusion. Switching left-arm and left-leg would produce Q waves in II, III and aVf. If the indifferent electrode remains on the right leg, clockwise rotation of the limb leads would produce p-wave inversion, suggesting an extra-nodal origin of rhythm."
+            },
+            {
+                question: "Regarding intraocular pressure and drugs used in anaesthesia, the following statements are true EXCEPT which one?",
+                options: {
+                    a: "Intravenous midazolam reduces intraocular pressure",
+                    b: "Metoclopramide causes an increase in intraocular pressure",
+                    c: "Atracurium has no effect on intraocular pressure",
+                    d: "Rocuronium reduces intraocular pressure",
+                    e: "All intravenous induction agents reduce intraocular pressure, except ketamine"
+                },
+                answer: "a",
+                keyPoints: [
+                    "Intravenous midazolam has no effect on intraocular pressure (IOP). Intravenous diazepam, however, does reduce IOP.",
+                    "Drugs that increase IOP include ketamine, suxamethonium, and metoclopramide.",
+                    "Most anaesthetic drugs decrease IOP, including volatile agents, opioids, and induction agents (except ketamine).",
+                    "Among non-depolarising muscle relaxants, atracurium has no effect on IOP, while others (like rocuronium) reduce it.",
+                    "This knowledge is critical for anaesthesia in patients with an open globe injury to prevent extrusion of ocular contents."
+                ],
+                explanation: "The three agents commonly encountered in anaesthesia that raise intraocular pressure are ketamine, suxamethonium and metoclopramide. Oral benzodiazepines and intravenous midazolam have no effect, whereas intravenous diazepam reduces intraocular pressure. Atracurium has no effect on intraocular pressure while all other non-depolarising muscle relaxants reduce it. Opioids, volatile anaesthetic agents and induction agents (except ketamine) reduce intraocular pressure. Knowledge of these factors is of particular relevance to providing anaesthesia for ophthalmic surgery involving traumatic or surgical disruption of globe integrity where a rise in intraocular pressure may cause extrusion of globe contents and significant patient detriment."
+            },
+            {
+                question: "A 58-year-old male patient is recovering on the cardiac intensive care unit following first-time coronary bypass grafting. The surgeon is concerned that the drain output is greater than acceptable. You take a blood sample for thromboelastography. Which of the following findings would be consistent with a diagnosis of thrombocytopaenia?",
+                options: {
+                    a: "A prolonged r time, an increased k time, a decreased alpha angle, a decreased MA",
+                    b: "A normal r time, an increased k time, a normal alpha angle, an extremely decreased MA",
+                    c: "A decreased r time, a decreased k time, an increased alpha angle, an increased MA",
+                    d: "A normal r time, a normal k time, an increased alpha angle, a continuously decreasing MA",
+                    e: "A prolonged r time, a normal k time, an increased alpha angle, a normal MA"
+                },
+                answer: "b",
+                keyPoints: [
+                    "Thromboelastography (TEG) provides a global assessment of haemostasis.",
+                    "The Maximum Amplitude (MA) represents the maximum strength of the clot and is primarily determined by platelet number and function.",
+                    "In thrombocytopaenia (low platelets), the initial clot formation (r time) is normal, but the clot strength (MA) is severely reduced.",
+                    "The k time (clot kinetics) may be prolonged and the alpha angle (rate of clot formation) may be reduced, but the hallmark is a low MA.",
+                    "Option (a) is typical for clotting factor deficiency, (c) for a hypercoagulable state, and (d) for fibrinolysis."
+                ],
+                explanation: "The thromboelastograph (TEG) measures how the shear elasticity of a blood sample changes as a clot is formed. Measurements of strength and stability give an idea whether the clot will do the job of haemostasis, and the kinetics of clot formation give a quantitative indication of whether the patient has sufficient factors for clot formation. Five parameters are measured by the basic TEG. The ‘r’ is the time from start of the test to initial fibrin formation. The ‘k’ is the time from beginning of clot formation until the amplitude reaches 20mm, the ‘alpha angle’ is the angle between the middle of the TEG and a line drawn along the main body of the developing TEG trace. This represents the acceleration of the fibrin burst. The ‘MA’ is the maximum amplitude and represents how strong the clot is. The Ly30 is the amplitude 30 minutes after the MA. This represents how stable the clot is. Typically, in a patient with low platelets, the TEG would show a normal r time, an increased k time, a normal alpha angle, and an extremely decreased MA. A prolonged r time, an increased k time, a decreased alpha angle and a decreased MA is typical of blood clotting factor deficiency. A decreased r time, a decreased k time, an increased alpha angle and an increased MA is found in hypercoagulable states. A normal r time, a normal k time, an increased alpha angle and a continuously decreasing MA is found in thrombolysis. The final option given is not a typical pattern."
+            }
+        ];
+
+        // Add the remaining questions to the quizData array
+        const remainingQuestions = [
+            // Question 31
+            {
+                question: "Based on their associated biochemical derangements, which one of the following surgical pathologies is the odd one out?",
+                options: {
+                    a: "Pyloric stenosis",
+                    b: "Enteric fistula",
+                    c: "Ureterosigmoidostomy",
+                    d: "Toxic megacolon",
+                    e: "Villous adenoma of the rectum"
+                },
+                answer: "a",
+                keyPoints: [
+                    "Pyloric stenosis causes persistent vomiting of acidic stomach contents (HCl).",
+                    "This leads to a characteristic hypochloraemic, hypokalaemic metabolic alkalosis.",
+                    "All the other options cause a loss of bicarbonate-rich fluid from the lower gastrointestinal tract or via the kidneys into the bowel.",
+                    "This loss of base (bicarbonate) results in a normal anion gap, hyperchloraemic metabolic acidosis."
+                ],
+                explanation: "Pyloric stenosis is associated with a hypochloraemic metabolic alkalosis. Enteric fistulas, ureterosigmoidostomies, severe diarrhoea (e.g. that caused by inflammatory bowel disease flare) and villous adenomas are all responsible for hyperchloraemic acidoses. In pyloric stenosis, persistent vomiting with loss of stomach contents rich in hydrochloric acid causes the alkalaemia and hypochloraemia. Potassium ions are lost at the kidneys in favour of preserving hydrogen ions to correct the alkalosis. This, as well as potassium ion loss in the vomitus, means hypokalaemia is also a problem. Hypernatraemia may be present if the patient is very dehydrated but hyponatraemia may also be seen. In health, the acidic stomach contents are usually rendered neutral soon after arrival in the duodenum by the abundant bicarbonate ions secreted by the pancreas, biliary system and duodenum. These bicarbonate ions are effectively reabsorbed in the jejunum so minimal bicarbonate is ultimately lost in the faeces. Any diarrhoeal state where this process is jeopardised results in bicarbonate loss. Alternatively if bowel contents, biliary or pancreatic juices are externally drained, bypassing reabsorption, a similar consequence ensues. Villous adenomas secrete bicarbonate-rich mucus. Renal chloride retention, resulting in hyperchloraemia, is a compensatory response to the bicarbonate loss."
+            },
+            // Question 32
+            {
+                question: "The FLACC scale is a commonly used tool for assessing pain in a population who may not be able to verbalise postoperative pain or discomfort. Which one of the following statements is CORRECT?",
+                options: {
+                    a: "The tool is applicable to the age range: two months to seven years",
+                    b: "The ‘A’ in FLACC stands for ‘Arms’",
+                    c: "The maximum score, indicating the worst possible pain, is 15",
+                    d: "A child who is kicking with their legs drawn up would score 1 for legs",
+                    e: "The nature of the child’s crying has no impact on the score"
+                },
+                answer: "a",
+                keyPoints: [
+                    "The FLACC scale is a behavioural pain assessment tool validated for children aged 2 months to 7 years.",
+                    "FLACC is an acronym for Face, Legs, Activity, Cry, and Consolability.",
+                    "Each of the 5 categories is scored from 0 to 2, making the maximum total score 10.",
+                    "A child who is kicking or has their legs drawn up would score a 2 for 'Legs'.",
+                    "The nature of crying is scored: moans/whimpers score 1, while steady crying/screaming scores 2."
+                ],
+                explanation: "The tool scores from zero to two points each for five parameters: face, legs, activity, cry and consolability. The sum of these gives the final score – a score of ten being the maximum, indicating the worst pain. As described, the tool is validated for children between two months and seven years of age. The scale has not been validated for children with developmental delay. This is a behavioural tool as opposed to one that relies upon patient participation. A child who is kicking and drawing their legs up scores a maximum 2 points for legs. With respect to the nature of crying: moans or whimpers score 1, whereas steady screaming scores 2. In the literature the tool has been compared with other paediatric behavioural pain assessment tools: CHEOPS (Children’s Hospital of Eastern Ontario pain scale), OPS (Objective pain scale), TPPPS (Toddler-pre-school postoperative pain scale). The Wong & Baker FACES scale and visual analogue scales are patient-reporting tools."
+            },
+            // Question 33
+            {
+                question: "Regarding normal physiological changes in a healthy pregnancy, which one of the following changes would NOT be consistent with expected changes?",
+                options: {
+                    a: "10% increase in heart rate by 12 weeks gestation",
+                    b: "20% increase in stroke volume by 12 weeks gestation",
+                    c: "20% increase in red cell volume by 28 weeks gestation",
+                    d: "20% increase in anatomical dead space by 28 weeks gestation",
+                    e: "50% increase in glomerular filtration rate by 12 weeks gestation"
+                },
+                answer: "d",
+                keyPoints: [
+                    "Progesterone-mediated smooth muscle relaxation causes dilation of the large conducting airways during pregnancy.",
+                    "This leads to a significant reduction in airway resistance and a marked increase in anatomical dead space, by up to 45% in the third trimester, not 20%.",
+                    "Cardiac output increases significantly, driven by early increases in stroke volume and later increases in heart rate.",
+                    "Plasma volume increases by ~50%, while red cell volume increases by only ~20%, leading to physiological anaemia.",
+                    "Renal blood flow and glomerular filtration rate (GFR) increase by ~50% early in pregnancy."
+                ],
+                explanation: "Virtually every organ system exhibits physiological change during pregnancy to compensate for the increased demands of sustaining the mother and growing foetus and in preparation for the enormous physiological challenge of parturition. Causing some frustration to candidates is that authoritative sources occasionally differ in their account of some of the variations. An example of this is the calibre, volume and resistance of large conducting airways. Some argue that capillary engorgement and oedema reduce calibre whereas others propose that prostaglandin-mediated smooth muscle relaxation causes dilation of conducting airways resulting in a marked reduction in resistance and an increase in anatomical dead space by up to 45% at the third trimester. Either way, Option (d) stands out as incorrect when compared to the correctness of the other four options. The 20% increase in red cell volume is tempered by the 50% increase in plasma volume in the same period giving rise to the ‘physiological anaemia of pregnancy’. Total blood volume increases by 40%. Other changes are not listed here but it aids recall if they are categorised into cardiovascular, respiratory, gastrointestinal (and hepatic), renal, haematological (including volumes), neurological and those other changes secondary to the placenta as an endocrine organ."
+            },
+            // Question 34
+            {
+                question: "You are providing general anaesthesia to a 47-year-old patient having an open hemicolectomy. You have been infusing all fluids through a fluid warmer but notice that the patient’s temperature has dropped to 35 °C. The patient will be losing MOST heat by which one of the following processes?",
+                options: {
+                    a: "Conduction into the patient’s general surroundings",
+                    b: "Convection with the room air",
+                    c: "Radiation to the patient’s general surroundings",
+                    d: "Evaporation from wound and skin",
+                    e: "Respiratory losses from conduction, convection and evaporation"
+                },
+                answer: "c",
+                keyPoints: [
+                    "The primary mechanism of heat loss for an anaesthetised patient in a standard operating room is radiation.",
+                    "Radiation accounts for approximately 40% of initial heat loss.",
+                    "Convection (heat loss to moving air) is the second largest contributor, at about 30%.",
+                    "Evaporation from the surgical wound and skin accounts for about 15%.",
+                    "Conduction and respiratory losses make up the smallest percentages."
+                ],
+                explanation: "Radiation is responsible for about 40% of the initial heat loss from an anaesthetised patient. Convection into the operating room air accounts for another 30%. Evaporative losses from the wound contribute another 15%, with respiratory losses and general conduction only responsible for the small remaining heat loss. All of this may be further complicated by factors such as infusing-room-temperature fluids or fridgetemperature blood. The allocation of resources to combat peri-operative cooling should be considered with these figures in mind."
+            },
+            // Question 35
+            {
+                question: "Which one of the following statements regarding antimicrobials is TRUE?",
+                options: {
+                    a: "Carbapenems are not β-lactam antibacterial drugs",
+                    b: "Action against Gram-negative bacteria was superior with the earlier generations of cephalosporins but Gram-positive cover has been sequentially improved",
+                    c: "Fluoroquinolones include norfloxacin, ofloxacin and lomefloxacin",
+                    d: "Tazocin® is the trade name for the generic antimicrobial tazobactam",
+                    e: "Aminoglycoside antibacterial drugs include gentamicin, netilmicin, vancomycin and tobramycin"
+                },
+                answer: "c",
+                keyPoints: [
+                    "The fluoroquinolone class of antibiotics includes ciprofloxacin, norfloxacin, ofloxacin, and lomefloxacin.",
+                    "Carbapenems (e.g., meropenem) are a class of β-lactam antibiotics.",
+                    "With cephalosporins, Gram-negative coverage improves with each successive generation, while Gram-positive coverage is generally maintained or slightly reduced.",
+                    "Tazocin® is the trade name for a combination product: piperacillin (a penicillin) and tazobactam (a β-lactamase inhibitor).",
+                    "Vancomycin is a glycopeptide antibiotic, not an aminoglycoside."
+                ],
+                explanation: "β-lactam antibacterial drugs may be subdivided into four groups: penicillins, cephalosporins, carbapenems and monobactams. Each of these four may be further subclassified. Cephalosporins maintain good Gram-positive action, and with each successive generation Gram-negative cover is improved. Tazocin® is the trade name for the combination preparation piperacillin (a broad spectrum agent with anti-pseudomonal action) with tazobactam (a β-lactamase inhibitor with no intrinsic antimicrobial activity of its own). Vancomycin is a glycopeptide antibacterial agent. It is synergistic with aminoglycosides. Ciprofloxacin is the most commonly encountered fluoroquinolone but the others do have their specific indications."
+            },
+            // Question 36
+            {
+                question: "Regarding misplacement of limb leads prior to recording a 12-lead electrocardiogram, the following misplacements would mimic the stated condition EXCEPT which one?",
+                options: {
+                    a: "Left-arm electrode and right-arm electrode switch – dextrocardia",
+                    b: "Right-leg electrode and right-arm electrode switch – pericardial effusion",
+                    c: "Left-arm electrode and left-leg electrode switch – inferior myocardial infarction",
+                    d: "Right-leg electrode and left-leg electrode switch – true posteriormyocardial infarction",
+                    e: "Clockwise rotated limb leads (with right leg correctly sited) – extra-nodal atrial rhythm"
+                },
+                answer: "d",
+                keyPoints: [
+                    "A true posterior myocardial infarction is diagnosed by looking for 'mirror' changes (tall R waves, ST depression) in the anterior chest leads (V1-V3).",
+                    "Limb lead misplacement affects the limb leads (I, II, III, aVR, aVL, aVF) and the frontal plane axis, but would not create the specific V1-V3 changes of a posterior MI.",
+                    "Switching the right and left arm leads reverses the polarity of Lead I and swaps aVL/aVR, mimicking dextrocardia.",
+                    "Switching the right arm (active) and right leg (indifferent) leads results in very low amplitude complexes, mimicking a pericardial effusion.",
+                    "Switching the left arm and left leg leads can create Q waves in leads II, III, and aVF, mimicking an inferior MI."
+                ],
+                explanation: "When making a diagnosis from any investigation, recognition of an artefact is as important as identification of a pathology. A 12-lead electrocardiogram (ECG) uses ten wires and electrodes: six chest leads plus four limb leads (the right leg of which is the ground or indifferent electrode). As the display of this electrical activity uses a positive deflection to represent current in the direction of that electrode and from which territory of pathology is deduced, it is easy to see why lead misplacement can cause misleading changes. In this question the false statement is recognisable without knowledge of the correctness of the others. True posterior myocardial infarctions provoke ‘mirror’ changes in the anterior chest leads (V1-V3) and do not (unless there is an inferior component) produce changes in the limb leads. For this reason limb lead misplacement and misleading changes in the limb leads could not lead to erroneous diagnosis of posterior myocardial infarction. It is intuitive why switching right- and left-arm leads would mimic dextrocardia as the heart axis would appear grossly deviated to the right. Switching the right-arm and right-leg electrode would involve putting the indifferent electrode at the main origin of activity so all complexes would be reduced in magnitude as seen in pericardial effusion. Switching left-arm and left-leg would produce Q waves in II, III and aVf. If the indifferent electrode remains on the right leg, clockwise rotation of the limb leads would produce p-wave inversion, suggesting an extra-nodal origin of rhythm."
+            },
+            // Question 37
+            {
+                question: "Regarding intraocular pressure and drugs used in anaesthesia, the following statements are true EXCEPT which one?",
+                options: {
+                    a: "Intravenous midazolam reduces intraocular pressure",
+                    b: "Metoclopramide causes an increase in intraocular pressure",
+                    c: "Atracurium has no effect on intraocular pressure",
+                    d: "Rocuronium reduces intraocular pressure",
+                    e: "All intravenous induction agents reduce intraocular pressure, except ketamine"
+                },
+                answer: "a",
+                keyPoints: [
+                    "Intravenous midazolam has no effect on intraocular pressure (IOP). Intravenous diazepam, however, does reduce IOP.",
+                    "Drugs that increase IOP include ketamine, suxamethonium, and metoclopramide.",
+                    "Most anaesthetic drugs decrease IOP, including volatile agents, opioids, and induction agents (except ketamine).",
+                    "Among non-depolarising muscle relaxants, atracurium has no effect on IOP, while others (like rocuronium) reduce it.",
+                    "This knowledge is critical for anaesthesia in patients with an open globe injury to prevent extrusion of ocular contents."
+                ],
+                explanation: "The three agents commonly encountered in anaesthesia that raise intraocular pressure are ketamine, suxamethonium and metoclopramide. Oral benzodiazepines and intravenous midazolam have no effect, whereas intravenous diazepam reduces intraocular pressure. Atracurium has no effect on intraocular pressure while all other non-depolarising muscle relaxants reduce it. Opioids, volatile anaesthetic agents and induction agents (except ketamine) reduce intraocular pressure. Knowledge of these factors is of particular relevance to providing anaesthesia for ophthalmic surgery involving traumatic or surgical disruption of globe integrity where a rise in intraocular pressure may cause extrusion of globe contents and significant patient detriment."
+            },
+            // Question 38
+            {
+                question: "A58-year-oldmale patient is recovering on the cardiac intensive care unit following first-time coronary bypass grafting. The surgeon is concerned that the drain output is greater than acceptable. You take a blood sample for thromboelastography. Which of the following findings would be consistent with a diagnosis of thrombocytopaenia?",
+                options: {
+                    a: "A prolonged r time, an increased k time, a decreased alpha angle, a decreased MA",
+                    b: "A normal r time, an increased k time, a normal alpha angle, an extremely decreased MA",
+                    c: "A decreased r time, a decreased k time, an increased alpha angle, an increased MA",
+                    d: "A normal r time, a normal k time, an increased alpha angle, a continuously decreasing MA",
+                    e: "A prolonged r time, a normal k time, an increased alpha angle, a normal MA"
+                },
+                answer: "b",
+                keyPoints: [
+                    "Thromboelastography (TEG) provides a global assessment of haemostasis.",
+                    "The Maximum Amplitude (MA) represents the maximum strength of the clot and is primarily determined by platelet number and function.",
+                    "In thrombocytopaenia (low platelets), the initial clot formation (r time) is normal, but the clot strength (MA) is severely reduced.",
+                    "The k time (clot kinetics) may be prolonged and the alpha angle (rate of clot formation) may be reduced, but the hallmark is a low MA.",
+                    "Option (a) is typical for clotting factor deficiency, (c) for a hypercoagulable state, and (d) for fibrinolysis."
+                ],
+                explanation: "The thromboelastograph (TEG) measures how the shear elasticity of a blood sample changes as a clot is formed. Measurements of strength and stability give an idea whether the clot will do the job of haemostasis, and the kinetics of clot formation give a quantitative indication of whether the patient has sufficient factors for clot formation. Five parameters are measured by the basic TEG. The ‘r’ is the time from start of the test to initial fibrin formation. The ‘k’ is the time from beginning of clot formation until the amplitude reaches 20mm, the ‘alpha angle’ is the angle between the middle of the TEG and a line drawn along the main body of the developing TEG trace. This represents the acceleration of the fibrin burst. The ‘MA’ is the maximum amplitude and represents how strong the clot is. The Ly30 is the amplitude 30 minutes after the MA. This represents how stable the clot is. Typically, in a patient with low platelets, the TEG would show a normal r time, an increased k time, a normal alpha angle, and an extremely decreased MA. A prolonged r time, an increased k time, a decreased alpha angle and a decreased MA is typical of blood clotting factor deficiency. A decreased r time, a decreased k time, an increased alpha angle and an increased MA is found in hypercoagulable states. A normal r time, a normal k time, an increased alpha angle and a continuously decreasing MA is found in thrombolysis. The final option given is not a typical pattern."
+            }
+        ];
+
+        quizData.push(...remainingQuestions);
+
+        // DOM Elements
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryContainer = document.getElementById('summary-container');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const finalScoreEl = document.getElementById('final-score');
+        const wrongAnswersContainer = document.getElementById('wrong-answers-container');
+        const noWrongAnswersEl = document.getElementById('no-wrong-answers');
+        const wrongQuestionsListEl = document.getElementById('wrong-questions-list');
+
+        // State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state from previous question
+            feedbackArea.classList.add('hidden');
+            feedbackArea.innerHTML = '';
+            nextBtn.classList.add('hidden');
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update question text
+            questionText.textContent = currentQuestion.question;
+
+            // Update progress
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            questionCounter.textContent = `${currentQuestionIndex + 1} of ${quizData.length}`;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `${Math.round(progressPercentage)}%`;
+
+
+            // Populate options
+            optionsContainer.innerHTML = '';
+            for (const key in currentQuestion.options) {
+                const optionButton = document.createElement('button');
+                optionButton.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border', 'border-slate-300', 'rounded-lg', 'hover:bg-slate-100', 'focus:outline-none', 'focus:ring-2', 'focus:ring-indigo-500', 'disabled:opacity-70', 'disabled:cursor-not-allowed', 'disabled:bg-white');
+                optionButton.innerHTML = `<span class="font-bold mr-3">${key.toUpperCase()})</span> ${currentQuestion.options[key]}`;
+                optionButton.dataset.answer = key;
+                optionButton.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(optionButton);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.currentTarget;
+            const selectedAnswer = selectedBtn.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const correctAnswer = currentQuestion.answer;
+
+            // Disable all buttons
+            const allOptionBtns = optionsContainer.querySelectorAll('.option-btn');
+            allOptionBtns.forEach(btn => btn.disabled = true);
+
+            if (selectedAnswer === correctAnswer) {
+                // Correct answer
+                score++;
+                selectedBtn.classList.remove('border-slate-300', 'hover:bg-slate-100');
+                selectedBtn.classList.add('bg-green-100', 'border-green-500', 'ring-2', 'ring-green-500');
+                showFeedback(true);
+            } else {
+                // Incorrect answer
+                selectedBtn.classList.remove('border-slate-300', 'hover:bg-slate-100');
+                selectedBtn.classList.add('bg-red-100', 'border-red-500', 'ring-2', 'ring-red-500');
+                
+                // Highlight the correct answer
+                const correctBtn = optionsContainer.querySelector(`[data-answer="${correctAnswer}"]`);
+                correctBtn.classList.remove('border-slate-300', 'hover:bg-slate-100');
+                correctBtn.classList.add('bg-green-100', 'border-green-500');
+
+                wrongAnswers.push({ ...currentQuestion, questionNumber: currentQuestionIndex + 1 });
+                showFeedback(false);
+            }
+
+            // Show next button
+            nextBtn.classList.remove('hidden');
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = 'Show Results';
+            }
+        }
+
+        function showFeedback(isCorrect) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            let feedbackHTML = '';
+
+            if (isCorrect) {
+                const pointsHTML = currentQuestion.keyPoints.map(point => `<li class="mb-2">${point}</li>`).join('');
+                feedbackHTML = `
+                    <div class="feedback-card border-l-4 border-green-500 bg-green-50 p-4 rounded-r-lg">
+                        <h3 class="text-lg font-bold text-green-800 mb-2">Correct! Key Points:</h3>
+                        <ul class="list-disc list-inside text-green-700">
+                            ${pointsHTML}
+                        </ul>
+                    </div>
+                `;
+            } else {
+                feedbackHTML = `
+                    <div class="feedback-card border-l-4 border-red-500 bg-red-50 p-4 rounded-r-lg">
+                        <h3 class="text-lg font-bold text-red-800 mb-2">Incorrect. Explanation:</h3>
+                        <p class="text-red-700">${currentQuestion.explanation}</p>
+                    </div>
+                `;
+            }
+
+            feedbackArea.innerHTML = feedbackHTML;
+            feedbackArea.classList.remove('hidden');
+        }
+
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            quizContainer.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            // Final progress bar update
+            progressBar.style.width = '100%';
+            progressText.textContent = '100%';
+
+            // Display score
+            const percentageScore = Math.round((score / quizData.length) * 100);
+            finalScoreEl.textContent = `${percentageScore}%`;
+
+            // Display wrong answers
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersEl.classList.remove('hidden');
+                wrongQuestionsListEl.classList.add('hidden');
+                wrongAnswersContainer.innerHTML = '';
+            } else {
+                noWrongAnswersEl.classList.add('hidden');
+                wrongQuestionsListEl.classList.remove('hidden');
+
+                const wrongQuestionNumbers = wrongAnswers.map(q => q.questionNumber).join(', ');
+                wrongQuestionsListEl.innerHTML = `You answered the following questions incorrectly: <span class="font-bold">${wrongQuestionNumbers}</span>.`;
+                
+                wrongAnswersContainer.innerHTML = wrongAnswers.map(item => {
+                    const optionsHTML = Object.entries(item.options).map(([key, value]) => {
+                        const isCorrect = key === item.answer;
+                        return `<li class="p-2 rounded ${isCorrect ? 'bg-green-100 font-bold' : ''}">${key.toUpperCase()}) ${value}</li>`;
+                    }).join('');
+
+                    return `
+                        <div class="border border-slate-200 rounded-lg p-4">
+                            <p class="font-bold mb-2">Question ${item.questionNumber}: ${item.question}</p>
+                            <ul class="list-none space-y-1 mb-4 text-sm">${optionsHTML}</ul>
+                            <div class="border-l-4 border-red-500 bg-red-50 p-4 rounded-r-lg">
+                                <h4 class="font-bold text-red-800 mb-2">Explanation:</h4>
+                                <p class="text-red-700 text-sm">${item.explanation}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', handleNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial load
+        startQuiz();
+
+    </script>
+</body>
+</html>

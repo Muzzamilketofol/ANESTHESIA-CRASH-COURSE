@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesiology Equipment Quiz</title>
+    <script src="https://cdn.tailwindcss.com">
+
+        function decodeHTMLEntities(str) {
+            if (!str) return '';
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #dcfce7; /* Green-100 */
+            border-color: #22c55e; /* Green-500 */
+        }
+        .incorrect {
+            background-color: #fee2e2; /* Red-100 */
+            border-color: #ef4444; /* Red-500 */
+        }
+        .feedback-card ul {
+            list-style-type: disc;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-700 mb-2">Anesthesiology Quiz</h1>
+            <p class="text-slate-500 mb-6">Test your knowledge on anesthesia equipment.</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="progress-container" class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-medium text-slate-600">Progress</span>
+                <span id="progress-text" class="text-sm font-medium text-slate-600">Question 1 / 20</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 5%"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Content -->
+        <div id="quiz-content">
+            <!-- Question will be injected here -->
+        </div>
+
+        <!-- Feedback Section -->
+        <div id="feedback-section" class="mt-6">
+            <!-- Feedback will be injected here -->
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-slate-300 disabled:cursor-not-allowed" style="display: none;">Next</button>
+        </div>
+
+        <!-- Summary Screen -->
+        <div id="summary-screen" class="hidden">
+            <h2 class="text-2xl font-bold text-slate-700 mb-4">Quiz Complete!</h2>
+            <p class="text-lg text-slate-600 mb-2">Your score: <span id="score" class="font-bold"></span></p>
+            <p id="summary-message" class="text-slate-500 mb-6"></p>
+
+            <div id="wrong-answers-summary">
+                <h3 class="text-xl font-bold text-slate-700 mt-8 mb-4 border-b pb-2">Review Your Incorrect Answers</h3>
+                <p id="no-wrong-answers" class="text-slate-500 hidden">Great job! You answered all questions correctly.</p>
+                <p id="wrong-questions-list" class="text-slate-600 mb-6"></p>
+                <div id="wrong-answers-container" class="space-y-6">
+                    <!-- Incorrect answers will be injected here -->
+                </div>
+            </div>
+            <div class="mt-8 text-right">
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        // Note: Question 23 was omitted as its answer key was not provided in the source text.
+        const quizData = [
+            {
+                questionNumber: 24,
+                question: "All of the following affect the rate of gas flow through a flowmeter EXCEPT:",
+                options: ["Physical properties of the gas", "The pressure difference across the constriction in the tube", "The length of the flowmeter tube", "The size of the opening within the tube", "The ambient pressure"],
+                answer: "The length of the flowmeter tube",
+                keyPoints: [
+                    "Mechanical flowmeters work on the principle that flow past a certain resistance is based on the pressure exerted.",
+                    "The pressure drop across the bobbin, which is acting as the constriction within the tube, is a key factor in the flow rate.",
+                    "The annular opening also affects flow rate. As the annular opening increases, additional gas escapes around the bobbin, allowing the flow to increase.",
+                    "Flow rate is affected by the physical properties of a specific gas, namely its viscosity and density.",
+                    "Pressure and temperature changes can affect flow rate as they affect the physical properties of a gas.",
+                    "Flowmeters will be inaccurate at high altitudes and in hyperbaric chambers."
+                ],
+                explanation: "Flowmeters may be mechanical or electronic... The rate of flow through the tube depends on several factors. The pressure drop across the bobbin, which is acting as the constriction within the tube, is a key factor in the flow rate... The annular opening within the tube will also affect the flow rate... The physical characteristics of the gas are relevant to the flow rate... Temperature and ambient pressure may have an effect on flowmeter function, as flowmeters are specifically calibrated at atmospheric pressure (760 torr, 1 atm) and room temperature (20 degrees C)... The length of the flowmeter tube has no relevance on the flow rate itself, only the range over which different flow rates can be delivered."
+            },
+            {
+                questionNumber: 25,
+                question: "A 47-year-old man with a history significant for chronic obstructive pulmonary disease presents with progressive stridor and is diagnosed with laryngeal cancer. He is scheduled for suspension microlaryngoscopy using a CO2 laser. What strategy will be most effective in decreasing the risk of an airway fire?",
+                options: ["Using a mixture of 70% nitrous with 30% oxygen", "Using a silicone endotracheal tube wrapped in aluminum tape", "Diluting oxygen with air to achieve an inspired O2 concentration of less than 30%", "Filling the endotracheal cuff with methylene blue", "Using a mixture of 70% helium with 30% oxygen"],
+                answer: "Using a mixture of 70% helium with 30% oxygen",
+                keyPoints: [
+                    "The incidence of laser-related endotracheal fires or cuff ignitions is reported to be 0.14% to 1.5%.",
+                    "The CO2 laser is most commonly used for upper airway and proximal trachea surgery.",
+                    "The incidence of airway fire increases exponentially with increasing oxygen concentration. The lowest permissible concentration is preferred, ideally less than 30%.",
+                    "Oxygen can be diluted in air, nitrogen, or helium, with helium being the least likely to support combustion and the most likely to facilitate gas flow because of its physical profile.",
+                    "Avoid nitrous oxide and volatiles if possible as they could support combustion in the presence of oxygen."
+                ],
+                explanation: "Airway fire is one of the most devastating complications that can result from laser airway surgery... Keeping the FiO2 as low as possible is a very useful tactic... There is literature to support either an FiO2 of less than 40% or an FiO2 of less than 30%; however, an FiO2 of less than 30% is preferred. Mixing the oxygen with air or nitrogen to achieve dilution is effective, but the use of helium is ideal as it is less dense than either air or nitrogen and therefore promotes “smooth” laminar flow (with a decreased Reynolds number) and decreases the chance of ignition if the endotracheal tube becomes damaged. It has been demonstrated that helium in a concentration greater than 60% delays ignition of unwrapped PVC tracheal tubes from CO2 laser energy. It should be noted that nitrous oxide has similar combustibility to 100% oxygen, and volatile anesthetic agents have the potential of being combustible and should be avoided if possible."
+            },
+            {
+                questionNumber: 26,
+                question: "A 75-year-old woman presents to the preoperative clinic to undergo a left total knee replacement... her pacemaker is AAIR... In preparation for surgery, how will the pacemaker be best managed?",
+                options: ["Proceed with surgery.", "Ask the surgeon to use bipolar electrocautery intraoperatively.", "Ask the cardiologist to turn off the rate response.", "Ask the cardiologist to turn off the pacemaker, as the patient is not pacer-dependent.", "Place a magnet over the pacemaker."],
+                answer: "Ask the cardiologist to turn off the rate response.",
+                keyPoints: [
+                    "Careful planning with the surgeon, the anesthesiologist, and the patient’s cardiologist is important for appropriate perioperative care of a patient with a pacemaker.",
+                    "Monopolar electrocautery can interfere with and damage pacemaker function if it is used in the high-risk zone. Bipolar cautery is a viable alternative.",
+                    "Mechanical ventilation can interfere with the rate-response function and cause false pacemaker triggering in response to a perceived increase in physical activity.",
+                    "Placing a magnet over a pacemaker switches a pacemaker to an asynchronous mode where there is pacing but not sensing.",
+                    "Patients who are not pacemaker-dependent are at risk of cardiac dysrhythmias with an asynchronous pacemaker."
+                ],
+                explanation: "In the above scenario, the patient presents for surgery in a low-risk zone... Proceeding with general anesthesia without an intervention will most likely result in pacer dysfunction, as the mechanical ventilation will trigger increased pacer output secondary to the perceived increase in physical activity... Placing a magnet over the pacemaker will revert the pacer to an asynchronous mode; in this case it may be DOO or AOO at a set rate depending on the manufacturer. This would deactivate the rate-response mode; however, because the patient is not totally pacer-dependent, there is the risk of a pacer pulse being triggered during repolarization of the myocardium (R-on-T phenomenon), with a resultant possibly lethal cardiac dysrhythmia. Consulting with the cardiologist to inactivate the rate response would be the most appropriate choice."
+            },
+            {
+                questionNumber: 27,
+                question: "During transport of a patient from the operating room to the surgical intensive care unit, you are no longer able to monitor lead II or V5 on the five-lead ECG. Leads I can only be monitored. What best explains this finding?",
+                options: ["The ECG cable is not properly seated into the monitor.", "A 12-lead ECG cable is being used instead of a 5-lead ECG cable.", "The RA lead connection is faulty.", "The LA lead has been placed on the right lower limb.", "The LL lead is making poor contact with the patient."],
+                answer: "The LL lead is making poor contact with the patient.",
+                keyPoints: [
+                    "The ECG monitoring in the operating room, typically comprising 5 leads, allows for the monitoring of 7 of the 12 leads of a full ECG.",
+                    "The limb leads I, II, and III are bipolar leads and correspond to the RA, LA, and LL leads respectively. They represent the potential between two points and make up Einthoven’s triangle.",
+                    "The V5 lead is monitored in the operating room because it contains approximately 89% of the ST-segment information of a 12-lead ECG.",
+                    "Disruption of any of the five ECG leads will cause a partial disruption in Einthoven’s triangle/frontal plane with a resultant inability to monitor the set of leads that rely on the disconnected lead."
+                ],
+                explanation: "The standard five-lead ECG used in the operating room comprises the three basic limb leads, RA, LA, LL, and a precordial lead, V5... Lead I is formed by the positive potential in the LA and the negative potential of the RA. Lead II is formed by the positive LL electrode and the negative RA electrode. Lead III is formed by the positive electrode in the LL and the negative electrode in the LA... Disruption of any one of the bipolar limb leads will consequently disrupt Einthoven’s triangle, leaving one lead intact. In the case disruption of the LL electrode will leave lead I intact as RA and LA potential is intact. This will also affect all the unipolar limb leads, as well as the precordial leads."
+            },
+            {
+                questionNumber: 28,
+                question: "A 46-year-old man with end-stage liver disease from hepatitis C is scheduled for a liver transplant... a total bilirubin of 20 mg/dL. How will this condition interfere with the pulse oximeter?",
+                options: ["It will give a falsely high pulse oximeter measurement.", "It will give a falsely low pulse oximeter measurement.", "It will not interfere with the pulse oximeter measurement.", "Placing the pulse oximeter perpendicular to the nail will decrease interference.", "The pulse oximeter tracing will be of very poor quality."],
+                answer: "It will not interfere with the pulse oximeter measurement.",
+                keyPoints: [
+                    "Pulse oximetry is based on the Beer-Lambert law.",
+                    "The pulse oximeter uses light-emitting diodes that emit two wavelengths of light, 660 nm and 940 nm.",
+                    "Inaccurate measurements result from motion artifact, dyshemoglobinemias, endogenous and exogenous color artifacts, such as in certain colors of nail polish and intravenous dyes like methylene blue.",
+                    "Bilirubin, however, does not affect pulse oximetry readings."
+                ],
+                explanation: "The concept of pulse oximetry utilizes the Beer-Lambert law... Pulse oximeters have two light-emitting diodes (LEDs) that transmit two different wavelengths, one at 660 nm (red) and another at 940 nm (infrared)... Several situations and conditions can influence the pulse oximeter reading. Substances whose absorption profile falls within the pulse oximeter wavelengths interfere with its accuracy... Bilirubin does not affect pulse oximetry readings because its absorption spectrum is at approximately 450 nm."
+            },
+            {
+                questionNumber: 29,
+                question: "One hour into an occipital craniotomy, the inspired CO2 is 4 mm Hg... The calcium hydroxide (Ca(OH)2) soda lime absorbent has changed colors. Upon changing the absorbent you notice the canister is very warm. What is the most likely explanation for this?",
+                options: ["Benign exothermic reaction", "Falsely high oxygen saturation level", "Postoperative renal failure in the patient", "Upper airway mucosal injury", "Damage to the respiratory circuit"],
+                answer: "Benign exothermic reaction",
+                keyPoints: [
+                    "Soda lime CO2 absorbents, especially those with KOH, have been implicated in the production of toxic byproducts and dangerous exothermic reactions when desiccated.",
+                    "Under normal circumstances CO2 combines with water to form carbonic acid. This product reacts with the soda lime salts to produce water and calcium carbonate in a mild exothermic reaction.",
+                    "A desiccated soda lime absorber lacks the water needed to form carbonic acid; instead the salts, especially the KOH, react with volatiles to produce toxic byproducts and a highly exothermic reaction capable of igniting a fire.",
+                    "Sevoflurane reacts with KOH to produce compound A... in a highly exothermic reaction."
+                ],
+                explanation: "Soda lime is a substance composed mainly of hydroxide salts (potassium, sodium, and calcium) that is used in CO2 absorbents to neutralize carbonic acid. Carbonic acid is the product of a reaction between CO2 and water. It reacts with soda lime to produce water, heat, and calcium carbonate... The salts in a desiccated soda lime absorber may begin to degrade volatile agents and produce toxic byproducts and very high temperatures... In particular, the potassium salt (KOH) can react with sevoflurane to produce compound A... in a highly exothermic reaction that can cause fire. The temperature from the exothermic reaction does not reach hazardous levels (100 degrees C) with soda lime composed of calcium or sodium salts."
+            },
+            {
+                questionNumber: 30,
+                question: "A 51-year-old woman with a history of obesity, mitochondrial dysfunction, and depression on paroxetine is scheduled to undergo an urgent laparoscopic cholecystectomy... Which of the following is a risk factor for intraoperative awareness in this patient?",
+                options: ["The use of muscle relaxants during the case", "History of mitochondrial dysfunction", "History of depression", "The patient’s age", "Urgent abdominal procedure"],
+                answer: "The use of muscle relaxants during the case",
+                keyPoints: [
+                    "The incidence of intraoperative awareness ranges from 0.1% to 0.3%.",
+                    "Patient factors associated with intraoperative awareness include young age, female sex, ASA patient status 4 or 5, history of drug resistance or tolerance, limited hemodynamic reserve, difficult intubation, and history of awareness.",
+                    "Procedures associated with awareness include cesarean section and cardiac and trauma surgery.",
+                    "Rapid sequence induction, sub-MAC anesthetic doses, use of muscle relaxants, total intravenous anesthesia (TIVA), and nitrous oxide–opioid anesthesia have been implicated in recall."
+                ],
+                explanation: "According to the ASA Practice Advisory for Intraoperative Awareness and Brain Function Monitoring, 'Intraoperative awareness occurs when a patient becomes conscious during a procedure performed under general anesthesia...'. Procedures and surgeries classically associated with recall include cesarean delivery, cardiac surgery, and trauma surgery. Anesthetic techniques are also implicated in recall. These include rapid sequence induction, sub-MAC anesthetic doses, use of muscle relaxants, total intravenous anesthesia (TIVA), and nitrous oxide–opioid anesthesia."
+            },
+            {
+                questionNumber: 31,
+                question: "Which of the following conditions will most likely result in a reading that overestimates the flow through a nitrous oxide variable-orifice flowmeter?",
+                options: ["Hyperbaric conditions", "Increased altitude", "Replacing nitrous oxide with carbon dioxide", "Decreased temperature", "Accuracy remains unchanged despite changes in surrounding conditions."],
+                answer: "Hyperbaric conditions",
+                keyPoints: [
+                    "Variable-orifice flowmeters measure gas flow as a function of pressure needed to overcome a resistance.",
+                    "The proportionality between pressure and flow is determined by the shape of the tube (resistance) and the physical property of the gas (density and viscosity).",
+                    "Changes in pressure alter gas properties and interfere with flowmeter readings, especially at high flows.",
+                    "With decreasing pressure (as in high altitude), density of a gas decreases and flowmeter readings will underestimate the flow of gas.",
+                    "With increasing pressure (as in a hyperbaric chamber), density increases and flowmeter readings will overestimate the flow of gas."
+                ],
+                explanation: "Because the inherent properties of gases (primarily viscosity and density) vary depending on temperature and pressure, changes in these conditions alter the accuracy of flowmeters... Changes in pressure, however, can alter the gas properties significantly enough to interfere with flowmeter readings... With decreasing pressure (as in high altitude), the density of a gas decreases and flowmeter readings will underestimate the flow of gas. With increasing pressure (as in a hyperbaric chamber), density increases and flowmeter readings will overestimate the flow of gas."
+            },
+            {
+                questionNumber: 32,
+                question: "At the conclusion of a left video-assisted thoracoscopic surgery (VATS) pleurodesis... the end-tidal CO2 waveform demonstrates a different shape: the expiration plateau phase is prolonged, and there is a downsloping of the curve without reaching zero at inspiration. What best accounts for this?",
+                options: ["Increased CO2 production from decreased lung dead space", "The patient is having bronchospasm.", "An incompetent inspiratory valve", "An incompetent expiratory valve", "Exhaustion of CO2 absorbent"],
+                answer: "An incompetent inspiratory valve",
+                keyPoints: [
+                    "An incompetent inspiratory valve presents with a characteristic change in the end-tidal waveform that includes a linear elongation of the phase III expiratory plateau, a prolonged phase I inspiratory phase, and a progressive increase in the baseline end-tidal CO2 at the curve nadir (inspiration never reaches end-tidal CO2 of zero).",
+                    "An incompetent expiratory valve results in an elevated CO2 baseline."
+                ],
+                explanation: "The function of an inspiratory valve is to prevent backflow of expired CO2 into the inspiratory limb of a circuit during exhalation... An incompetent inspiratory valve will allow for CO2 produced by the patient to flow both through the expiratory limb and the inspiratory limb of the circuit. This in effect 'contaminates' the fresh gas flow... This results in a linearly prolonged expiratory plateau phase (phase III) on the capnograph... as rebreathing continues there is a sloping down of the curve in phase I and full fresh gas inspiration is not reached (the waveform does not reach an end-tidal CO2 of zero)."
+            },
+            {
+                questionNumber: 33,
+                question: "A 29-week-old premature neonate... is intubated, resuscitated, and scheduled for an emergent exploratory laparotomy. On transport to the operating room a Mapleson F breathing circuit is used by the anesthesiologist. What advantage do Mapleson systems have over a circle system?",
+                options: ["Decreased fresh gas flow requirement", "Preservation of airway humidity", "Decreased work of breathing", "Efficient delivery of anesthetic vapors", "Increased dead space"],
+                answer: "Decreased work of breathing",
+                keyPoints: [
+                    "Mapleson circuits are valveless, semiclosed partial rebreathing systems that minimize the work of breathing, especially for infants during spontaneous ventilation.",
+                    "Mapleson breathing circuits rely on high fresh gas flows for delivery of anesthetic vapors and elimination of CO2.",
+                    "Advantages of Mapleson systems include decreased work of breathing (especially during spontaneous ventilation) from the absence of valves, decreased dead space, relative convenience, and low cost.",
+                    "Disadvantages include rebreathing of large amounts of CO2 if fresh gas flows are not adequate, inefficient delivery of anesthetic vapors with subsequent pollution, and loss of humidity with high gas flows."
+                ],
+                explanation: "Mapleson systems, also known as carbon dioxide washout circuits or flow-controlled breathing systems, lack unidirectional valves and CO2 absorbing devices... The relative simplicity of the systems decreases the resistance and work of breathing, especially during spontaneous ventilation. They also offer a decrease in dead space... There are drawbacks to Mapleson systems, however. Their delivery of anesthetic vapors is inefficient... Furthermore, these systems are unable to preserve humidity of the inspired gases from high fresh gas flows and lack a humidifying unit."
+            },
+            {
+                questionNumber: 34,
+                question: "To transport an intubated newborn, the anesthesiologist chooses a Bain circuit instead of a Mapleson D. What is the main advantage of the Bain circuit over the Mapleson D?",
+                options: ["Less dead space", "Decreased work of breathing", "Requires less fresh gas flow for ventilation", "Decreased circuit resistance", "Conserves moisture better"],
+                answer: "Conserves moisture better",
+                keyPoints: [
+                    "The Bain circuit is a modification of the Mapleson D consisting of the same components, but with fresh gas flow tubing contained within the inspiratory limb.",
+                    "Fresh gas flow requirements are similar to other Mapleson circuits.",
+                    "The Bain circuit has been shown to preserve more heat and humidity as compared to other Mapleson circuits, given that the inspiratory fresh gas flow is heated by close contact with expiratory flow."
+                ],
+                explanation: "The Bain circuit is a modification of the Mapleson D consisting of the same components, but with fresh gas flow tubing contained within the inspiratory limb directed toward the patient outlet. Fresh gas flow requirements are similar to other Mapleson circuits. However, the Bain circuit has been shown to preserve more heat and humidity as compared to other Mapleson circuits, given that the inspiratory fresh gas flow is heated by close contact with expiratory flow."
+            },
+            {
+                questionNumber: 35,
+                question: "You are conducting a standard general anesthetic with inhalational agents on a Navy ship when suddenly the oxygen main pipe fails. At what point are you most likely to first observe a decrease in nitrous oxide flow?",
+                options: ["When the oxygen tank is completely empty", "When the oxygen pressure falls below 30 psi", "Immediately when the oxygen pipeline pressure falls below 50 psi", "When the oxygen supply failure alarm is activated", "As the oxygen pressure delivery to the nitrous flow meter decreases"],
+                answer: "When the oxygen pressure falls below 30 psi",
+                keyPoints: [
+                    "The fail-safe device incorporates a valve that prevents hypoxic mixtures of nitrous oxide from being delivered to the patient when pressure decreases as a result of oxygen supply failure.",
+                    "When oxygen pressure falls below a threshold of 20 to 30 psi, the fail-safe valve decreases or completely ceases nitrous oxide delivery.",
+                    "The oxygen supply failure alarm (the low-pressure alarm) will be activated when there is a sudden rise or fall in the oxygen supply pressure (i.e., cylinder or pipeline pressure failure)."
+                ],
+                explanation: "The fail-safe feature of anesthetic machines incorporates a valve that prevents hypoxic mixtures from being delivered to the patient when pressure flow decreases as a result of exhaustion and/or disconnection of the oxygen source. It is the pressure of oxygen gas that drives the opening or closing of the fail-safe valve. As the oxygen pressure decreases, the valve adjusts appropriately to decrease the gas flow of nitrous oxide, completely ceasing nitrous oxide delivery when oxygen pressure falls below a threshold of 20 to 30 psi (depending on the ventilator)."
+            },
+            {
+                questionNumber: 36,
+                question: "A 69-year-old woman develops mild hoarseness in the postanesthesia care unit after a left carotid endarterectomy... How will administration of a 70% helium/30% oxygen gas mixture increase gas flow over a 70% nitrous oxide/30% oxygen gas mixture at a constant flow?",
+                options: ["The helium/O2 mixture has a significantly lower density than the N2O/O2 mixture.", "The helium/O2 mixture has a significantly lower viscosity than the N2O/O2 mixture.", "The helium/O2 mixture has a significantly greater viscosity than the N2O/O2 mixture.", "The helium/O2 mixture will decrease the diameter of the airway.", "The helium/O2 mixture has a very low diffusion capacity."],
+                answer: "The helium/O2 mixture has a significantly lower density than the N2O/O2 mixture.",
+                keyPoints: [
+                    "Laminar versus turbulent gas flow through a straight tube is predicted by the Reynolds number.",
+                    "The Reynolds number is calculated by: Re = ρVd/μ, where ρ is the gas density, V is the velocity, d is the diameter of the tube, and μ is the viscosity of the gas.",
+                    "At low Reynolds numbers laminar flow occurs, where viscous forces dominate. High Reynolds numbers correspond to turbulent flow, affected more by density than viscosity.",
+                    "A helium/oxygen mixture of 70%/30% has about the same viscosity as a nitrogen/oxygen mixture of 70%/30%, but has a lower density, and therefore a lower Reynolds number, promoting laminar gas flow."
+                ],
+                explanation: "The Reynolds number (Re = ρVd/μ...) predicts whether flow through a straight, unbranched tube will be laminar or turbulent... High Reynolds numbers correspond to turbulent flow, which is affected more by density than viscosity. A helium/oxygen mixture of 70%/30% has about the same viscosity as a 70%/30% nitrogen/oxygen mixture but only one-fifth the density. When turbulent flow predominates, an increase in flow will occur with a helium/oxygen mixture."
+            },
+            {
+                questionNumber: 37,
+                question: "While in the surgical intensive care unit, a patient who is postoperative day 1 after a tracheal resection and reconstruction begins to develop respiratory distress, with an oxygen saturation of 90%... Which of the following devices is likely to increase his oxygen saturation the most?",
+                options: ["Simple facemask", "Nonrebreathing face mask", "Face tent", "Partial rebreathing mask", "Venturi mask"],
+                answer: "Nonrebreathing face mask",
+                keyPoints: [
+                    "The simple face mask can deliver an oxygen concentration of 40% to 60% with flows of 5 to 10 L/min.",
+                    "A partial rebreathing mask allows an FiO2 of approximately 35% to 75% with flow rates of 7 to 15 L/min.",
+                    "A nonrebreathing mask is the most efficient noninvasive oxygen delivery device, delivering an FiO2 of 90% to 100% with flow rates of 15 L/min.",
+                    "A Venturi mask is a high-flow oxygen delivery device that intentionally entrains room air to deliver an FiO2 of 24% to 50%."
+                ],
+                explanation: "Partial rebreathing and nonrebreathing masks are similar in their construction and both contain a reservoir bag as part of the mask... The nonrebreathing mask incorporates a valve to prevent filling of the reservoir bag. The nonrebreathing mask also incorporates a flap to reduce entrainment of room air with inhalation, although this is not complete... The delivered FiO2 with nonrebreathing masks can be 40% to 100% with flows of 7 to 15 L/min."
+            },
+            {
+                questionNumber: 38,
+                question: "During emergence from a mediastinoscopy, the patient... is placed on pressure support... To speed up emergence, the oxygen flush valve is activated and the peak pressures increase acutely. What best accounts for this?",
+                options: ["Excess oxygen pressure was transmitted during the inspiratory cycle.", "Excess oxygen pressure was transmitted during the expiratory cycle.", "The patient has increased airway resistance due to bronchoconstriction.", "There is a malfunction of the pressure-relief valve.", "There is a malfunction of the pipeline pressure regulator."],
+                answer: "Excess oxygen pressure was transmitted during the inspiratory cycle.",
+                keyPoints: [
+                    "The oxygen flush is a direct link between the high-pressure and low-pressure circuits in an anesthesia machine.",
+                    "In certain anesthesia machine configurations the flush valve can deliver 100% oxygen at 45 to 50 psi... with a flow rate of 35 to 75 L/min.",
+                    "In certain anesthesia machines, if the O2 flush button is pressed during the inspiratory phase of mechanical ventilation, pressure inside the breathing circuit will increase rapidly as the pressure-relief valve remains closed and the APL valve is out of circuit. This may result in excessive pressure being transmitted to the lungs."
+                ],
+                explanation: "The oxygen flush is a direct link between the high-pressure and low-pressure circuits in an anesthesia machine... During the inspiratory phase of mechanical ventilation, the gas pressurizes the circuit as the ventilator pressure-relief valve remains closed and the APL valve is out of circuit. In this situation there is momentarily no outlet for excess gases. If the O2 flush button is pressed during the inspiratory phase of mechanical ventilation, pressure inside the breathing circuit will increase rapidly... This pressure is then transmitted to the lungs, leading to an acute increase in measured airway pressure."
+            },
+            {
+                questionNumber: 39,
+                question: "You are seeing a 61-year-old man in the preoperative clinic with a history of hypertension and aortic arch aneurysm who will undergo an aortic root replacement. He also has polycythemia vera, with a hematocrit of 65%. If this patient were to receive a nitroprusside infusion, what impact would you expect on blood pressure when compared with a patient with a normal hematocrit?",
+                options: ["There will be no effect on blood pressure.", "The blood pressure decrease would be blunted as compared to a normal patient.", "The blood pressure would be dramatically decreased as compared to a normal patient.", "The blood pressure would be slightly increased as compared to a normal patient.", "The blood pressure would be dramatically increased as compared to a normal patient."],
+                answer: "The blood pressure decrease would be blunted as compared to a normal patient.",
+                keyPoints: [
+                    "Poiseuille’s law is a physical law that describes the pressure change in a fluid flowing through a cylindrical tube.",
+                    "Poiseuille’s law: ΔP = 8ηLQ/πr^4",
+                    "The viscosity constant, η, describes a fluid’s resistance to flow.",
+                    "Increasing viscosity increases the pressure required to maintain constant flow across vessels, as described by Poiseuille’s law.",
+                    "An increase in hematocrit increases viscosity and theoretically decreases blood flow through the arterial system, assuming a constant blood pressure."
+                ],
+                explanation: "The consequence of a dramatically elevated hematocrit is an increase in the viscosity of blood... In the scenario, the patient requires an increase in pressure across his arterial system to compensate for the higher viscosity from the elevated hematocrit. With an arterial dilator, the radius of the vessels would increase, leading to a decrease in the pressure in the arterial system; however, in the patient with polycythemia, this decrease in pressure would be blunted by the increased pressure required to move the more viscous blood forward. As explained by Poiseuille’s law, r will increase, leading to a decrease in ΔP, but η is increased, which would lead to an increase in ΔP, blunting the overall change in ΔP."
+            },
+            {
+                questionNumber: 40,
+                question: "You are a volunteer performing anesthesia in a small town in Vietnam. The equipment in the hospital, although dated, is fully functional. Upon turning on the anesthesia machine, you immediately hear an alarm. How should you proceed next?",
+                options: ["Replace the vaporizer.", "Call engineering to check the oxygen pipeline supply.", "Replace the oxygen tank.", "Continue the machine checkout.", "Unplug the anesthesia machine."],
+                answer: "Continue the machine checkout.",
+                keyPoints: [
+                    "The oxygen supply failure alarm (a.k.a. the low-pressure alarm) is designed to sense a sudden change in oxygen pressure.",
+                    "The sudden change can be a decrease or increase in pressure.",
+                    "The oxygen supply failure alarm is normally heard when the anesthesia machine is turned on or off as the alarm apparatus is insufflating and desufflating with oxygen with the corresponding pressure changes.",
+                    "If pressure changes are subtle, the oxygen supply failure alarm will not be activated."
+                ],
+                explanation: "The alarm initially heard on traditional anesthesia machines when they are turned on or off is the oxygen supply failure alarm, also known as the low-pressure alarm. The oxygen supply failure alarm is designed to sense a sudden change in oxygen pressure, be it from the pipeline or oxygen tank... Classically, when the anesthesia machine is initially turned on the oxygen pressure insufflates a canister that calibrates the alarm to a set pressure. In the process of insufflation the gas flows through a whistle. When there is a further increase or decrease in oxygen pressure the whistle blows as the canister fills further or deflates."
+            },
+            {
+                questionNumber: 41,
+                question: "While in the recovery room an ASA class 3 morbidly obese patient status post gastric bypass surgery is desaturating to 90% and is placed on a continuous positive airway pressure (CPAP) machine at a pressure of 10 cm H2O. What will be the resultant physiologic effect?",
+                options: ["Pulmonary shunting will increase.", "Functional residual capacity will increase.", "Cardiac output will decrease.", "Venous return will increase.", "It will increase work of breathing."],
+                answer: "Functional residual capacity will increase.",
+                keyPoints: [
+                    "CPAP delivers a constant pressure during spontaneous inspiration and expiration.",
+                    "It increases functional residual capacity by expanding collapsed and/or underventilated alveoli, decreases right-to-left intrapulmonary shunt, and improves arterial oxygenation.",
+                    "Lung compliance and the work of breathing are both decreased with the use of CPAP.",
+                    "The benefits of CPAP on cardiovascular performance include decreased left ventricular transmural pressure with a decrease in left ventricular preload and afterload with an increase in cardiac output."
+                ],
+                explanation: "CPAP is a noninvasive positive-pressure ventilation modality that assists spontaneous ventilation by delivering pressurized gas to the airways... This increases transpulmonary pressure and inflates the lungs, stenting open alveoli... By delivering a constant pressure during spontaneous inspiration and expiration, CPAP increases functional residual capacity (FRC) by expanding collapsed and/or underventilated alveoli, decreases right-to-left intrapulmonary shunt, and improves arterial oxygenation. Also, lung compliance and the work of breathing are both decreased."
+            },
+            {
+                questionNumber: 42,
+                question: "The pressure gauge of a nitrous oxide E cylinder reads 700 psi. At this reading the nitrous oxide volume is approximately",
+                options: ["10%", "25%", "35%", "50%", "75%"],
+                answer: "25%",
+                keyPoints: [
+                    "For E cylinders containing nonliquefied gases, such as oxygen or air, the pressure within the tank is directly proportional to the volume of gas in the tank.",
+                    "For E cylinders containing liquefied or partially liquefied gases, such as nitrous oxide and carbon dioxide, the tank pressure alone is inadequate to measure volume.",
+                    "The measured pressure of an E cylinder containing nitrous oxide will be approximately 745 to 750 psi as long as there is liquid remaining in the tank... When all of the liquid is vaporized, the pressure will begin to fall from 750 psi. This occurs when approximately 75% of the total volume of nitrous oxide gas has been depleted. This corresponds to a tank volume of approximately 400 L (25% of the total cylinder volume)."
+                ],
+                explanation: "For a partially liquefied gas under pressure, such as nitrous oxide, there exists an equilibrium in the tank between the liquid and gas phases, and pressure alone cannot be used to measure the amount of gas in the tank. As nitrous oxide gas is depleted from a tank, the pressure will remain steady at 750 psi as liquid nitrogen continually vaporizes and replenishes the vapor phase of the equilibrium. When the liquid phase of nitrous oxide is finally depleted, the pressure will start to fall from 750 psi (the pressure inside a full tank of N2O). This happens when the tank is approximately 75% empty, with only 25% of the full tank remaining. At this point the total amount of volume in the cylinder is 25% of the full volume (1,590 L), approximately 400 L."
+            },
+            {
+                questionNumber: 43,
+                question: "A healthy 16-year-old boy was an unrestrained passenger in a motor vehicle accident... If 70% nitrous oxide were to be administered as part of the patient’s general anesthetic, in which compartment would there be the most dramatic volume expansion?",
+                options: ["Intestinal loops", "Pleural cavity", "Endotracheal tube cuff", "Middle ear cavity", "Renal capsule"],
+                answer: "Pleural cavity",
+                keyPoints: [
+                    "Nitrous oxide is 34 times more soluble in blood than nitrogen.",
+                    "This results in preferential transfer of nitrous oxide into a compliant air-filled cavity faster than nitrogen can exit, resulting in expansion of the air-filled space.",
+                    "Nitrous oxide rapidly and dramatically accumulates in the pleural space, with the potential to triple the volume of a pneumothorax within 45 minutes when administered at 75%.",
+                    "Bowel gas volume will also expand with the use of nitrous oxide, but not as dramatically (two to three times in the first 2 hours of 75% nitrous administration)."
+                ],
+                explanation: "The difference in the blood–gas partition coefficient of nitrous oxide (0.47) and nitrogen (0.014) results in preferential transfer of nitrous oxide into a compliant air-filled cavity faster than nitrogen can exit. This results in rapid expansion of the air-filled space... A pneumothorax has been shown to rapidly and dramatically expand in volume with the use of nitrous oxide, doubling in the first 10 minutes and tripling in 30 to 45 minutes when a 75% nitrous oxide/oxygen mixture is used... Generally speaking, as compliance is greater (as with the pleural cavity and bowel), the volume change will be greater, and as compliance is lower (as within the skull and middle ear), the pressure change will be greater."
+            }
+        ];
+
+        // --- QUIZ LOGIC ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        const quizContent = document.getElementById('quiz-content');
+        const feedbackSection = document.getElementById('feedback-section');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const summaryScreen = document.getElementById('summary-screen');
+        const quizContainer = document.getElementById('quiz-container');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryScreen.classList.add('hidden');
+            document.getElementById('progress-container').style.display = 'block';
+            document.getElementById('quiz-header').style.display = 'block';
+            quizContent.style.display = 'block';
+            nextBtn.style.display = 'none';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            feedbackSection.innerHTML = '';
+            nextBtn.style.display = 'none';
+            nextBtn.disabled = true;
+
+            if (currentQuestionIndex < quizData.length) {
+                const currentQuestion = quizData[currentQuestionIndex];
+                
+                // Update Progress
+                const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+                progressText.textContent = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+
+                // Display Question and Options
+                let optionsHTML = currentQuestion.options.map(option =>
+                    `<button class="quiz-option w-full text-left p-4 my-2 border-2 border-slate-200 rounded-lg hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400" onclick="selectAnswer(this, '${option}')">
+                        ${option}
+                    </button>`
+                ).join('');
+
+                quizContent.innerHTML = `
+                    <h2 class="text-xl font-semibold mb-4">Q${currentQuestion.questionNumber}: ${currentQuestion.question}</h2>
+                    <div id="options-container">
+                        ${optionsHTML}
+                    </div>
+                `;
+            } else {
+                showSummary();
+            }
+        }
+
+        function selectAnswer(button, selectedOption) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.answer;
+
+            // Disable all option buttons
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.disabled = true);
+
+            if (isCorrect) {
+                score++;
+                button.classList.add('correct');
+                showFeedback(true, currentQuestion.keyPoints);
+            } else {
+                button.classList.add('incorrect');
+                wrongAnswers.push(currentQuestion);
+                // Highlight the correct answer
+                options.forEach(opt => {
+                    if (decodeHTMLEntities(opt.textContent).trim() === decodeHTMLEntities(String(currentQuestion.answer)).trim()) {
+                        opt.classList.add('correct');
+                    }
+                });
+                showFeedback(false, currentQuestion.explanation);
+            }
+
+            nextBtn.style.display = 'inline-block';
+            nextBtn.disabled = false;
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = 'See Results';
+            }
+        }
+
+        function showFeedback(isCorrect, content) {
+            const title = isCorrect ? 'Correct!' : 'Incorrect';
+            const bgColor = isCorrect ? 'bg-green-50' : 'bg-red-50';
+            const borderColor = isCorrect ? 'border-green-500' : 'border-red-500';
+            const textColor = isCorrect ? 'text-green-800' : 'text-red-800';
+            const header = isCorrect ? 'Key Exam Points:' : 'Explanation:';
+
+            let contentHTML = '';
+            if (isCorrect) {
+                contentHTML = `<ul>${content.map(point => `<li>${point}</li>`).join('')}</ul>`;
+            } else {
+                contentHTML = `<p>${content}</p>`;
+            }
+
+            feedbackSection.innerHTML = `
+                <div class="feedback-card p-4 rounded-lg border-l-4 ${bgColor} ${borderColor} ${textColor}">
+                    <h3 class="font-bold text-lg mb-2">${title}</h3>
+                    <p class="font-semibold mb-2">${header}</p>
+                    <div class="text-sm">${contentHTML}</div>
+                </div>
+            `;
+        }
+
+        function showSummary() {
+            quizContent.style.display = 'none';
+            feedbackSection.innerHTML = '';
+            nextBtn.style.display = 'none';
+            document.getElementById('progress-container').style.display = 'none';
+            document.getElementById('quiz-header').style.display = 'none';
+
+            summaryScreen.classList.remove('hidden');
+
+            const scorePercentage = Math.round((score / quizData.length) * 100);
+            document.getElementById('score').textContent = `${score} / ${quizData.length} (${scorePercentage}%)`;
+            
+            let message = '';
+            if (scorePercentage === 100) message = "Excellent work! You're an expert.";
+            else if (scorePercentage >= 75) message = "Great job! You have a strong understanding.";
+            else if (scorePercentage >= 50) message = "Good effort. A little more review could help.";
+            else message = "Keep studying! Review the incorrect answers to improve.";
+            document.getElementById('summary-message').textContent = message;
+
+            const wrongAnswersContainer = document.getElementById('wrong-answers-container');
+            const wrongQuestionsList = document.getElementById('wrong-questions-list');
+            
+            if (wrongAnswers.length === 0) {
+                document.getElementById('no-wrong-answers').classList.remove('hidden');
+                document.getElementById('wrong-answers-summary').querySelector('h3').style.display = 'none';
+                wrongQuestionsList.style.display = 'none';
+                wrongAnswersContainer.innerHTML = '';
+            } else {
+                document.getElementById('no-wrong-answers').classList.add('hidden');
+                document.getElementById('wrong-answers-summary').querySelector('h3').style.display = 'block';
+                wrongQuestionsList.style.display = 'block';
+                
+                const wrongQuestionNumbers = wrongAnswers.map(q => q.questionNumber).join(', ');
+                wrongQuestionsList.innerHTML = `<span class="font-semibold">Questions answered incorrectly:</span> ${wrongQuestionNumbers}`;
+
+                wrongAnswersContainer.innerHTML = wrongAnswers.map(q => `
+                    <div class="p-4 border border-slate-200 rounded-lg">
+                        <p class="font-bold mb-2">Q${q.questionNumber}: ${q.question}</p>
+                        <p class="text-sm text-green-700 mb-2"><span class="font-semibold">Correct Answer:</span> ${q.answer}</p>
+                        <p class="text-sm text-slate-600"><span class="font-semibold">Explanation:</span> ${q.explanation}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            loadQuestion();
+        });
+
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial load
+        startQuiz();
+    </script>
+</body>
+</html>

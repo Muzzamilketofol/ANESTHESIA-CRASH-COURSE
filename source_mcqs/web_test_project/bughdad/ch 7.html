@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Quiz</title>
+    <script src="https://cdn.tailwindcss.com">
+
+        function decodeHTMLEntities(str) {
+            if (!str) return '';
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .option-btn:hover:not(:disabled) {
+            background-color: #f0f9ff; /* light blue */
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* light green */
+            border-color: #22c55e !important;
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* light red */
+            border-color: #ef4444 !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Progress Bar -->
+        <div id="progress-section">
+            <div class="flex justify-between mb-1">
+                <span class="text-base font-medium text-slate-700">Progress</span>
+                <span id="progress-text" class="text-sm font-medium text-slate-700">Question 1 of 30</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 3.33%"></div>
+            </div>
+        </div>
+
+        <!-- Question Section -->
+        <div id="question-section" class="mt-8">
+            <h2 id="question-text" class="text-xl md:text-2xl font-bold text-slate-900 mb-6"></h2>
+            <div id="options-container" class="space-y-4"></div>
+        </div>
+
+        <!-- Feedback Section -->
+        <div id="feedback-section" class="mt-6 p-4 rounded-lg text-sm hidden"></div>
+
+        <!-- Navigation -->
+        <div class="mt-8 flex justify-end">
+            <button id="next-btn" class="hidden bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Next</button>
+        </div>
+
+        <!-- Summary Section -->
+        <div id="summary-section" class="hidden">
+            <h2 class="text-3xl font-bold text-slate-900 mb-4">Quiz Complete!</h2>
+            <p id="score-text" class="text-lg mb-6"></p>
+            
+            <div id="wrong-answers-summary">
+                <h3 class="text-2xl font-semibold text-red-600 mb-4">Review of Incorrect Answers</h3>
+                <p id="wrong-q-numbers" class="mb-4 font-medium"></p>
+                <div id="wrong-answers-list" class="space-y-6"></div>
+            </div>
+             <div class="mt-8 flex justify-center">
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "1. You are anaesthetising a previously well 43-year-old woman for a craniotomy to remove a frontoparietal meningioma. The patient is supine, with a 30° head-up tilt. 1 hour into the operation her oxygen saturations suddenly drop from 98% to 65%, her end-tidal CO₂ from 4.5 kPa to 2 kPa and her blood pressure, which initially rises, begins to fall rapidly. Which of the following best describes your initial step in the management of the situation?",
+                options: [
+                    "A. Administer 100% oxygen",
+                    "B. Insert a right internal jugular central venous pressure catheter and aspirate any air",
+                    "C. Raise the patient’s venous pressure at the operative site by levelling the table +/– inotropic agent +/– performing a Valsalva manoeuvre",
+                    "D. Alert the surgeons and ask them to flood the operative site",
+                    "E. Turn the patient into the left lateral, head down position"
+                ],
+                answer: "D. Alert the surgeons and ask them to flood the operative site",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>Venous air embolism (VAE) is a critical emergency in neurosurgery, especially with head-up tilt.</li>
+                        <li>The immediate priority is to stop further air entry.</li>
+                        <li>Alerting the surgeon to flood the operative field is the fastest way to achieve this.</li>
+                        <li>Subsequent steps include 100% O₂, positioning, and supportive care.</li>
+                    </ul>
+                `,
+                explanation: "Venous air embolism is a potentially fatal clinical situation. Aspiration of approximately 1mL/kg can generate an ‘air locked’ pulmonary circulation. It can occur in any surgical position providing the operative site is above the level of the heart. If the hydrostatic gradient between the site and the right atrium is negative, air can potentially move into the venous circulation and directly into the right atrium. From here it passes into the right ventricle and on to the pulmonary artery. If large enough it will entirely obstruct flow of blood through the ventricular outflow tract. Subsequently, an air embolism initially increases right heart pressures and critically impairs gas exchange. Cardiac output, end-tidal CO₂ and O₂ saturations decrease. Ultimately, such deterioration can lead to cardiac arrest. Neurosurgical procedures are especially high risk as veins may be held open by boney structures. Management priorities are to stop further air inflow, reduce the volume or remove any air that has accumulated and to treat any development of cardiovascular (CVS) collapse. The initial action should therefore be to immediately alert the surgeons who should obstruct any further air entry by flooding or applying a wet swab to the site. 100% oxygen should then be administered, followed by methods to increase venous pressure at the site. This can be achieved by levelling the table, applying pressure to the neck, administering a fluid challenge +/- an inotrope or conducting a Valsalva manoeuvre. If a central venous line is in situ, it should be aspirated. If CVS collapse occurs the patient should then be turned into the left lateral, head down position if possible, and cardiopulmonary resuscitation initiated."
+            },
+            {
+                question: "2. You are caring for a 70 kg man undergoing coronary artery bypass grafting. Long term 75 mg aspirin (once daily) was discontinued 5 days preoperatively. His separation from cardiopulmonary bypass (CPB) was uneventful but during sternal wiring the surgeon states that the patient is ‘oozy’ and you note there is already 500 mL in the mediastinal drain. The activated clotting time (ACT) is 115 seconds. You send a sample for thromboelastography (TEG). Based on the results shown below, what is the most appropriate treatment? (r time 32 mm, k time 12 mm, α° 40°, MA 40 mm, Ly30 5.0%)",
+                options: [
+                    "A. Further 50 mg protamine and 2 units of fresh frozen plasma",
+                    "B. 2 g tranexamic acid",
+                    "C. 10 units cryoprecipitate and 50 mg protamine",
+                    "D. 2 units of fresh frozen plasma and 2 pools of platelets",
+                    "E. Re-open the patient and explore for bleeding immediately"
+                ],
+                answer: "D. 2 units of fresh frozen plasma and 2 pools of platelets",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>The TEG shows a prolonged r time and low maximum amplitude (MA).</li>
+                        <li>A prolonged r-time indicates a clotting factor deficiency.</li>
+                        <li>A low MA indicates a problem with platelet function and/or fibrinogen.</li>
+                        <li>Treating with both FFP (factors) and platelets is the most comprehensive approach based on this TEG.</li>
+                    </ul>
+                `,
+                explanation: "The TEG from this patient shows a prolonged r time and low maximum amplitude, implying a delay in the initiation of fibrin formation and formation of a low strength clot. This suggests a problem with the quantity and/or function of clotting factors, fibrinogen and platelets; a situation best addressed with option D. There is no suggestion of excessive fibrinolysis from the TEG so further tranexamic acid would not be optimal management at this stage (option B). Although the other options may improve the situation by providing clotting factors (A) and fibrinogen (C) only option D provides platelets too. Resternotomy may be required if bleeding increases or continues after normalisation of the coagulation profile."
+            },
+            {
+                question: "3. You are asked to assess a 78-year-old man scheduled for a tansurethral resection of his prostate (TURP) for prostate cancer. He appears fit and well but complains of being intermittently ‘light headed’. A portion of his ECG shows Mobitz II atrioventricular (AV) block. What is the most appropriate course of action to take?",
+                options: [
+                    "A. Refer for DDD pacemaker preoperatively",
+                    "B. Schedule for surgery after reviewing a transthoracic echocardiograph",
+                    "C. Refer for an AAI pacemaker preoperatively",
+                    "D. Refer for a VVIR pacemaker postoperatively",
+                    "E. Check electrolytes and if normal schedule for surgery"
+                ],
+                answer: "A. Refer for DDD pacemaker preoperatively",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>Symptomatic Mobitz II AV block is a Class I indication for a permanent pacemaker.</li>
+                        <li>The pacemaker should be inserted preoperatively to manage the risk of complete heart block.</li>
+                        <li>A dual-chamber (DDD) pacemaker is required to maintain AV synchrony.</li>
+                    </ul>
+                `,
+                explanation: "The ECG shows Mobitz II atrioventricular (AV) block that is symptomatic based on the history given. This is a class I indication for pacemaker insertion which should be performed preoperatively, thereby excluding options B and E. As the problem is with AV conduction, atrial pacing alone (option C) will not prevent ventricular bradyarrhythmias. Ventricular pacing (option D) alone cannot maintain AV synchrony and may lead to pacemaker syndrome. A dual chamber mode with adaptive rate control (option A) preserves AV synchrony, protects against ventricular bradycardia and enables a normal chronotropic response to activity. Therefore the most appropriate management step for this patient is to refer for preoperative pacemaker on DDD mode."
+            },
+            {
+                question: "4. A 65-year-old man with severe obstructive sleep apnoea/hypopnoea syndrome has recently started using an auto-titrating nasal continuous positive airway pressure (CPAP) device to treat his day time somnolence after lifestyle modifications failed to help. In clinic, he feels no better and admits to not fully complying with the treatment because of nasal stuffiness and irritation at night with occasional epistaxis. What is the most appropriate next step in managing his sleep apnoea?",
+                options: [
+                    "A. Change to fixed level CPAP",
+                    "B. Change to bilevel positive airway pressure",
+                    "C. Apply humidification",
+                    "D. Introduce a mandibular repositioning device",
+                    "E. Offer uvulopalatopharyngoplasty"
+                ],
+                answer: "C. Apply humidification",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>Non-compliance with CPAP is common due to side effects like nasal dryness and irritation.</li>
+                        <li>These symptoms are caused by high flows of dry, cool air.</li>
+                        <li>Applying humidification is the first-line intervention to improve comfort and compliance.</li>
+                        <li>Other options should only be explored after attempting to optimize CPAP therapy.</li>
+                    </ul>
+                `,
+                explanation: "Problems with compliance to CPAP therapy are common since upper airway symptoms such as nasal dryness, bleeding and throat irritation can occur as a result of high flows of dry, cool air through the nose. Humidification devices are now frequently used in conjunction with CPAP devices to prevent these symptoms. In the above case, application of a humidifier is the most appropriate next management step since this may improve CPAP compliance in order to accurately assess treatment effect before exploring other options."
+            },
+            {
+                question: "5. A 39-year-old woman with a body mass index of 46 kg/m2 for umbilical hernia repair is seen in day surgery pre-assessment clinic. She has well controlled hypertension. She has been told she snores loudly but sleeps well with no daytime somnolence. Her neck circumference is 35 cm, and her oxygen saturation on air is 96%. Her ECG is normal. Which of the following options is the most appropriate next action?",
+                options: [
+                    "A. She can proceed for day case surgery",
+                    "B. She should be listed for inpatient surgery",
+                    "C. She should be referred for sleep studies",
+                    "D. She should have a glucose tolerance test",
+                    "E. She should be advised to lose weight prior to surgery"
+                ],
+                answer: "A. She can proceed for day case surgery",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>Patients should not be excluded from day surgery based on BMI alone if the unit is equipped.</li>
+                        <li>The STOP-BANG score helps risk-stratify for OSA. This patient's score is 3 (BMI >35, BP, Snoring), which is not high risk.</li>
+                        <li>In the absence of significant comorbidities, daytime somnolence, or other red flags, she is suitable for day case surgery with appropriate precautions.</li>
+                    </ul>
+                `,
+                explanation: "AAGBI guidelines for perioperative management of obese patients recommend that patients should not be excluded from day surgery on the basis of their BMI alone. A validated questionnaire STOP-BANG has been developed to identify and risk-stratify patients. A score of greater than 5 requires further investigation. In this case, the STOP-BANG score is 3 (Snoring, blood Pressure, Bmi) and further cardio-respiratory investigation is not required. Sleep studies are not indicated unless symptoms of excessive daytime sleepiness or witnessed apnoeas in the presence of other risk factors are reported. In-patient surgery or overnight admission is not required if her postoperative Spo2 is maintained at baseline levels on air without stimulation, and routine discharge criteria can be met."
+            },
+            {
+                question: "6. A 73-year-old man in the recovery room is extremely confused, combative and is tachypnoeic. The recovery staff are struggling to perform any other observations. He has had a radical robotic prostatectomy for locally confined prostatic carcinoma. The surgery was technically complex and the procedure duration was nearly 7 hours. On examination the only obvious signs are his severe delirium and agitation, and you also notice significant periorbital swelling. The immediate treatment for the likely condition includes:",
+                options: [
+                    "A. Non-invasive humidified CPAP by mask",
+                    "B. Non-invasive BiPAP by mask",
+                    "C. Heliox with added entrained oxygen and urgent ENT referral",
+                    "D. Ophthalmology opinion",
+                    "E. Reintubation and head-up positioning"
+                ],
+                answer: "E. Reintubation and head-up positioning",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>Prolonged, steep Trendelenburg position in robotic surgery can cause significant head and neck edema.</li>
+                        <li>This can lead to laryngeal edema, airway obstruction, and cerebral edema post-extubation.</li>
+                        <li>The clinical picture of delirium, agitation, and periorbital swelling strongly suggests this complication.</li>
+                        <li>The definitive management is to secure the airway via reintubation and promote fluid drainage with head-up positioning.</li>
+                    </ul>
+                `,
+                explanation: "The degree and duration of Trendelenburg present a series of problems. The increase in systemic vascular resistance, mean arterial pressures and intracranial pressures accompanied by decreased venous return can cause oedema of the dependent head and neck tissues, and patients are often warned to expect facial and eye swelling postoperatively. This has been associated with laryngeal oedema and stridor, and cerebral oedema with marked confusion, requiring reintubation and head up positioning for some hours before successful extubation. The clue here is the type and duration of surgery, and knowing something about the position involved during the robotic technique. The patient could be hypoxic, but in this condition is unlikely to tolerate non-invasive ventilation anyway. Airway oedema can occur in these patients, but no mention is made of stridor in the stem. Facial swelling and cerebral oedema should subside in hours with supportive measures and head up position."
+            },
+            {
+                question: "7. A 50-year-old man awaiting surgery for a mediastinal tumour becomes progressively more tachypnoeic and stridulous on room air. Heliox is administered as a holding measure until more definitive treatment is instituted and his symptoms slowly improve. Which physical property of helium is most important in improving his respiratory distress?",
+                options: [
+                    "A. A reduced density compared to air",
+                    "B. A higher viscosity compared to air",
+                    "C. A higher thermal conductivity compared to air",
+                    "D. A lower blood: gas solubility coefficient compared to air",
+                    "E. Its non-reactivity within the airway"
+                ],
+                answer: "A. A reduced density compared to air",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>In upper airway obstruction, airflow becomes turbulent and inefficient.</li>
+                        <li>Whether flow is laminar or turbulent is determined by the Reynolds number, which is directly proportional to gas density.</li>
+                        <li>Heliox is significantly less dense than air, which reduces the Reynolds number.</li>
+                        <li>This promotes a shift from turbulent to more efficient laminar flow, reducing the work of breathing.</li>
+                    </ul>
+                `,
+                explanation: "In constricted upper airways, the airflow is turbulent and inefficient. Whether or not flow is turbulent or laminar depends on a dimensionless number called the Reynolds number (Re) (turbulent flow being more likely if Re > 2000). Since heliox is approximately three times less dense than air, its administration will cause a reduction in the Reynolds number thus increasing the likelihood of more efficient laminar flow. Even in situations where turbulent flow persists, heliox still flows much easier when compared to air since the flow rate is inversely related to the density of the carrying gas."
+            },
+            {
+                question: "8. A 55-year-old man is undergoing emergency coronary angioplasty for myocardial infarction in the cardiac catheterisation suite after return of spontaneous circulation from a ventricular fibrillation (VF) cardiac arrest. You have been urgently called to provide a general anaesthetic as he is becoming increasingly drowsy and confused with a Glasgow coma score of 10/15. There is an anaesthetic machine present in the room. What should you prioritise as your first action?",
+                options: [
+                    "A. Check the anaesthetic machine",
+                    "B. Ensure suction and a tipping trolley is present",
+                    "C. Take a history and perform a brief neurological examination",
+                    "D. Draw up the emergency drugs",
+                    "E. Call for anaesthetic assistance"
+                ],
+                answer: "E. Call for anaesthetic assistance",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>Anaesthesia in remote locations is inherently high-risk.</li>
+                        <li>The anaesthetist is faced with an unfamiliar environment, potentially unfamiliar equipment, and a critically ill patient.</li>
+                        <li>Royal College of Anaesthetists (RCoA) guidelines state that anaesthesia in remote locations cannot be performed by a single individual.</li>
+                        <li>Calling for a dedicated, skilled anaesthetic assistant is the absolute priority to ensure safety and allow other tasks to be completed efficiently.</li>
+                    </ul>
+                `,
+                explanation: "Anaesthesia in remote locations is associated with risk. It represents an unfamiliar environment, using anaesthetic equipment and monitoring, which may be only used on occasion, and personnel that do not routinely work together and are unfamiliar with anaesthetic practices. The 2013 Royal College of Anaesthetists (RCoA) guidelines on anaesthesia in non-theatre settings outline the staffing, drug, equipment and safety requirements. The RCoA guidelines state that anaesthesia in remote locations cannot be performed by a single individual, and that a dedicated, qualified and skilled anaesthetic assistant should always be available, and provide exclusive help to anaesthetist. Clearly the machine, drug and equipment checks are all important, however, calling early for anaesthetic assistance is essential and the other tasks can be conducted once this has been requested."
+            },
+            {
+                question: "9. A 75-year old woman with chronic anaemia and angina is to have a Colles' fracture reduction under Bier’s block. Which local anaesthetic agent would be the most appropriate to use for this block?",
+                options: [
+                    "A. Levobupivacaine",
+                    "B. Lignocaine",
+                    "C. Ropivacaine",
+                    "D. Prilocaine",
+                    "E. Chloroprocaine"
+                ],
+                answer: "B. Lignocaine",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>Prilocaine is the drug of choice for Bier's block (IVRA) in the UK but has a specific contraindication here.</li>
+                        <li>Prilocaine can cause methaemoglobinaemia, which significantly reduces oxygen-carrying capacity.</li>
+                        <li>In a patient with chronic anaemia and angina, any reduction in oxygen-carrying capacity is dangerous.</li>
+                        <li>Lignocaine is a safe and effective alternative that does not cause methaemoglobinaemia.</li>
+                    </ul>
+                `,
+                explanation: "Although IVRA is a simple and safe technique, specific knowledge in local anaesthetic pharmacology is required in order to avoid rare but serious complications. Prilocaine is associated with methaemoglobinaemia, especially when the dose exceeds 600 mg. Although this is clinically insignificant in most patients, small amounts of methaemoglobin can cause a significant decrease in oxygen-carrying capacity in patients with anaemia and heart disease, hence it should be avoided. Therefore prilocaine is not appropriate for the patient in this clinical scenario. In North America, lignocaine remains the most frequent used amide LA in a dose of not more than 3 mg/kg. Many emergency doctors and anaesthetists in the UK are still using lignocaine as their first choice due to its availability and reliability in IVRA. It would be the most suitable agent for this clinical scenario. Bupivacaine is avoided in IVRA because of its cardiotoxicity."
+            },
+            {
+                question: "10. A 65-year-old woman is to have a palmar fasciectomy of the middle finger under axillary nerve block. 30 minutes after performing the block, it is apparent that the median nerve is spared. You decide to perform a supplementary median nerve block. Which of the following approaches to the median nerve would be the most appropriate for this case?",
+                options: [
+                    "A. Wrist",
+                    "B. Mid-forearm",
+                    "C. Axillary",
+                    "D. Antecubital fossa",
+                    "E. Supraclavicular"
+                ],
+                answer: "D. Antecubital fossa",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>For a successful median nerve block for hand surgery, the anterior interosseous nerve must be blocked.</li>
+                        <li>The anterior interosseous nerve branches off the median nerve just distal to the antecubital fossa.</li>
+                        <li>Blocking the median nerve at the wrist or mid-forearm will miss the anterior interosseous nerve.</li>
+                        <li>The antecubital fossa approach is the most distal location that reliably blocks both the median nerve and its anterior interosseous branch.</li>
+                    </ul>
+                `,
+                explanation: "One of the most important branches of median nerve is the anterior interosseous nerve. This nerve arises from the median nerve just distal to the antecubital fossa. It is essential to block the anterior interosseous nerve for successful median nerve block. In this scenario, the best place to block the median nerve is in the antecubital fossa because it is essential to block the anterior interosseous nerve for successful median nerve block. The anterior interosseous nerve is usually missed in the mid-forearm and the wrist approach. The axillary approach is not an option in this scenario because it has already been attempted and was unsuccessful. Spared nerves should be augmented with local anaesthetic injections distally and not proximally, so a supraclavicular approach is not the best option."
+            },
+            {
+                question: "11. A 6-year-old boy with global developmental delay is first on your surgical list for an orchidopexy procedure. At your pre-assessment visit his mother tells you he can be a “nightmare” and is not up to date with vaccinations after a bad experience at their local health centre. She doesn’t think he will cooperate with induction, and is clearly anxious herself. The child will not interact with you and runs off to the play area as you approach. In the anaesthetic room, you make a single attempt for intravenous access, which is unsuccessful. The child is inconsolable and the mother is visibly distressed. The best way to proceed would be:",
+                options: [
+                    "A. Cancel this elective case and explain to the mother counselling/play therapy will be required before rebooking",
+                    "B. Overpower the child and proceed with an inhalational induction with sevoflurane at 8% in oxygen",
+                    "C. Overpower the child and proceed with an inhalational induction with sevoflurane at 8% in oxygen and nitrous oxide",
+                    "D. Send the child back to the ward and prescribe an oral midazolam premedication at a dose of 0.5 mg/kg, resending for the child at 15 minutes post dose",
+                    "E. Send the child back to the ward and prescribe an oral ketamine premedication at a dose of 5 mg/kg, resending for the child at 15 minutes post dose"
+                ],
+                answer: "D. Send the child back to the ward and prescribe an oral midazolam premedication at a dose of 0.5 mg/kg, resending for the child at 15 minutes post dose",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>The induction has failed and both child and parent are distressed. Proceeding with force for an elective procedure is inappropriate and traumatic.</li>
+                        <li>The risk of laryngospasm in a crying, distressed child during inhalational induction is high.</li>
+                        <li>The most appropriate next step is to de-escalate the situation and attempt a pharmacological solution.</li>
+                        <li>Oral midazolam is the most widespread and first-line sedative premedicant for uncooperative children in the UK.</li>
+                    </ul>
+                `,
+                explanation: "In this case the induction process has clearly broken down, and the risk of proceeding with a distressed child and mother has to be balanced against the urgency of the procedure. In an emergency if the child had already failed with premedication and the mother had been warned and was happy to proceed/participate with an inhalational induction, this might be the next step. However the risk of laryngospasm in a crying, anxious and distressed child is unacceptable here. Cancellation is an option, but even with further preparation and psychological input the risk of induction distress still persists, thus sending the child back to the ward and trying a premed is valid. Midazolam is the first line in this situation."
+            },
+            {
+                question: "12. A 35-year-old man has presented with a syncopal episode the day after a fall during a rugby match, and CT scan has confirmed an extra-dural haematoma. What features would indicate that intubation should be performed before transfer to a neurosurgical centre?",
+                options: [
+                    "A. Glasgow coma score (GCS) 11/15",
+                    "B. An episode of vomiting",
+                    "C. A seizure",
+                    "D. Suspected skull fracture",
+                    "E. A drop in GCS by 1 point on the verbal scale"
+                ],
+                answer: "C. A seizure",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>The primary goal is to prevent secondary brain injury during transfer.</li>
+                        <li>Indications for intubation before transfer are designed to protect the airway and control ventilation/ICP.</li>
+                        <li>Key indications include GCS ≤ 8, loss of protective reflexes, ventilatory insufficiency, and seizures.</li>
+                        <li>Seizures compromise the airway, increase metabolic demand, and raise ICP, making pre-transfer intubation mandatory.</li>
+                    </ul>
+                `,
+                explanation: "Intubation for transfer is indicated in patients who have: GCS 8 or less; Drop in GCS of 2 points or 1 point in the motor scale; Loss of protective laryngeal reflexes; Ventilatory insufficiency (Pao2 < 13 kPa on oxygen, Paco2 > 6 kPa); Spontaneous hyperventilation with Paco2< 4 kPa; Irregular respiratory pattern; Seizures; Unstable facial fractures; Bleeding into the airway. Of the options provided, a seizure is a clear indication for intubation before transfer."
+            },
+            {
+                question: "13. A 45-year-old man has suffered an isolated, catastrophic, irrecoverable traumatic brain injury. In the last few minutes he has become progressively tachycardic, hypotensive and polyuric despite aggressive filling with intravenous crystalloid. His observations include: heart rate 100 beats per minute sinus rhythm, blood pressure 75/45 mmHg, stroke volume 82 mL. The first vasoactive drug of choice in this scenario is:",
+                options: [
+                    "A. Adrenaline",
+                    "B. Dopamine",
+                    "C. Labetalol",
+                    "D. Vasopressin",
+                    "E. Metaraminol"
+                ],
+                answer: "D. Vasopressin",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>The clinical picture of polyuria, tachycardia, and hypotension following catastrophic brain injury is classic for diabetes insipidus (DI).</li>
+                        <li>DI is caused by acute posterior pituitary failure, leading to a deficiency of vasopressin (antidiuretic hormone).</li>
+                        <li>This results in massive water loss and profound vasodilation.</li>
+                        <li>The specific treatment is to replace the deficient hormone, making vasopressin the first-line vasoactive drug.</li>
+                    </ul>
+                `,
+                explanation: "As catastrophic brain injury progresses into brainstem death, dramatic changes in cardiovascular physiology often occur due to hypovolaemia secondary to diabetes insipidus caused by acute posterior pituitary failure, myocardial depression, and the transition from hypertensive catecholamine excess into vasoplegic hypotension. The cardiovascular observations given suggest the patient has diabetes insipidus, has received adequate volume resuscitation but is vasoplegic. Current expert recommendations and limited trial evidence supports the use of vasopressin as the optimal first line agent in this scenario."
+            },
+            {
+                question: "14. A 76-year-old man has undergone an uneventful 3-vessel on-pump coronary artery bypass grafting (CABG) 4 hours ago and is currently sedated and ventilated on the intensive care unit. He has normal ventricular function demonstrated on a pre-operative transthoracic echo (TTE). On review the noradrenaline dose has increased from 0.08 μg/kg/min to 0.2 μg/kg/min to maintain a target blood pressure while the central venous pressure is static at 12 mmHg. There is a total of 300 mL of blood in the chest drains. An arterial blood gas demonstrates a worsening metabolic acidosis. What is the next appropriate intervention?",
+                options: [
+                    "A. Organise an urgent TTE",
+                    "B. Request the cardiothoracic surgeon to attend immediately",
+                    "C. Give sequential intravenous crystalloid boluses of 100 mL",
+                    "D. Commence dobutamine at 2.5 μg/kg/min",
+                    "E. Insert a pulmonary artery catheter to guide fluid therapy"
+                ],
+                answer: "C. Give sequential intravenous crystalloid boluses of 100 mL",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>The patient shows signs of deteriorating perfusion (rising vasopressor need, metabolic acidosis) without obvious major bleeding or high filling pressures.</li>
+                        <li>Post-CABG, patients can become relatively hypovolemic due to warming-induced vasodilation and fluid shifts.</li>
+                        <li>Before escalating to more invasive investigations or inotropes, the most logical first step is to assess fluid responsiveness with a small fluid challenge.</li>
+                        <li>A static CVP does not rule out fluid responsiveness.</li>
+                    </ul>
+                `,
+                explanation: "In the case above there is evidence of worsening haemodynamic performance (an increased vasoconstrictor requirement) and end-organ perfusion (a worsening metabolic acidosis) without an obvious bleeding source and without an increased central venous pressure. An ABC approach is needed to identify which of the differential diagnosis are most likely. The immediate intervention, if no obvious cause is found, is a trial of intravenous fluid therapy (100 – 250 mL boluses) and assessment of fluid-responsiveness. As mentioned before, the combination of warming, reperfusion, fluid re-distribution and a small amount of blood loss may be all that is wrong."
+            },
+            {
+                question: "15. A 65-year-old man with an established history of moderate COPD was admitted with an acute, infective exacerbation 5 days ago. He has never required invasive ventilation and has a good exercise tolerance. Following a sedation hold, the patient is awake and co-operative. He appears comfortable on CPAP 5 cmH2O with 18 cmH2O of inspiratory pressure support (iPS). His Pao2 is 8.5 kPa on a Fio2 of 0.28. He coughs spontaneously with moderate strength but has a significant secretion load. He is cardiovascularly stable. A spontaneous breathing trial is performed, but within 5 minutes he has rapid shallow breaths and looks to be struggling, while a repeat blood gas shows a significant increase in his Paco2, recurrence of a mild acute respiratory acidosis and a modest fall in his Pao2. On the basis of this spontaneous breathing trial the best strategy is:",
+                options: [
+                    "A. Extubate onto mask ventilation",
+                    "B. Perform a percutaneous tracheotomy later today and wean the iPS as tolerated",
+                    "C. Institute protocolised gradual reduction in pressure support",
+                    "D. Initiate titrated interval sprint weaning (work and rest cycles)",
+                    "E. Re-sedate and recommence synchronised intermittent mandatory ventilation (SIMV)"
+                ],
+                answer: "D. Initiate titrated interval sprint weaning (work and rest cycles)",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>The patient has clearly failed the spontaneous breathing trial, indicating he is not ready for extubation.</li>
+                        <li>The primary cause of weaning failure in COPD is respiratory muscle fatigue.</li>
+                        <li>The best strategy is to actively rehabilitate the respiratory muscles.</li>
+                        <li>Interval sprint weaning (short bursts of high activity/work followed by prolonged periods of rest) is an evidence-based approach to combat muscle fatigue, similar to cardiac rehabilitation.</li>
+                    </ul>
+                `,
+                explanation: "This patient fulfils all the criteria for a spontaneous breathing trial, the purpose of which is to assess the likelihood of successful extubation. He resoundingly fails the trial by all criteria. Ventilatory management in this population is challenging. Given that respiratory muscle fatigue is the principal cause of weaning failure in COPD patients, there is a growing body of evidence ranging from exercise physiology to cardiac rehabilitation to support a titrated work rest cycle approach utilising short bursts of high activity with prolonged periods of effective rest. Hence D is considered the best answer. Extubation to NIV is risky with a high secretion load. Tracheostomy is too early. SIMV is detrimental to weaning."
+            },
+            {
+                question: "16. A 74-year-old man has been ventilated on the intensive care unit for 3 days after having an emergency laparotomy for bowel obstruction, which was complicated by acute kidney injury requiring filtration. Overnight he spiked a temperature and required an increase in his noradrenaline infusion and inspired oxygen delivery. Which investigation is going to be most useful in determining the most appropriate choice of immediate empirical antibiotic treatment?",
+                options: [
+                    "A. Blood cultures from a peripheral site and from the central line",
+                    "B. CT abdomen",
+                    "C. Sputum and urine cultures",
+                    "D. Stool sample",
+                    "E. Chest radiograph"
+                ],
+                answer: "E. Chest radiograph",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>The question asks for the most useful investigation for *immediate empirical* antibiotic choice.</li>
+                        <li>Ventilator-associated pneumonia (VAP) is a very common cause of sepsis in ICU patients.</li>
+                        <li>While cultures are essential, they take time (hours to days) to yield results.</li>
+                        <li>A chest radiograph can provide an immediate answer (e.g., new consolidation), strongly suggesting a respiratory source and guiding the choice of broad-spectrum antibiotics to cover typical VAP pathogens.</li>
+                    </ul>
+                `,
+                explanation: "This is a very common scenario on the intensive care unit. The differential diagnosis as to the source of infection in this gentleman is broad. The term ventilator-associated pneumonia (VAP) refers to pneumonia occurring in patients more than 48 hours after endotracheal intubation and mechanical ventilation. Infections being common at this early stage of the patient’s clinical course, a chest infection would be high on the differential diagnosis. In addition a chest radiograph will give an immediate answer allowing prompt empirical treatment whereas all other investigations listed will take more time to return with useful information."
+            },
+            {
+                question: "17. A 69-year-old woman with an established history of essential hypertension, type 2 diabetes mellitus and chronic renal impairment... underwent elective, on-pump, coronary artery bypass grafts yesterday... Her fluid balance is positive 2,430 mL and her urine output has been averaging 18 mL/hour... Blood results show: HCO3 14, Na 130, K 6.4, Urea 17.6, Creatinine 182. On the basis of this information the best renal treatment strategy is:",
+                options: [
+                    "A. Commence dopamine infusion at 2.5 mg/kg/hour",
+                    "B. Give 15 units of short acting insulin in 50 mL of 50% dextrose in 15 minutes",
+                    "C. Give 500 mL of 1.23% sodium bicarbonate over 1 hour",
+                    "D. Give 20 mg of furosemide intravenously followed immediately by an infusion at 5 mg/hour",
+                    "E. Commence renal replacement therapy"
+                ],
+                answer: "E. Commence renal replacement therapy",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>The patient has developed severe acute kidney injury (AKI) post-cardiac surgery.</li>
+                        <li>She has multiple clear indications for renal replacement therapy (RRT): oliguria, significant fluid overload, severe metabolic acidosis (HCO3 14), and life-threatening hyperkalemia (K 6.4).</li>
+                        <li>Temporizing measures (insulin/dextrose, bicarbonate) or diuretics are unlikely to be effective given the severity and rapid evolution of the AKI.</li>
+                        <li>Low-dose dopamine is not indicated for AKI. The definitive and most appropriate treatment is to commence RRT.</li>
+                    </ul>
+                `,
+                explanation: "In the scenario described, the patient has clearly developed acute kidney injury (AKI), with oliguria, a metabolic acidosis, hyperkalaemia and uraemia. There is no place for low dose dopamine or diuretics in either the prevention or management of AKI. Given the rate of evolution of this patient’s metabolic derangement and apparently normal renal perfusion, temporising therapy to improve the acidosis and reduce the serum potassium are unlikely to prevent the need for renal replacement therapy, hence this is the best answer. There is no universally agreed thresholds for commencing renal replacement therapy in AKI but this case includes hyperkalaemia (K+ > 6.5 mmol/l), correction of severe/unresolving acidosis (pH < 7.1), and fluid overload."
+            },
+            {
+                question: "18. A late booking 37-year-old Bangladeshi woman presents to the labour ward stating she has been having painless vaginal bleeding intermittently for most of the pregnancy. She is 37/40 pregnant, haemodynamically stable and not in active labour. After review by the obstetric team, a Grade III placenta praevia is diagnosed and she is to have a category III Caesarean section. Which of the following should form part of your anaesthetic plan?",
+                options: [
+                    "A. Large bore intravenous access, group and save",
+                    "B. Large bore intravenous access, cross-matched blood, general anaesthesia",
+                    "C. Cross-matched blood, intraoperative cell salvage, regional anaesthesia",
+                    "D. Group and save, intraoperative cell salvage, general anaesthesia",
+                    "E. Large bore intravenous access, cross-matched blood, intraoperative cell salvage"
+                ],
+                answer: "E. Large bore intravenous access, cross-matched blood, intraoperative cell salvage",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>Placenta praevia carries a very high risk of massive obstetric haemorrhage.</li>
+                        <li>The anaesthetic plan must be comprehensive and prepare for the worst-case scenario.</li>
+                        <li>This includes securing large-bore IV access, having cross-matched blood immediately available, and utilizing intraoperative cell salvage to minimize allogeneic transfusion.</li>
+                        <li>This option includes all the essential components for managing a high-risk haemorrhage case, without prematurely committing to a specific anaesthetic technique (GA vs. regional).</li>
+                    </ul>
+                `,
+                explanation: "The obvious concern is the propensity to bleed during labour and often a Caesarean section is indicated. The risk of blood loss is significant and the anaesthetic plan should account for this. The woman must be advised regarding the high risk of blood loss and large bore intravenous access must be secured. At least 4 units of cross-matched blood should be ready and available for immediate use. Intraoperative cell salvage should be used and a rapid infusion device available and ready. Option E is the most comprehensive answer as it includes all the necessary preparations for a high-risk case, without specifying the anaesthetic technique which can be decided later."
+            },
+            {
+                question: "19. A 27-year-old woman is rushed into theatre from the midwifery-led birthing centre with a post-partum haemorrhage (PPH) of 800 mL. The obstetric registrar has diagnosed uterine inversion and has tried manual reduction without success. The patient has a blood pressure of 100/60 mmHg and a heart rate of 95 beats per minute. She has adequate intravenous access, is receiving a second litre of crystalloid and is comfortable on Entonox. What is the best line of management to undertake next?",
+                options: [
+                    "A. General anaesthesia and immediate laparotomy",
+                    "B. Administration of a tocolytic agent",
+                    "C. Immediate infusion of 2 units of O– blood",
+                    "D. Regional anaesthesia to relax the uterus",
+                    "E. Rapid infusion of 500 mL of crystalloid, then regional anaesthesia"
+                ],
+                answer: "B. Administration of a tocolytic agent",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>Uterine inversion is an obstetric emergency requiring prompt reduction.</li>
+                        <li>Initial management involves resuscitation and manual reduction attempts.</li>
+                        <li>If manual reduction fails, the next step is pharmacological uterine relaxation to facilitate reduction.</li>
+                        <li>Tocolytic agents (e.g., terbutaline, glyceryl trinitrate) are used for this purpose. General anaesthesia is reserved for if tocolysis fails.</li>
+                    </ul>
+                `,
+                explanation: "Management focuses on uterine relaxation and reduction, and the management of haemorrhage. In this case, the patient has lost 800 mL of blood and may lose more. Basic resuscitation should be applied. As attempts at manual reduction have failed, tocolytic therapy should be the next line of management, such as terbutaline, magnesium sulphate or glyceryl trinitrate. If tocolytic therapy fails, then general anaesthesia to relax the uterus is indicated and a laparotomy may be required. Regional anaesthesia does not cause uterine relaxation."
+            },
+            {
+                question: "20. A 3-year-old, 16 kg child is scheduled for adenotonsillectomy for recurrent tonsillitis and mild obstructive sleep apnoea. He is the second case on the afternoon ENT list. His mother gave him a light breakfast at 7 am, and he has had nothing to eat or drink since. The morning list is overrunning, it is now 1 pm, and the child is unlikely to be anaesthetised until 4 pm. The nurse on the ward informs you that the child is getting upset because he is hungry and thirsty. The best course of action is:",
+                options: [
+                    "A. Postpone the case for another day, and let the child eat and drink",
+                    "B. Let the child drink clear water until 2 pm, with plan to anaesthetise the child at 4 pm",
+                    "C. Start an intravenous infusion of 0.9% saline",
+                    "D. Start an intravenous infusion of 0.9% saline with 5% dextrose",
+                    "E. Continue to fast the child, and aim to do the child as soon as possible"
+                ],
+                answer: "B. Let the child drink clear water until 2 pm, with plan to anaesthetise the child at 4 pm",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>The goal is to minimize the fasting period while maintaining safety.</li>
+                        <li>Prolonged fasting is distressing for children and can lead to dehydration and hypoglycemia.</li>
+                        <li>Consensus guidelines allow clear fluids up to 2 hours before anaesthesia.</li>
+                        <li>Since the planned surgery is at 4 pm, allowing the child to drink water until 2 pm is safe, humane, and avoids unnecessary IV cannulation or postponement.</li>
+                    </ul>
+                `,
+                explanation: "The reason for preoperative fasting is to reduce the risk of aspiration pneumonitis at induction of anaesthesia. However, prolonged fasting does not further reduce the risk of a harmful event for the patient, but adversely affects patient comfort and hydration. Therefore, the period of preoperative fasting should be minimised as close as possible to 6 hours for food and formula milk, 4 hours for breast milk and 2 hours for clear fluid, as per published consensus guidelines. In the case described above, there is no contra-indication to oral hydration up to 2 hours preoperatively, therefore intravenous hydration is not warranted. Postponing the case is disruptive, unnecessary and would not be the preferred option in the first instance."
+            },
+            {
+                question: "21. A 2-month-old, 6 kg boy is having an emergency laparotomy for bowel obstruction. The temperature from a nasopharyngeal thermistor reads 35.8 °C. The best way to reduce heat loss through radiation is:",
+                options: [
+                    "A. Turn the theatre temperature up",
+                    "B. Use a warm air blanket",
+                    "C. Use an overhead radiant heater",
+                    "D. Cover the patient’s head with a hat",
+                    "E. Use warm irrigation fluid"
+                ],
+                answer: "A. Turn the theatre temperature up",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>Heat loss occurs via four mechanisms: radiation, convection, conduction, and evaporation.</li>
+                        <li>Radiation is the loss of heat to cooler objects in the environment without direct contact (e.g., walls, ceiling).</li>
+                        <li>The most effective way to reduce the temperature gradient and thus minimize heat loss by radiation is to increase the ambient temperature of the room.</li>
+                        <li>While other methods are important for overall temperature management, they primarily target other mechanisms (convection, conduction).</li>
+                    </ul>
+                `,
+                explanation: "Perioperative hypothermia is associated with increased energy expenditure, deranged coagulation, increased risk of postoperative infection, and decreased patient satisfaction. Heat loss can be from evaporation, conduction, convection and radiation. The increased body surface area to weight ratio of infants and small children, combined with their deranged thermoregulation under anaesthesia, make them particularly susceptible to inadvertent perioperative hypothermia. The most effective way of reducing heat loss from radiation is to warm the theatre to minimise the temperature difference between the patient and the surroundings."
+            },
+            {
+                question: "22. A 46-year-old man developed back pain after heavy lifting 6 months ago, and still has pain in his lower back radiating to his buttocks. He finds that he has to limit his gardening and play golf due to the pain. Which of the following is the most likely cause of his pain?",
+                options: [
+                    "A. Epidural adhesions",
+                    "B. Facet joint",
+                    "C. Disc prolapse",
+                    "D. Discogenic",
+                    "E. Sacroiliac pain"
+                ],
+                answer: "D. Discogenic",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>Chronic back pain is often mechanical in nature.</li>
+                        <li>The history describes mechanical back pain (dull ache, varies with activity, referred pain to buttocks but not down the leg).</li>
+                        <li>Pain originating from the intervertebral discs (discogenic pain) is the most common cause of mechanical back pain, accounting for about 40% of cases.</li>
+                        <li>Other causes like facet joint or sacroiliac joint pain are less common in this demographic.</li>
+                    </ul>
+                `,
+                explanation: "Simple musculoskeletal pain is mechanical in nature and occurs in a younger population (20–55 years). It is usually described as a dull aching pain over the lumbrosacral and gluteal area, and can be associated with referred leg pain which is limited to the thighs. The pain usually varies with physical activity. Pain from the intervertebral discs (discogenic) accounts for 40% of mechanical back pain. Sacroiliac joint pain accounts for 20%, lower lumber facet joint pain is the cause in 10–15% of young patients and 40% of elderly patients with mechanical back pain."
+            },
+            {
+                question: "23. A 36-year-old primigravida who is 38/40 pregnant presents to the labour ward. She has a body mass index (BMI) of 40 and is known to have pre-eclampsia for which she takes labetalol. Currently her blood pressure is 158/96 mmHg. A vaginal examination reveals she is 6cm dilated and she is coping well with her contractions. Bloods show platelets of 98 x 109/L with normal clotting. What would be the most appropriate way to manage her labour analgesia?",
+                options: [
+                    "A. Remifentanil patient-controlled analgesia",
+                    "B. Intramuscular pethidine",
+                    "C. Entonox",
+                    "D. Epidural with patient controlled epidural analgesia",
+                    "E. She does not require any analgesia at present"
+                ],
+                answer: "D. Epidural with patient controlled epidural analgesia",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>This patient has multiple high-risk factors: pre-eclampsia and morbid obesity (BMI 40).</li>
+                        <li>An epidural is strongly recommended for several reasons: it attenuates the hypertensive response to pain, improves placental blood flow, and provides a ready route for anaesthesia if an emergency Caesarean section is needed, avoiding a high-risk general anaesthetic.</li>
+                        <li>A platelet count of 98 x 10^9/L with normal clotting is generally considered acceptable for neuraxial blockade.</li>
+                    </ul>
+                `,
+                explanation: "This woman should be advised to have an epidural early in labour not only for pre-eclampsia but also for a raised body mass index (BMI). A working epidural will attenuate the hypertensive response to pain during labour and also improve placental blood flow. A low dose local anaesthetic mixture should be used to reduce the risk of profound hypotension. A working epidural can also be extended should a Caesarean section be required. This would avoid the risks of a potentially difficult airway associated with pregnancy, obesity and pre-eclampsia. It is generally accepted that an epidural can be inserted with platelets of 98 x 109 /L provided clotting is normal."
+            },
+            {
+                question: "24. A 69-year-old man is undergoing elective hip replacement surgery. He has a history of significant chronic obstructive pulmonary disease (COPD) which is controlled with regular inhalers. You offer him a spinal anaesthetic for his surgery. Which of the following would be the most appropriate post operative analgesia option?",
+                options: [
+                    "A. Patient controlled analgesia with morphine",
+                    "B. Patient controlled analgesia with fentanyl",
+                    "C. Oral opioids on a regular basis",
+                    "D. Intrathecal diamorphine",
+                    "E. Femoral nerve catheter and infusion of bupivacaine"
+                ],
+                answer: "C. Oral opioids on a regular basis",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>The patient has significant COPD, making him high-risk for opioid-induced respiratory depression.</li>
+                        <li>Both PCA and intrathecal opioids carry a significant risk of respiratory depression and should be avoided.</li>
+                        <li>A femoral nerve catheter provides poor analgesia for hip surgery and its motor block inhibits rehabilitation.</li>
+                        <li>Regular oral opioids provide a baseline of analgesia that allows for early mobilization without the high peak effects and respiratory risks of PCA or intrathecal opioids, making it the most appropriate choice among the options.</li>
+                    </ul>
+                `,
+                explanation: "The risk of opioid induced respiratory depression is greater with patient-controlled analgesia (PCA) than intrathecal opioids, therefore option D is inappropriate when considering this patient has underlying severe COPD. In this scenario, fentanyl offers no advantages compared with morphine and has a shorter duration of action. A femoral catheter is good for knee surgery but it will not cover the hip well, unless it is in the fascia iliaca. The motor block from peripheral nerve catheters is undesirable and will inhibit early rehabilitation. Oral opioids can be continued for a number of days and will allow mobilisation without motor block so will be the most appropriate choice out of the available options."
+            },
+            {
+                question: "25. A 38-year-old woman who is well known to the pain clinic presents with acute-on-chronic lower back pain. There is no radiation of pain and there are no red flag symptoms. Previous MRI was unremarkable. She has had facet joint injections in the past which have been effective for up to 2 weeks. She is currently taking paracetamol 1 g four times daily and Oxycontin 20 mg twice daily. What would be the most appropriate next step in the management of this patient’s ongoing pain?",
+                options: [
+                    "A. Increase Oxynorm to 30 mg twice daily with Oxynorm 5 mg for breakthrough pain",
+                    "B. Book for further facet joint injections",
+                    "C. Book for lumbar epidural",
+                    "D. Add amitriptyline",
+                    "E. Referral to a pain management program"
+                ],
+                answer: "E. Referral to a pain management program",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>This patient has chronic, non-specific low back pain that is not responding to pharmacological and minimally invasive treatments.</li>
+                        <li>Simply escalating opioids or repeating injections with short-lived benefit is not addressing the underlying chronicity.</li>
+                        <li>The evidence-based, best-practice approach for troublesome chronic simple back pain is a multidisciplinary pain management program.</li>
+                        <li>These programs incorporate physical therapy, psychological approaches (like CBT), and medication rationalization.</li>
+                    </ul>
+                `,
+                explanation: "Chronic lower back pain is back pain that persists for greater than 3 months. Simple musculoskeletal back pain accounts for the vast majority. Troublesome simple back pain should be managed within a pain management setting using a multidisciplinary approach. There is strong evidence to support psychological approaches such as cognitive behavior therapy (CBT) and exercise therapy. This would therefore be the most appropriate next step in this patient’s management. There is no data to support the use of caudal or lumbar epidural injections in the treatment of simple back pain. Escalating opioids should be done with caution."
+            },
+            {
+                question: "26. A 30-year-old man with ulcerative colitis is undergoing a total colectomy. He has been on long term opioids via a fentanyl patch at 50 μg per hour for the past year. He has refused an epidural for post operative analgesia. What would be the most appropriate option for pain relief?",
+                options: [
+                    "A. Patient controlled analgesia (PCA) with morphine 1 mg bolus and keeping his fentanyl patch on",
+                    "B. Doubling the dose of the fentanyl patch",
+                    "C. Bilateral transverse abdominis plane (TAP) blocks",
+                    "D. Increasing the fentanyl patch to 75 μg per hour and using a PCA using fentanyl bolus of 20 μg only",
+                    "E. Patient controlled analgesia (PCA) with fentanyl bolus 10 μg and a background infusion of 10 μg per hour"
+                ],
+                answer: "E. Patient controlled analgesia (PCA) with fentanyl bolus 10 μg and a background infusion of 10 μg per hour",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>The patient is opioid-tolerant and will have significantly increased postoperative analgesic requirements and a risk of withdrawal.</li>
+                        <li>Absorption from a fentanyl patch is unreliable postoperatively due to fluid shifts and altered skin perfusion.</li>
+                        <li>A continuous background infusion is necessary to cover the patient's baseline opioid requirement and prevent withdrawal.</li>
+                        <li>A PCA provides patient-controlled boluses for breakthrough pain. This combination is the most reliable and titratable method for managing pain in this complex patient.</li>
+                    </ul>
+                `,
+                explanation: "This man is opioid tolerant and takes a background fentanyl patch 50 μg per hour. Although continuing the fentanyl patch may seem sensible to keep the background doses, the absorption will be varied due to fluid shifts and skin circulatory changes as a result of the surgery. It is more reliable to start a background infusion to add to the PCA. Although background infusions should not be used routinely, they can certainly be useful in patients like in this example who are already on high doses of opioids. The background dose is primarily included to prevent withdrawal."
+            },
+            {
+                question: "27. You review a 7-year-old boy in the emergency department of a district general hospital. He has an 11% total body surface area (TBSA) burn involving his chest from hot cooking oil. It looks mostly partial thickness in nature. His vital signs including GCS are stable. Which of the information provided above meets referral criteria to a specialised burns centre?",
+                options: [
+                    "A. Being 7 years old",
+                    "B. Having an 11% TBSA scald",
+                    "C. A likely significant inhalational injury",
+                    "D. Any burn involving hot oil",
+                    "E. He does not meet any of the criteria required for referral to a specialised burns centre"
+                ],
+                answer: "B. Having an 11% TBSA scald",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>It is crucial to know the specific referral criteria for specialized burns care.</li>
+                        <li>For children under 16, any dermal or full-thickness burn greater than 5% TBSA requires referral.</li>
+                        <li>This patient has an 11% TBSA burn, which clearly exceeds the 5% threshold for his age group.</li>
+                        <li>Hot oil burns are not a specific criterion in themselves, but the size of the burn is.</li>
+                    </ul>
+                `,
+                explanation: "The British Burns Association has devised referral criteria for patients with burn injuries. They include: Patients at extremes of age < 5 or > 60; < 16 with greater than 5% TBSA burn (dermal or full thickness) or > 16 with greater than 10% TBSA burn (dermal or full thickness); Dermal or full-thickness loss to face, perineum, hands, feet and flexures; Any significant inhalational injury; etc. This patient meets the criteria because he is under 16 and has a burn >5% TBSA."
+            },
+            {
+                question: "28. A 72-year-old man had an elective above-knee amputation under a combined spinal-epidural. The operation was uneventful and finished at 2 pm. The surgeon is keen to start the thromboprophylaxis with dalteparin 2,500 units subcutaneously at 10 pm. What specific instructions do you need to convey to the ward nurses concerning removal of the epidural catheter and administration of further doses of thromboprophylaxis?",
+                options: [
+                    "A. Remove the catheter after checking the prothrombin time and activated prothrombin time",
+                    "B. Remove the catheter after 10 am the following day and then administer the dalteparin immediately afterwards",
+                    "C. Remove the catheter at 10 pm the following evening and then administer the dalteparin immediately afterwards",
+                    "D. Remove the epidural catheter at 11 am the following day and administer the dalteparin after 4 hours",
+                    "E. Keep the epidural catheter in situ and wait for anaesthetic advice"
+                ],
+                answer: "D. Remove the epidural catheter at 11 am the following day and administer the dalteparin after 4 hours",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>Safe management of neuraxial catheters in anticoagulated patients requires strict adherence to timing guidelines to minimize the risk of spinal haematoma.</li>
+                        <li>For prophylactic LMWH (like dalteparin), the epidural catheter can only be removed at least 10-12 hours after the last dose.</li>
+                        <li>After catheter removal, there must be a further delay of at least 4 hours before the next dose of LMWH is given.</li>
+                        <li>Option D is the only one that correctly follows this sequence: Dose at 10pm -> Wait >12 hours -> Remove at 11am -> Wait 4 hours -> Next dose.</li>
+                    </ul>
+                `,
+                explanation: "Essentially it is recommended that a minimum of 12 hours should elapse from the last subcutaneous dose and a 4 hour gap should exist until the next LMWH dose is administered following the catheter removal. Removal of the epidural catheter is only allowed after 10–12 hours following a prophylactic dose of LMWH. Given the dose at 10pm, the earliest removal time is 10am the next day. Option D allows for removal at 11am (>12 hours) and the next dose 4 hours later, which adheres to safety guidelines."
+            },
+            {
+                question: "29. A 42-year-old female being pre-assessed for gastric banding surgery is known to snore at night and has a body mass index (BMI) of 48 kg/m2. As per the STOP-BANG questionnaire, which of the following assessment criteria would she need to fulfill in order to be termed high risk for obstructive sleep apnoea (OSA)?",
+                options: [
+                    "A. Collar size of 38 cm",
+                    "B. High blood pressure",
+                    "C. Diabetes",
+                    "D. Pulmonary hypertension",
+                    "E. Collar size of 33 cm"
+                ],
+                answer: "B. High blood pressure",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>The STOP-BANG questionnaire is a mnemonic for 8 risk factors for OSA.</li>
+                        <li>S=Snore, T=Tired, O=Observed apnoeas, P=Pressure (high blood pressure).</li>
+                        <li>B=BMI >35, A=Age >50, N=Neck circumference >40cm, G=Gender (male).</li>
+                        <li>A score of ≥3 indicates a risk of OSA. This patient already has 2 points (Snoring, BMI >35). Adding a third point, such as high blood pressure, would make her meet the criteria.</li>
+                    </ul>
+                `,
+                explanation: "The STOP-BANG questionnaire is a mnemonic for risk factors for OSA: Snore, Tired, Observed apnoeas, Pressure (high blood pressure), BMI >35, Age >50, Neck circumference >40cm, Gender (male). Fulfilling 3 or more criteria places the patient in the high-risk category. This patient already fulfills S (Snore) and B (BMI > 48). Adding P (high blood pressure) would bring her score to 3, placing her in the high-risk category. The other options are not part of the STOP-BANG criteria."
+            },
+            {
+                question: "30. A 64-year-old man is brought to the emergency department with dizziness and difficulty in breathing. He has a heart rate of 68 beats per minute and a blood pressure of 76/40 mmHg. On auscultation he has generalised rhonchi and is wheezy. There is no rash on examination. He states that he suffers from chronic glaucoma and his ophthalmologist has recently changed his eye drops. Which of the following eye drops is the most likely cause for this clinical picture?",
+                options: [
+                    "A. Phenylephrine",
+                    "B. Adrenaline",
+                    "C. Brimonidine",
+                    "D. Levobunolol",
+                    "E. Apraclonidine"
+                ],
+                answer: "D. Levobunolol",
+                keyPoints: `
+                    <h4 class='font-bold mb-2'>Key Exam Points:</h4>
+                    <ul class='list-disc list-inside space-y-1'>
+                        <li>Topical eye drops can have significant systemic absorption and effects.</li>
+                        <li>The clinical picture is one of bronchospasm (wheeze, difficulty breathing) and cardiovascular depression (bradycardia, hypotension).</li>
+                        <li>This constellation of symptoms is characteristic of systemic beta-blockade.</li>
+                        <li>Levobunolol is a non-selective beta-blocker used for glaucoma, and its systemic absorption is the most likely cause of this presentation.</li>
+                    </ul>
+                `,
+                explanation: "Adrenoceptor blocking agents including timolol, betaxolol and levobunolol act by β-adrenoceptor blockage and reducing rate of aqueous humor production. Systemic absorption of these can cause bradycardia, hypotension, bronchospasm and heart failure. This patient has presented with clinical features suggestive of bronchospasm secondary to a β-blocker, the most likely drug of which is levobunolol. The other options are sympathomimetics which would cause the opposite effects (hypertension, tachycardia)."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const feedbackEl = document.getElementById('feedback-section');
+        const quizContainer = document.getElementById('quiz-container');
+        const summarySection = document.getElementById('summary-section');
+        const questionSection = document.getElementById('question-section');
+        const progressSection = document.getElementById('progress-section');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const restartBtn = document.getElementById('restart-btn');
+
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summarySection.classList.add('hidden');
+            questionSection.classList.remove('hidden');
+            progressSection.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            feedbackEl.classList.add('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionTextEl.innerHTML = currentQuestion.question;
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border', 'border-slate-300', 'rounded-lg', 'text-slate-700', 'font-medium');
+                button.addEventListener('click', () => selectAnswer(button, option, currentQuestion));
+                optionsContainerEl.appendChild(button);
+            });
+
+            updateProgress();
+        }
+        
+        function resetState() {
+            nextBtn.classList.add('hidden');
+            feedbackEl.classList.add('hidden');
+            while (optionsContainerEl.firstChild) {
+                optionsContainerEl.removeChild(optionsContainerEl.firstChild);
+            }
+        }
+
+        function selectAnswer(selectedButton, selectedOption, question) {
+            const correct = selectedOption === question.answer;
+            
+            if (correct) {
+                score++;
+                selectedButton.classList.add('correct');
+                feedbackEl.innerHTML = `<p class='text-green-700 font-semibold mb-2'>Correct!</p>${question.keyPoints}`;
+                feedbackEl.className = 'mt-6 p-4 rounded-lg text-sm bg-green-50 border border-green-200';
+            } else {
+                selectedButton.classList.add('incorrect');
+                wrongAnswers.push({
+                    number: currentQuestionIndex + 1,
+                    question: question.question,
+                    correctAnswer: question.answer,
+                    explanation: question.explanation
+                });
+                feedbackEl.innerHTML = `<p class='text-red-700 font-semibold mb-2'>Incorrect.</p><p class='font-semibold mb-2'>Correct Answer: ${question.answer}</p><p>${question.explanation}</p>`;
+                feedbackEl.className = 'mt-6 p-4 rounded-lg text-sm bg-red-50 border border-red-200';
+
+                // Also highlight the correct answer
+                 Array.from(optionsContainerEl.children).forEach(button => {
+                    if (decodeHTMLEntities(button.innerHTML) === decodeHTMLEntities(String(question.answer))) {
+                        button.classList.add('correct');
+                    }
+                });
+            }
+
+            feedbackEl.classList.remove('hidden');
+
+            // Disable all buttons
+            Array.from(optionsContainerEl.children).forEach(button => {
+                button.disabled = true;
+            });
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showSummary() {
+            questionSection.classList.add('hidden');
+            progressSection.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            feedbackEl.classList.add('hidden');
+            summarySection.classList.remove('hidden');
+
+            const scoreText = document.getElementById('score-text');
+            scoreText.textContent = `You scored ${score} out of ${quizData.length}.`;
+
+            const wrongAnswersList = document.getElementById('wrong-answers-list');
+            const wrongQNumbers = document.getElementById('wrong-q-numbers');
+            wrongAnswersList.innerHTML = '';
+
+            if (wrongAnswers.length === 0) {
+                document.getElementById('wrong-answers-summary').innerHTML = "<h3 class='text-2xl font-semibold text-green-600 mb-4'>Congratulations! You answered all questions correctly.</h3>";
+            } else {
+                const wrongNumbers = wrongAnswers.map(q => q.number).join(', ');
+                wrongQNumbers.textContent = `Incorrectly answered questions: ${wrongNumbers}`;
+
+                wrongAnswers.forEach(item => {
+                    const itemEl = document.createElement('div');
+                    itemEl.classList.add('p-4', 'border', 'border-slate-200', 'rounded-lg');
+                    itemEl.innerHTML = `
+                        <p class="font-bold mb-2">${item.question}</p>
+                        <p class="text-green-600 font-semibold mb-2">Correct Answer: ${item.correctAnswer}</p>
+                        <p class="text-sm">${item.explanation}</p>
+                    `;
+                    wrongAnswersList.appendChild(itemEl);
+                });
+            }
+        }
+        
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        restartBtn.addEventListener('click', startQuiz);
+
+        startQuiz();
+    </script>
+</body>
+</html>

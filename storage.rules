@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// Craft rules based on data in your Firestore database
+// allow write: if firestore.get(
+//    /databases/(default)/documents/users/$(request.auth.uid)).data.isAdmin;
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Default rule: block all access
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Rules for our offline database bundle
+    match /public/database_bundle.json {
+      // Allow any logged-in user to download the bundle
+      allow read: if request.auth != null;
+      // Only admins running the Node.js script can upload (which bypasses these rules anyway)
+      allow write: if false; 
+    }
+  }
+}

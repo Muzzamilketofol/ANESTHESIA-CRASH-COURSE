@@ -1,0 +1,35 @@
+[BOOK]
+Title: Sample Uploaded Book
+ColorHex: #8E24AA
+
+[CHAPTER]
+Name: Chapter 1 Introductions
+
+[MCQ]
+Q: What is the primary purpose of this file?
+A) To test the text parser
+B) To break the app
+C) To do nothing
+Answer: A
+Explanation: This file is used to verify that the integrated text parser correctly reads tags and creates MCQs in Firestore.
+
+[MCQ]
+Q: Which tag is used to denote a new chapter?
+A) [NEW]
+B) [CHAPTER]
+C) [BOOK]
+Answer: B
+Explanation: The [CHAPTER] tag resets the current chapter context for all subsequent MCQs.
+
+[CHAPTER]
+Name: Chapter 2 Advanced Parsing
+
+[MCQ]
+Q: Can explanations span multiple lines?
+A) No
+B) Yes, but only two
+C) Yes, they append until the next tag
+Answer: C
+Explanation: The parser continues to append lines to the explanation.
+This is line 2 of the explanation.
+And this is line 3.

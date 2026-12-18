@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacology Quiz</title>
+    <script src="https://cdn.tailwindcss.com">
+
+        function decodeHTMLEntities(str) {
+            if (!str) return '';
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .progress-bar-bg {
+            background-color: #e5e7eb;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        .progress-bar-fg {
+            background-color: #3b82f6;
+            transition: width 0.3s ease-in-out;
+        }
+        .option-btn {
+            transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+        }
+        .option-btn:hover:not(:disabled) {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+        }
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        .correct {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #166534 !important;
+        }
+        .incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+        .feedback-box {
+            border-left-width: 4px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            border-radius: 0.25rem;
+        }
+        .feedback-correct {
+            border-color: #22c55e;
+            background-color: #f0fdf4;
+        }
+        .feedback-incorrect {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div id="quiz-container" class="quiz-container">
+        <!-- Quiz content will be dynamically generated here -->
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        // All questions, options, answers, and explanations are sourced directly from the provided text.
+        const quizData = [
+            {
+                qNumber: 169,
+                question: "Which of the following muscle relaxants is eliminated the most by renal excretion?",
+                options: ["Pancuronium", "Vecuronium", "Atracurium", "Rocuronium"],
+                answer: "Pancuronium",
+                keyPoints: [
+                    "<b>Pancuronium</b> is a long-acting neuromuscular blocker.",
+                    "It is primarily eliminated by the kidneys, with about <b>80% excreted unchanged</b> in the urine.",
+                    "Its duration of action is markedly prolonged in patients with renal failure.",
+                    "Intermediate-acting relaxants like vecuronium and rocuronium undergo primarily hepatic metabolism.",
+                    "Atracurium and cisatracurium are eliminated by Hofmann elimination (spontaneous chemical breakdown) and ester hydrolysis in the plasma."
+                ],
+                explanation: "The long-duration neuromuscular blocker pancuronium is primarily excreted in the urine (80%). In patients with renal failure, the duration of action of neuromuscular blockers is not prolonged with atracurium or cisatracurium; is slightly prolonged with vecuronium and rocuronium; and is markedly prolonged with d-tubocurarine, pancuronium, doxacurium, and pipecuronium."
+            },
+            {
+                qNumber: 170,
+                question: "All of the following conditions may develop when using propofol for prolonged sedation in the intensive care unit (ICU) EXCEPT",
+                options: ["Pancreatitis", "Hyperlipidemia", "Metabolic acidosis", "Adrenal suppression"],
+                answer: "Adrenal suppression",
+                keyPoints: [
+                    "<b>Adrenal suppression</b> is a known side effect of <b>etomidate</b>, not propofol.",
+                    "Propofol's high fat content can lead to <b>hyperlipidemia</b> and has been associated with <b>pancreatitis</b>.",
+                    "<b>Propofol infusion syndrome (PRIS)</b> is a rare but serious complication of long-term, high-dose infusions.",
+                    "Key features of PRIS include acute onset of <b>metabolic acidosis</b>, cardiac dysfunction, rhabdomyolysis, and renal failure."
+                ],
+                explanation: "Pancreatitis has been reported in patients on long-term propofol infusions. Because of the high fat content of propofol solutions, patients on long-term infusion should be checked for hyperlipidemia. Propofol infusion syndrome is commonly defined as an acute onset of metabolic acidosis associated with cardiac dysfunction. Propofol does not cause adrenal suppression. The latter is a feature of etomidate administration."
+            },
+            {
+                qNumber: 171,
+                question: "Which of the following β-adrenergic antagonists is a nonselective β1 and β2 blocker?",
+                options: ["Atenolol", "Nadolol", "Esmolol", "Metoprolol"],
+                answer: "Nadolol",
+                keyPoints: [
+                    "<b>Nadolol</b> is a first-generation, <b>nonselective</b> β-blocker, meaning it blocks both β1 and β2 receptors.",
+                    "Other nonselective β-blockers include propranolol, sotalol, and timolol.",
+                    "<b>Atenolol, esmolol, and metoprolol</b> are second-generation, <b>cardioselective</b> antagonists that primarily block β1 receptors.",
+                    "Blocking β2 receptors can lead to side effects like bronchoconstriction."
+                ],
+                explanation: "β-Adrenergic receptor antagonists are of three generations. First-generation antagonists are nonselective β1 and β2 receptor blockers and include nadolol (Corgard), propranolol (Inderal), sotalol (Betapace), and timolol (Blocadren, Timoptic). Second-generation antagonists are cardioselective β1 receptor blockers and include acebutolol (Sectral), atenolol (Tenormin), bisoprolol (Zebeta), esmolol (Brevibloc), and metoprolol (Lopressor)."
+            },
+            {
+                qNumber: 172,
+                question: "A 78-year-old patient with Parkinson disease undergoes a cataract operation under general anesthesia. In the recovery room, the patient has two episodes of emesis and complains of severe nausea. Which of the following antiemetics would be the best choice for treatment of nausea in this patient?",
+                options: ["Droperidol", "Promethazine", "Ondansetron", "Metoclopramide"],
+                answer: "Ondansetron",
+                keyPoints: [
+                    "Parkinson disease is caused by a deficiency of dopamine in the basal ganglia.",
+                    "Antiemetics that are <b>dopamine antagonists</b> (droperidol, promethazine, metoclopramide) can worsen Parkinson's symptoms and cause extrapyramidal side effects.",
+                    "These dopamine-blocking drugs are therefore <b>contraindicated</b> in patients with Parkinson disease.",
+                    "<b>Ondansetron</b> is a serotonin 5-HT3 receptor antagonist and does not affect dopamine pathways, making it the safest choice."
+                ],
+                explanation: "Parkinson disease is caused by destruction of dopaminergic neurons. Drugs that can produce extrapyramidal effects, such as the dopamine antagonists droperidol, promethazine, and the dopamine and serotonin antagonist metoclopramide, are contraindicated. Ondansetron, a 5-hydroxytryptamine type 3 (5-HT3) receptor antagonist, is the preferred drug to treat nausea and vomiting for this patient."
+            },
+            {
+                qNumber: 173,
+                question: "Which of the following diseases is associated with increased resistance to neuromuscular blockade with succinylcholine?",
+                options: ["Myasthenia gravis", "Myasthenic syndrome", "Huntington chorea", "Polymyositis"],
+                answer: "Myasthenia gravis",
+                keyPoints: [
+                    "Patients with <b>myasthenia gravis</b> have a reduced number of acetylcholine (ACh) receptors at the neuromuscular junction.",
+                    "Because succinylcholine (a depolarizing agent) acts on these receptors, fewer available receptors lead to a <b>decreased response (resistance)</b>.",
+                    "Conversely, these patients are extremely <b>sensitive to nondepolarizing</b> muscle relaxants.",
+                    "Patients with myasthenic syndrome (Eaton-Lambert) are sensitive to both depolarizing and nondepolarizing relaxants."
+                ],
+                explanation: "In order for depolarizing muscle relaxants such as succinylcholine to work, the drug must interact with the receptor at the myoneural junction. Patients with myasthenia gravis have fewer acetylcholine receptors on the muscle and are more resistant to succinylcholine but are much more sensitive to nondepolarizing muscle relaxants. Patients with myasthenic syndrome (Eaton-Lambert syndrome) have a decreased release of acetylcholine at the myoneural junction; however, the number of receptors is normal. Patients with myasthenic syndrome are more sensitive to both depolarizing and nondepolarizing muscle relaxants."
+            },
+            {
+                qNumber: 174,
+                question: "Sedation with which of the following drugs is most likely to resemble normal sleep?",
+                options: ["Propofol", "Midazolam", "Dexmedetomidine", "Ketamine"],
+                answer: "Dexmedetomidine",
+                keyPoints: [
+                    "<b>Dexmedetomidine</b> is an α2-adrenergic agonist.",
+                    "It produces a state of 'cooperative sedation' that closely resembles <b>natural, non-REM sleep</b>.",
+                    "Patients are sedated but can be easily aroused with stimulation and then quickly return to a sedated state.",
+                    "It provides sedation and analgesia with minimal respiratory depression."
+                ],
+                explanation: "Dexmedetomidine has several desirable effects, including sedation, analgesia, and little effect on respiratory drive. Its sedative properties resemble normal sleep in that the sedated patient can be easily aroused with stimulation and then rapidly fall back to sleep after stimulation ends."
+            },
+            {
+                qNumber: 175,
+                question: "Which of the following intravenous anesthetics is converted from a water-soluble to a lipid-soluble drug after exposure to the bloodstream?",
+                options: ["Propofol", "Midazolam", "Ketamine", "None of the above"],
+                answer: "Midazolam",
+                keyPoints: [
+                    "<b>Midazolam</b> has a unique pH-dependent ring structure (imidazole ring).",
+                    "In the vial, it's prepared at an acidic pH (~3.5), which keeps the ring open and the drug <b>water-soluble</b>.",
+                    "Upon injection into the bloodstream (physiologic pH ~7.4), the ring closes, making the drug highly <b>lipid-soluble</b>.",
+                    "This lipid solubility allows it to rapidly cross the blood-brain barrier and exert its effect."
+                ],
+                explanation: "Midazolam has an imidazole ring that allows the drug to be water soluble in an acid pH (pH 3.5). When injected into the bloodstream, midazolam is exposed to the higher physiologic pH and the ring changes shape and the drug becomes lipid soluble. The lipid-soluble form readily crosses the blood-brain barrier to exert its pharmacologic effects."
+            },
+            {
+                qNumber: 176,
+                question: "A 33-year-old, 70-kg patient is brought to the operating room for resection of an anterior pituitary prolactin-secreting tumor... What is the maximum volume of a 1:100,000 epinephrine solution that can be administered safely to this patient without producing ventricular arrhythmias?",
+                options: ["55 mL", "45 mL", "35 mL", "25 mL"],
+                answer: "35 mL",
+                keyPoints: [
+                    "Modern volatile anesthetics (sevoflurane, isoflurane) are less sensitizing to the arrhythmogenic effects of epinephrine than older agents like halothane.",
+                    "The recommended maximum safe dose of submucosally injected epinephrine with sevoflurane is approximately <b>5 μg/kg</b>.",
+                    "Calculation: 70 kg × 5 μg/kg = <b>350 μg total dose</b>.",
+                    "A 1:100,000 solution contains 1 g in 100,000 mL, which is 1,000,000 μg in 100,000 mL, or <b>10 μg/mL</b>.",
+                    "Maximum volume: 350 μg / 10 μg/mL = <b>35 mL</b>."
+                ],
+                explanation: "Ventricular arrhythmias do not seem to occur when a dose of up to 5 μg/kg of epinephrine is injected submucosally into patients under 1.2 MAC of sevoflurane or isoflurane in oxygen anesthesia. Thus, using the 5 μg/kg maximum dose, a 70-kg patient could receive up to 350 μg of epinephrine (70 kg × 5 μg/kg) or 35 mL of this 1:100,000 solution (10 μg/mL) without ventricular arrhythmias."
+            },
+            {
+                qNumber: 177,
+                question: "Patients receiving antihypertensive therapy with propranolol are at increased risk for each of the following EXCEPT",
+                options: ["Blunted response to hypoglycemia", "Bronchoconstriction", "Rebound tachycardia after discontinuation", "Orthostatic hypotension"],
+                answer: "Orthostatic hypotension",
+                keyPoints: [
+                    "Propranolol is a non-selective β-blocker.",
+                    "Non-selective β-blockade can cause <b>bronchoconstriction</b> (by blocking β2 receptors in the lungs) and can mask the sympathetic (tachycardic) warning signs of <b>hypoglycemia</b>.",
+                    "Abrupt discontinuation can lead to upregulation of β-receptors, causing <b>rebound tachycardia</b> and hypertension.",
+                    "A key advantage of β-blockers in treating hypertension is the <b>lack of orthostatic hypotension</b>."
+                ],
+                explanation: "Although they are useful drugs, their use is limited by many side effects, which include bronchoconstriction, suppression of insulin secretion, blunting of the catecholamine response to hypoglycemia... and rebound tachycardia associated with abrupt drug discontinuation. An important advantage of β-adrenergic receptor antagonists used in treating hypertension is the lack of orthostatic hypotension."
+            },
+            {
+                qNumber: 178,
+                question: "Atropine causes each of the following EXCEPT",
+                options: ["Decreased gastric acid secretion", "Inhibition of salivary secretion", "Increased lower esophageal sphincter tone", "Mydriasis"],
+                answer: "Increased lower esophageal sphincter tone",
+                keyPoints: [
+                    "Atropine is an anticholinergic (muscarinic antagonist) drug.",
+                    "It blocks parasympathetic effects, leading to <b>decreased salivary and gastric secretions</b> (antisialagogue effect).",
+                    "It causes <b>mydriasis</b> (pupil dilation) and cycloplegia (paralysis of accommodation).",
+                    "It causes relaxation, or a <b>decrease</b>, of the lower esophageal sphincter tone, which can increase the risk of gastric regurgitation."
+                ],
+                explanation: "Anticholinergics are rarely given with premedication today unless a specific effect is needed. Side effects are many and include relaxation or a decrease of the lower esophageal sphincter tone that may make patients more likely to regurgitate gastric contents. Although these drugs can decrease gastric acid secretion and increase gastric pH, the pH effects are small."
+            },
+            {
+                qNumber: 179,
+                question: "Which of the following drugs is capable of crossing the blood-brain barrier?",
+                options: ["Neostigmine", "Pyridostigmine", "Edrophonium", "Physostigmine"],
+                answer: "Physostigmine",
+                keyPoints: [
+                    "The ability to cross the blood-brain barrier (BBB) depends on lipid solubility.",
+                    "<b>Physostigmine</b> is a <b>tertiary amine</b>, which is lipid-soluble and can cross the BBB.",
+                    "<b>Neostigmine, pyridostigmine, and edrophonium</b> are <b>quaternary ammonium</b> compounds. They carry a permanent positive charge, making them water-soluble and unable to cross the BBB.",
+                    "Because it acts centrally, physostigmine is used to treat central anticholinergic syndrome."
+                ],
+                explanation: "Neostigmine, pyridostigmine, and edrophonium are quaternary ammonium compounds and do not pass the blood-brain barrier. However, physostigmine is a tertiary amine and does cross the blood-brain barrier. This property makes physostigmine useful in the treatment for central anticholinergic syndrome."
+            },
+            {
+                qNumber: 180,
+                question: "Which drug exerts its main central nervous system (CNS) action by inhibiting the N-methyl-d-aspartate (NMDA) receptors?",
+                options: ["Propofol", "Midazolam", "Etomidate", "Ketamine"],
+                answer: "Ketamine",
+                keyPoints: [
+                    "<b>Ketamine's</b> primary mechanism of action is non-competitive antagonism at the <b>NMDA receptor</b>.",
+                    "This action produces a state of 'dissociative anesthesia'.",
+                    "<b>Propofol, midazolam (a benzodiazepine), and etomidate</b> all exert their primary effects by potentiating the action of the inhibitory neurotransmitter GABA at the <b>GABA-A receptor</b>."
+                ],
+                explanation: "Whereas propofol, barbiturates, etomidate, and benzodiazepines exert much, if not all, of their pharmacologic effects via the GABA receptors, ketamine has only weak activity on the GABA receptors. Ketamine’s mechanism of action is complex, with most of the effects due to interaction with NMDA receptors."
+            },
+            {
+                qNumber: 181,
+                question: "Which of the following opioid-receptor agonists has anticholinergic properties?",
+                options: ["Morphine", "Hydromorphone", "Sufentanil", "Meperidine"],
+                answer: "Meperidine",
+                keyPoints: [
+                    "<b>Meperidine</b> is structurally similar to atropine and possesses mild <b>anticholinergic</b> (vagolytic) properties.",
+                    "Unlike most other opioids which cause bradycardia, meperidine can <b>increase heart rate</b>.",
+                    "Its active metabolite, normeperidine, can cause CNS excitation and seizures, especially in patients with renal impairment."
+                ],
+                explanation: "Meperidine is structurally similar to atropine and possesses mild anticholinergic properties. In contrast to other opioid-receptor agonists, meperidine rarely causes bradycardia but can increase heart rate. Normeperidine, a metabolite of meperidine with some CNS-stimulating properties, may cause delirium and seizures if the level is high enough."
+            },
+            {
+                qNumber: 182,
+                question: "Which of the following statements about ketamine is FALSE?",
+                options: ["In the United States, it is a racemic mixture of two isomers", "It is a potent cerebral vasodilator and can increase intracranial pressure (ICP)", "Respiratory depression rarely occurs with induction doses", "Its metabolite norketamine is more potent than the parent compound"],
+                answer: "Its metabolite norketamine is more potent than the parent compound",
+                keyPoints: [
+                    "The statement that norketamine is more potent is <b>FALSE</b>.",
+                    "Ketamine's primary active metabolite, <b>norketamine</b>, is only <b>one-fifth to one-third as potent</b> as ketamine itself, though it can contribute to prolonged effects.",
+                    "Ketamine is a potent cerebral vasodilator that <b>increases cerebral blood flow and ICP</b>, making it relatively contraindicated in patients with head injuries.",
+                    "It typically preserves respiratory drive, and significant respiratory depression is rare at standard induction doses."
+                ],
+                explanation: "All of the statements are true except for answer D. Norketamine (ketamine’s primary active metabolite) is one fifth to one third as potent as ketamine and can contribute to prolonged effects."
+            },
+            {
+                qNumber: 183,
+                question: "Which of the following vasopressor agents increases systemic blood pressure (BP) indirectly by stimulating the release of norepinephrine from sympathetic nerve fibers and directly by binding to adrenergic receptors?",
+                options: ["Vasopressin", "Ephedrine", "Epinephrine", "Phenylephrine"],
+                answer: "Ephedrine",
+                keyPoints: [
+                    "<b>Ephedrine</b> is a <b>mixed-acting</b> sympathomimetic agent.",
+                    "It has a direct effect by binding to α and β adrenergic receptors.",
+                    "It has a significant <b>indirect effect</b> by causing the release of endogenous norepinephrine from sympathetic nerve terminals.",
+                    "Phenylephrine and epinephrine are direct-acting agents. Vasopressin acts on V1 receptors, not adrenergic receptors."
+                ],
+                explanation: "Indirect-acting sympathomimetic drugs have their effects primarily by entering the neurons and then displacing norepinephrine and causing the release of norepinephrine from the postganglionic sympathetic nerve fibers. Ephedrine, mephentermine, and metaraminol are primarily indirect-acting sympathomimetic agents that also may have some direct-acting properties."
+            },
+            {
+                qNumber: 184,
+                question: "Methadone-induced constipation could be reversed without loss of analgesic effect with which of the following opioid antagonists?",
+                options: ["Naloxone", "Nalmefene", "Naltrexone", "Methylnaltrexone"],
+                answer: "Methylnaltrexone",
+                keyPoints: [
+                    "<b>Methylnaltrexone</b> is a <b>peripherally acting</b> mu-opioid receptor antagonist (PAMORA).",
+                    "It is a quaternary ammonium compound, which means it is charged and <b>cannot cross the blood-brain barrier</b>.",
+                    "It effectively reverses peripheral opioid side effects like constipation by blocking opioid receptors in the GI tract.",
+                    "Because it doesn't enter the CNS, it <b>does not reverse the central analgesic effects</b> of opioids like methadone."
+                ],
+                explanation: "Naloxone, naltrexone, and nalmefene are opioid receptor antagonists that can reverse the central and peripheral effects of opioids (e.g., methadone). Methylnaltrexone is a quaternary ammonium opioid receptor antagonist that does not penetrate the CNS (i.e., does not reverse analgesia) but does antagonize peripheral opioid receptors (i.e., blocks the GI tract’s opioid receptors and can treat opioid-induced constipation)."
+            },
+            {
+                qNumber: 185,
+                question: "The treatment of patients with human immunodeficiency virus (HIV) may include indinavir, nelfinavir, or ritonavir. What anesthetic consideration is significant with these drugs?",
+                options: ["Decreased platelet function", "Increased sensitivity to midazolam", "Hypoglycemia", "Hyperkalemia"],
+                answer: "Increased sensitivity to midazolam",
+                keyPoints: [
+                    "HIV protease inhibitors (like ritonavir) are potent <b>inhibitors of the cytochrome P450 enzyme system</b>, particularly <b>CYP3A4</b>.",
+                    "Many anesthetic drugs, including <b>midazolam</b> and opioids like <b>fentanyl</b>, are metabolized by CYP3A4.",
+                    "Inhibition of this enzyme leads to decreased drug metabolism, resulting in <b>higher plasma concentrations and prolonged effects</b>.",
+                    "This means patients on these drugs will have an increased sensitivity and duration of action for midazolam."
+                ],
+                explanation: "All protease enzyme inhibitors have metabolic drug interactions. Most (especially ritonavir in clinical doses) irreversibly inhibits CYP3A4... CYP3A4 is involved in the metabolism of benzodiazepines (e.g., midazolam) and many opioids (e.g., fentanyl), and these drugs will have higher concentrations and prolonged elimination times when protease inhibitors are used."
+            },
+            {
+                qNumber: 186,
+                question: "Neurokinin-1 (NK1) antagonists such as aprepitant have all the following properties EXCEPT",
+                options: ["Anxiolytic", "Antidepressant", "Analgesic", "Antiemetic"],
+                answer: "Analgesic",
+                keyPoints: [
+                    "NK1 antagonists (e.g., aprepitant) block substance P at NK1 receptors in the brain.",
+                    "Their primary clinical use is as a potent <b>antiemetic</b>, especially for preventing postoperative and chemotherapy-induced nausea and vomiting.",
+                    "They have also been shown to have some <b>anxiolytic</b> and mild <b>antidepressant</b> effects.",
+                    "NK1 antagonists are <b>not</b> associated with analgesic properties."
+                ],
+                explanation: "Aprepitant is an NK1 antagonist (substance P antagonist) with a long half-life of 9 to 13 hours. It is orally administered for the prevention and treatment of PONV... Although marketed for its antiemetic effects, it has some anxiolytic and mild antidepressant effects as well."
+            },
+            {
+                qNumber: 187,
+                question: "Which of the following drugs should be administered with caution to patients receiving echothiophate for the treatment of glaucoma?",
+                options: ["Atropine", "Succinylcholine", "Ketamine", "Remifentanil"],
+                answer: "Succinylcholine",
+                keyPoints: [
+                    "<b>Echothiophate</b> is an organophosphate used as eye drops for glaucoma. It is an <b>irreversible cholinesterase inhibitor</b>.",
+                    "It inhibits both acetylcholinesterase and <b>plasma cholinesterase</b> (pseudocholinesterase).",
+                    "<b>Succinylcholine</b> is metabolized by plasma cholinesterase.",
+                    "Inhibition of this enzyme by echothiophate will lead to a significantly <b>prolonged duration of neuromuscular blockade</b> from succinylcholine."
+                ],
+                explanation: "Echothiophate is an organophosphate that inhibits acetylcholinesterase as well as pseudocholinesterase, which is responsible for the metabolism of succinylcholine and ester-type local anesthetics. The amount of drug absorbed may be sufficient to inhibit acetylcholinesterase and cause prolongation in the duration of action of succinylcholine or mivacurium."
+            },
+            {
+                qNumber: 188,
+                question: "When one of four thumb twitches in the train-of-four (TOF) stimulation of the ulnar nerve can be elicited, how much suppression would there be if you were measuring a single twitch?",
+                options: ["20 to 25%", "45 to 55%", "75 to 80%", "90 to 95%"],
+                answer: "90 to 95%",
+                keyPoints: [
+                    "Train-of-Four (TOF) is a common method for monitoring neuromuscular blockade.",
+                    "The number of twitches correlates with the degree of single twitch height depression.",
+                    "4/4 twitches: 0-75% block",
+                    "3/4 twitches: ~75% block",
+                    "2/4 twitches: ~80% block",
+                    "1/4 twitches: ~90% block",
+                    "0/4 twitches: 100% block. Therefore, a single visible twitch corresponds to a <b>90-95%</b> block."
+                ],
+                explanation: "There is good correlation between reduction of twitch height and the number of thumb twitches that can be elicited by TOF stimulation... If only one twitch of a TOF is demonstrated, single twitch height is depressed at least 85%; with two to four thumb twitches, 70% to 85% depression is seen. Note: The provided explanation is slightly different from the answer key, but modern sources typically correlate 1/4 TOF with a 90-95% block, which aligns with the correct answer choice."
+            },
+            {
+                qNumber: 189,
+                question: "Which of the following muscle relaxants causes slight histamine release at two to three times the ED95 (effective dose in 95% of subjects) dose?",
+                options: ["Rocuronium", "Pancuronium", "Atracurium", "Cisatracurium"],
+                answer: "Atracurium",
+                keyPoints: [
+                    "Nondepolarizing muscle relaxants are classified as aminosteroids or benzylisoquinoliniums.",
+                    "Some benzylisoquinolinium drugs can cause histamine release.",
+                    "<b>Atracurium</b> is known to cause dose-dependent, slight <b>histamine release</b>, especially with rapid injection, which can lead to transient hypotension and flushing.",
+                    "<b>Cisatracurium</b>, an isomer of atracurium, and the aminosteroids (rocuronium, pancuronium) do not cause clinically significant histamine release."
+                ],
+                explanation: "There are two major chemical classes of nondepolarizing muscle relaxants: the aminosteroids (-onium drugs) and the benzylisoquinolinium (-urium) drugs. In general, the aminosteroids cause no significant histamine release... whereas some of the benzylisoquinolinium drugs can. The histamine release primarily occurs with rapid administration of atracurium but does not occur with cisatracurium or doxacurium."
+            },
+            {
+                qNumber: 190,
+                question: "Termination of action of the neurotransmitter norepinephrine is achieved predominately by which mechanism?",
+                options: ["Reuptake into postganglionic sympathetic nerve endings (uptake 1)", "Dilution by diffusion away from receptors", "Metabolism by catechol-O-methyltransferase (COMT)", "Metabolism by monoamine oxidase (MAO)"],
+                answer: "Reuptake into postganglionic sympathetic nerve endings (uptake 1)",
+                keyPoints: [
+                    "The primary and most important mechanism for terminating the action of norepinephrine at the synaptic cleft is <b>reuptake</b>.",
+                    "Approximately <b>80%</b> of released norepinephrine is rapidly transported back into the presynaptic sympathetic nerve terminal via a process called <b>Uptake-1</b>.",
+                    "The remaining 20% is removed by diffusion into the circulation and subsequent metabolism by enzymes like COMT (mainly in the liver) and MAO (within the nerve terminal)."
+                ],
+                explanation: "Postganglionic sympathetic nerve fibers release norepinephrine from the synaptic vesicles in the nerve terminals. Eighty percent of the released norepinephrine rapidly undergoes reuptake into the sympathetic nerve terminals (uptake 1) and reenters storage vesicles for future release. Only a small amount of the norepinephrine that is reabsorbed is metabolized in the cytoplasm by MAO. Twenty percent of the norepinephrine is diluted by diffusion away from the receptors and can gain access to the circulation. COMT, which is located primarily in the liver, metabolizes this norepinephrine."
+            },
+            {
+                qNumber: 191,
+                question: "The incidence of unpleasant dreams associated with emergence from ketamine anesthesia can be reduced by the administration of",
+                options: ["Caffeine", "Droperidol", "Physostigmine", "Midazolam"],
+                answer: "Midazolam",
+                keyPoints: [
+                    "Ketamine can cause psychomimetic effects on emergence, including hallucinations, vivid dreams, and delirium.",
+                    "The most effective way to prevent or reduce the incidence of these emergence reactions is the co-administration of a <b>benzodiazepine</b>.",
+                    "<b>Midazolam</b>, given about 5 minutes before ketamine induction, is highly effective.",
+                    "Droperidol may actually increase the incidence of emergence delirium."
+                ],
+                explanation: "Administration of ketamine may be associated with visual, auditory, and proprioceptive hallucinations. These unpleasant side effects of ketamine occur on emergence and may progress to delirium. The most effective prevention for emergence delirium is administration of a benzodiazepine (midazolam being more effective than diazepam) about 5 minutes before induction of anesthesia with ketamine."
+            },
+            {
+                qNumber: 192,
+                question: "Which of the following premedications is associated with extrapyramidal side effects?",
+                options: ["Metoclopramide", "Diazepam", "Scopolamine", "Glycopyrrolate"],
+                answer: "Metoclopramide",
+                keyPoints: [
+                    "<b>Metoclopramide</b> is a <b>dopamine (D2) receptor antagonist</b>.",
+                    "Blocking dopamine receptors in the basal ganglia can lead to <b>extrapyramidal side effects (EPS)</b>.",
+                    "These side effects can include acute dystonic reactions (torticollis, oculogyric crisis), akathisia (motor restlessness), and parkinsonism.",
+                    "The other medications listed do not act as dopamine antagonists and are not associated with EPS."
+                ],
+                explanation: "Extrapyramidal side effects are seen most often with antipsychotic drugs... but they also can be seen with administration of metoclopramide. Metoclopramide, a dopamine antagonist, increases lower esophageal sphincter tone and stimulates gastric and upper intestinal tract motility. Side effects associated with metoclopramide use include... in rare instances, dystonic extrapyramidal reactions."
+            },
+            {
+                qNumber: 193,
+                question: "Succinylcholine, when administered to patients with renal failure, will increase serum [K+] by approximately",
+                options: ["No increase in [K+]", "0.5 mEq/L", "1.5 mEq/L", "2.5 mEq/L"],
+                answer: "0.5 mEq/L",
+                keyPoints: [
+                    "Succinylcholine is a depolarizing muscle relaxant that causes a transient efflux of potassium from muscle cells.",
+                    "In normal patients, this leads to a small, clinically insignificant increase in serum potassium of about <b>0.5 mEq/L</b>.",
+                    "Patients with chronic renal failure (without other risk factors like burns or denervation) have the <b>same response</b> as patients with normal renal function.",
+                    "The fear of hyperkalemia with succinylcholine in renal failure patients is largely unfounded, provided their baseline potassium is not already elevated."
+                ],
+                explanation: "Sustained opening of ion channels produced by succinylcholine... is associated with leakage of potassium from the interior of cells sufficient to increase plasma concentrations of potassium by about 0.5 mEq/L in normal patients. This slight increase of potassium levels in patients with renal failure is similar to patients with normal renal function."
+            },
+            {
+                qNumber: 194,
+                question: "Each of the following drugs can enhance the neuromuscular blockade produced by nondepolarizing muscle relaxants EXCEPT",
+                options: ["Calcium", "Aminoglycoside antibiotics", "Magnesium", "Intravenous lidocaine"],
+                answer: "Calcium",
+                keyPoints: [
+                    "Many drugs potentiate the effects of nondepolarizing muscle relaxants.",
+                    "These include volatile anesthetics, <b>aminoglycoside antibiotics</b>, <b>magnesium</b>, and intravenous <b>local anesthetics</b>.",
+                    "Magnesium enhances blockade by competing with calcium at the presynaptic nerve terminal, reducing acetylcholine release.",
+                    "<b>Calcium</b> does the opposite; it facilitates the release of acetylcholine and therefore <b>antagonizes</b> neuromuscular blockade."
+                ],
+                explanation: "Many drugs can enhance the neuromuscular block produced by nondepolarizing muscle relaxants. These include volatile anesthetics, aminoglycoside antibiotics, magnesium, intravenous local anesthetics, furosemide, dantrolene, calcium channel blockers, and lithium. Calcium does not enhance neuromuscular blockade and, in fact, actually antagonizes the effects of magnesium."
+            },
+            {
+                qNumber: 195,
+                question: "Discontinuation of which of the following medications is strongly recommended before elective surgery?",
+                options: ["Clonidine", "Metoprolol", "Monoamine oxidase inhibitors (MAOIs)", "None of the above"],
+                answer: "None of the above",
+                keyPoints: [
+                    "It is now recommended to <b>continue</b> most essential cardiovascular and psychiatric medications throughout the perioperative period.",
+                    "Abrupt discontinuation of <b>clonidine</b> or <b>beta-blockers</b> (like metoprolol) can cause severe rebound hypertension and tachycardia.",
+                    "Stopping <b>MAOIs</b> carries significant psychiatric risks (e.g., depression, suicide). While certain drug interactions must be managed carefully (e.g., avoiding meperidine and indirect-acting sympathomimetics), continuing the MAOI is generally safer than stopping it.",
+                    "Therefore, <b>none</b> of these drugs should be routinely discontinued."
+                ],
+                explanation: "None of these drugs should be abruptly stopped. Clonidine... Severe rebound hypertension can be seen... Rebound hypertension, as well as cardiac ischemia, can be seen after discontinuation of β-blocker therapy... More recently, it has become acceptable to use [MAOIs] up to the time of surgery, because their discontinuance could place the patient at risk for suicide."
+            },
+            {
+                qNumber: 196,
+                question: "Circulating BNP (B-type natriuretic peptide) is a powerful biomarker predicting outcomes of which of the following?",
+                options: ["Heart", "CNS", "Kidneys", "Organ rejection"],
+                answer: "Heart",
+                keyPoints: [
+                    "B-type natriuretic peptide (BNP) is a hormone primarily produced and released from the <b>cardiac ventricles</b>.",
+                    "Its release is triggered by ventricular stretch and pressure overload, as seen in <b>heart failure</b>.",
+                    "Elevated blood levels of BNP are a strong and independent predictor of the severity of heart failure and adverse <b>cardiac outcomes</b>, including mortality.",
+                    "It is used in preoperative cardiac risk assessment."
+                ],
+                explanation: "In humans, BNP is mainly produced in the cardiac ventricles. Natriuretic peptides are primarily released from the... ventricles (BNP) when the chambers are overdistended. Thus, in the failing heart, BNP is released. Blood levels of BNP are used as a marker for the severity of cardiovascular disease and may have a role in preoperative cardiac risk assessment."
+            },
+            {
+                qNumber: 197,
+                question: "Hyperkalemia is NOT a risk for patients receiving succinylcholine with which of the following?",
+                options: ["Multiple sclerosis", "Myasthenia gravis", "Guillain-Barré syndrome", "Becker muscular dystrophy"],
+                answer: "Myasthenia gravis",
+                keyPoints: [
+                    "Life-threatening hyperkalemia after succinylcholine occurs in conditions with an <b>upregulation of extrajunctional acetylcholine receptors</b> (e.g., burns, spinal cord injury, stroke, MS, muscular dystrophy, Guillain-Barré).",
+                    "Patients with <b>myasthenia gravis</b> have a <b>down-regulation (fewer)</b> of postsynaptic ACh receptors.",
+                    "Due to the reduced number of receptors, they do not have a hyperkalemic response to succinylcholine.",
+                    "In fact, they are resistant to succinylcholine's effects and require a larger dose for intubation."
+                ],
+                explanation: "Myasthenia gravis patients have fewer postsynaptic receptors at the myoneural junction, and, if succinylcholine is administered, they appear to be resistant. Larger doses appear needed (1.5-2 mg/kg) for intubation, and there is no associated hyperkalemic response."
+            },
+            {
+                qNumber: 198,
+                question: "Which of the antibiotics below does NOT augment neuromuscular blockade?",
+                options: ["Clindamycin", "Neomycin", "Streptomycin", "Erythromycin"],
+                answer: "Erythromycin",
+                keyPoints: [
+                    "Several classes of antibiotics are known to potentiate neuromuscular blockade.",
+                    "<b>Aminoglycosides</b> (e.g., neomycin, streptomycin, gentamicin) and <b>lincosamides</b> (e.g., clindamycin) are the most well-known.",
+                    "They do this primarily by inhibiting prejunctional acetylcholine release.",
+                    "<b>Erythromycin</b> (a macrolide), penicillins, and cephalosporins do <b>not</b> have a significant effect on neuromuscular blockade."
+                ],
+                explanation: "Several antibiotics potentiate neuromuscular blockade. The aminoglycosides (neomycin, streptomycin, gentamicin, and tobramycin) and the lincosamides (clindamycin and lincomycin) can augment neuromuscular blockade. The only drug in question that does not affect neuromuscular blockade is erythromycin (of the macrolide antibiotic group). In addition, tetracyclines, penicillins, and cephalosporins do not affect neuromuscular blockade."
+            },
+            {
+                qNumber: 199,
+                question: "A 43-year-old woman with ascites, hepatopulmonary syndrome, and bleeding esophageal varices is admitted to the ICU. Which of the therapies below is LEAST likely to improve symptoms associated with hepatic encephalopathy (HE)?",
+                options: ["Amino acid–rich total parenteral nutrition (TPN)", "Neomycin", "Lactulose", "Flumazenil"],
+                answer: "Amino acid–rich total parenteral nutrition (TPN)",
+                keyPoints: [
+                    "Hepatic encephalopathy (HE) is caused by the accumulation of toxins, primarily <b>ammonia</b>, due to liver failure.",
+                    "Treatment is aimed at reducing ammonia production and absorption.",
+                    "<b>Lactulose</b> acidifies the gut, trapping ammonia. <b>Neomycin</b> reduces ammonia-producing gut bacteria.",
+                    "Administering <b>amino acid-rich TPN</b> would increase the protein load, leading to more ammonia production and <b>worsening</b> the HE."
+                ],
+                explanation: "Because an elevation in blood ammonia levels... is strongly associated with HE, treatment is aimed at lowering the ammonia level... To lower the ammonia level, lactulose (which decreases the absorption of ammonia) and neomycin (which reduces the production of ammonia by reducing the ammonia-producing intestinal flora) are commonly administered. Protein restriction is commonly done to decrease ammonia production, so amino acid–rich TPN is not helpful."
+            },
+            {
+                qNumber: 200,
+                question: "100 mg succinylcholine is administered to a 70-kg anesthetized man before intubation. The patient remains paralyzed for 20 minutes. Which of the parameters below is NOT consistent with this finding?",
+                options: ["Dibucaine number 70", "Heterozygous for atypical cholinesterase", "Incidence of 1/480", "Presence of fasciculations with this dose"],
+                answer: "Dibucaine number 70",
+                keyPoints: [
+                    "A normal duration of action for succinylcholine is 5-10 minutes. A 20-minute duration indicates a prolonged block.",
+                    "This is characteristic of someone who is <b>heterozygous</b> for atypical plasma cholinesterase.",
+                    "Heterozygous individuals have a dibucaine number of <b>50-60</b> and an incidence of about <b>1 in 480</b>.",
+                    "A dibucaine number of <b>70-80 is normal</b> and would result in a 5-10 minute block, which is inconsistent with the clinical picture."
+                ],
+                explanation: "People with a normal dibucaine number of 70 to 80 are homozygous for the normal typical plasma cholinesterase and have the normal 5- to 10-minute neuromuscular blockade. People who are heterozygous (incidence of 1/480) for the atypical plasma cholinesterase have a dibucaine number of 50 to 60 and a block duration of 20 minutes."
+            },
+            {
+                qNumber: 201,
+                question: "In which of the following situations is succinylcholine most likely to cause severe hyperkalemia?",
+                options: ["24 hours after a right hemisphere stroke", "14 days after a severe burn injury", "24 hours after a midthoracic spinal cord transection", "2 days with a severe abdominal infection"],
+                answer: "14 days after a severe burn injury",
+                keyPoints: [
+                    "The risk of succinylcholine-induced hyperkalemia is due to the proliferation of extrajunctional acetylcholine receptors after certain injuries.",
+                    "This proliferation is <b>not immediate</b>; it begins a few days after the injury.",
+                    "The period of peak risk is generally considered to be from <b>10 to 50 days</b> after the initial injury (e.g., burn, spinal cord transection, stroke).",
+                    "Therefore, a severe burn at <b>14 days</b> represents a peak-risk period, whereas the risk at 24 hours post-injury is not yet fully developed."
+                ],
+                explanation: "In these acquired conditions the potential to increase potassium levels after succinylcholine usually takes a few days to develop, peaks 10 to 50 days after the initial injury, and may persist for 6 months or more. All factors considered, it might be prudent to avoid administration of succinylcholine to any patient more than 24 hours after the conditions listed here."
+            },
+            {
+                qNumber: 202,
+                question: "The most common minor side effect reported after flumazenil administration in anesthesia is",
+                options: ["Nausea and/or vomiting", "Dizziness", "Tremors", "Hypertension"],
+                answer: "Nausea and/or vomiting",
+                keyPoints: [
+                    "Flumazenil is a specific benzodiazepine receptor antagonist.",
+                    "While generally well-tolerated, its most frequently reported side effect is <b>nausea and/or vomiting</b>.",
+                    "This side effect occurs in about 10% of patients.",
+                    "It is more common when flumazenil is used to reverse sedation from general anesthesia compared to conscious sedation."
+                ],
+                explanation: "Side effects are rare, the most common being nausea, vomiting, or both (about 10%). Nausea occurs more commonly when flumazenil is given to patients after general anesthesia than after conscious sedation."
+            },
+            {
+                qNumber: 203,
+                question: "Ketorolac",
+                options: ["Is a selective cyclooxygenase-2 (COX-2) inhibitor", "Does not inhibit thromboxane A2 (TXA2)", "Does not inhibit prostaglandin I2", "Exhibits a dose ceiling effect with regard to analgesia"],
+                answer: "Exhibits a dose ceiling effect with regard to analgesia",
+                keyPoints: [
+                    "Ketorolac is a <b>non-selective</b> NSAID, inhibiting both COX-1 and COX-2 enzymes.",
+                    "By inhibiting COX-1, it inhibits platelet aggregation via <b>thromboxane A2 (TXA2)</b> and also inhibits gastric-protective prostaglandins.",
+                    "Like all NSAIDs, ketorolac exhibits a <b>dose ceiling effect</b> for analgesia. This means that beyond a certain dose (e.g., 30 mg IV), increasing the dose does not provide more pain relief but does increase the risk of side effects."
+                ],
+                explanation: "Ketorolac is a nonselective inhibitor of both COX-1 and COX-2 enzymes... Because of a ceiling effect with regard to analgesia, ketorolac has only mild-to-moderate analgesic effects."
+            },
+            {
+                qNumber: 204,
+                question: "A 37-year-old patient with a history of acute intermittent porphyria is scheduled for knee arthroscopy under general anesthesia. Which of the following drugs is contraindicated in this patient?",
+                options: ["Fentanyl", "Isoflurane", "Propofol", "Etomidate"],
+                answer: "Etomidate",
+                keyPoints: [
+                    "Acute intermittent porphyria (AIP) is a metabolic disorder where certain drugs can precipitate a life-threatening crisis.",
+                    "These 'porphyrinogenic' drugs induce the enzyme ALA synthase, a key step in heme synthesis.",
+                    "<b>Etomidate</b> and <b>barbiturates</b> are classic examples of drugs that are potent inducers of this enzyme and are considered <b>absolutely contraindicated</b> in patients with AIP.",
+                    "Propofol, fentanyl, and isoflurane are considered safe."
+                ],
+                explanation: "An acute intermittent porphyria attack can be triggered by a variety of conditions, including... some drugs, such as etomidate and barbiturates. Drugs that are safe or probably safe include... propofol... fentanyl... inhaled anesthetics."
+            },
+            {
+                qNumber: 205,
+                question: "A 57-year-old male is discharged after tooth extraction of two molars. His only medication is paroxetine (Paxil), which he takes for depression. Codeine is a poor analgesic choice for this patient because",
+                options: ["It is likely to be ineffective", "It is likely to cause extreme sedation", "He is at increased risk for nausea", "He is at increased risk for serotonin syndrome"],
+                answer: "It is likely to be ineffective",
+                keyPoints: [
+                    "<b>Codeine</b> is a <b>prodrug</b>; it must be converted to its active metabolite, <b>morphine</b>, to provide analgesia.",
+                    "This conversion is performed by the cytochrome P450 enzyme <b>CYP2D6</b>.",
+                    "<b>Paroxetine (Paxil)</b>, an SSRI, is a potent <b>inhibitor</b> of the CYP2D6 enzyme.",
+                    "A patient taking paroxetine cannot effectively metabolize codeine to morphine, rendering the codeine <b>ineffective</b> as an analgesic."
+                ],
+                explanation: "CYP2D6 is needed to convert the inactive codeine to the active morphine... CYP2D6 is inhibited by selective serotonin reuptake inhibitors (SSRIs)... SSRIs include... paroxetine (Paxil)... Thus, patients taking SSRIs... will get a poor analgesic effect with codeine."
+            },
+            {
+                qNumber: 206,
+                question: "If etomidate were accidentally injected into a left-sided radial arterial line, the most appropriate step to take would be",
+                options: ["Left stellate ganglion block", "Administer intra-arterial clonidine", "Slowly inject dilute (0.1 mEq/L) [HCO3–]", "Observe"],
+                answer: "Observe",
+                keyPoints: [
+                    "While many drugs can cause severe vasospasm, thrombosis, and tissue necrosis if injected intra-arterially (e.g., thiopental), etomidate is an exception.",
+                    "Despite causing pain on intravenous injection, the accidental intra-arterial administration of <b>etomidate does not result in significant vascular injury</b>.",
+                    "Therefore, invasive interventions are not required.",
+                    "The most appropriate management is simply to <b>observe</b> the patient."
+                ],
+                explanation: "Although etomidate causes pain on intravenous injection in up to 80% of patients, the unintentional administration of etomidate into an artery does not result in detrimental effects to the artery."
+            }
+        ];
+
+
+        // --- QUIZ LOGIC ---
+        const quizContainer = document.getElementById('quiz-container');
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const questionData = quizData[currentQuestionIndex];
+            const progress = ((currentQuestionIndex) / quizData.length) * 100;
+
+            let optionsHtml = '';
+            questionData.options.forEach(option => {
+                optionsHtml += `<button onclick="selectAnswer('${option}')" class="option-btn w-full text-left p-4 my-2 border-2 border-gray-300 rounded-lg bg-white hover:bg-blue-50 hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:opacity-75 disabled:cursor-not-allowed">${option}</button>`;
+            });
+
+            quizContainer.innerHTML = `
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <p class="text-sm font-medium text-gray-600">Question ${currentQuestionIndex + 1} of ${quizData.length}</p>
+                        <p class="text-sm font-semibold text-blue-600">${Math.round(progress)}% Complete</p>
+                    </div>
+                    <div class="progress-bar-bg w-full h-2.5">
+                        <div class="progress-bar-fg h-2.5" style="width: ${progress}%"></div>
+                    </div>
+                </div>
+
+                <h2 class="text-2xl font-bold mb-1 text-gray-900">Question ${questionData.qNumber}</h2>
+                <p class="text-lg text-gray-700 mb-6">${questionData.question}</p>
+                
+                <div id="options-container">
+                    ${optionsHtml}
+                </div>
+
+                <div id="feedback-container" class="mt-4"></div>
+
+                <div class="flex justify-end mt-6">
+                    <button id="next-btn" onclick="nextQuestion()" class="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 disabled:bg-gray-400 disabled:cursor-not-allowed" style="display: none;">Next</button>
+                </div>
+            `;
+        }
+
+        function selectAnswer(selectedOption) {
+            const questionData = quizData[currentQuestionIndex];
+            const isCorrect = selectedOption === questionData.answer;
+            
+            const options = document.querySelectorAll('.option-btn');
+            options.forEach(btn => {
+                btn.disabled = true;
+                if (decodeHTMLEntities(btn.innerText) === decodeHTMLEntities(String(questionData.answer))) {
+                    btn.classList.add('correct');
+                } else if (decodeHTMLEntities(btn.innerText) === decodeHTMLEntities(String(selectedOption))) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            const feedbackContainer = document.getElementById('feedback-container');
+            let feedbackHtml = '';
+
+            if (isCorrect) {
+                score++;
+                let keyPointsHtml = questionData.keyPoints.map(point => `<li class="mb-1">${point}</li>`).join('');
+                feedbackHtml = `
+                    <div class="feedback-box feedback-correct">
+                        <h3 class="font-bold text-lg text-green-800 mb-2">Correct!</h3>
+                        <p class="font-semibold text-green-700 mb-2">Key Exam Points:</p>
+                        <ul class="list-disc list-inside text-green-700">${keyPointsHtml}</ul>
+                    </div>
+                `;
+            } else {
+                wrongAnswers.push(questionData);
+                feedbackHtml = `
+                    <div class="feedback-box feedback-incorrect">
+                        <h3 class="font-bold text-lg text-red-800 mb-2">Incorrect</h3>
+                        <p class="text-red-700"><b class="font-semibold">Correct Answer:</b> ${questionData.answer}</p>
+                        <p class="font-semibold text-red-700 mt-3 mb-1">Explanation:</p>
+                        <p class="text-red-700">${questionData.explanation}</p>
+                    </div>
+                `;
+            }
+
+            feedbackContainer.innerHTML = feedbackHtml;
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            const percentage = Math.round((score / quizData.length) * 100);
+            let summaryHtml = `
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-2">Quiz Complete!</h2>
+                    <p class="text-xl text-gray-700 mb-4">You scored ${score} out of ${quizData.length} (${percentage}%)</p>
+                    <button onclick="startQuiz()" class="px-8 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">Restart Quiz</button>
+                </div>
+            `;
+
+            if (wrongAnswers.length > 0) {
+                const wrongQuestionNumbers = wrongAnswers.map(q => q.qNumber).join(', ');
+                summaryHtml += `
+                    <div class="mt-8 pt-6 border-t border-gray-200">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">Review Your Mistakes</h3>
+                        <p class="mb-4 text-gray-600">You answered the following questions incorrectly: <b>${wrongQuestionNumbers}</b></p>
+                `;
+
+                wrongAnswers.forEach(q => {
+                    summaryHtml += `
+                        <div class="p-4 mb-4 border border-red-200 bg-red-50 rounded-lg">
+                            <p class="font-bold text-gray-800">Q${q.qNumber}: ${q.question}</p>
+                            <p class="mt-2 text-gray-700"><b class="text-red-600">Your Answer Was Incorrect.</b></p>
+                            <p class="mt-1 text-gray-700"><b class="text-green-600">Correct Answer:</b> ${q.answer}</p>
+                            <p class="mt-2 text-sm text-gray-600"><b>Explanation:</b> ${q.explanation}</p>
+                        </div>
+                    `;
+                });
+
+                summaryHtml += `</div>`;
+            }
+
+            quizContainer.innerHTML = summaryHtml;
+        }
+
+        // Initial call to start the quiz
+        startQuiz();
+    </script>
+</body>
+</html>

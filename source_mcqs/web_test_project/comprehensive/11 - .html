@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vascular Anesthesia Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option:hover:not([disabled]) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #10B981 !important; /* Tailwind green-500 */
+            color: white !important;
+            border-color: #059669 !important; /* Tailwind green-600 */
+        }
+        .incorrect {
+            background-color: #EF4444 !important; /* Tailwind red-500 */
+            color: white !important;
+            border-color: #DC2626 !important; /* Tailwind red-600 */
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Progress Bar and Header -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2 text-slate-600">
+                <h1 class="text-xl font-bold text-slate-800">Vascular Anesthesia Quiz</h1>
+                <p id="question-counter" class="text-sm font-medium"></p>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500 ease-in-out"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <p id="question-text" class="text-lg font-medium text-slate-700 mb-6"></p>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 hidden">
+            <div id="feedback-content" class="p-4 rounded-lg">
+                <h3 id="feedback-title" class="font-bold text-lg mb-2"></h3>
+                <div id="feedback-text" class="text-sm space-y-2"></div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors hidden">Next Question</button>
+        </div>
+    </div>
+
+    <!-- Summary Screen -->
+    <div id="summary-container" class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg hidden">
+        <h2 class="text-2xl font-bold text-slate-800 mb-4 text-center">Quiz Complete!</h2>
+        <p id="score-text" class="text-center text-lg text-slate-600 mb-6"></p>
+        
+        <div id="wrong-answers-summary">
+            <h3 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-2">Review Incorrect Answers</h3>
+            <p id="no-wrong-answers" class="text-slate-500 hidden">Great job! You answered all questions correctly.</p>
+            <div id="wrong-answers-list" class="space-y-6">
+                <!-- Incorrect answers will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <div id="wrong-questions-serials" class="mt-6">
+             <h3 class="text-xl font-semibold text-slate-700 mb-2 border-b pb-2">Questions answered wrong:</h3>
+             <p id="wrong-serials-list" class="text-slate-600 font-medium"></p>
+        </div>
+
+        <div class="mt-8 text-center">
+            <button id="restart-btn" class="bg-blue-600 text-white font-bold py-2 px-8 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        // This data is parsed directly from the provided text.
+        const quizData = [
+            {
+                question: "A 66-year-old man with hypertension and non–insulin-dependent diabetes is scheduled for open repair of a 6 centimeter suprarenal abdominal aortic aneurysm. In the preoperative holding area, his blood pressure is 160/75 mm Hg and heart rate is 80 bpm. After placement of the aortic cross-clamp, his blood pressure is 180/78 mm Hg and heart rate is 115 bpm. Which of the following is the most appropriate perfusion goal during aortic cross-clamping?",
+                options: {
+                    A: "Current blood pressure and heart rate are acceptable",
+                    B: "Optimal systolic blood pressure is less than 110 mm Hg",
+                    C: "Urine output should be greater than 50 cc/hr",
+                    D: "Preoperative heart rate and blood pressure values are appropriate as long as operating conditions are acceptable",
+                    E: "Central venous pressure should be maintained between 5 to 8 cm H 2 O"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Aortic cross-clamping increases arterial pressure, systemic vascular resistance (SVR), and global sympathetic activation.",
+                    "This can lead to myocardial ischemia and left ventricular failure in patients with underlying cardiac dysfunction.",
+                    "Treatment should focus primarily on measures that decrease afterload (e.g., systemic vasodilators) and maintain preload (e.g., IV fluid administration).",
+                    "The most important anesthetic consideration for renal protection is the maintenance of systemic perfusion, avoiding prolonged hypotension."
+                ],
+                explanation: "The level of aortic cross-clamping plays an important role in the systemic hemodynamic profile. A clamp placed more proximally will typically result in a more profound hypertensive response. The physiologic changes that occur when an aortic cross-clamp are placed are due to increases in arterial pressure, systemic vascular resistance, and global sympathetic activation. Upon placement of the clamp, sympathetic activation and distal venous recoil result in systemic venoconstriction. The decrease in venous capacity shifts blood volume proximally. Therefore, there is an increase in intracranial, intrapulmonary, and proximal muscle blood volume. This increase in venous return also results in an increase in cardiac preload. A clamp placed more distally may allow this increased blood volume to offload into the splanchnic vasculature with minimal effect on preload.\nAfter application of the aortic cross-clamp there is an acute increase in left ventricular afterload and filling pressures. This can result in myocardial ischemia and left ventricular failure in patients with underlying left ventricular dysfunction or coronary disease. Inotropic support and coronary vasodilators can be used to help offset the hemodynamic changes caused by aortic cross-clamping, but treatment should be focused primarily on measures that decrease afterload (systemic vasodilators) and maintain preload (intravenous fluid administration). Hypotension should be avoided, allowing perfusion pressure to be maintained below the clamp via collateral circulation. This will help prevent tissue ischemia.\nRenal failure after aortic surgeries is a major problem. It is most commonly seen after emergency aortic surgery, prolonged cross-clamping periods, clamps placed above the renal arteries, and in patients with preexisting renal dysfunction. The most significant anesthetic consideration is avoidance of prolonged periods of systemic hypotension. Many therapies have been advocated for prevention of postoperative renal failure, such as infusions of dopamine, fenoldopam, or mannitol, but no strong evidence supports any of these therapies. The most important anesthetic consideration for renal protection is the maintenance of systemic perfusion, usually through adequate hydration and support of cardiac function. Intraoperative urine output does not necessarily predict postoperative renal dysfunction."
+            },
+            {
+                question: "A 57-year-old man with a history of hypertension presents with shortness of breath and severe chest pain, with radiation to the back. His heart rate in the emergency room is 140 bpm and his blood pressure is 190/100 mm Hg. The best next step in his treatment would be:",
+                options: {
+                    A: "CT scan of the chest",
+                    B: "Oxygen, intravenous morphine, heparin infusion",
+                    C: "Aggressive blood pressure control with nitroprusside and labetalol infusions",
+                    D: "Intravenous metoprolol and observation",
+                    E: "Rapid sequence intubation for emergent surgery"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "The primary goal in managing acute aortic dissection is aggressive blood pressure control and reducing the force of left ventricular ejection (dP/dt).",
+                    "The target is the lowest blood pressure that maintains end-organ perfusion, typically a systolic BP of 100-120 mm Hg.",
+                    "Nonselective beta-blockers like labetalol are effective at reducing both systolic BP and dP/dt.",
+                    "Adding a vasodilator like nitroprusside further reduces BP, but it should not be used alone as it can cause a reflex increase in dP/dt."
+                ],
+                explanation: "The primary medical intervention for management of acute aortic dissection is aggressive blood pressure control and reduction in force of left ventricular ejection. The goal is to reduce shear forces from steepness of the rise of the aortic pressure (dP/dt), ideally resulting in stabilization of the dissection. The plan should be to achieve the lowest blood pressure without compromising end-organ perfusion. Usually, systolic blood pressure is kept between 100 and 120 mm Hg or mean arterial pressure 60 to 75 mm Hg, regardless of the baseline blood pressure. Typically, aortic dissection will require operative intervention, although stabilization of blood pressure should be first priority, and some dissections may be managed with medical therapy only.\nLong-acting medications should be avoided due to the potential for acute and prolonged intraoperative hypotension. Nonselective beta-blockers such as labetalol are effective at reducing both systolic blood pressure and dP/dt. Adding a vasodilator such as nitroprusside will further reduce blood pressure. Nitroprusside administered without concurrent use of a beta-blocker may result in increase dP/dt, as contractility may be unaffected or even worsened with acute arterial vasodilatation. Pain can exacerbate the sympathetic response to the dissection, and therefore IV narcotics can assist with aggressive blood pressure management. This would be a secondary consideration in the patient with acute aortic dissection, however. Anticoagulation should be avoided in this patient. Intubation could certainly be indicated in this patient if surgical intervention were planned; however, care should be taken to avoid excessive sympathetic stimulation. Rapid sequence intubation may not be the preferred technique when all factors are taken into consideration."
+            },
+            {
+                question: "A 72-year-old woman is undergoing open abdominal aortic aneurysm repair. The surgical repair and anesthetic course have been uneventful. An aortic crossclamp was placed below the level of the renal arteries. After approximately 45 minutes of clamp time, the surgeon informs you that he is ready to remove it. All of the following intravenous therapies are appropriate next steps except:",
+                options: {
+                    A: "2 liter bolus of isotonic crystalloid solution",
+                    B: "1 gram infusion of calcium chloride",
+                    C: "200 microgram bolus of phenylephrine",
+                    D: "40 milligram bolus of furosemide",
+                    E: "0.5 liter bolus of 5% albumin"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Profound systemic hypotension is likely upon removal of an aortic cross-clamp.",
+                    "This is caused by a rapid decrease in afterload, vasodilation distal to the clamp, and the release of ischemic mediators.",
+                    "Appropriate pre-unclamping therapies include volume loading (crystalloid/colloid), vasoconstrictors (phenylephrine), and buffers (calcium/bicarbonate).",
+                    "The most important strategy is a gradual release of the clamp to allow for hemodynamic stabilization."
+                ],
+                explanation: "Profound systemic hypotension is likely to occur with removal of an aortic cross-clamp. This is due to the rapid decrease in afterload, vasodilatation distal to the clamp, and the release of mediators by ischemic tissue. These mediators can cause systemic vasodilatation, hyperkalemia, acidosis, and cardiac depression, and administration of calcium chloride or sodium bicarbonate prior to unclamping can off set the effects. Volume loading or addition of a vasoconstrictor such as phenylephrine or norepinephrine prior to unclamping may attenuate the resulting hypotension. The most important strategy, however, is gradual release of the clamp, allowing for fluid replacement and slow washout of mediators."
+            },
+            {
+                question: "Activation of carotid chemoreceptors is greatest with which of the following?",
+                options: {
+                    A: "Increase in arterial partial pressure of oxygen",
+                    B: "Decrease in arterial partial pressure of carbon dioxide",
+                    C: "Decrease in arterial pH",
+                    D: "Increase in cerebrospinal fluid pH",
+                    E: "Increase in mean arterial pressure"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Carotid and aortic chemoreceptors detect changes in blood flow and composition.",
+                    "They are primarily activated by decreases in PaO2, decreases in pH, and increases in PaCO2.",
+                    "A decrease in arterial pH (acidemia) leads to relative cellular hypoxia at the chemoreceptor, causing its activation.",
+                    "The direct effect of activation is an increase in vagal nerve activity, affecting respiration and blood pressure."
+                ],
+                explanation: "The carotid and aortic bodies are located in areas of very high blood flow. Both of these areas contain chemoreceptors, for detection of subtle physiologic changes in blood flow and composition. Chemoreceptors are primarily activated by decreases in PaO2 and pH and increases in PaCO2. The direct effect of activation is an increase in vagal nerve activity, resulting mainly in changes in respiration and blood pressure.\nHemorrhage that leads to hypotension results in a relative reduction in blood flow to the chemoreceptors, ultimately causing cellular hypoxia and activation of the chemoreceptor. This is the mechanism for activation secondary to decreased arterial pH or worsening acidemia. The primary mechanism for response to acute changes in systemic arterial blood pressure is the relative stretch of the baroreceptor fibers, and activation is greatest with increased stretch such as would be seen in increased systemic blood pressure."
+            },
+            {
+                question: "Four days after a left-sided carotid endarterectomy, a 78-year-old woman develops severe left-sided headache and minutes later has a witnessed generalized seizure. In the postoperative period, the patient required sodium nitroprusside infusion for 12 hours to control her blood pressure, which peaked at 180/110 mm Hg. She is now being maintained on metoprolol 50 mg three times daily. Her blood pressure in the emergency department is 190/85 mm Hg. The most likely cause of her seizure is",
+                options: {
+                    A: "Postoperative respiratory insufficiency",
+                    B: "Excessive cerebral perfusion",
+                    C: "Postoperative stroke",
+                    D: "Aortic dissection",
+                    E: "Intracranial hemorrhage"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "Cerebral hyperperfusion syndrome occurs when blood flow to the brain exceeds metabolic demands.",
+                    "It can present days after carotid endarterectomy with severe ipsilateral headache, which may progress to seizures.",
+                    "Postoperative hypertension is a common and significant risk factor for developing this syndrome.",
+                    "The mechanism is thought to be related to impaired function or increased sensitivity of carotid baroreceptors."
+                ],
+                explanation: "Cerebral hyperperfusion syndrome is thought to occur when the blood flow to the brain exceeds the metabolic demands. This may occur days after carotid endarterectomy and typically presents as a severe ipsilateral headache, which may progress to signs of cerebral excitability or seizures. Postoperative hypertension is common after carotid endarterectomy and is associated with adverse events such as stroke or death. Although the mechanism is not fully understood, it appears to be related to increased sensitivity or impaired function of the carotid baroreceptors. Postoperative hypertension is more likely to occur in patients with a preoperative history of uncontrolled hypertension. Conversely, some patients develop postoperative hypotension due to improved flow to the carotid baroreceptors."
+            },
+            {
+                question: "Which of the following hemodynamic changes would be an expected compensatory response in healthy individuals following carotid body baroreceptor activation?",
+                options: {
+                    A: "Increased heart rate",
+                    B: "Increased mean arterial pressure",
+                    C: "Increased right atrial filling pressure",
+                    D: "Increased venous capacitance",
+                    E: "Increased cardiac index"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Carotid baroreceptors are specialized neural fibers that sense stretch, primarily from elevations in mean or systolic arterial pressure.",
+                    "Activation of the baroreceptor reflex travels via the glossopharyngeal nerve (CN IX).",
+                    "The reflex response involves vagal activation and inhibition of the sympathetic nervous system.",
+                    "The net result is venous dilation (increased venous capacitance), and decreases in heart rate, blood pressure, and cardiac output."
+                ],
+                explanation: "The carotid sinus is located at or near the bifurcation of the common carotid artery and contains the carotid baroreceptors, which are specialized neural fibers designed to sense stretch at this region of high flow. The afferent limb of the reflex originates at the sinus, and fibers travel to the nucleus tractus solitarius through the glossopharyngeal nerve (CN IX). Baroreceptor activity is increased with increased stretch, which is primarily due to elevations in mean arterial pressure or in systolic pressure. Through vagal activation and inhibition of the sympathetic nervous system, the net result is venous dilation and decreases in heart rate, blood pressure, and cardiac output."
+            },
+            {
+                question: "A 78-year-old man with NYHA class III congestive heart failure is undergoing emergency exploratory laparotomy for colonic perforation. Intraoperatively, he has systemic hypotension, metabolic acidosis and an elevated blood lactate level. Transesophageal echocardiography shows left ventricular hypokinesis. Dobutamine infusion is begun, with minimal clinical improvement. What is the most likely reason for the poor response?",
+                options: {
+                    A: "Dobutamine is an inappropriate choice for this profile",
+                    B: "Cardiac beta-adrenergic receptors are downregulated",
+                    C: "Systemic catecholamines are depleted",
+                    D: "Metabolic acidosis affecting enzymatic activity",
+                    E: "Vasoplegia due to systemic inflammatory response syndrome (SIRS)"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "Patients with congestive heart failure have chronically high levels of circulating catecholamines to maintain systemic perfusion.",
+                    "This prolonged sympathetic activity leads to the downregulation of beta-1-adrenergic receptors in the heart.",
+                    "The magnitude of downregulation is directly related to the severity of heart failure.",
+                    "This downregulation results in decreased responsiveness to exogenous beta-agonists like dobutamine."
+                ],
+                explanation: "Patients with congestive heart failure often have increased sympathetic cardiac function to maintain systemic perfusion in the setting of severely diminished intrinsic function. As a result, there are higher levels of circulating catecholamines. Over time, the increased sympathetic activity and the increased release of catecholamines leads to downregulation of beta-1-adrenergic receptors. The magnitude of downregulation is directly related to the severity of heart failure (and the level of circulating catecholamines is inversely related to prognosis). The downregulation of beta-adrenergic receptors may also result in a decreased responsiveness to exogenous beta-agonist administration, as might be given during aggressive hemodynamic resuscitation."
+            },
+            {
+                question: "A 68-year-old man with insulin-dependent diabetes mellitus is in the surgical intensive care unit following a right total hip replacement. His course has been complicated by a pulmonary embolus, and he is currently on an intravenous heparin infusion. His quantitative platelet count on admission was 210,000 and now, on postoperative day 5, it has fallen to 80,000. An ELISA antibody test for heparin-induced thrombocytopenia is positive. The best treatment for this patient is:",
+                options: {
+                    A: "Stop heparin and start only warfarin",
+                    B: "Stop all anticoagulants and place an inferior vena cava filter",
+                    C: "Continue anticoagulation, but change heparin to a direct thrombin inhibitor",
+                    D: "Continue heparin infusion",
+                    E: "Transfuse platelets"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Heparin-induced thrombocytopenia (HIT) is an immune response to heparin-platelet factor 4 (PF4) complexes, leading to a prothrombotic state.",
+                    "Diagnosis is suspected with a >50% drop in platelets 5-10 days after heparin exposure and confirmed with tests like ELISA.",
+                    "Treatment requires immediate cessation of all heparin products.",
+                    "An alternative anticoagulant, such as a direct thrombin inhibitor (e.g., argatroban), must be started to prevent thrombosis."
+                ],
+                explanation: "Heparin-induced thrombocytopenia (HIT) is an immune-mediated response caused by antibodies against complexes of platelet factor 4 (PF4) and heparin. This leads to activation of platelets and, in some cases, a prothrombotic state. It typically occurs within 5 to 10 days of new exposure to heparin, but may occur sooner when a patient is re-exposed to heparin. Platelet counts rarely drop below 10,000, and a drop of greater than 50% of normal platelet count should raise suspicion. The thrombotic risk is 30 times greater than in control populations.\nThe initial test for HIT is the ELISA test for antibodies to heparin–PF4 complexes, and a positive ELISA test, in concert with a high index of suspicion, is usually enough for the diagnosis of HIT, at which point all heparin-containing substances should be withdrawn from the patient. Further diagnostic tests may be conducted, the most specific of which is considered the serotonin-release assay (SRA), which measures serotonin levels as a marker of platelet activity.\nAfter the diagnosis of HIT is made, an alternative anticoagulant must then be started to prevent and treat thrombus formation. Alternative anticoagulants may include factor Xa inhibitors (apixaban, edoxaban, etc.) or direct thrombin inhibitors (lepirudin, argatroban, etc.). These anticoagulants must be continued until the platelet count normalizes (usually about 4 to 14 days), at which point warfarin should be started. Once the patient is appropriately therapeutic on warfarin, the bridging medication can be stopped.\nOral anticoagulation should be continued for 4 to 6 weeks, because the risk of thrombus remains even after the platelet count normalizes. Starting warfarin before normalization of the platelet count can lead to severe skin necrosis due to a decrease in protein C levels. Aspirin and inferior vena cava (IVC) filters are not adequate for the treatment of HIT. Platelet transfusion can be thrombogenic in HIT, and are rarely indicated."
+            },
+            {
+                question: "Which of the following physiologic changes would be associated with a subsequent reduction in peripheral blood flow?",
+                options: {
+                    A: "Core temperature of 37.5 degrees C (from 35.5 degrees C)",
+                    B: "Point-of-care hematocrit of 40% (from 25%)",
+                    C: "Right atrial pressure of 8 cm H 2 O (from 12 cm H 2 O)",
+                    D: "Infusion of low-molecular-weight colloid solution",
+                    E: "2 liter bolus of normal saline"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "Peripheral blood flow is determined by perfusion pressure, vessel size, and blood viscosity.",
+                    "Increased blood viscosity leads to decreased blood flow.",
+                    "An increase in hematocrit (e.g., from 25% to 40%) significantly increases blood viscosity.",
+                    "Conversely, hemodilution with crystalloids or colloids decreases viscosity and can improve blood flow."
+                ],
+                explanation: "Peripheral blood flow is determined by perfusion pressure, blood vessel size, and blood viscosity. Increased blood viscosity has been demonstrated in a number of vascular diseases. Also, declines in body temperature, such as in deep hypothermic cardiac arrest, result in decreased blood flow. Therefore, decreasing blood viscosity will improve systemic blood flow. Several mechanisms can result in lower viscosity and, subsequently, increased blood flow: hemodilution with crystalloids, anemia, and administration of low-molecular-weight dextran."
+            },
+            {
+                question: "A 60-year-old man with hypertension and atrial fibrillation presents with an ischemic stroke in the distribution of the middle cerebral artery. His hematocrit on admission is 29%. Transfusion of packed red blood cells is most likely to have which of the following hemodynamic consequences?",
+                options: {
+                    A: "Increased cerebral blood flow",
+                    B: "Decreased cerebral blood flow",
+                    C: "Decreased renal blood flow",
+                    D: "Increased coronary blood flow",
+                    E: "Prevention of coronary ischemia"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "Blood viscosity is predominantly determined by hematocrit.",
+                    "As hematocrit increases, blood viscosity increases, which in turn decreases blood flow through vessels.",
+                    "Normal vasculature can autoregulate (vasodilate) in response to increased viscosity.",
+                    "However, vessels supplying ischemic areas (like in a stroke) lose their ability to autoregulate, so increasing viscosity by transfusion will decrease blood flow to that area."
+                ],
+                explanation: "Viscosity of blood is determined predominantly by hematocrit, which is defined as the percentage composition of whole blood composed of erythrocytes. As the hematocrit increases, the blood viscosity increases and blood flow through vessels decreases. This effect of viscosity on blood flow is mainly seen in vessels with larger diameter, which have nonlaminar flow. Viscosity of blood is also affected by body temperature, blood flow, and vessel diameter.\nAt a hematocrit of 40%, the relative viscosity of blood is 4. At a hematocrit of 60%, the relative viscosity is about 8. Therefore, a 50% increase in hematocrit from a normal value increases blood viscosity by about 100%.\nThe rate of blood flow through the vasculature also affects viscosity. At very low-flow states in the microcirculation, as during circulatory shock, the blood viscosity can increase quite significantly. This occurs due to increased cell-to-cell and plasma protein-to-cell adhesive interactions that can cause erythrocytes to adhere to one another and increase the blood viscosity.\nNormal vasculature can autoregulate blood flow in response to changes in the viscosity of blood; in other words, there is vasodilation in response to increase in viscosity and vice versa. However, vessels supplying ischemic areas lose their ability to autoregulate—for example, in focal ischemic brain injury, blood flow to ischemic areas would decrease with increasing blood viscosity."
+            },
+            {
+                question: "A 50-year-old man with a history of end-stage renal failure secondary to diabetes mellitus is undergoing cadaveric renal transplant. Preoperatively, the hematocrit is 34%, the blood glucose is 121 mg/dL, and the vital signs are within normal limits. Shortly after an occlusive clamp is applied to the right common iliac artery, the systolic blood pressure falls to 85 mm Hg and the patient develops mild tachycardia to 105 bpm. The O2 saturation is 96% on 50% FiO2. Central venous pressure is 8 cm H2O. The most appropriate next step in the management is:",
+                options: {
+                    A: "Start intravenous phenylephrine infusion at 25 mcg/min",
+                    B: "1 liter bolus of normal saline",
+                    C: "Increase minute ventilation",
+                    D: "Start intravenous dopamine infusion at 3 mcg/kg/min",
+                    E: "12.5 grams intravenous mannitol"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "A primary goal in renal transplant is maintaining adequate perfusion to the new kidney to ensure immediate graft function.",
+                    "Patients with end-stage renal disease are often hypovolemic at baseline despite increased total body water.",
+                    "Intraoperative hypotension should be aggressively treated, primarily with volume replacement (crystalloid or colloid).",
+                    "The optimal central venous pressure is typically 10 to 15 cm H2O, so a CVP of 8 suggests the patient can tolerate more volume."
+                ],
+                explanation: "One of the primary goals of intraoperative management of the kidney transplant recipient is maintenance of adequate perfusion to the transplanted kidney. Immediate graft function is associated with increased graft survival and lower patient mortality. Ensuring adequate intravascular volume status is paramount. Intraoperative hypotension is deleterious to adequate renal perfusion and should be aggressively treated.\nPatients with end-stage renal disease are typically hypovolemic at baseline, despite an increase in total body water. Much of this fluid is extravascular. Adequate intraoperative volume replacement (either with crystalloid or colloid) is an important measure for ensuring adequate renal blood flow. Placement of a central venous catheter is suggested as a possible guide for intraoperative volume replacement. Pulmonary artery catheters have also been used. The optimal central venous pressure is typically 10 to 15 cm H2O.\nThe use of alpha-1-agonists to treat hypotension should be limited because they may cause further reduction in renal perfusion. Therefore, phenylephrine and ephedrine use should be restricted. Many physicians prefer dopamine receptor-agonists for treatment of intraoperative hypotension refractory to other therapies, but these are not typically first-line steps in managing hypotension.\nAdequate diuresis of the transplanted kidney is equally important and is achieved by diuretics (furosemide, mannitol), but these would not be expected to help intraoperative hypotension. Dopamine agonists (dopamine, fenoldopam) may support urine output in conjunction with blood pressure support."
+            },
+            {
+                question: "A 62-year-old woman presents to the neurologic intensive care unit following an acute subarachnoid hemorrhage. She exhibits altered mental status, headache, and nystagmus. An arterial line, a central venous line, and a dural pressure monitor are placed. Currently, her mean arterial pressure is 60 mm Hg, central venous pressure is 20 cm H2O, and intracranial pressure is 12 mm Hg. The cerebral perfusion pressure is:",
+                options: {
+                    A: "48 mm Hg",
+                    B: "28 mm Hg",
+                    C: "32 mm Hg",
+                    D: "40 mm Hg",
+                    E: "45 mm Hg"
+                },
+                correctAnswer: "E",
+                keyPoints: [
+                    "Cerebral Perfusion Pressure (CPP) is the pressure gradient driving blood flow to the brain.",
+                    "The formula is: CPP = MAP - ICP (or CVP, whichever is higher).",
+                    "A conversion is required: 1 cm H2O ≈ 0.75 mm Hg.",
+                    "Calculation: CVP = 20 cm H2O * 0.75 = 15 mm Hg. Since CVP (15) > ICP (12), use CVP. CPP = 60 mmHg - 15 mmHg = 45 mmHg."
+                ],
+                explanation: "Cerebral perfusion pressure is the gradient that exists between the arterial and venous pressures in a comparable location in the vascular tree. Blood flow through the vascular system follows physical principles that dictate movement of fluid in most systems, and it is governed by the principles of Ohm’s law: current equals voltage difference divided by resistance. In the cardiovascular system blood flow equals the pressure gradient divided by the vascular resistance. In blood vessels, the flow is determined by the pressure difference between two points with comparable vascular resistance. For any organ system, perfusion pressure is determined by the pressure difference between the arterial and venous systems supplying that organ.\nCerebral perfusion pressure is determined by calculating the difference between the mean arterial pressure and the greater of the intracranial pressure or the central venous pressure.\nCPP = MAP − ICP (or CVP)\nA simple conversion is required to change central venous pressure measurements from cm H2O into mm Hg. Approximately 0.75 mm Hg = 1 cm H2O; therefore, 20 cm H2O would equal 15 mm Hg. This conversion should be memorized for arterial line measurements as well (“the arterial line transducer is 20 cm below the heart; what is the true pressure?”)."
+            },
+            {
+                question: "A 33-year-old man was recently diagnosed with adrenal pheochromocytoma. He presents for preoperative evaluation with symptoms of headache, palpitation, and dizziness. On examination, his blood pressure is 200/110 mm Hg and his heart rate is 100 bpm. An acceptable first line of treatment is:",
+                options: {
+                    A: "Esmolol",
+                    B: "Labetalol",
+                    C: "Phentolamine",
+                    D: "Nitroglycerine",
+                    E: "Diltiazem"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Pheochromocytoma is a catecholamine-secreting tumor causing hypertension and tachycardia.",
+                    "Alpha-adrenergic antagonists are the mainstay of preoperative medical management to control blood pressure.",
+                    "Phentolamine is a competitive alpha-blocker that can be given intravenously for acute control.",
+                    "Beta-blockers should NOT be used before appropriate alpha-blockade to avoid unopposed alpha-adrenergic response, which can worsen hypertension."
+                ],
+                explanation: "Pheochromocytoma is a catecholamine-secreting tumor most often arising from the enterochromaffin cells of the adrenal medulla. The tumor typically secretes epinephrine, norepinephrine, and dopamine, which in turn activate the alpha- and beta-adrenergic receptors. The presenting symptoms often include sudden episodes of headache, diaphoresis, palpitation, and abdominal pain with signs of uncontrolled hypertension and tachycardia.\nThe diagnostic workup includes 24-hour urine metanephrine levels and radiologic evaluation by CT and MRI of the abdomen. Definitive treatment is surgical excision of the tumor.\nThe goals of the preoperative evaluation include establishing the baseline end-organ function, optimization of hemodynamics, restoration of intravascular volume, and prevention of further end-organ damage. Alpha-adrenergic antagonists are the mainstay of preoperative medical management of pheochromocytoma. Phenoxybenzamine is a noncompetitive alpha-blocker and is also the most effective in preventing hypertensive episodes. However, it has a longer duration of action and can contribute to postoperative hypotension. Phentolamine is a competitive alpha-blocker that can be given intravenously. Other alpha-blockers such as prazosin, terazosin, and doxazosin are competitive antagonists and have a shorter duration of action. Hypotension due to alpha-blockade can be treated by volume replacement. Serial hematocrit measurements can be a useful guide to the adequacy of alpha blockade and volume replacement, with a 5% drop in hematocrit from baseline value considered adequate.\nBeta-blockers are used to treat tachycardia and arrhythmias. However, they should not be used before appropriate alpha-blockade, because this may potentially cause an unopposed alpha-adrenergic response to catecholamines, making hypertension more pronounced.\nCombined alpha- and beta-blocking agents can be used, although the minimum ratio of alpha to beta antagonism required is 4:1. Labetalol and carvedilol have an alpha:beta activity of 1:7 and can cause paradoxical hypertension. Therefore, these are not agents of choice in pheochromocytoma.\nCalcium-channel-blockers prevent reuptake of calcium into the vascular endothelium and prevent vasospasm and can be used as a supplement to alpha-blockers in patients with uncontrolled hypertension, or those suffering from side effects of alpha-blockers such as postural hypotension. Vascular-specific agents such as nicardipine would be preferable to diltiazem in this instance.\nMetyrosine is an analog of tyrosine and inhibits tyrosine hydroxylase, which is the rate-limiting step in catecholamine production. It crosses the blood-brain-barrier and can cause side effects such as sleepiness, anxiety, and depression. Metyrosine is frequently combined with alpha-blockers preoperatively.\nPatients with pheochromocytoma can have significant end-organ damage, including cardiomyopathy and heart failure, as a result of longstanding hypertension. They can also present with renal insufficiency, which will affect perioperative management. Careful history and physical examination is important. Further preoperative workup may be required to determine the baseline cardiac and renal function."
+            },
+            {
+                question: "The above patient is undergoing surgery for excision of his tumor after appropriate preoperative preparation. After adrenal vein ligation, the patient develops hypotension to 70/40 mm Hg. All of the following steps are appropriate at this time except:",
+                options: {
+                    A: "1 liter bolus of normal saline",
+                    B: "Phenylephrine infusion at 50 mcg/min",
+                    C: "Trendelenburg positioning",
+                    D: "Dobutamine infusion at 5 mcg/kg/min",
+                    E: "Transfusion of 2 units packed red blood cells"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Hypotension is common after adrenal vein ligation during pheochromocytoma resection due to the abrupt cessation of catecholamine secretion.",
+                    "Management includes aggressive volume replacement and vasopressors like phenylephrine or norepinephrine.",
+                    "Desensitization of adrenoceptors from prolonged catecholamine exposure exacerbates the hypotension.",
+                    "Dobutamine is not an ideal choice as it primarily increases contractility, has less effect on the vasoplegia, and can cause arrhythmias."
+                ],
+                explanation: "Intraoperative hypotension is commonly observed after the venous outflow from the adrenal tumor is ligated. The desensitization of sympathetic adrenoceptors from prolonged exposure to high levels of adrenergic hormones plays a role in exacerbating the hypotension. The residual effect of anti-adrenergic agents used perioperatively to treat hemodynamic perturbations also contributes to the hypotension.\nManagement of intraoperative hypotension includes volume replacement and vasopressors such as phenylephrine or norepinephrine. Normalization of intravascular volume prior to surgery minimizes the occurrence of hypotension. Serial hematocrit measurement is a useful method to check the adequacy of volume replacement and alpha-blockade. A 5% drop in hematocrit from baseline is indicative of adequate volume replacement.\nBlood transfusion is recommended when indicated. Dobutamine would not be an ideal choice for management of hypotension without evidence of heart failure, because it predisposes to arrhythmia and has less affect on the vasoplegia seen after pheochromocytoma resection."
+            },
+            {
+                question: "You are caring for a 72-year-old man in the cardiovascular intensive care unit who is postoperative day 2 following coronary artery bypass grafting. The patient is extubated and off vasopressors but has not yet mobilized. You are called urgently to the bedside by a family member, and on arrival you notice the patient is tachypneic and in distress. Jugular venous distention is noticeable. Blood pressure is 75/40 mm Hg, heart rate is 120 bpm, and oxygen saturation is 88% on room air. The family reports the patient was sitting up in bed talking when he became acutely short of breath and “passed out.” Which of the following echocardiographic findings is most likely to be seen in this patient?",
+                options: {
+                    A: "Apical hypokinesis",
+                    B: "Dilated left ventricle",
+                    C: "Tricuspid valve insufficiency",
+                    D: "Aortic valve insufficiency",
+                    E: "Systolic anterior motion of the mitral valve"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "The clinical presentation (acute shortness of breath, hypotension, JVD post-op) is highly suggestive of a massive pulmonary embolism (PE).",
+                    "A massive PE causes acute right ventricular pressure and volume overload.",
+                    "On echocardiography, this leads to a dilated and hypokinetic right ventricle.",
+                    "The increased pressure and dilation often result in functional insufficiency of the tricuspid and pulmonary valves."
+                ],
+                explanation: "Acute pulmonary embolism (PE) is a rare but devastating complication and may occur rapidly and unpredictably. The type of embolism in the intraoperative setting varies depending on the source of origin and the nature of the surgical procedure. Fat embolism is seen in hip arthroplasty during instrumentation of long bones, and in spine surgery. Amniotic fluid embolism may be seen during cesarean section. The risk of air embolism is high when the site of surgery is above the level of the heart. The event described above likely resulted from venous stasis and hypercoagulability following surgery.\nThe clinical presentation depends on the PE severity. The sudden onset of hypotension, extreme hypoxemia, electromechanical dissociation, or cardiac arrest is seen with massive PE. Patients who are awake often have dyspnea or chest pain, cough, palpitation, wheezing, and rales. Tachypnea and tachycardia are common but nonspecific findings. Signs of pulmonary hypertension caused by PE may include elevated neck veins, a loud P2, a right-sided gallop, and a right ventricular lift.\nElectrocardiographic manifestations such as an S1-Q3-T3 pattern, right bundle-branch block, p-wave pulmonale, or right axis deviation are more common with massive PE, but none are sensitive or specific enough to rely on for diagnosis. The chest radiograph may show gas in the pulmonary arterial system, pulmonary arterial dilatation, focal oligemia (Westermark’s sign), or pulmonary edema.\nPatients with acute PE usually have hypoxemia, and a sudden or unexplained change in arterial oxygen saturation should raise suspicion. An acute drop in end-tidal carbon dioxide may indicate venous air embolism, but it is also seen in shock states. An increase in end-tidal nitrogen is sensitive for air embolism. Transthoracic doppler can detect small air emboli, resulting in a characteristic mill-wheel murmur on physical exam.\nTransesophageal echocardiography is useful in early diagnosis of massive PE. The right ventricle is dilated and hypokinetic, with flattening of the intraventricular septum. There is a distinct regional pattern of right ventricular dysfunction, with akinesis of the mid-free wall but normal motion at the apex. Insufficiency of the tricuspid and pulmonary valves is commonly seen. Overall, echocardiography has a low sensitivity for diagnosing pulmonary embolism, but the efficacy is much better in massive cases. Direct visualization of the thrombus in the pulmonary artery is diagnostic.\nThe goal for management of PE is primarily to manage the impending cardiovascular collapse by improving forward blood flow, and also to treat the cause, if possible. In this respect, the anesthesia care is often considered supportive and diagnostic rather than therapeutic. Catheter-based mechanical pulmonary embolectomy, local intraembolic thrombolytic therapy, and surgical pulmonary embolectomy are all treatment options. Surgical intervention is often indicated in the presence of right heart thrombi, with or without PE."
+            },
+            {
+                question: "You are relieving a colleague during a craniotomy performed in the supine position. The patient is a 42-year-old woman with a history of hypertension and frontal lobe astrocytoma. At the time you enter the case, the surgeons are at work dissecting the tumor. After full report, you take over the anesthetic care. The patient is anesthetized with 0.5% end-tidal isoflurane in oxygen and air and continuous remifentanyl and cisatracurium infusions. A 12-French triple-lumen catheter is in the right subclavian vein, and an arterial line is in the left radial artery. Blood loss has been minimal. Approximately 5 minutes after relieving your colleague, you notice an acute decrease in your end-tidal CO2 concentration from 40 mm Hg to 20 mm Hg. The blood pressure, which had been above 110/55 mm Hg for the entirety of the case, is now 75/40 mm Hg. Which of the following maneuvers would NOT be indicated at this time?",
+                options: {
+                    A: "Trendelenburg positioning",
+                    B: "Irrigation of the operative field with normal saline",
+                    C: "Move the patient into right lateral decubitus position",
+                    D: "Ensure adequate chemical paralysis",
+                    E: "Change inspired oxygen to 100%"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "The clinical signs (acute drop in ETCO2, hypotension during craniotomy) are classic for a venous air embolism (VAE).",
+                    "Immediate management aims to prevent further air entrainment and manage cardiovascular collapse.",
+                    "The ideal position is Trendelenburg and left lateral decubitus to trap air in the right ventricle, away from the pulmonary outflow tract.",
+                    "Moving the patient to the RIGHT lateral decubitus position would be contraindicated as it could facilitate the movement of air into the pulmonary artery."
+                ],
+                explanation: "The nature of the procedure, the position of the patient, and the clinical signs and symptoms all suggest venous air embolism. The intracranial venous sinuses are frequently interrupted during brain surgery, and occasionally air is entrained into the venous circulation. If enough air is taken in (50 to 75 cc, approximately a stroke volume), then significant cardiopulmonary dysfunction may be seen. However, signs such as the ones described may be seen with lower amounts. Clinically, the patient may exhibit hypotension, tachycardia, and acute drops in end-tidal CO2 tracing, as well as hypoxemia.\nFor treatment of acute air embolism, the patient should be placed in Trendelenburg position, ideally in the left lateral decubitus position, which allows air trapped in the right ventricular outflow tract to more easily migrate back toward the venous circulation. This is theoretical, however, and proves to be extremely difficult in practice. However, keeping the patient in the supine position would be preferable to moving to the RIGHT lateral position. 100% inspired oxygen should be initiated because it may help support regions of low blood flow, as well as possibly reducing the size of the entrained air mass. Nitrous oxide, if being administered, should be halted. Irrigation of the operative field, typically with saline solution, may prevent further air entrainment until the problem can be isolated.\nClosed-chest cardiac massage forces air out of the pulmonary outflow tract into smaller pulmonary vessels and should improve forward blood flow. Air can be aspirated from the right ventricle via a percutaneously introduced needle or a central venous catheter. In general, however, these maneuvers are of limited benefit. Use of hyperbaric oxygen has been described in the literature."
+            },
+            {
+                question: "A 70-year-old man with hypertension and stage II chronic kidney disease is undergoing thoracic lobectomy for a left-sided lung mass and is requiring one-lung ventilation, which he tolerates well. Intraoperatively, he develops hypertension requiring the administration of nitroprusside. Which of the following changes is likely to be seen in this patient following nitroprusside administration?",
+                options: {
+                    A: "Arterial partial pressure of oxygen will increase",
+                    B: "Arterial partial pressure of oxygen will decrease",
+                    C: "Gradient between arterial and end-tidal CO2 will decrease",
+                    D: "Worsening oliguria",
+                    E: "Cyanide toxicity with intraoperative nitroprusside"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "During one-lung ventilation (OLV), blood flow is diverted from the non-ventilated (collapsed) lung to the ventilated lung via hypoxic pulmonary vasoconstriction (HPV).",
+                    "HPV is a crucial mechanism for minimizing intrapulmonary shunt and maintaining oxygenation during OLV.",
+                    "Systemic vasodilators like nitroprusside and nitroglycerine are known to inhibit HPV.",
+                    "By inhibiting HPV, nitroprusside increases blood flow to the non-ventilated lung, worsening the shunt and decreasing the arterial partial pressure of oxygen (PaO2)."
+                ],
+                explanation: "In cases where the total pulmonary circulation is maintained intact, one-lung ventilation will almost universally reduce the arterial partial pressure of oxygen, due to the shunting that occurs as an unventilated lung sees part of the cardiac output.\nHypoxic pulmonary vasoconstriction plays an important role in maintaining oxygenation during one-lung ventilation by redistributing blood to the ventilated lung, which helps to maintain oxygenation in the event of hypoventilation. This process is not 100% efficient, and some shunting will still occur, resulting in a decline in PaO2, and in most cases SpO2 as well.\nHypoxic pulmonary vasoconstriction is attenuated by inhaled anesthetics, hypocapnia, hypothermia, acidosis, and alkalosis. Some medications, such as calcium channel blockers and isoproterenol, may also inhibit the process. Nitroprusside and nitroglycerine are known to directly inhibit pulmonary vasoconstriction, worsening the intrapulmonary shunt.\nDue to the presence of the intrapulmonary shunt, we would expect the arterial/alveolar CO2 gradient to increase or stay the same; a decrease would be most unlikely. No specific effects of one-lung ventilation or nitroprusside infusion would be expected to affect urine output in the case described. Over time, continuous infusion of nitroprusside will predispose patients to development of cyanide toxicity. Renal failure is somewhat protective, however."
+            },
+            {
+                question: "You are called to the recovery room to evaluate one of your patients. The patient, a 28-year-old woman, had an uneventful anesthetic for laparoscopic cholecystectomy 3 hours prior and is otherwise healthy. Her urine output has been minimal despite what you consider to be adequate volume replacement. She has made only 30 cc of urine since completion of surgery, and the catheter has been flushed. The intraoperative course was unremarkable, and the last recorded vital signs were blood pressure 132/71 mm Hg and heart rate 81 bpm. She is warm, alert, and comfortable. Which of the following is the most likely cause of the patient’s oliguria?",
+                options: {
+                    A: "Excessive peritoneal insufflation",
+                    B: "Gross circulating volume depletion",
+                    C: "Preoperative fluid restriction",
+                    D: "Intraoperative ureteral injury",
+                    E: "Surgical stress response"
+                },
+                correctAnswer: "E",
+                keyPoints: [
+                    "Antidiuretic hormone (ADH) is released from the posterior pituitary, primarily in response to increased plasma osmolality.",
+                    "ADH release is also potently stimulated by non-osmotic factors such as pain, stress, nausea, and hypotension.",
+                    "The surgical stress response causes a significant release of ADH, leading to water reclamation in the kidneys and subsequent oliguria.",
+                    "In a stable, otherwise healthy postoperative patient, this is the most common cause of minimal urine output."
+                ],
+                explanation: "Antidiuretic hormone (ADH) is synthesized in the hypothalamus and released by the posterior pituitary, primarily in response to elevations in plasma osmolality, but also in response to stress. The primary action in humans is reclamation of free water at the distal convoluted tubule and collecting ducts of the nephron. It also has direct effects on arterial blood pressure, through augmentation of peripheral vascular resistance.\nSecretion of ADH is also stimulated by hypovolemia and hypotension conditions, which are sensed by stretch receptors in the atrium and aorta. Changes in blood pressure and volume are not nearly as sensitive a stimulator for ADH release as increased osmolality, but they are nonetheless potent in severe conditions such as massive hemorrhage.\nADH release is augmented by several factors in addition to increased plasma osmolality and hypovolemia, such as pain, hypotension, hyperthermia, stress, and nausea and vomiting. ADH release is inhibited by decreased plasma osmolality, ethanol intake, alpha-agonist administration, cortisol secretion, and hypothermia.\nThe situation described above is a common postoperative recovery scenario, and the stable patient should guide you away from suspecting anything dramatic such as direct or indirect renal injury. Certainly, you must be aware of the catastrophic possibilities, but the oliguria in this case is most likely a result of postsurgical ADH hypersecretion due to surgical stress. This will normalize over time."
+            },
+            {
+                question: "A 60 kg, 50-year-old woman with history of tobacco use and uterine fibroids is undergoing open hysterectomy. After 2 hours of operative time, systolic blood pressure is 90 mm Hg, heart rate is 105 bpm, and oxygen saturation is 98%. At this point, the estimated blood loss is 1,000 mL. Which of the following statements is correct?",
+                options: {
+                    A: "Mean arterial pressure is always a good indicator of renal perfusion",
+                    B: "Intravenous esmolol is indicated to lower heart rate",
+                    C: "Colloid is strongly preferred over crystalloid for volume replacement",
+                    D: "Sympathetic outflow to the renal system would be much higher than normal",
+                    E: "Intraoperative urine output is a reliable predictor of postoperative renal function"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "The patient has likely lost ~25% of her circulating volume, leading to hypovolemia.",
+                    "In response to hypovolemia, the sympathetic nervous system is activated to maintain systemic blood pressure.",
+                    "This causes constriction of afferent arterioles in the kidneys, shunting blood away from the renal system to more vital organs.",
+                    "Therefore, even if systemic blood pressure is maintained, renal perfusion is decreased due to high sympathetic outflow."
+                ],
+                explanation: "Renal blood flow determines renal function and represents 20% to 25% of cardiac output even though the kidneys represent only 0.5% of body weight. Renal blood flow is approximately 4 cc/gram/min, compared to 0.7 cc/gram/min for the heart and liver. The majority of the renal blood flow is delivered to the renal cortex and is responsible for flow-dependent functions.\nRenal blood flow is maintained by vascular autoregulation, tubuloglomerular balance, and hormonal and neural mechanisms. Intrinsic autoregulation normally occurs between a mean arterial pressure of 50 and 150 mm Hg. As such, mean arterial pressure may not reliably predict renal blood flow. The myogenic response causes the afferent arterioles to undergo vasoconstriction in response to elevated perfusion pressure, thereby decreasing glomerular flow.\nThe renal system has abundant sympathetic nervous system supply. The afferent arterioles constrict in response to sympathetic stimulation, causing redistribution of blood to nonrenal sites. This has clinical importance because systemic blood pressure may be maintained in the event of hypovolemia even though renal perfusion is decreased.\nThis patient in the scenario is volume-depleted, likely having lost nearly 25% of circulating volume. As such, we would expect renal sympathetic function to be significantly elevated. The treatment of choice would be to replace intravascular volume deficits with either crystalloid or colloid, and not to artificially suppress heart rate (and cardiac output), with intravenous esmolol. Because many factors, including surgical stress, may affect urine output, its presence or absence is neither sensitive nor specific for approximating renal function, and other markers, such as laboratory tests and clinical examination, should be more heavily relied upon."
+            },
+            {
+                question: "Trace the course of systemic arterial blood flow from the left ventricle, assuming there is no significant vascular obstruction. As the distance from the aortic valve increases, which of the following changes is seen?",
+                options: {
+                    A: "Systolic blood pressure increases",
+                    B: "Diastolic blood pressure increases",
+                    C: "Pulse pressure decreases",
+                    D: "Mean arterial pressure increases",
+                    E: "Systemic vascular resistance increases"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "As the arterial pressure wave travels peripherally away from the heart, its shape is distorted.",
+                    "This is due to increasing resistance of smaller vessels and the resonance (reflection) of pressure waves.",
+                    "Systolic blood pressure (SBP) progressively increases with increasing distance from the heart (e.g., radial SBP > aortic SBP).",
+                    "Conversely, diastolic blood pressure (DBP) decreases, and the pulse pressure (SBP-DBP) widens.",
+                    "Mean arterial pressure (MAP) remains relatively unchanged throughout the large arteries."
+                ],
+                explanation: "Systemic arterial blood pressure represents the force exerted by the blood per unit area on the arterial wall and is the sum of hemodynamic, kinetic, and hydrostatic pressures. Arterial pressure is typically measured at its peak, which is the systolic blood pressure (SBP), and at its trough, which is the diastolic blood pressure (DBP). The SBP is determined by the stroke volume, the velocity of left ventricular ejection or contractility, systemic vascular resistance, the compliance of the aortic and arterial walls, the viscosity of blood, and the left ventricular preload. The blood pressure in the aorta during systole is a clinical indicator of afterload, or the sum of the forces the left ventricle must overcome to eject blood.\nArterial pressure is most accurately measured in the ascending aorta. In the arterial system, the aorta has the highest compliance, due in part to a relatively greater proportion of elastin fibers versus smooth muscle and collagen. This serves the important function of dampening the pulsatile output of the left ventricle. As the pressure wave travels peripherally it is distorted by the relatively increasing resistance of smaller vessels, distance from the heart, and resonance of the pressure waves in the peripheral arteries.\nThe SBP progressively increases with increasing distance from the heart. The DBP decreases and the pulse pressure increases. The mean arterial pressure remains unchanged. Ultimately, the SBP in the most distal arteries is 10 to 20 mm Hg higher than the central aortic pressure, and the DBP is 10 to 20 mm Hg lower than the central arterial pressure. Mean arterial pressure should remain constant, as it is a function of cardiac output and systemic vascular resistance, which are global values."
+            }
+        ];
+
+        // --- DOM ELEMENTS ---
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryContainer = document.getElementById('summary-container');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const scoreText = document.getElementById('score-text');
+        const wrongAnswersList = document.getElementById('wrong-answers-list');
+        const noWrongAnswers = document.getElementById('no-wrong-answers');
+        const wrongSerialsList = document.getElementById('wrong-serials-list');
+
+        // --- QUIZ STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        // --- FUNCTIONS ---
+
+        /**
+         * Starts the quiz or restarts it from the beginning.
+         */
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        /**
+         * Loads the current question and its options into the DOM.
+         */
+        function loadQuestion() {
+            // Reset UI from previous question
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+
+            // Get current question data
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update question text and counter
+            questionText.textContent = `${currentQuestionIndex + 1}. ${currentQuestion.question}`;
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            
+            // Update progress bar
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            // Create and append option buttons
+            for (const key in currentQuestion.options) {
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-2">${key}.</span> ${currentQuestion.options[key]}`;
+                button.dataset.answer = key;
+                button.className = "quiz-option w-full text-left p-4 bg-slate-50 border-2 border-slate-200 rounded-lg hover:bg-slate-100 hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500";
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            }
+        }
+
+        /**
+         * Handles the user's selection of an answer.
+         * @param {Event} e The click event from the option button.
+         */
+        function selectAnswer(e) {
+            const selectedButton = e.currentTarget;
+            const selectedAnswer = selectedButton.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const correctAnswer = currentQuestion.correctAnswer;
+
+            // Disable all option buttons
+            const allOptions = optionsContainer.querySelectorAll('.quiz-option');
+            allOptions.forEach(button => {
+                button.disabled = true;
+            });
+
+            // Check if the answer is correct
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                selectedButton.classList.add('correct');
+                showFeedback(true, currentQuestion);
+            } else {
+                selectedButton.classList.add('incorrect');
+                // Highlight the correct answer
+                const correctButton = optionsContainer.querySelector(`[data-answer="${correctAnswer}"]`);
+                if(correctButton) correctButton.classList.add('correct');
+                wrongAnswers.push({ ...currentQuestion, questionNumber: currentQuestionIndex + 1 });
+                showFeedback(false, currentQuestion);
+            }
+
+            // Show the next button
+            nextBtn.classList.remove('hidden');
+        }
+
+        /**
+         * Displays feedback for the selected answer.
+         * @param {boolean} isCorrect Whether the answer was correct.
+         * @param {object} questionData The data for the current question.
+         */
+        function showFeedback(isCorrect, questionData) {
+            if (isCorrect) {
+                feedbackContent.className = "p-4 rounded-lg bg-green-50 border border-green-200";
+                feedbackTitle.textContent = "Correct!";
+                feedbackTitle.className = "font-bold text-lg mb-2 text-green-700";
+                feedbackText.innerHTML = `
+                    <p class="font-semibold text-green-600">Key Exam Points:</p>
+                    <ul class="list-disc list-inside text-green-800 space-y-1">
+                        ${questionData.keyPoints.map(point => `<li>${point}</li>`).join('')}
+                    </ul>
+                `;
+            } else {
+                feedbackContent.className = "p-4 rounded-lg bg-red-50 border border-red-200";
+                feedbackTitle.textContent = "Incorrect";
+                feedbackTitle.className = "font-bold text-lg mb-2 text-red-700";
+                feedbackText.innerHTML = `
+                    <p class="font-semibold text-red-600">Explanation:</p>
+                    <p class="text-red-800 whitespace-pre-line">${questionData.explanation}</p>
+                `;
+            }
+            feedbackArea.classList.remove('hidden');
+        }
+
+        /**
+         * Moves to the next question or shows the summary if the quiz is over.
+         */
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                // Final progress bar update
+                progressBar.style.width = '100%';
+                showSummary();
+            }
+        }
+
+        /**
+         * Displays the final summary screen.
+         */
+        function showSummary() {
+            quizContainer.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            scoreText.textContent = `You scored ${score} out of ${quizData.length}.`;
+            
+            wrongAnswersList.innerHTML = '';
+            const wrongSerials = [];
+
+            if (wrongAnswers.length === 0) {
+                noWrongAnswers.classList.remove('hidden');
+                wrongSerialsList.textContent = "None";
+            } else {
+                noWrongAnswers.classList.add('hidden');
+                wrongAnswers.forEach(item => {
+                    const wrongAnswerHTML = `
+                        <div class="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                            <p class="font-semibold text-slate-800 mb-2">${item.questionNumber}. ${item.question}</p>
+                            <p class="text-sm text-green-600 font-medium mb-2">
+                                <span class="font-bold">Correct Answer:</span> ${item.correctAnswer}. ${item.options[item.correctAnswer]}
+                            </p>
+                            <p class="text-sm text-slate-600 whitespace-pre-line"><span class="font-bold">Explanation:</span> ${item.explanation}</p>
+                        </div>
+                    `;
+                    wrongAnswersList.innerHTML += wrongAnswerHTML;
+                    wrongSerials.push(item.questionNumber);
+                });
+                wrongSerialsList.textContent = wrongSerials.join(', ');
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        nextBtn.addEventListener('click', handleNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // --- INITIALIZATION ---
+        startQuiz();
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+{
+  "startedAt": "2026-11-26T15:35:28.197Z",
+  "dryRun": true,
+  "fixes": [
+    {
+      "action": "WIPE_REINSERT",
+      "volumeId": "brain hall",
+      "chapterSource": "Chapter 9 Neurologic Physiology and Anesthesia",
+      "reason": "Chapter has 62 flagged docs with MISSING_ANSWER/MISSING_OPTIONS/DUPLICATE issues. Full wipe + re-upload from disk JSON is cleaner.",
+      "diskSourceHint": "See: d:\\Web Apps\\web test android app\\brain hall",
+      "inLibrary": true,
+      "status": "DRY_RUN",
+      "firestoreCount": 62,
+      "diskCount": 62
+    },
+    {
+      "action": "WIPE_REINSERT",
+      "volumeId": "brain hall",
+      "chapterSource": "Chapter 3 Pharmacology and Pharmacokinetics of Intravenous Drugs",
+      "reason": "Chapter has 161 flagged docs with MISSING_ANSWER/MISSING_OPTIONS/DUPLICATE issues. Full wipe + re-upload from disk JSON is cleaner.",
+      "diskSourceHint": "See: d:\\Web Apps\\web test android app\\brain hall",
+      "inLibrary": true,
+      "status": "DRY_RUN",
+      "firestoreCount": 161,
+      "diskCount": 114
+    },
+    {
+      "action": "WIPE_REINSERT",
+      "volumeId": "brain hall",
+      "chapterSource": "Chapter 4 Pharmacology and Pharmacokinetics of Volatile Anesthetics 2",
+      "reason": "Chapter has 28 flagged docs with MISSING_ANSWER/MISSING_OPTIONS/DUPLICATE issues. Full wipe + re-upload from disk JSON is cleaner.",
+      "diskSourceHint": "See: d:\\Web Apps\\web test android app\\brain hall",
+      "inLibrary": true,
+      "status": "DRY_RUN",
+      "firestoreCount": 28,
+      "diskCount": 57
+    },
+    {
+      "action": "WIPE_REINSERT",
+      "volumeId": "brain hall",
+      "chapterSource": "Chapter 4 Pharmacology and Pharmacokinetics of Volatile Anesthetics 1",
+      "reason": "Chapter has 29 flagged docs with MISSING_ANSWER/MISSING_OPTIONS/DUPLICATE issues. Full wipe + re-upload from disk JSON is cleaner.",
+      "diskSourceHint": "See: d:\\Web Apps\\web test android app\\brain hall",
+      "inLibrary": true,
+      "status": "DRY_RUN",
+      "firestoreCount": 29,
+      "diskCount": 57
+    },
+    {
+      "action": "WIPE_REINSERT",
+      "volumeId": "brain hall",
+      "chapterSource": "Chapter 11 Cardiovascular Physiology and Anesthesia",
+      "reason": "Chapter has 8 flagged docs with MISSING_ANSWER/MISSING_OPTIONS/DUPLICATE issues. Full wipe + re-upload from disk JSON is cleaner.",
+      "diskSourceHint": "See: d:\\Web Apps\\web test android app\\brain hall",
+      "inLibrary": true,
+      "status": "DRY_RUN",
+      "firestoreCount": 87,
+      "diskCount": 87
+    }
+  ],
+  "completedAt": "2026-11-26T15:35:37.564Z",
+  "totalOps": 0
+}

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesia Equipment and Physics Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #D1FAE5 !important; /* Tailwind green-100 */
+            border-color: #10B981 !important; /* Tailwind green-500 */
+            color: #065F46; /* Tailwind green-800 */
+        }
+        .incorrect {
+            background-color: #FEE2E2 !important; /* Tailwind red-100 */
+            border-color: #EF4444 !important; /* Tailwind red-500 */
+            color: #991B1B; /* Tailwind red-800 */
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <div id="quiz-header" class="mb-6">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Anesthesia Physics Quiz</h1>
+            <p class="text-slate-500">Test your knowledge based on the provided material.</p>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 mt-4">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-sm text-slate-500 mt-2">
+                <span id="question-counter"></span>
+                <span id="score-counter">Score: 0</span>
+            </div>
+        </div>
+
+        <div id="question-area">
+            <!-- Question and options will be injected here -->
+        </div>
+
+        <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden">
+            <!-- Feedback will be injected here -->
+        </div>
+
+        <div id="navigation-area" class="mt-6 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors hidden">Next</button>
+        </div>
+
+        <div id="summary-area" class="hidden">
+            <!-- Summary will be injected here -->
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "1. The driving force of the ventilator (Datex-Ohmeda 7000, 7810, 7100, and 7900) on the anesthesia workstation is accomplished with",
+                options: ["Compressed oxygen", "Compressed air", "Electricity alone", "Electricity and compressed oxygen"],
+                answer: 0,
+                examPoints: [
+                    "Standard anesthesia ventilators (e.g., Ohmeda 7000) use compressed oxygen to compress the bellows.",
+                    "Electric power is utilized for the ventilator's timing circuits.",
+                    "While some ventilators use a Venturi device (mixing O2 and air) or electric motors, the specified models primarily rely on compressed oxygen for the driving force."
+                ],
+                explanation: "The control mechanism of standard anesthesia ventilators, such as the Ohmeda 7000, uses compressed oxygen (100%) to compress the ventilator bellows and electric power for the timing circuits. Some ventilators (e.g., North American Dräger AV-E and AV-2+) use a Venturi device, which mixes oxygen and air. Still other ventilators use sophisticated digital controls that allow advanced ventilation modes. These ventilators use an electric stepper motor."
+            },
+            {
+                question: "2. Select the correct statement regarding color Doppler imaging.",
+                options: ["It is a form of M-mode echocardiography", "The technology is based on continuous wave Doppler", "By convention, motion toward the Doppler is red and motion away from the Doppler is blue", "Two ultrasound crystals are used: one for transmission of the ultrasound signal and one for reception of the returning wave"],
+                answer: 2,
+                examPoints: [
+                    "Color Doppler uses the BART acronym: Blue Away, Red Toward. This is the standard convention for displaying flow direction.",
+                    "It is based on pulsed wave Doppler, which allows for sampling blood flow velocities from a specific, localized region.",
+                    "Continuous wave Doppler uses two crystals but cannot spatially locate the source of a velocity signal."
+                ],
+                explanation: "Continuous wave Doppler uses two dedicated ultrasound crystals, one for continuous transmission and a second for continuous reception of ultrasound signals. This permits measurement of very high frequency Doppler shifts or velocities... Pulsed Doppler—In contrast to continuous wave Doppler, which records the signal along the entire length of the ultrasound beam, pulsed wave Doppler permits sampling of blood flow velocities from a specific region... If the velocity of interest exceeds the Nyquist limit, “wraparound” of the signal occurs, first into the reverse channel and then back to the forward channel; this is known as aliasing."
+            },
+            {
+                question: "3. When the pressure gauge on a size “E” compressed-gas cylinder containing N2O begins to fall from its previous constant pressure of 750 psi, approximately how many liters of gas will remain in the cylinder?",
+                options: ["200 L", "400 L", "600 L", "Cannot be calculated"],
+                answer: 1,
+                examPoints: [
+                    "An N2O cylinder contains both liquid and gas, maintaining a constant pressure of ~750 psi as long as liquid is present.",
+                    "The pressure only begins to drop after all the liquid has vaporized and only gas remains.",
+                    "This pressure drop occurs when approximately 400 L of gaseous N2O is left in a full 1590 L E-cylinder."
+                ],
+                explanation: "The pressure gauge on a size “E” compressed-gas cylinder containing liquid N2O shows 750 psi when it is full and will continue to register 750 psi until approximately three fourths of the N2O has left the cylinder (i.e., liquid N2O has all been vaporized). A full cylinder of N2O contains 1590 L. Therefore, when 400 L of gas remain in the cylinder, the pressure within the cylinder will begin to fall."
+            },
+            {
+                question: "4. What percent desflurane is present in the vaporizing chamber of a desflurane vaporizer (pressurized to 1500 mm Hg and heated to 23° C)?",
+                options: ["Nearly 100%", "85%", "65%", "45%"],
+                answer: 3,
+                examPoints: [
+                    "Desflurane has a very high vapor pressure (664 mm Hg at 20°C), close to atmospheric pressure, requiring a special vaporizer.",
+                    "The Tec 6 vaporizer heats desflurane to create a consistent vapor pressure and pressurizes the chamber to 1500 mm Hg.",
+                    "The concentration inside the chamber is calculated by dividing the agent's vapor pressure by the chamber pressure: 664 mm Hg / 1500 mm Hg ≈ 44%."
+                ],
+                explanation: "Desflurane is unique among the current commonly used volatile anesthetics because of its high vapor pressure of 664 mm Hg. Because of the high vapor pressure, the vaporizer is pressurized to 1500 mm Hg and electrically heated to 23° C to give more predicable concentrations: 664/1500 = about 44%. If desflurane were used at 1 atmosphere, the concentration would be about 88%."
+            },
+            {
+                question: "5. If the internal diameter of an intravenous catheter were doubled, flow through the catheter would be",
+                options: ["Decreased by a factor of 2", "Decreased by a factor of 4", "Increased by a factor of 8", "Increased by a factor of 16"],
+                answer: 3,
+                examPoints: [
+                    "Fluid flow is described by the Hagen-Poiseuille law.",
+                    "The law states that for laminar flow, the flow rate is directly proportional to the radius to the fourth power (r⁴).",
+                    "If the diameter is doubled, the radius is also doubled. Therefore, the flow increases by a factor of 2⁴, which equals 16."
+                ],
+                explanation: "Factors that influence the rate of laminar flow of a substance through a tube are described by the Hagen-Poiseuille law of friction. The mathematic expression of the Hagen-Poiseuille law of friction is as follows: V̇ = (ΔP)πr⁴ / 8Lμ. Note that the rate of laminar flow is proportional to the radius of the tube to the fourth power. If the diameter of an intravenous catheter is doubled, flow would increase by a factor of two raised to the fourth power (i.e., a factor of 16)."
+            },
+            {
+                question: "6. A size “E” compressed-gas cylinder completely filled with N2O contains how many liters?",
+                options: ["1160 L", "1470 L", "1590 L", "1640 L"],
+                answer: 2,
+                examPoints: [
+                    "A full size 'E' cylinder of N2O contains approximately 1590 L of gas.",
+                    "N2O is stored as a liquid/gas mixture under pressure.",
+                    "The cylinder is color-coded blue in the United States."
+                ],
+                explanation: "The World Health Organization requires that compressed-gas cylinders containing N2O for medical use be painted blue. Size “E” compressed-gas cylinders completely filled with liquid N2O contain approximately 1590 L of gas."
+            },
+            {
+                question: "7. Which of the following methods can be used to detect all leaks in the low-pressure circuit of all contemporary anesthesia machines?",
+                options: ["Negative-pressure leak test", "Common gas outlet occlusion test", "Traditional positive-pressure leak test", "None of the above"],
+                answer: 3,
+                examPoints: [
+                    "The low-pressure circuit is a common site for leaks, which can lead to hypoxia or awareness.",
+                    "A positive-pressure test may not detect leaks upstream of a check valve, a feature in many modern machines.",
+                    "A negative-pressure leak test is effective for many machines but not all. Because machine designs vary, no single test is universally applicable for all contemporary models. Always follow the manufacturer's specific pre-use checklist."
+                ],
+                explanation: "Because machines continue to be developed and to differ from one another, you should be familiar with each manufacturer’s machine preoperative checklist. For example, the negative-pressure leak test is recommended for Ohmeda... The Dräger Narkomed... require a positive-pressure leak test. The Fabius GS, Narkomed 6000, and Datex-Ohmeda S5/ADU have self-tests."
+            },
+            {
+                question: "8. Which of the following valves prevents transfilling between compressed-gas cylinders?",
+                options: ["Fail-safe valve", "Check valve", "Pressure-sensor shutoff valve", "Adjustable pressure-limiting valve"],
+                answer: 1,
+                examPoints: [
+                    "Check valves are unidirectional, permitting gas to flow in only one direction.",
+                    "They are located at the yoke assembly for cylinders and in the pipeline inlet.",
+                    "This one-way function prevents gas from a full cylinder (higher pressure) from flowing into and filling an empty cylinder (lower pressure) on a double yoke."
+                ],
+                explanation: "Check valves permit only unidirectional flow of gases. These valves prevent retrograde flow of gases from the anesthesia machine or the transfer of gas from a compressed-gas cylinder at high pressure into a container at a lower pressure. Thus, these unidirectional valves will allow an empty compressed-gas cylinder to be exchanged for a full one during operation of the anesthesia machine with minimal loss of gas."
+            },
+            {
+                question: "9. The expression that for a fixed mass of gas at constant temperature, the product of pressure and volume is constant is known as",
+                options: ["Graham’s law", "Charles’ law", "Boyle’s law", "Dalton’s law"],
+                answer: 2,
+                examPoints: [
+                    "Boyle's law is expressed as P₁V₁ = P₂V₂ (at constant temperature).",
+                    "This law is the fundamental principle used to estimate the remaining volume of a compressed gas (like oxygen) in a cylinder based on its pressure.",
+                    "Charles' Law relates volume and temperature, while Dalton's Law concerns partial pressures."
+                ],
+                explanation: "Boyle’s law states that for a fixed mass of gas at a constant temperature, the product of pressure and volume is constant. This concept can be used to estimate the volume of gas remaining in a compressed-gas cylinder by measuring the pressure within the cylinder."
+            },
+            {
+                question: "10. The pressure gauge on a size “E” compressed-gas cylinder containing O2 reads 1600 psi. How long could O2 be delivered from this cylinder at a rate of 2 L/min?",
+                options: ["90 minutes", "140 minutes", "250 minutes", "320 minutes"],
+                answer: 2,
+                examPoints: [
+                    "A full O2 E-cylinder has a pressure of ~2000 psi and contains ~625 L of gas.",
+                    "The remaining volume is proportional to the pressure (Boyle's Law). Remaining volume = (Current Pressure / Full Pressure) × Full Volume.",
+                    "Calculation: (1600 psi / 2000 psi) × 625 L = 500 L. Then, 500 L / 2 L/min = 250 minutes."
+                ],
+                explanation: "A compressed-gas cylinder completely filled with O2 has a pressure of approximately 2000 psi and contains approximately 625 L of gas. According to Boyle’s law, the volume of gas remaining in a closed container can be estimated by measuring the pressure within the container. Therefore, when the pressure gauge on a compressed-gas cylinder containing O2 shows a pressure of 1600 psi, the cylinder contains 500 L of O2. At a gas flow of 2 L/min, O2 could be delivered from the cylinder for approximately 250 minutes."
+            },
+            {
+                question: "11. During inspection of your anesthesia equipment, you notice that the bobbin in the O2 rotameter is not rotating. This most likely indicates",
+                options: ["Flow of O2 through the O2 rotameter", "No flow of O2 through the O2 rotameter", "A leak in the O2 rotameter below the bobbin", "A leak in the O2 rotameter above the bobbin"],
+                answer: 1,
+                examPoints: [
+                    "Rotameters (flowmeters) use a bobbin or float inside a tapered Thorpe tube.",
+                    "Gas flow causes the bobbin to rise and rotate due to fluted edges.",
+                    "A rotating bobbin is a visual confirmation of gas flow. A non-rotating bobbin indicates either no flow or that the bobbin is stuck."
+                ],
+                explanation: "In a normally functioning rotameter, gas flows between the rim of the bobbin and the wall of the Thorpe tube, causing the bobbin to rotate. If the bobbin is rotating, you can be certain that gas is flowing through the rotameter and that the bobbin is not stuck."
+            },
+            {
+                question: "12. The O2 pressure-sensor shutoff valve requires what O2 pressure to remain open and allow N2O to flow into the N2O rotameter?",
+                options: ["10 psi", "30 psi", "50 psi", "100 psi"],
+                answer: 1,
+                examPoints: [
+                    "The pressure-sensor shutoff valve is also known as the 'fail-safe' valve.",
+                    "Its purpose is to prevent delivery of a hypoxic mixture in the event of O2 supply failure.",
+                    "It cuts off or proportionally reduces N2O flow when O2 pressure drops below a threshold, typically 25-30 psi."
+                ],
+                explanation: "Fail-safe valve is a synonym for pressure-sensor shutoff valve. The purpose of the fail-safe valve is to prevent the delivery of hypoxic gas mixtures from the anesthesia machine to the patient resulting from failure of the O2 supply. Most modern anesthesia machines, however, would not allow a hypoxic mixture, because the knob controlling the N2O is linked to the O2 knob. When the O2 pressure within the anesthesia machine decreases below 30 psi, this valve discontinues the flow of N2O or proportionally decreases the flow of all gases."
+            },
+            {
+                question: "13. A 78-year-old patient is anesthetized for resection of a liver tumor. After induction and tracheal intubation, a 20-gauge arterial line is placed and connected to a transducer that is located 20 cm below the level of the heart. The system is zeroed at the stopcock located at the wrist while the patient’s arm is stretched out on an arm board. How will the arterial line pressure compare with the true blood pressure (BP)?",
+                options: ["It will be 20 mm Hg higher", "It will be 15 mm Hg higher", "It will be the same", "It will be 15 mm Hg lower"],
+                answer: 2,
+                examPoints: [
+                    "The reference point for zeroing a transducer system should be at the level of the patient's heart (phlebostatic axis).",
+                    "The system measures the pressure difference between the catheter tip and the transducer, plus any hydrostatic pressure from the fluid column.",
+                    "Zeroing at the wrist (at heart level) correctly calibrates the system. As long as the patient's wrist and the transducer's relative positions don't change, the reading remains accurate even if the transducer is physically below the heart."
+                ],
+                explanation: "It is important to zero the electromechanical transducer system with the reference point at the approximate level of the heart. This will eliminate the effect of the fluid column of the transducer system on the arterial BP reading of the system. In this question, the system was zeroed at the stopcock, which was located at the patient’s wrist (approximate level of the ventricle). The BP expressed by the arterial line will therefore be accurate, provided the stopcock remains at the wrist and the transducer is not moved once zeroed."
+            },
+            {
+                question: "14. The second-stage O2 pressure regulator delivers a constant O2 pressure to the rotameters of",
+                options: ["4 psi", "8 psi", "16 psi", "32 psi"],
+                answer: 2,
+                examPoints: [
+                    "Anesthesia machines use a two-stage pressure regulation system.",
+                    "The first-stage regulator reduces high cylinder or pipeline pressures to an intermediate pressure of about 45 psi.",
+                    "The second-stage regulator further reduces the pressure to a constant, lower level (around 14-16 psi) just before the gas enters the flow control valves and flowmeters (rotameters)."
+                ],
+                explanation: "O2 and N2O enter the anesthesia machine from a central supply source or compressed-gas cylinders at pressures as high as 2200 psi (O2) and 750 psi (N2O). First-stage pressure regulators reduce these pressures to approximately 45 psi. Before entering the rotameters, second-stage O2 pressure regulators further reduce the pressure to approximately 14 to 16 psi."
+            },
+            {
+                question: "15. The highest trace concentration of N2O allowed in the operating room (OR) atmosphere by the National Institute for Occupational Safety and Health (NIOSH) is",
+                options: ["1 part per million (ppm)", "5 ppm", "25 ppm", "50 ppm"],
+                answer: 2,
+                examPoints: [
+                    "NIOSH sets exposure limits for waste anesthetic gases to protect healthcare workers.",
+                    "For N2O used as a sole agent, the time-weighted average limit is 25 ppm.",
+                    "For dental facilities, where scavenging may be less efficient, the limit is higher at 50 ppm."
+                ],
+                explanation: "NIOSH sets guidelines and issues recommendations concerning the control of waste anesthetic gases. NIOSH mandates that the highest trace concentration of N2O contamination of the OR atmosphere should be less than 25 ppm. In dental facilities where N2O is used without volatile anesthetics, NIOSH permits up to 50 ppm."
+            },
+            {
+                question: "16. A sevoflurane vaporizer will deliver an accurate concentration of an unknown volatile anesthetic if the latter shares which property with sevoflurane?",
+                options: ["Molecular weight", "Oil/gas partition coefficient", "Vapor pressure", "Blood/gas partition coefficient"],
+                answer: 2,
+                examPoints: [
+                    "Modern variable-bypass vaporizers are agent-specific because they are calibrated for a single agent's physical properties.",
+                    "The most critical property for this calibration is the saturated vapor pressure at a given temperature.",
+                    "An agent with an identical vapor pressure to sevoflurane (160 mmHg at 20°C) could theoretically be used in a sevoflurane vaporizer and be delivered accurately. (Note: Isoflurane and Halothane have similar vapor pressures)."
+                ],
+                explanation: "Agent-specific vaporizers, such as the Sevotec (sevoflurane) vaporizer, are designed for each volatile anesthetic. However, volatile anesthetics with identical saturated vapor pressures can be used interchangeably, with accurate delivery of the volatile anesthetic. Although halothane is no longer used in the United States, that vaporizer, for example, may still be used in developing countries for administration of isoflurane."
+            },
+            {
+                question: "17. A 58-year-old patient has severe shortness of breath and “wheezing.” On examination, the patient is found to have inspiratory and expiratory stridor. Further evaluation reveals marked extrinsic compression of the midtrachea by a tumor. The type of airflow at the point of obstruction within the trachea is",
+                options: ["Laminar flow", "Turbulent flow", "Undulant flow", "Stenotic flow"],
+                answer: 1,
+                examPoints: [
+                    "Laminar flow is smooth and orderly, occurring in parallel-sided tubes at low velocities.",
+                    "When gas passes through a narrow constriction or orifice, its velocity increases dramatically, causing the flow to become chaotic and disordered. This is turbulent flow.",
+                    "Turbulent flow significantly increases the resistance to breathing."
+                ],
+                explanation: "Turbulent flow occurs when gas flows through a region of severe constriction such as that described in this question. Laminar flow occurs when gas flows down parallel-sided tubes at a rate less than critical velocity. When the gas flow exceeds the critical velocity, it becomes turbulent."
+            },
+            {
+                question: "18. Concerning the patient in Question 17, administration of 70% helium in O2 instead of 100% O2 will decrease the resistance to airflow through the stenotic region within the trachea because",
+                options: ["Helium decreases the viscosity of the gas mixture", "Helium decreases the friction coefficient of the gas mixture", "Helium decreases the density of the gas mixture", "Helium increases the Reynolds number of the gas mixture"],
+                answer: 2,
+                examPoints: [
+                    "In turbulent flow (as seen in airway obstruction), resistance is primarily dependent on the density of the gas.",
+                    "Helium is significantly less dense than nitrogen (the main component of air) and oxygen.",
+                    "By replacing nitrogen/oxygen with low-density helium (in a Heliox mixture), the overall density of the inspired gas decreases, reducing the work of breathing and improving flow through the obstruction."
+                ],
+                explanation: "During turbulent flow, the resistance to gas flow is directly proportional to the density of the gas mixture. Substituting helium for oxygen will decrease the density of the gas mixture, thereby decreasing the resistance to gas flow (as much as threefold) through the region of constriction."
+            },
+            {
+                question: "19. A 56-year-old patient is brought to the OR for elective replacement of a stenotic aortic valve. An awake 20-gauge arterial catheter is placed into the right radial artery and is then connected to a transducer located at the same level as the patient’s left ventricle. The entire system is zeroed at the transducer. Several seconds later, the patient raises both arms into the air until his right wrist is 20 cm above his heart. As he is doing this the BP on the monitor reads 120/80 mm Hg. What would this patient’s true BP be at this time?",
+                options: ["140/100 mm Hg", "135/95 mm Hg", "120/80 mm Hg", "105/65 mm Hg"],
+                answer: 2,
+                examPoints: [
+                    "The arterial line transducer measures pressure at its own level.",
+                    "The system is zeroed at the level of the heart (aortic root), establishing this as the 'zero' reference point.",
+                    "As long as the transducer remains at heart level, it will accurately report the central aortic pressure, regardless of the patient's arm position. The hydrostatic effects in the patient's arm are not measured by the stationary transducer."
+                ],
+                explanation: "Modern electronic BP monitors are designed to interface with electromechanical transducer systems... The system should be zeroed with the reference point of the transducer at the approximate level of the aortic root, eliminating the effect of the fluid column of the system on arterial BP readings."
+            },
+            {
+                question: "20. An admixture of room air in the waste gas disposal system during an appendectomy in a paralyzed, mechanically ventilated patient under general volatile anesthesia can best be explained by which mechanism of entry?",
+                options: ["Positive-pressure relief valve", "Negative-pressure relief valve", "Soda lime canister", "Ventilator bellows"],
+                answer: 1,
+                examPoints: [
+                    "Active scavenging systems use a vacuum to remove waste gases.",
+                    "If the vacuum is too strong, it could potentially apply negative pressure to the patient's breathing circuit.",
+                    "To prevent this, a negative-pressure relief valve is included. It opens to the atmosphere, allowing room air to be entrained into the scavenging system if the pressure becomes too negative (e.g., < -0.5 cm H2O)."
+                ],
+                explanation: "Waste gas disposal systems, also called scavenging systems, are designed to decrease pollution in the OR by anesthetic gases... The negative-pressure relief valve is used in active systems and will entrap room air if the pressure in the system is less than −0.5 cm H2O."
+            },
+            {
+                question: "21. The relationship between intra-alveolar pressure, surface tension, and the radius of an alveolus is described by",
+                options: ["Graham’s law", "Beer’s law", "Bernoulli’s law", "Laplace’s law"],
+                answer: 3,
+                examPoints: [
+                    "Laplace's Law for a sphere is T = (P × R) / 2, where T is wall tension, P is pressure, and R is radius.",
+                    "In the alveoli, this law explains that smaller alveoli would require higher pressure to stay open due to surface tension, leading to a tendency to collapse.",
+                    "Pulmonary surfactant reduces this surface tension, stabilizing alveoli of different sizes and preventing atelectasis."
+                ],
+                explanation: "The relationship between intra-alveolar pressure, surface tension, and the radius of alveoli is described by Laplace’s law for a sphere, which states that the surface tension of the sphere is directly proportional to the radius of the sphere and pressure within the sphere... T = (1/2) PR"
+            },
+            {
+                question: "22. Currently, the commonly used vaporizers (e.g., GE-Datex-Ohmeda Tec 4, Tec 5, Tec 7; Dräger Vapor 19.n and 2000 series) are described as having all of the following features EXCEPT",
+                options: ["Agent specificity", "Variable bypass", "Bubble through", "Temperature compensated"],
+                answer: 2,
+                examPoints: [
+                    "Modern vaporizers are highly sophisticated to ensure precise delivery of volatile anesthetics.",
+                    "They are agent-specific, temperature-compensated, and use a variable-bypass mechanism where fresh gas flows OVER the liquid anesthetic.",
+                    "'Bubble through' describes an older, obsolete method (e.g., Copper Kettle) where a carrier gas was bubbled through the liquid agent, which is not a feature of contemporary vaporizers."
+                ],
+                explanation: "Because volatile anesthetics have different vapor pressures, the vaporizers are agent specific. Vaporizers are described as having variable bypass, which means that some of the total fresh gas flow (usually less than 20%) is diverted into the vaporizing chamber, and the rest bypasses the vaporizer... The gas that enters the vaporizer flows over (does not bubble through) the volatile anesthetic... Because vaporization changes with temperature, modern vaporizers are designed to maintain a constant concentration over clinically used temperatures (20° C-35° C)."
+            },
+            {
+                question: "23. For any given concentration of volatile anesthetic, the splitting ratio is dependent on which of the following characteristics of that volatile anesthetic?",
+                options: ["Vapor pressure", "Molecular weight", "Specific heat", "Minimum alveolar concentration (MAC) at 1 atmosphere"],
+                answer: 0,
+                examPoints: [
+                    "The 'splitting ratio' in a variable-bypass vaporizer determines the proportion of fresh gas that flows into the vaporizing chamber versus the proportion that bypasses it.",
+                    "To deliver a specific output concentration, the vaporizer must know how much vapor the gas will pick up in the chamber.",
+                    "This is entirely dependent on the agent's saturated vapor pressure at the current temperature. The vaporizer automatically adjusts the splitting ratio based on this property and the dial setting."
+                ],
+                explanation: "In variable-bypass vaporizers, the total gas flow is split between a variable bypass and the vaporizer chamber containing the anesthetic agent. The ratio of these two flows is called the splitting ratio. The splitting ratio depends on the anesthetic agent, the temperature, the chosen vapor concentration set to be delivered to the patient, and the saturated vapor pressure of the anesthetic."
+            },
+            {
+                question: "24. A mechanical ventilator (e.g., Ohmeda 7000) is set to deliver a tidal volume (VT) of 500 mL at a rate of 10 breaths/min and an inspiratory-to-expiratory (I:E) ratio of 1:2. The fresh gas flow into the breathing circuit is 6 L/min. In a patient with normal total pulmonary compliance, the actual VT delivered to the patient would be",
+                options: ["500 mL", "600 mL", "700 mL", "800 mL"],
+                answer: 2,
+                examPoints: [
+                    "In many older ventilators, the fresh gas flow (FGF) from the machine continues to enter the circuit during inspiration, augmenting the set tidal volume.",
+                    "Total breath cycle time = 60 sec / 10 breaths = 6 sec. With a 1:2 I:E ratio, inspiration time is 2 seconds.",
+                    "FGF adds: (6000 mL/min / 60 sec/min) × 2 sec = 200 mL. The delivered VT is the set VT plus the FGF contribution: 500 mL + 200 mL = 700 mL."
+                ],
+                explanation: "The contribution of the fresh gas flow from the anesthesia machine to the patient’s VT should be considered when setting the VT of a mechanical ventilator. Because the ventilator pressure-relief valve is closed during inspiration, both the gas from the ventilator bellows and the fresh gas flow will be delivered to the patient’s breathing circuit. In this question, the fresh gas flow is 6 L/min, or 100 mL/sec (6000 mL/60 sec). Each breath lasts 6 seconds (60 sec/10 breaths), with inspiration lasting 2 seconds (I:E ratio = 1:2). Under these conditions, the 500 VT delivered to the patient by the mechanical ventilator will be augmented by approximately 200 mL."
+            },
+            {
+                question: "25. In reference to Question 24, if the ventilator rate were decreased from 10 to 6 breaths/min, the approximate VT delivered to the patient would be",
+                options: ["600 mL", "700 mL", "800 mL", "900 mL"],
+                answer: 2,
+                examPoints: [
+                    "The principle of fresh gas flow (FGF) coupling still applies.",
+                    "New breath cycle time = 60 sec / 6 breaths = 10 sec. With a 1:2 I:E ratio, new inspiration time is 10 sec / 3 ≈ 3.33 sec.",
+                    "New FGF contribution: (6000 mL/min / 60 sec/min) × 3.33 sec = 333 mL. The delivered VT is 500 mL + 333 mL = 833 mL. The closest answer is 800 mL."
+                ],
+                explanation: "The ventilator rate is decreased from 10 to 6 breaths/min. Thus, each breath will last 10 seconds (60 sec/6 breaths), with inspiration lasting approximately 3.3 seconds (I:E ratio = 1:2) (i.e., 3.3 seconds × 100 mL/sec). Under these conditions, the actual VT delivered to the patient by the mechanical ventilator will be 830 mL (500 mL + 330 mL)."
+            },
+            {
+                question: "26. How far should the suction catheter be inserted into the endotracheal tube for suctioning?",
+                options: ["To the midlevel of the endotracheal tube", "To the tip of the endotracheal tube", "Just proximal to the carina", "Past the carina"],
+                answer: 1,
+                examPoints: [
+                    "Endotracheal suctioning carries risks, including mucosal trauma, hypoxia, and infection.",
+                    "Inserting the catheter beyond the tip of the endotracheal tube can cause direct trauma to the tracheal or bronchial mucosa.",
+                    "To minimize risk, the safest practice is to advance the suction catheter only to the distal tip of the ETT, not beyond it into the trachea."
+                ],
+                explanation: "To reduce the possibility of colonization of the distal airway it is prudent to keep the suction catheter within the endotracheal tube during suctioning. Pushing the suctioning catheter beyond the distal limits of the endotracheal tube also may produce suctioning trauma to the tracheal tissue."
+            },
+            {
+                question: "27. If the anesthesia machine is discovered Monday morning to have run with 5 L/min of oxygen all weekend long, the most reasonable course of action before administering the next anesthetic would be to",
+                options: ["Administer 100% oxygen for the first hour of the next case", "Place humidifier in line with the expiratory limb", "Avoid use of sevoflurane", "Change the CO2 absorbent"],
+                answer: 3,
+                examPoints: [
+                    "Prolonged high fresh gas flow will completely desiccate (dry out) the CO2 absorbent (e.g., soda lime).",
+                    "When desiccated absorbent is exposed to volatile anesthetics (especially desflurane), it can produce dangerous levels of carbon monoxide (CO).",
+                    "The only safe course of action is to assume the absorbent is desiccated and change it before the next case."
+                ],
+                explanation: "CO can be generated when volatile anesthetics are exposed to CO2 absorbers that contain NaOH or KOH (e.g., soda lime) and have sometimes produced carboxyhemoglobin levels of 35%... (5) dry soda lime (dry granules produce more CO than do hydrated granules)... Whenever you are uncertain as to the dryness of the CO2 absorber, especially when the fresh gas flow was not turned off the anesthesia machine for an extended or indeterminate period of time, the CO2 absorber should be changed."
+            },
+            {
+                question: "28. According to NIOSH regulations, the highest concentration of volatile anesthetic contamination allowed in the OR atmosphere when administered in conjunction with N2O is",
+                options: ["0.5 ppm", "2 ppm", "5 ppm", "25 ppm"],
+                answer: 0,
+                examPoints: [
+                    "NIOSH sets separate, stricter limits for waste gas exposure when a volatile agent and N2O are used concurrently.",
+                    "The limit for the volatile anesthetic itself is 0.5 ppm.",
+                    "The limit for N2O in this scenario remains 25 ppm."
+                ],
+                explanation: "NIOSH mandates that the highest trace concentration of volatile anesthetic contamination of the OR atmosphere when administered in conjunction with N2O is 0.5 ppm."
+            },
+            {
+                question: "29. The device on anesthesia machines that most reliably detects delivery of hypoxic gas mixtures is the",
+                options: ["Fail-safe valve", "O2 analyzer", "Second-stage O2 pressure regulator", "Proportion-limiting control system"],
+                answer: 1,
+                examPoints: [
+                    "The O2 analyzer is the ultimate safety monitor for preventing hypoxic gas delivery.",
+                    "It directly measures the concentration of oxygen in the inspiratory limb of the breathing circuit, just before it reaches the patient.",
+                    "Other safety features like the fail-safe valve or proportioning systems are mechanical and can fail or be bypassed; the O2 analyzer provides a direct measurement."
+                ],
+                explanation: "The O2 analyzer is the last line of defense against the inadvertent delivery of hypoxic gas mixtures. It should be located in the inspiratory (not expiratory) limb of the patient’s breathing circuit to provide maximum safety."
+            },
+            {
+                question: "30. A ventilator pressure-relief valve stuck in the closed position can result in",
+                options: ["Barotrauma", "Hypoventilation", "Hyperventilation", "Low breathing circuit pressure"],
+                answer: 0,
+                examPoints: [
+                    "The ventilator pressure-relief valve (spill valve) is designed to open during expiration to vent excess gas from the circuit.",
+                    "If it remains stuck in the closed position, gas cannot escape the circuit.",
+                    "This leads to a progressive buildup of pressure with each delivered breath, which can rapidly cause dangerously high airway pressures and result in pulmonary barotrauma."
+                ],
+                explanation: "If the ventilator pressure-relief valve were to stick in the closed position, there would be a rapid buildup of pressure within the circle system that would be readily transmitted to the patient. Barotrauma to the patient’s lungs would result if this situation were to continue unrecognized."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const quizHeader = document.getElementById('quiz-header');
+        const questionArea = document.getElementById('question-area');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+        const summaryArea = document.getElementById('summary-area');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreCounter = document.getElementById('score-counter');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            showQuestion();
+            summaryArea.classList.add('hidden');
+            quizHeader.classList.remove('hidden');
+            questionArea.classList.remove('hidden');
+        }
+
+        function showQuestion() {
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            
+            const questionData = quizData[currentQuestionIndex];
+            
+            questionArea.innerHTML = `
+                <h2 class="text-xl font-semibold mb-5">${questionData.question}</h2>
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${questionData.options.map((option, index) => `
+                        <button class="option-btn w-full text-left p-4 border-2 border-slate-200 rounded-lg hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-400" onclick="selectAnswer(${index})">
+                            <span class="font-bold mr-2">${String.fromCharCode(65 + index)}.</span> ${option}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+            updateProgress();
+        }
+        
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            scoreCounter.textContent = `Score: ${score}`;
+        }
+
+        function selectAnswer(selectedIndex) {
+            const questionData = quizData[currentQuestionIndex];
+            const isCorrect = selectedIndex === questionData.answer;
+            
+            const optionButtons = document.querySelectorAll('.option-btn');
+            optionButtons.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === questionData.answer) {
+                    btn.classList.add('correct');
+                } else if (index === selectedIndex) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                feedbackArea.innerHTML = `
+                    <h3 class="font-bold text-lg text-green-700 mb-2">Correct!</h3>
+                    <p class="font-semibold text-green-600 mb-2">Key Exam Points:</p>
+                    <ul class="list-disc list-inside text-green-800 space-y-1">
+                        ${questionData.examPoints.map(point => `<li>${point}</li>`).join('')}
+                    </ul>
+                `;
+                feedbackArea.className = 'mt-6 p-4 rounded-lg bg-green-50 border border-green-200';
+            } else {
+                wrongAnswers.push(questionData);
+                feedbackArea.innerHTML = `
+                    <h3 class="font-bold text-lg text-red-700 mb-2">Incorrect</h3>
+                    <p class="font-semibold text-red-600 mb-2">Explanation:</p>
+                    <p class="text-red-800">${questionData.explanation}</p>
+                `;
+                feedbackArea.className = 'mt-6 p-4 rounded-lg bg-red-50 border border-red-200';
+            }
+            
+            feedbackArea.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+            scoreCounter.textContent = `Score: ${score}`;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        function showSummary() {
+            quizHeader.classList.add('hidden');
+            questionArea.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            const wrongQuestionNumbers = wrongAnswers.map(q => q.question.split('.')[0]);
+
+            summaryArea.innerHTML = `
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">Quiz Complete!</h2>
+                <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 rounded-lg mb-6">
+                    <p class="font-bold">Your final score is ${score} out of ${quizData.length}.</p>
+                </div>
+
+                ${wrongAnswers.length > 0 ? `
+                    <h3 class="text-2xl font-semibold text-slate-800 mt-8 mb-4">Review of Incorrect Answers</h3>
+                    <p class="mb-4 text-slate-600">You answered the following questions incorrectly: <strong>#${wrongQuestionNumbers.join(', #')}</strong></p>
+                    <div class="space-y-6">
+                        ${wrongAnswers.map(q => `
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                <p class="font-bold text-slate-700 mb-2">${q.question}</p>
+                                <p class="mb-2"><span class="font-semibold">Correct Answer:</span> ${String.fromCharCode(65 + q.answer)}. ${q.options[q.answer]}</p>
+                                <div class="bg-red-50 text-red-800 border-l-4 border-red-400 p-3 rounded">
+                                    <p class="font-semibold mb-1">Explanation:</p>
+                                    <p>${q.explanation}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : `
+                    <div class="text-center py-8">
+                         <p class="text-2xl font-bold text-green-600">Congratulations! You answered all questions correctly!</p>
+                    </div>
+                `}
+                
+                <div class="text-center mt-8">
+                    <button onclick="startQuiz()" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors">
+                        Restart Quiz
+                    </button>
+                </div>
+            `;
+            summaryArea.classList.remove('hidden');
+        }
+
+        // Initial call to start the quiz
+        startQuiz();
+    </script>
+</body>
+</html>

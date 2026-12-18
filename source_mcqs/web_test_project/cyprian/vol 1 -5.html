@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anaesthesia Quiz</title>
+    <!-- Use Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .progress-container {
+            width: 100%;
+            background-color: #e5e7eb;
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        .progress-bar {
+            height: 1.5rem;
+            background-color: #2563eb;
+            transition: width 0.4s ease-in-out;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            line-height: 1.5rem;
+        }
+        .question-text {
+            line-height: 1.6;
+        }
+        .option-button {
+            width: 100%;
+            text-align: left;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        .option-button:hover:not(.disabled) {
+            background-color: #d1d5db;
+        }
+        .option-button.correct {
+            background-color: #10b981;
+            color: white;
+            font-weight: bold;
+        }
+        .option-button.incorrect {
+            background-color: #ef4444;
+            color: white;
+            font-weight: bold;
+        }
+        .feedback-box {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border-left: 5px solid;
+        }
+        .feedback-correct {
+            background-color: #f0fdf4;
+            border-color: #10b981;
+        }
+        .feedback-incorrect {
+            background-color: #fef2f2;
+            border-color: #ef4444;
+        }
+        .next-button {
+            background-color: #2563eb;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .next-button:hover {
+            background-color: #1e40af;
+        }
+        .hidden {
+            display: none;
+        }
+        .summary-box {
+            margin-top: 2rem;
+            padding: 2rem;
+            background-color: #f9fafb;
+            border-radius: 1rem;
+        }
+        .summary-question {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background-color: #fff;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <div id="quiz-container" class="container">
+        <h1 class="text-3xl font-bold text-center mb-6">Interactive Anaesthesia Quiz</h1>
+
+        <div class="progress-container">
+            <div id="progress-bar" class="progress-bar" style="width: 0%;">0%</div>
+        </div>
+
+        <!-- Quiz Area -->
+        <div id="quiz-area">
+            <div class="mb-6">
+                <p id="question-text" class="text-lg font-semibold question-text"></p>
+            </div>
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- Options will be dynamically generated here -->
+            </div>
+        </div>
+        
+        <!-- Feedback and Next Button -->
+        <div id="feedback-area" class="hidden">
+            <div id="feedback-box" class="feedback-box">
+                <h3 id="feedback-heading" class="font-bold text-xl mb-2"></h3>
+                <div id="feedback-content" class="text-sm"></div>
+            </div>
+            <div class="mt-6 text-center">
+                <button id="next-button" class="next-button hidden">Next Question</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Area -->
+    <div id="summary-container" class="container hidden">
+        <h2 class="text-3xl font-bold text-center mb-6">Quiz Summary</h2>
+        <div id="summary-results" class="summary-box">
+            <h3 class="text-xl font-bold mb-4">Questions Answered Incorrectly:</h3>
+            <div id="incorrect-questions-list"></div>
+        </div>
+        <div class="summary-box mt-6">
+            <h3 class="text-xl font-bold mb-4">Serial Numbers of Incorrect Answers:</h3>
+            <ul id="incorrect-serial-numbers" class="list-disc list-inside"></ul>
+        </div>
+    </div>
+
+<script>
+    // Quiz data is a structured array containing all questions, answers, and explanations.
+    const quizData = [
+        {
+            id: 1,
+            question: "A 44-year-old female presents with generalized body pain. She feels lethargic and also complains of depression. She has generalized muscle tenderness all over her body. She is known to have irritable bowel syndrome. What is the most likely diagnosis?",
+            options: {
+                a: "Muscular dystrophy.",
+                b: "Polymyalgia rheumatica.",
+                c: "Fibromyalgia.",
+                d: "Chronic fatigue syndrome.",
+                e: "Rheumatoid arthritis."
+            },
+            correctAnswer: 'c',
+            explanation: "Fibromyalgia is characterised by chronic widespread pain and muscle tenderness. Other associated symptoms include fatigue, poor sleep, functional bowel disturbances, and joint stiffness. It is frequently associated with psychiatric conditions such as anxiety and depression. The diagnosis of fibromyalgia is difficult as, in most cases, laboratory testing appears normal and many of the symptoms mimic those of other rheumatic conditions such as arthritis or osteoporosis. The most widely accepted criteria (stated by the American College of Rheumatology) for diagnosing fibromyalgia are a history of widespread pain lasting more than 3 months affecting both sides of body, above and below the waist, and the patient must feel pain at 11 or more tender points, of a designated 18 points on the surface of the body. Cognitive behavioural therapy (CBT), along with exercise, provides the greatest benefit in this group of patients.",
+            keyPoints: [
+                "Characterised by **chronic widespread pain and muscle tenderness**.",
+                "Associated with **fatigue, poor sleep, functional bowel disturbances** (like IBS) and depression.",
+                "Diagnosis often involves a history of widespread pain and pain at 11 or more of the 18 designated tender points."
+            ]
+        },
+        {
+            id: 2,
+            question: "A 26-year-old primigravida diagnosed with severe pre-eclampsia was treated with magnesium sulphate. She subsequently had a Caesarean section performed under epidural anaesthesia. No adverse events were recorded intra-operatively and she was transferred to the high dependency unit where she was making a good recovery. 24 hours later she becomes lethargic and confused. She has reduced muscle tone and reflexes. Her ECG shows a prolonged P-R interval and widened QRS. What is the most likely diagnosis?",
+            options: {
+                a: "Pulmonary embolism.",
+                b: "Amniotic fluid embolism.",
+                c: "Hypermagnesaemia.",
+                d: "Hyponatraemia.",
+                e: "Hyperkalaemia."
+            },
+            correctAnswer: 'c',
+            explanation: "This patient had features suggestive of hypermagnesaemia. The clinical features range from nausea and vomiting to respiratory and cardiac arrest, depending on the serum magnesium level. A marked reduction in tendon reflexes indicates impending magnesium toxicity. Monitoring should include the regular assessment of tendon reflexes. A marked depression of patellar reflexes is an indication of impending magnesium toxicity. The ECG may show a prolonged PR interval and intraventricular conduction defects. Respiratory rate, tendon reflexes and urine output should be monitored during magnesium therapy. If prolonged infusion or higher doses are used, serum magnesium levels should be monitored to prevent magnesium toxicity. The classic ECG changes in pulmonary embolism include the S1Q3T3 pattern with a prominent S wave in lead I, and prominent Q and T waves in lead III. Amniotic fluid embolism usually occurs during labour, and can also occur during Caesarean section.",
+            keyPoints: [
+                "**Reduced muscle tone and reflexes** are key signs of impending magnesium toxicity.",
+                "ECG changes like a **prolonged PR interval and widened QRS** are classic signs of hypermagnesaemia.",
+                "Monitoring **tendon reflexes, respiratory rate, and urine output** is crucial during magnesium therapy."
+            ]
+        },
+        {
+            id: 3,
+            question: "A 78-year-old man underwent a hemi-arthroplasty of the left hip under general anaesthesia. He was given atropine in recovery for severe bradycardia. Following this he become extremely restless, agitated and confused. Which of the following is likely to be the most suitable treatment for this patient's restlessness and agitation?",
+            options: {
+                a: "Intravenous midazolam.",
+                b: "Intravenous physostigmine.",
+                c: "Intravenous neostigmine.",
+                d: "Intravenous haloperidol.",
+                e: "Oral clonidine."
+            },
+            correctAnswer: 'b',
+            explanation: "The CNS effects of atropine are due to its ability to cross the blood brain barrier, being a tertiary amine compound. The central anticholinergic symptoms are relatively common in the elderly. These symptoms range in severity from mild confusion to severe agitation, hallucinations, psychosis, seizures and coma (‘anticholinergic syndrome’). Physostigmine is an anticholinesterase which crosses the blood brain barrier and therefore acts as an antidote to atropine. Agitation and convulsions associated with anticholinergic toxicity can be controlled with intravenous midazolam, but physostigmine is the most specific antidote. Neostigmine does not cross the blood brain barrier and therefore is not useful in the treatment of anticholinergic syndrome.",
+            keyPoints: [
+                "Atropine is a tertiary amine compound that can cross the **blood brain barrier**.",
+                "Symptoms of central anticholinergic syndrome are common in the elderly, causing **agitation and confusion**.",
+                "**Physostigmine is the specific antidote** as it is an anticholinesterase that can also cross the blood brain barrier."
+            ]
+        },
+        {
+            id: 4,
+            question: "A 46-year-old male patient is admitted to the high dependency unit following severe myalgia, diarrhoea, sweating, cough and fever with a temperature of 39.1°C. He is fit and well otherwise and has a history of recent travel abroad on a business trip. A diagnosis of severe community-acquired pneumonia is made and culture yields a gram negative bacillus. Which of these organisms is most likely to be the cause of his infection?",
+            options: {
+                a: "Streptococcus pneumoniae.",
+                b: "Legionella pneumophilia.",
+                c: "Staphylococcus aureus.",
+                d: "Haemophilus influenzae.",
+                e: "Mycoplasma pneumoniae."
+            },
+            correctAnswer: 'b',
+            explanation: "A history of recent travel should be an alert to the possibility of Legionella pneumophilia, which is an aerobic gram negative bacillus. It is most commonly seen in younger patients and smokers. Patients may present with altered mental status, elevated liver enzymes, and diarrhoea, in addition to multilobar pneumonia.",
+            keyPoints: [
+                "**Recent travel abroad** is a key alert for Legionella pneumophilia.",
+                "It is a **gram negative bacillus** that can cause community-acquired pneumonia.",
+                "Associated symptoms include myalgia, diarrhoea, and elevated liver enzymes."
+            ]
+        },
+        {
+            id: 5,
+            question: "A 66-year-old female is scheduled for major surgery. She suffers from Parkinson’s disease for which she is treated with levodopa. She has a history of PONV. Which of the following anti-emetic regimes would be most suitable for this patient?",
+            options: {
+                a: "Domperidone and ondansetron.",
+                b: "Metoclopramide and ondansetron.",
+                c: "Droperidol and prochlorperazine.",
+                d: "Ondansetron and prochlorperazine.",
+                e: "Prochlorperazine and metoclopramide."
+            },
+            correctAnswer: 'a',
+            explanation: "Parkinson’s disease is a neurological condition involving the extrapyramidal system. Anti-emetics, such as metoclopramide, droperidol and prochlorperazine, may worsen the symptoms of Parkinsonism and cause extra-pyramidal effects, as they have antidopaminergic actions. The anti-emetic of choice is domperidone as it does not cross the blood brain barrier and thus does not cause extra-pyramidal effects. 5-HT3 antagonists (e.g. ondansetron, granisetron) and cyclizine can safely be used.",
+            keyPoints: [
+                "Many anti-emetics (like metoclopramide, droperidol, and prochlorperazine) have antidopaminergic actions that can worsen Parkinson's symptoms.",
+                "**Domperidone is the anti-emetic of choice** because it does not cross the blood brain barrier, avoiding extra-pyramidal effects.",
+                "**5-HT3 antagonists (like ondansetron)** can also be safely used."
+            ]
+        },
+        {
+            id: 6,
+            question: "A 72-year-old male who is a chronic smoker complains of constant leg pain. Clinical examination has revealed ischaemic ulcers in both his legs. He has been assessed by a vascular surgeon and has been referred to the pain clinic for the management of his pain. Which of the below is likely to be the most effective treatment for his pain?",
+            options: {
+                a: "Lumbar epidural steroids.",
+                b: "Nerve root block.",
+                c: "Chemical lumbar sympathectomy.",
+                d: "Regular morphine.",
+                e: "Superior hypogastric plexus block."
+            },
+            correctAnswer: 'c',
+            explanation: "Chemical sympatholysis is commonly performed for palmar or plantar hyperhidrosis, Buerger’s disease, and critical lower limb ischaemia where there is no revascularization option available for palliative treatment of the pain. The lumbar sympathetic chain lies on the anterolateral border of the vertebral body. The block is performed using X-ray screening, intravenous sedation if necessary, and local anaesthetic infiltration, with the patient in the prone or lateral position.",
+            keyPoints: [
+                "Chemical sympatholysis is used for **critical lower limb ischaemia** when revascularization is not an option.",
+                "It provides palliative treatment for pain.",
+                "The procedure involves blocking the lumbar sympathetic chain, which is located on the anterolateral border of the vertebral body."
+            ]
+        },
+        {
+            id: 7,
+            question: "A 30-year-old male patient is undergoing a laparoscopic cholecystectomy. Halfway through the surgery, despite adequate inspired oxygen and ventilation, his SpO2 decreases to 90%. Clinical examination reveals distended neck veins, and reduced movement and breath sounds on the left side of the chest. What should be the next step in the management of this patient?",
+            options: {
+                a: "Increasing minute ventilation.",
+                b: "Arterial blood gas analysis.",
+                c: "Endotracheal suction.",
+                d: "Needle decompression and insertion of a chest drain.",
+                e: "Application of PEEP."
+            },
+            correctAnswer: 'd',
+            explanation: "The distended neck veins (increased CVP), hypotension and desaturation suggest development of a tension pneumothorax. The specific treatment is needle decompression followed by insertion of a chest drain. Pneumothorax is a recognised complication of laparoscopy.",
+            keyPoints: [
+                "The patient's clinical signs—**distended neck veins, hypotension, and desaturation**—are indicative of a tension pneumothorax.",
+                "A pneumothorax is a known complication of laparoscopy.",
+                "The immediate and specific treatment for a tension pneumothorax is **needle decompression followed by a chest drain**."
+            ]
+        },
+        {
+            id: 8,
+            question: "A 65-year-old male patient with a history of heavy smoking presents with chest pain and a cough of 2 months’ duration. On clinical examination there are enlarged supraclavicular lymph nodes on the left side. Chest X-ray demonstrates a 2cm lesion in the left upper lobe. The biochemistry reveals normal potassium, urea and creatinine but serum sodium is 124mmol/L. Which of following is the most likely cause for his hyponatraemia?",
+            options: {
+                a: "Cerebral salt wasting syndrome.",
+                b: "Small cell carcinoma of the lung.",
+                c: "Adrenal insufficiency.",
+                d: "Hypothyroidism.",
+                e: "Pulmonary tuberculosis."
+            },
+            correctAnswer: 'b',
+            explanation: "The clinical features in this patient are suggestive of bronchial carcinoma. The syndrome of inappropriate ADH secretion (SIADH) from the posterior pituitary is a recognised manifestation of para-neoplastic syndrome associated with bronchial carcinoma (more commonly with small cell carcinoma). SIADH is one of the most common causes of hyponatraemia.",
+            keyPoints: [
+                "The patient's history of **smoking, chest pain, and a lung lesion** suggests bronchial carcinoma.",
+                "Small cell carcinoma of the lung is commonly associated with the **Syndrome of Inappropriate ADH Secretion (SIADH)**.",
+                "SIADH leads to excessive ADH and is a common cause of hyponatraemia."
+            ]
+        },
+        {
+            id: 9,
+            question: "A 58-year-old gentleman with a history of recent recovery from a flulike illness has been admitted to the medical ward with a history of progressive ascending weakness of the lower limbs with preserved bladder function. On examination he has flaccid paralysis and peripheral neuropathy in the lower limbs. CSF examination shows a normal cell count but a raised protein concentration. The most likely diagnosis is:",
+            options: {
+                a: "Myasthenia gravis.",
+                b: "Transverse myelitis.",
+                c: "Severe electrolyte disturbances.",
+                d: "Motor neurone disease.",
+                e: "Guillain-Barré syndrome."
+            },
+            correctAnswer: 'e',
+            explanation: "Guillain-Barré syndrome is an acute inflammatory demyelinating polyneuropathy affecting the peripheral nervous system. It is usually triggered by an acute infection. Most patients present with an acute neuropathy with ascending paralysis, hyporeflexia or areflexia, and raised protein concentrations in CSF. Myasthenia gravis is an autoimmune disease characterised by fluctuating muscle weakness commonly involving voluntary muscles, often the facial and eye muscles. The reflexes are not lost and the weakness generally improves with rest. Transverse myelitis is a neurological disorder caused by inflammation across both sides of one level, or segment, of the spinal cord. Bladder and bowel dysfunction is common. Motor neurone disease (MND) is a progressive neurodegenerative disease that attacks the upper and lower motor neurones. Degeneration of the motor neurones leads to weakness and wasting of muscles.",
+            keyPoints: [
+                "**Guillain-Barré syndrome** is a post-infectious, acute inflammatory demyelinating polyneuropathy.",
+                "Classic signs include **progressive ascending weakness** and flaccid paralysis.",
+                "CSF analysis typically shows a **normal cell count but a raised protein concentration**."
+            ]
+        },
+        {
+            id: 10,
+            question: "A 70-year-old male patient is scheduled for a right carotid endarterectomy under a cervical plexus block. A deep cervical plexus block is performed using 12ml of 0.5% levobupivacaine. Five minutes after completing the injection, the patient complains of difficulty in breathing and soon becomes unconscious and apnoeic requiring intubation and ventilation. When he is still able to speak he denies circumoral numbness or tingling. The blood pressure decreases from 170/84 to 70/44mm Hg and responds to intravenous fluids and ephedrine. The ECG shows sinus rhythm with a heart rate of 64 bpm. About an hour later the patient wakes up and is extubated. The neurological examination is completely normal and he is cardiovascularly stable. The most likely cause for the respiratory arrest in this patient is:",
+            options: {
+                a: "Local anaesthetic toxicity.",
+                b: "Epidural block.",
+                c: "Subarachnoid block.",
+                d: "Intravascular injection.",
+                e: "Right phrenic nerve palsy."
+            },
+            correctAnswer: 'c',
+            explanation: "Complications of cervical plexus block include subarachnoid block, epidural block, intravascular injection resulting in local anaesthetic toxicity, phrenic nerve palsy, recurrent laryngeal nerve palsy, Horner’s syndrome, haematoma and airway obstruction. Subarachnoid block may also occur during retrobulbar block, interscalene brachial plexus block and stellate ganglion block. Epidural block is a possible complication but it is slower in onset and unlikely to produce profound hypotension. Accidental intravenous injection of local anaesthetic agent may result in local anaesthetic toxicity. The clinical features of local anaesthetic toxicity include tinnitus, circumoral numbness, seizures, respiratory depression, apnoea, bradycardia, conduction abnormalities and hypotension. As this patient recovered rapidly, this is unlikely to be local anaesthetic toxicity. Phrenic nerve palsy may result in shortness of breath due to diaphragmatic weakness.",
+            keyPoints: [
+                "A **subarachnoid block** is a known complication of a cervical plexus block.",
+                "It causes a **rapid onset of profound hypotension and apnoea**.",
+                "Unlike local anaesthetic toxicity, a subarachnoid block does not typically present with symptoms like circumoral numbness or seizures."
+            ]
+        },
+        {
+            id: 11,
+            question: "A 70-year-old female with myopia is scheduled to have a cataract operation. She is known to have COAD and has been on a home nebuliser for the last 6 months. She also takes warfarin for atrial fibrillation; her most recent INR was 2.2. Which one of the following is the most appropriate anaesthetic technique?",
+            options: {
+                a: "Retrobulbar block.",
+                b: "Peribulbar block.",
+                c: "Sub-Tenon’s block.",
+                d: "General anaesthetic with endotracheal intubation.",
+                e: "General anaesthetic with LMA."
+            },
+            correctAnswer: 'c',
+            explanation: "Anaesthesia for cataract surgery can be provided using local and general techniques. Local anaesthetic techniques can be divided into superficial eye blocks such as sub-Tenon’s, or topical anaesthesia alone, and deep eye blocks via the peribulbar and retrobulbar routes. Prophylactic anticoagulation is common in patients presenting for cataract surgery, and there may be significant risks arising from cessation of such therapy. Topical anaesthesia or sub-Tenon’s block can be safely used in the anticoagulated patient. Since this patient has COAD, it would be wise to avoid a general anaesthetic. With peribulbar and retrobulbar blocks the risk of retrobulbar haemorrhage is quite significant. Patients with myopia are likely to have an axial length of more than 25mm and are at risk of globe perforation during retrobulbar block.",
+            keyPoints: [
+                "The patient is **anticoagulated** (on warfarin), which increases the risk of bleeding.",
+                "**Sub-Tenon's block or topical anaesthesia** can be safely used in anticoagulated patients.",
+                "General anaesthesia should be avoided due to the patient's **COAD**.",
+                "Deep eye blocks (peribulbar, retrobulbar) carry a significant risk of **retrobulbar haemorrhage**."
+            ]
+        },
+        {
+            id: 12,
+            question: "A 60-year-old man with hypertension presents for an inguinal hernia repair. His past medical history includes a heart transplant 3 years before for idiopathic cardiomyopathy. During the intra-operative period which of the following drugs would be most suitable for treating bradycardia?",
+            options: {
+                a: "Glycopyrrolate.",
+                b: "Atropine.",
+                c: "Ephedrine.",
+                d: "Isoprenaline.",
+                e: "Norephedrine."
+            },
+            correctAnswer: 'd',
+            explanation: "The transplanted heart does not receive autonomic input because it is denervated during harvesting. It does not respond to extrinsic neural signals although intrinsic myocardial mechanisms and reflexes are intact. It responds to circulating catecholamines and directly acting sympathomimetic agents. Vagolytic drugs such as atropine and glycopyrrolate will not increase the heart rate. Ephedrine and norephedrine are indirectly-acting sympathomimetic drugs and do not have any response on the denervated heart. Isoprenaline is a potent synthetic directly-acting catecholamine. It stimulates both b1 and b2 receptors. It increases the heart rate, myocardial contractility and cardiac output.",
+            keyPoints: [
+                "A transplanted heart is **denervated**, meaning it lacks autonomic nervous system input.",
+                "It will not respond to **vagolytic drugs like atropine and glycopyrrolate**.",
+                "It will only respond to **directly acting sympathomimetic agents** like Isoprenaline."
+            ]
+        },
+        {
+            id: 13,
+            question: "For patients presenting for thoracic surgery in which of the following is the use of a double-lumen tube for lung isolation most strongly indicated?",
+            options: {
+                a: "Thoracic aortic aneurysm.",
+                b: "Giant unilateral lung cyst.",
+                c: "Lobectomy.",
+                d: "Oesophagectomy.",
+                e: "Spinal thoracic surgery."
+            },
+            correctAnswer: 'b',
+            explanation: "Absolute indications for lung isolation include a giant unilateral lung cyst or bulla, broncho-pleural fistula, open surgery on the main bronchus, unilateral massive haemorrhage and infection in one of the lungs where contamination of the other lung is to be avoided. The use of a doublelumen tube facilitates the ventilation of the normal lung in conditions such as a unilateral lung cyst and bulla, thereby avoiding barotrauma. Relative indications for lung isolation include lobectomy, thoracic spinal surgery, thoracic aneurysm repair and pneumonectomy.",
+            keyPoints: [
+                "**Absolute indications** for lung isolation mean it is essential for patient safety.",
+                "A **giant unilateral lung cyst** is an absolute indication.",
+                "Lung isolation prevents **barotrauma** by allowing ventilation of the normal lung only."
+            ]
+        },
+        {
+            id: 14,
+            question: "A 37-year-old female patient is admitted to the intensive care unit with shortness of breath and hypotension. Despite vigorous resuscitation, she remains hypotensive. Her heart rate is 110bpm and BP is 92/50mmHg. The results of pulmonary artery flotation catheter measurements are shown in Table 1. Which of the following drug combinations would be the most appropriate in this patient?",
+            options: {
+                a: "Noradrenaline and dobutamine.",
+                b: "Noradrenaline and propranolol.",
+                c: "Furosemide and dobutamine.",
+                d: "Nitroglycerine and dobutamine.",
+                e: "Noradrenaline and nitroglycerine."
+            },
+            correctAnswer: 'd',
+            explanation: "The clinical picture is suggestive of pulmonary hypertension. The ideal drug combination in this patient is one which increases myocardial contractility, and decreases the pulmonary and systemic vascular resistance. A combination of dobutamine and nitroglycerine would be the most suitable. Dobutamine has agonist action on b1 receptors, acts as a positive inotrope and therefore increases the cardiac output. Nitroglycerine reduces pulmonary vascular resistance and systemic vascular resistance and thereby reduces pulmonary congestion and augments cardiac output. Noradrenaline will increase the systemic vascular resistance and may worsen the pulmonary congestion. Propranolol will further increase the pulmonary vascular resistance by its b-antagonist action and also will reduce cardiac contractility.",
+            keyPoints: [
+                "The clinical presentation (shortness of breath, hypotension) and catheter results (high RV and PA pressures) suggest **pulmonary hypertension**.",
+                "**Dobutamine** is a positive inotrope that increases cardiac output.",
+                "**Nitroglycerine** reduces both pulmonary and systemic vascular resistance.",
+                "The combination of these two drugs effectively treats the underlying issues."
+            ]
+        },
+        {
+            id: 15,
+            question: "A 70-year-old male patient with type II diabetes, hypertension and ischaemic heart disease is undergoing a laparotomy for carcinoma of the sigmoid colon. Which of the following monitors would be the most sensitive detector of intra-operative myocardial ischaemia?",
+            options: {
+                a: "Electrocardiography.",
+                b: "Transoesophageal echocardiography.",
+                c: "Pulmonary capillary wedge pressure measurement.",
+                d: "ECG monitoring with CM5 configuration.",
+                e: "Dipyridamole-thallium scanning."
+            },
+            correctAnswer: 'b',
+            explanation: "The ECG is most commonly used to detect intra-operative ischaemia and rhythm disturbances but the ST segment analysis on standard monitors has poor sensitivity and specificity. Transoesophageal echocardiography is the most sensitive monitor for detection of myocardial ischaemia. It demonstrates regional wall motion abnormalities, an early sign of myocardial ischaemia. These changes are seen before the ECG changes develop. Pulmonary artery diastolic pressures increase during myocardial ischaemia. Dipyridamole-thallium scanning may be used to detect perioperative myocardial perfusion defects. There are, however, limited data on the use of this technique during the intra-operative period.",
+            keyPoints: [
+                "**Transoesophageal echocardiography (TOE)** is the most sensitive monitor for myocardial ischaemia.",
+                "TOE detects **regional wall motion abnormalities**, which are an early sign.",
+                "These changes are visible on TOE **before** they show up on an ECG."
+            ]
+        },
+        {
+            id: 16,
+            question: "An 82-year-old lady presents with unilateral burning pain in the T7 dermatome on the right side. She complains of severe pain associated with a tingling and itching sensation. She is unable to tolerate light touch in the area. Her medical history includes hypertension, COAD, and end-stage renal failure. She recently had a course of steroids. What would be the most appropriate initial treatment for her pain?",
+            options: {
+                a: "Gabapentin.",
+                b: "Amitriptyline.",
+                c: "Morphine sulphate.",
+                d: "Lidocaine 5% plasters.",
+                e: "Capsaicin 0.025% cream."
+            },
+            correctAnswer: 'd',
+            explanation: "The clinical presentation of this patient’s pain, her age, and recent course of steroids, all indicate that she is suffering from post-herpetic neuralgia (PHN). The reactivation of the Herpes zoster virus occurs due to immunosuppression and therefore is more commonly seen in patients with old age, poor nutrition, malignancy, and immunosuppression due to any cause. PHN is treated using lidocaine 5% plasters, tricyclic antidepressants (amitriptyline), calcium channel blockers (gabapentin, pregabalin), sodium channel blockers (phenytoin and carbamazepine) and non-pharmacological therapies such as TENS, acupuncture and cognitive behavioural therapy (CBT). In this particular patient, lidocaine 5% plasters would be most appropriate. The soothing effect of the plaster will minimise the pain from mechanical allodynia and will also provide local analgesia without any systemic side effects. This patient has multiple comorbidities so it would be wise to avoid any systemic therapy.",
+            keyPoints: [
+                "The patient's symptoms (unilateral burning pain in a dermatome, hypersensitivity to touch) and history (steroids, age) suggest **post-herpetic neuralgia (PHN)**.",
+                "**Lidocaine 5% plasters** are an appropriate initial treatment.",
+                "The plasters provide **local analgesia without systemic side effects**, which is ideal given the patient's multiple comorbidities (renal failure, COAD)."
+            ]
+        },
+        {
+            id: 17,
+            question: "A 47-year-old female is receiving intravenous antibiotic therapy for subacute bacterial endocarditis. She gradually becomes more breathless. Clinical examination reveals a pulse rate of 112/minute, a BP of 118/52mmHg, raised jugular venous pressure and diastolic and systolic murmurs at the left sternal edge. The most likely diagnosis in this patient is:",
+            options: {
+                a: "Ruptured aneurysm of the ascending aorta.",
+                b: "Mitral stenosis.",
+                c: "Cardiac failure.",
+                d: "Ruptured valve cusp of the mitral valve.",
+                e: "Acute myocardial infarction."
+            },
+            correctAnswer: 'c',
+            explanation: "Acute heart failure may occur due to valve destruction or distortion and/or rupture of the chordae tendinae. Chronic heart failure may be due to progressive valvular insufficiency with worsening ventricular function. Heart failure with aortic insufficiency is associated with a high mortality rate. Patients with subacute bacterial endocarditis present with more non-specific flu-like symptoms that have lasted more than 2 weeks. Subacute bacterial endocarditis is more common in patients with an underlying congenital heart defect, a bicuspid aortic valve being the most common example. Staphylococcus aureus is the primary organism causing endocarditis. Other organisms include Streptococcus viridans, Streptococcus intermedius and Pseudomonas aeruginosa.",
+            keyPoints: [
+                "The patient's signs (**breathlessness, raised JVP, tachycardia**) are classic symptoms of **cardiac failure**.",
+                "Her history of subacute bacterial endocarditis puts her at risk for **valve destruction or rupture of chordae tendinae**.",
+                "This destruction can lead to acute heart failure."
+            ]
+        },
+        {
+            id: 18,
+            question: "A 32-year-old woman with a history of asthma presents to the emergency department with shortness of breath and wheeze. On arrival to the emergency department her respiratory rate is 34/minute with an SpO2 of 90%. She is immediately given oxygen at 15L/minute followed by nebulised salbutamol 5mg and ipratropium bromide 500μg. Fifteen minutes after the nebulisers have been administered, her respiratory rate is still rapid at 32/minute and her SpO2 is 92%. Clinical examination reveals no wheezing. An arterial blood gas measurement shows a PaO2 of 8kPa and a PaCO2 of 6.5kPa. Which of the following should be performed next?",
+            options: {
+                a: "Rapid sequence induction, intubation and commencement of positive pressure ventilation.",
+                b: "Intravenous salbutamol by infusion at 5μg/min.",
+                c: "Intravenous aminophylline 5mg/kg.",
+                d: "Intravenous magnesium sulphate 2g over 20 minutes.",
+                e: "Administration of Heliox (70:30 helium/oxygen mixture) by face mask."
+            },
+            correctAnswer: 'a',
+            explanation: "The clinical information along with the raised respiratory rate and low PaO2 suggests the diagnosis of acute life-threatening asthma. Appropriate firstline treatment has already been started, but there are no signs of a response. Intubation and ventilation of patients with severe asthma is difficult and can have deleterious effects both at the time of intubation and during mechanical ventilation. It should be used in the presence of life-threatening hypoxia, cardiac or respiratory arrest or **after all other medical treatment has failed**.",
+            keyPoints: [
+                "The patient has acute life-threatening asthma, with no response to initial treatment.",
+                "The patient's high PaCO2 (6.5kPa) indicates **respiratory fatigue and impending respiratory failure**.",
+                "**Rapid sequence induction and intubation** are indicated when a patient is hypoxic and fails to respond to all other medical treatments."
+            ]
+        },
+        {
+            id: 19,
+            question: "A 45-year-old patient is undergoing a craniotomy and evacuation of an intracranial haematoma. Anaesthesia is induced and maintained with target-controlled infusions of remifentanil and propofol. An arterial blood sample, prior to craniotomy, has shown a PaO2 of 42kPa and PaCO2 of 4.7kPa. On opening the skull the neurosurgeon comments that the appearance suggests significantly raised intracranial pressure. Which of the following therapeutic options should be carried out first to reduce the ICP?",
+            options: {
+                a: "Intravenous infusion of mannitol 0.5g/kg.",
+                b: "Intravenous administration of 8mg of dexamethasone.",
+                c: "Use of a vasopressor infusion to achieve a mean arterial pressure of 90mmHg.",
+                d: "Administration of 0.9% saline to achieve a haematocrit of 30%.",
+                e: "Increase in minute volume to achieve a PaCO2 of 3.5kPa."
+            },
+            correctAnswer: 'a',
+            explanation: "Mannitol is an osmotic diuretic that reduces ICP by drawing fluid from the brain. It has been shown to improve surgical access and reduce ICP within a few minutes of administration. Hyperventilation is a recognised method of reducing ICP as cerebral blood flow follows an almost linear relationship with PaCO2. However, hyperventilation to sub-normal levels of CO2 can cause significant vasoconstriction and has the potential to cause ischaemia in vulnerable brain tissue. The PaCO2 should be maintained >4.0kPa unless other methods of reducing ICP have failed. Steroids have no role in reducing ICP in acute head injury; they are only useful in reducing the bulk of tumours and intracranial infective lesions.",
+            keyPoints: [
+                "**Mannitol is an osmotic diuretic** that rapidly reduces ICP by pulling fluid from the brain.",
+                "It is a **first-line therapy** for acutely raised ICP.",
+                "**Hyperventilation should be avoided** as a primary measure as it can cause cerebral vasoconstriction and ischaemia if PaCO2 is lowered too much."
+            ]
+        },
+        {
+            id: 20,
+            question: "A 37-year-old man presents for surgery on his hand. He has no medical problems, and wants to have his surgery done under a regional block. A brachial plexus block via the axillary approach is performed using a total of 30ml of 0.375% levobupivacaine. The block is tested before the start of surgery. Sensation is maintained over the thumb and posterior surface of the hand, but there is good anaesthesia over the rest of the hand. How should this situation be managed?",
+            options: {
+                a: "Conversion to general anaesthesia.",
+                b: "Repeat the axillary brachial plexus block with the same dose of local anaesthetic.",
+                c: "Fentanyl 1μg/kg by intravenous injection.",
+                d: "Infiltration of 5ml 0.5% levobupivacaine at the elbow between the brachioradialis and the biceps tendon.",
+                e: "Midazolam 2-3mg by intravenous injection."
+            },
+            correctAnswer: 'd',
+            explanation: "In this case the axillary nerve block has spared part of the radial nerve distribution. The patient is very keen to have surgery performed under a regional block so general anaesthesia should be used only if other measures fail. Repeating the axillary block has a high chance of being successful, although response to nerve stimulation will be unreliable; this could be performed under ultrasound guidance. However, by performing the block again with the same amount of levobupivacaine, the total dose will exceed the maximum safe dose. Nerve blocks at the elbow, while unlikely to provide adequate anaesthesia alone, are useful to supplement a problematic brachial plexus block. Blocking the radial nerve at the elbow will most likely resolve the problem and allow the procedure to be performed.",
+            keyPoints: [
+                "The axillary brachial plexus block has failed to anaesthetise the **radial nerve**, which supplies the thumb and posterior hand.",
+                "The patient prefers regional anaesthesia, so a rescue block is the next step before considering general anaesthesia.",
+                "**Infiltrating the radial nerve at the elbow** is the most suitable and safest way to supplement the initial block and achieve full anaesthesia."
+            ]
+        },
+        {
+            id: 21,
+            question: "A 42-year-old male has been suffering from radicular pain in the L4 nerve distribution of his right leg. He had a discectomy at the L4/L5 level 2 years ago; his pain, however, still remains a significant problem. He has tried neuropathic and opioid medications, TENS, a lumbar epidural and physiotherapy without satisfactory pain relief. TENS relieves his pain for a short duration only. He works as a security officer and is quite keen to continue working. His family and employer are sympathetic and supportive. What would be the next most suitable therapy for his pain?",
+            options: {
+                a: "Cognitive behavioural therapy.",
+                b: "Physiotherapy.",
+                c: "Intrathecal drug delivery using opioids.",
+                d: "Spinal cord stimulation.",
+                e: "Acupuncture."
+            },
+            correctAnswer: 'd',
+            explanation: "This patient is suffering from failed back surgery syndrome (postlaminectomy syndrome). This manifests as a combination of chronic neuropathic and nociceptive pain mainly involving the legs and/or the lower back following successful spinal surgery. This patient’s history suggests minimal psycho-social issues and therefore spinal cord stimulation would be the most appropriate next step in his treatment. A spinal cord stimulator (SCS) provides pulsed electrical signals to the spinal cord to relieve pain from various conditions. The theory proposed that nerves carrying painful peripheral stimuli and nerves carrying touch and vibratory sensation both terminate in the dorsal horn (the gate) of the spinal cord. It was hypothesized that input to the latter could be manipulated in order to ‘close’ the gate. SCS is used mostly in the treatment of radicular pain in the lower limb (failed back surgery syndrome), complex regional pain syndrome affecting the limbs, and ischaemic pain (e.g. ischaemic leg pain, refractory angina).",
+            keyPoints: [
+                "The patient has **failed back surgery syndrome** with persistent radicular pain despite multiple treatments.",
+                "**Spinal cord stimulation (SCS)** is a well-established therapy for failed back surgery syndrome.",
+                "SCS works by sending pulsed electrical signals to the spinal cord to alter local neurochemistry and suppress nerve hyperexcitability, thereby relieving neuropathic pain."
+            ]
+        },
+        {
+            id: 22,
+            question: "A 73-year-old man is undergoing an emergency laparotomy for a perforated duodenal ulcer. His blood pressure is low at 73/46mm Hg, and his heart rate is 103 bpm. Which one of these clinical measurements would suggest that he is likely to respond to a fluid bolus?",
+            options: {
+                a: "Central venous pressure of 9mmHg.",
+                b: "Pulmonary capillary wedge pressure of 16mmHg.",
+                c: "Stroke volume variation of 12%.",
+                d: "Urine output of 18ml in the last hour.",
+                e: "Capillary refill time of 5 seconds."
+            },
+            correctAnswer: 'c',
+            explanation: "Although central venous pressure (CVP) is widely used for assessing fluid status, in reality it is a poor guide. A single reading of CVP bears little relationship to the right ventricular end-diastolic volume, and as such does not measure the degree of filling. The same is true of the pulmonary capillary occlusion pressure as an assessment of left ventricular filling. Stroke volume variation can be measured by pulse contour analysis or by Doppler ultrasound of the aorta. In clinical trials a stroke volume variation of >9.5% has been shown to be highly predictive of a response to a fluid bolus.",
+            keyPoints: [
+                "**Central venous pressure (CVP) is a poor guide** to fluid responsiveness.",
+                "**Stroke volume variation (SVV)**, measured by pulse contour analysis, is a dynamic and more reliable indicator.",
+                "An SVV of **>9.5%** is highly predictive that a patient will respond to a fluid bolus."
+            ]
+        },
+        {
+            id: 23,
+            question: "A 63-year-old woman is receiving a continuous epidural infusion of local anaesthetic for analgesia following gastrectomy. It is the second postoperative day. She is pain-free but complains of loss of sensation in her legs as well as motor block. On examination she has a sensory block from T4-S5 on both sides. There is a dense motor block in both lower limbs. Her temperature is 36.5°C. The clinical record reveals that the patient is receiving 20mg of enoxaparin once daily and her INR is 1.1. What should be your next course of action?",
+            options: {
+                a: "Reassure the patient that everything is normal.",
+                b: "Stop the epidural infusion and reassess after 2 hours.",
+                c: "Give 2 units of fresh frozen plasma.",
+                d: "Prescribe intravenous flucloxacillin 2g 6-hourly.",
+                e: "Arrange an immediate MRI scan of the spine."
+            },
+            correctAnswer: 'b',
+            explanation: "The differential diagnosis in this case includes excessive administration of an epidural local anaesthetic, an epidural abscess and an epidural haematoma. The latter two are serious complications and must be acted upon as soon as they are diagnosed. They are, however, much less likely than an excessive block so this should be ruled out first. It would be appropriate to stop the infusion first and reassess within a fairly short time period. If there is no sign of the block receding then an immediate imaging and neurosurgical referral should be arranged. A normal temperature makes an abscess unlikely, although it cannot be ruled out. Equally, the facts in this case do not entirely support the diagnosis of an epidural haematoma; a prophylactic dose of low-molecular- weight heparin is unlikely to cause haematoma formation and the INR of 1.1 is within the normal range.",
+            keyPoints: [
+                "The patient's symptoms are most likely due to an **excessive epidural block**.",
+                "The more serious complications, **epidural abscess or haematoma**, are less likely but must be considered.",
+                "The first and most appropriate action is to **stop the epidural infusion** and reassess the patient's condition."
+            ]
+        },
+        {
+            id: 24,
+            question: "A 24-year-old female presents to the emergency department with confusion, tachycardia and convulsions gradually worsening for the past 2 hours. She has a history of drug abuse and has been recently started on citalopram for depression. Which of the following would be the most appropriate immediate management?",
+            options: {
+                a: "Lorazepam 4mg I.V.",
+                b: "Activated charcoal.",
+                c: "Cyproheptadine.",
+                d: "225mmol of 8.4% sodium bicarbonate.",
+                e: "Haemodialysis."
+            },
+            correctAnswer: 'a',
+            explanation: "The clinical features and history of drug abuse, and the intake of citalopram suggests serotonin syndrome. This is characterised by the triad of altered level of consciousness, neuromuscular hyperactivity and autonomic instability. The treatment is mainly supportive and should follow an ABC approach. Benzodiazepines or phenytoin are used for the management of convulsions. Activated charcoal is useful but only within the first hour. Cyproheptadine and chlorpromazine have been used but there is no evidence to support their use. Alkalinization of urine is useful in reducing the incidence of renal failure.",
+            keyPoints: [
+                "The patient's symptoms (confusion, tachycardia, convulsions) combined with citalopram use suggest **serotonin syndrome**.",
+                "The triad of serotonin syndrome is **altered level of consciousness, neuromuscular hyperactivity, and autonomic instability**.",
+                "The most appropriate immediate management for the **convulsions** is an intravenous benzodiazepine like **lorazepam**."
+            ]
+        },
+        {
+            id: 25,
+            question: "A 3-year-old boy is brought to the accident and emergency department by his parents with a 1-week history of malaise and excessive thirst. He is drowsy but responsive to voice. His respiratory rate is 50 breaths per minute, heart rate is 180 bpm and BP is 70/40mm Hg. Initial investigations reveal serum glucose 25mmol/L, sodium 130mmol/L, potassium 4.0mmol/L, pH 7.08 and lactate 3.1mmol/L. The appropriate initial treatment is:",
+            options: {
+                a: "Intravenous insulin bolus.",
+                b: "Intravenous bicarbonate.",
+                c: "20ml/kg Hartmann's solution.",
+                d: "10ml/kg of 0.9% saline.",
+                e: "Mannitol 0.5g/kg."
+            },
+            correctAnswer: 'd',
+            explanation: "This child has severe diabetic ketoacidosis (DKA) with signs of marked intravascular fluid depletion (severe tachycardia, hypotension and raised lactate). A cautious 10ml/kg fluid bolus should be given (10-20ml/kg 0.9% saline over the first 1-2 hours) and the response assessed. Hypotonic fluids should not be used. Children with DKA are at high risk of developing cerebral oedema. DKA results in low 2,3-diphosphoglycerate (2,3 DPG), which reduces the oxygen delivery to the tissues. This effect of low 2,3 DPG is opposed by a low pH which shifts the oxygen dissociation curve to the right. Intravenous bicarbonate shifts the oxygen dissociation curve to the left, and along with low 2,3 DPG it reduces the oxygen delivery to the tissues. Hypertonic saline or mannitol should be given if cerebral oedema is suspected. Insulin is best administered as a low dose I.V. infusion rather than a bolus dose. A low-dose infusion of 0.1unit/kg/hour should achieve an adequate steady state plasma level within an hour. An I.V. bolus dose may increase the risk of cerebral oedema.",
+            keyPoints: [
+                "The child has severe **diabetic ketoacidosis (DKA)** with significant intravascular fluid depletion.",
+                "The appropriate initial treatment is a **cautious fluid bolus of 0.9% saline**.",
+                "An **insulin bolus should be avoided** as it can increase the risk of cerebral oedema."
+            ]
+        },
+        {
+            id: 26,
+            question: "A 28-year pregnant woman in her first trimester undergoes surgery for a left tibial fracture following a road traffic accident. On the third postoperative day she develops swelling and pain in the right calf. A deep vein thrombosis (DVT) is suspected and confirmed following a Doppler scan. What is the most appropriate treatment for this condition in this patient?",
+            options: {
+                a: "5000 units of unfractionated heparin subcutaneously twice a day.",
+                b: "Intravenous heparin infusion.",
+                c: "Oral warfarin therapy.",
+                d: "Placement of an inferior vena caval filter.",
+                e: "Enoxaparin 1mg/kg subcutaneously every 12 hours."
+            },
+            correctAnswer: 'e',
+            explanation: "DVT carries considerable clinical risk during pregnancy, and treatment should be started prior to the Doppler scan if the diagnosis has been made on clinical grounds. Warfarin should be avoided during pregnancy due to the risk of teratogenicity. As the clearance of heparin is increased during pregnancy, the dose of enoxaparin in pregnancy is raised to 1.0mg/kg twice daily. Monitoring should include anti-Xa activity (target 0.6-1.0 units/ml) and platelet count. Administration of enoxaparin should cease once labour begins. The duration of treatment should normally be 6 months, but if started early in pregnancy then enoxaparin should continue at the full treatment dose until 6 weeks post-delivery.",
+            keyPoints: [
+                "**Warfarin is contraindicated** in pregnancy due to the risk of teratogenicity.",
+                "**Low molecular weight heparin (LMWH)** is the treatment of choice for DVT in pregnancy.",
+                "The dose of enoxaparin is higher than normal (1mg/kg subcutaneously every 12 hours) due to increased heparin clearance during pregnancy."
+            ]
+        },
+        {
+            id: 27,
+            question: "A 52-year-old woman is brought into the emergency department with a history of shortness of breath and central chest pain. She was discharged home 5 days before following a total knee replacement. On clinical examination she is hypoxic and tachycardic and her BP is 86/45mm Hg following infusion of 1L of Hartmann's solution. Which of the following would be the most suitable diagnostic test for pulmonary embolism?",
+            options: {
+                a: "Troponin.",
+                b: "Echocardiography.",
+                c: "D-dimers.",
+                d: "CT pulmonary angiogram.",
+                e: "Isotope lung scan."
+            },
+            correctAnswer: 'b',
+            explanation: "This patient has risk factors for and clinical features of a massive pulmonary embolism (PE). Because of her haemodynamic compromise a bedside echocardiogram would be the test of choice to confirm diagnosis prior to consideration of thrombolytic therapy. A CT pulmonary angiogram would be the initial investigation in a stable patient. D-dimers are only recommended in patients with a low to intermediate clinical risk of PE. Isotope lung scanning may be considered in stable patients with a normal chest X-ray and no concurrent cardiopulmonary disease. Troponin may rise and be a prognostic indicator but is not diagnostic.",
+            keyPoints: [
+                "The patient's history and symptoms are highly suggestive of a **massive pulmonary embolism (PE)**.",
+                "She is **hemodynamically compromised (hypotensive)**.",
+                "A **bedside echocardiogram** is the most suitable diagnostic test in an unstable patient as it can be performed quickly without moving the patient."
+            ]
+        },
+        {
+            id: 28,
+            question: "An 82-year-old female patient is receiving a blood transfusion on her first postoperative day following a right hemi-arthroplasty. Her baseline observations are normal. Five minutes after the blood transfusion is commenced her observations are as shown in Table 2. What is the most likely cause of her condition?",
+            options: {
+                a: "Postoperative chest infection.",
+                b: "Pyrexia of unknown origin.",
+                c: "Transfusion-related acute lung injury.",
+                d: "ABO incompatability.",
+                e: "Non-haemolytic febrile transfusion reaction."
+            },
+            correctAnswer: 'd',
+            explanation: "This patient did not have respiratory distress or hypoxaemia; this makes postoperative chest infection and transfusion-related acute lung injury unlikely causes for this clinical presentation. A non-haemolytic febrile transfusion reaction can develop up to several hours afterwards but is more common around 30 minutes into the transfusion. It is very common and only rarely leads to more severe symptoms such as hypotension, vomiting and respiratory distress. ABO incompatability should be suspected when the symptoms occur within a few minutes of commencing transfusion. It is important that the diagnosis is made rapidly so that transfusion is stopped immediately and supportive management is commenced promptly.",
+            keyPoints: [
+                "The reaction occurred **within a few minutes of commencing transfusion**, which is characteristic of an acute reaction.",
+                "**ABO incompatibility** is a serious, acute reaction with symptoms including fever and hypotension.",
+                "Other options like non-haemolytic febrile transfusion reaction typically have a slower onset."
+            ]
+        },
+        {
+            id: 29,
+            question: "A 72-year-old gentleman is scheduled for a total knee replacement. At the pre-operative assessment clinic, clinical examination reveals a small scar below the left clavicle. On questioning, the patient admits to having 'something' inserted in that area about 6 years ago. He has no particular symptoms and could not remember what the device was inserted for, but did confirm that it was checked to be in working condition in the clinic last month. No further documentation was available in the patient's notes. Which of the following is the most important next step in this patient's peri-operative management?",
+            options: {
+                a: "A plain chest radiograph should be performed to confirm the presence of a pacemaker.",
+                b: "The pacemaker clinic should be contacted to confirm the indication for the pacemaker, type of pacemaker, and degree of pacemaker dependency.",
+                c: "The diathermy plate should be placed as far as possible from the chest.",
+                d: "A magnet should be placed over the pacemaker to ensure inhibition of shock therapy.",
+                e: "Invasive blood pressure monitoring should be considered as an alternative to ECG monitoring."
+            },
+            correctAnswer: 'b',
+            explanation: "In all planned surgical procedures, both the anaesthetist and the surgeon should be made aware of the presence of a pacemaker. In this instance, the patient is unable to give the indication for the use of the pacemaker nor the device type; therefore, the pacemaker clinic should be contacted for more clinical information. A chest X-ray will give some device information but would not confirm whether the device has been checked recently. Interference from monopolar diathermy remains a risk even if the operative site is far from the pacemaker and this mode should only be used as a last resort. Bipolar diathermy should be used whenever possible but interference is still possible. A magnet will in many cases inhibit delivery of shock therapy but this is not guaranteed and may vary between manufacturers. In the presence of electromagnetic interference (EMI), the magnet may alter the programmability of the pacemaker, resulting in malfunction. Its use is not indicated for programmable pacemakers. In addition to an ECG, an alternative method of monitoring heart rate should be considered in the presence of pacemaker spikes on the ECG.",
+            keyPoints: [
+                "The patient has an unknown implanted cardiac device.",
+                "The most important step is to gather **full clinical information** about the device.",
+                "Contacting the **pacemaker clinic** is the definitive way to learn the device's type, indication, and degree of dependency, which is critical for safe peri-operative management."
+            ]
+        },
+        {
+            id: 30,
+            question: "A 26-year-old primigravida had an epidural for labour analgesia which was inserted uneventfully and remained in situ for 12 hours. Seven days postpartum the patient presented to the accident and emergency department with a low-grade fever, backache and weakness of the legs. The results of all routine blood investigations are within the normal range. The most likely diagnosis in this patient is:",
+            options: {
+                a: "Epidural abscess.",
+                b: "Intervertebral disc prolapse.",
+                c: "Subdural haematoma.",
+                d: "Obstetric palsy.",
+                e: "Spinal arachnoiditis."
+            },
+            correctAnswer: 'a',
+            explanation: "The classical presentation of an epidural abscess is a triad of fever, backache and neurological deficit. Other signs or symptoms are epidural site redness, tenderness and purulent discharge at the site of insertion. Though these are the common symptoms, patients may present with just one or two of the above symptoms, hence, a high index of suspicion is necessary. The most common organism causing an epidural abscess is Staphylococcus aureus, which tracks from the skin along the catheter site. The symptoms of intevertebral disc prolapse can vary depending on the location and severity. A subdural haematoma usually develops soon after the insertion of the epidural or after removal of the catheter. Obstetric palsy can result in unilateral foot drop due to compression of the lumbosacral plexus by the large foetus or by forceps-assisted delivery. Local inflammation of the arachnoid mater resulting in fibrosis, adhesions and scarring is known as arachnoiditis. The presence of blood in the subarachnoid space due to traumatic puncture, a high concentration of local anaesthetic (2% lidocaine, 0.75% bupivacaine), steroid injection and the preservatives in local anaesthetics, such as methyl-paraben or prophyl-paraben, can cause arachnoiditis. Usually the patient presents several weeks to months after the procedure with a neurological deficit in the lower extremity.",
+            keyPoints: [
+                "The patient's symptoms of **fever, backache, and neurological deficit** are the classic triad for an epidural abscess.",
+                "An epidural abscess can occur **several days after epidural catheter insertion**.",
+                "The most common causative organism is **Staphylococcus aureus** tracking from the skin."
+            ]
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    const incorrectlyAnsweredQuestions = [];
+    let questionAnswered = false;
+
+    const quizArea = document.getElementById('quiz-area');
+    const summaryContainer = document.getElementById('summary-container');
+    const questionTextElement = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const feedbackArea = document.getElementById('feedback-area');
+    const feedbackBox = document.getElementById('feedback-box');
+    const feedbackHeading = document.getElementById('feedback-heading');
+    const feedbackContent = document.getElementById('feedback-content');
+    const nextButton = document.getElementById('next-button');
+    const progressBar = document.getElementById('progress-bar');
+    const incorrectQuestionsList = document.getElementById('incorrect-questions-list');
+    const incorrectSerialNumbersList = document.getElementById('incorrect-serial-numbers');
+    
+    // Function to update the progress bar
+    const updateProgress = () => {
+        const progress = (currentQuestionIndex / quizData.length) * 100;
+        progressBar.style.width = `${progress}%`;
+        progressBar.textContent = `${Math.round(progress)}%`;
+    };
+
+    // Function to load a question
+    const loadQuestion = () => {
+        // Reset state for new question
+        questionAnswered = false;
+        feedbackArea.classList.add('hidden');
+        nextButton.classList.add('hidden');
+        optionsContainer.innerHTML = '';
+
+        const currentQuestion = quizData[currentQuestionIndex];
+        questionTextElement.textContent = `${currentQuestion.id}. ${currentQuestion.question}`;
+
+        // Create option buttons dynamically
+        Object.entries(currentQuestion.options).forEach(([key, value]) => {
+            const button = document.createElement('button');
+            button.classList.add('option-button', 'bg-gray-200', 'text-gray-800');
+            button.innerHTML = `<strong>${key.toUpperCase()}.</strong> ${value}`;
+            button.dataset.option = key;
+            button.addEventListener('click', () => handleAnswerClick(button, key));
+            optionsContainer.appendChild(button);
+        });
+
+        updateProgress();
+    };
+
+    // Handle user clicking an answer option
+    const handleAnswerClick = (button, selectedOption) => {
+        if (questionAnswered) {
+            return; // Prevent multiple clicks
+        }
+        questionAnswered = true;
+
+        const currentQuestion = quizData[currentQuestionIndex];
+        const allButtons = document.querySelectorAll('.option-button');
+
+        // Disable all buttons to prevent further clicks
+        allButtons.forEach(btn => btn.classList.add('disabled', 'pointer-events-none'));
+
+        // Highlight the correct and incorrect answers
+        allButtons.forEach(btn => {
+            if (btn.dataset.option === currentQuestion.correctAnswer) {
+                btn.classList.add('correct', 'bg-green-500');
+                btn.classList.remove('bg-gray-200');
+            } else if (btn === button) {
+                btn.classList.add('incorrect', 'bg-red-500');
+                btn.classList.remove('bg-gray-200');
+            }
+        });
+
+        // Show feedback
+        feedbackArea.classList.remove('hidden');
+        if (selectedOption === currentQuestion.correctAnswer) {
+            feedbackBox.classList.remove('feedback-incorrect');
+            feedbackBox.classList.add('feedback-correct');
+            feedbackHeading.innerHTML = "That's Correct! ✅";
+            feedbackContent.innerHTML = `
+                <h4 class="font-bold">Key Exam Points:</h4>
+                <ul class="list-disc list-inside mt-2">
+                    ${currentQuestion.keyPoints.map(point => `<li>${point}</li>`).join('')}
+                </ul>
+            `;
+        } else {
+            feedbackBox.classList.remove('feedback-correct');
+            feedbackBox.classList.add('feedback-incorrect');
+            feedbackHeading.innerHTML = "Incorrect Answer ❌";
+            feedbackContent.innerHTML = `<p>${currentQuestion.explanation}</p>`;
+            incorrectlyAnsweredQuestions.push(currentQuestion);
+        }
+
+        nextButton.classList.remove('hidden');
+    };
+
+    // Handle moving to the next question
+    const nextQuestion = () => {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showSummary();
+        }
+    };
+
+    // Show the final summary
+    const showSummary = () => {
+        quizArea.parentElement.classList.add('hidden');
+        summaryContainer.classList.remove('hidden');
+
+        if (incorrectlyAnsweredQuestions.length === 0) {
+            incorrectQuestionsList.innerHTML = `<p class="text-lg">Congratulations! You answered all questions correctly.</p>`;
+        } else {
+            incorrectlyAnsweredQuestions.forEach(q => {
+                const item = document.createElement('div');
+                item.classList.add('summary-question');
+                item.innerHTML = `
+                    <p class="font-semibold mb-2">${q.id}. ${q.question}</p>
+                    <p class="font-bold text-green-700 mb-2">Correct Answer: ${q.correctAnswer.toUpperCase()}. ${q.options[q.correctAnswer]}</p>
+                    <p class="text-sm"><strong>Explanation:</strong> ${q.explanation}</p>
+                `;
+                incorrectQuestionsList.appendChild(item);
+            });
+            
+            // List serial numbers of wrong questions
+            const serialNumbers = incorrectlyAnsweredQuestions.map(q => q.id);
+            incorrectSerialNumbersList.innerHTML = serialNumbers.map(id => `<li>${id}</li>`).join('');
+        }
+    };
+    
+    // Add event listener for the "Next" button
+    nextButton.addEventListener('click', nextQuestion);
+
+    // Initial load
+    loadQuestion();
+</script>
+
+</body>
+</html>

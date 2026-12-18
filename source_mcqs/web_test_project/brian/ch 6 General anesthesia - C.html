@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesiology Quiz</title>
+    <script src="https://cdn.tailwindcss.com">
+
+        function decodeHTMLEntities(str) {
+            if (!str) return '';
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .correct {
+            background-color: #D1FAE5 !important; /* Green-100 */
+            border-color: #10B981 !important; /* Green-500 */
+            color: #065F46; /* Green-800 */
+        }
+        .incorrect {
+            background-color: #FEE2E2 !important; /* Red-100 */
+            border-color: #EF4444 !important; /* Red-500 */
+            color: #991B1B; /* Red-800 */
+        }
+        .feedback-card {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-xl shadow-lg p-6 md:p-8">
+        <!-- Header -->
+        <div class="mb-6">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 text-center">Anesthesiology Board Review</h1>
+            <p class="text-center text-gray-500 mt-1">Test your knowledge</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="progress-container" class="mb-6">
+            <div class="flex justify-between mb-1">
+                <span class="text-base font-medium text-blue-700">Progress</span>
+                <span id="progress-text" class="text-sm font-medium text-blue-700">Question 1 / 43</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 2%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-lg md:text-xl font-semibold text-gray-900 mb-5">Question text goes here...</h2>
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 hidden"></div>
+
+        <!-- Navigation -->
+        <div class="mt-8 flex justify-end">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-300 hidden">Next</button>
+        </div>
+    </div>
+
+    <!-- Results Container -->
+    <div id="results-container" class="w-full max-w-3xl bg-white rounded-xl shadow-lg p-6 md:p-8 hidden">
+        <h1 class="text-2xl md:text-3xl font-bold text-gray-800 text-center">Quiz Complete!</h1>
+        <p id="score-text" class="text-center text-gray-600 mt-2 text-xl">You scored 0 out of 43.</p>
+        
+        <div id="incorrect-summary" class="mt-8">
+            <h2 class="text-xl font-semibold text-red-700 mb-4">Review of Incorrect Answers</h2>
+            <p id="no-incorrect-text" class="text-gray-600 hidden">Congratulations! You answered all questions correctly.</p>
+            <div id="incorrect-list" class="space-y-6">
+                <!-- Incorrect answers will be dynamically inserted here -->
+            </div>
+             <div id="incorrect-numbers-summary" class="mt-8">
+                <h3 class="text-lg font-semibold text-gray-800">Question numbers answered incorrectly:</h3>
+                <p id="incorrect-numbers-list" class="text-red-600 font-mono mt-2"></p>
+            </div>
+        </div>
+
+        <div class="mt-8 flex justify-center">
+            <button id="restart-btn" class="bg-blue-600 text-white font-bold py-2 px-8 rounded-lg hover:bg-blue-700 transition duration-300">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "504. A 75-year-old man is scheduled to undergo elective orchiectomy for prostate cancer. The patient has selected spinal anesthesia. What is the minimum dermatomal level that must be achieved to carry out this operation?",
+                options: ["A. T4", "B. T10", "C. L3", "D. S1"],
+                answer: "B. T10",
+                keyPoints: [
+                    "<strong>T10 Dermatome:</strong> This level corresponds to the umbilicus and is necessary for surgeries involving testicular structures.",
+                    "<strong>Visceral Pain Pathway:</strong> Testicular innervation travels with sympathetic nerves that enter the spinal cord at the T10 level.",
+                    "<strong>Surgical Requirement:</strong> Achieving a T10 block with spinal or epidural anesthesia is essential to prevent pain from manipulation or traction on the testicles."
+                ],
+                explanation: "Testicular innervation can be traced up to the T10 dermatomal level. For this reason, any operation that involves manipulation or traction on the testicles must have adequate anesthesia to prevent pain. This can be achieved with spinal or epidural anesthesia, which is associated with a T10 level of blockade."
+            },
+            {
+                question: "505. A 31-year-old patient has been in the ICU on a ventilator for 24 hours after a motor vehicle accident. The patient does not open his eyes to any stimulus and has no verbal or motor response. The Glasgow Coma Scale corresponding to this patient would be",
+                options: ["A. 0", "B. 1", "C. 2", "D. 3"],
+                answer: "D. 3",
+                keyPoints: [
+                    "<strong>GCS Components:</strong> The Glasgow Coma Scale assesses three areas: Eye Opening (1-4), Verbal Response (1-5), and Motor Response (1-6).",
+                    "<strong>Minimum Score:</strong> The lowest possible score in each category is 1, not 0.",
+                    "<strong>Calculation:</strong> A patient with no response in any category receives a score of 1 (Eye) + 1 (Verbal) + 1 (Motor) = 3.",
+                    "<strong>Severity:</strong> A GCS score of 3-8 indicates a severe head injury."
+                ],
+                explanation: "The Glasgow Coma Scale has three categories: eye opening, for which a maximum of 4 points can be received; best verbal response, for a maximum of 5 points; and best motor response, for a maximum of 6 points. The higher the score, the better the response; the minimal score for each category is 1. Mild head injury scores are 13 to 15, moderate are 9 to 12, and severe are 3 to 8. This severe head-injured patient is totally unresponsive and would receive a score of 3."
+            },
+            {
+                question: "506. Hypoglycemia is more likely to occur in the diabetic surgical patient with which of the following diseases?",
+                options: ["A. Renal disease", "B. Rheumatoid arthritis requiring high-dosage prednisone", "C. Chronic obstructive lung disease treated with a terbutaline inhaler and aminophylline", "D. Manic-depressive disorder treated with lithium"],
+                answer: "A. Renal disease",
+                keyPoints: [
+                    "<strong>Insulin Metabolism:</strong> Insulin is metabolized by both the liver and the kidneys.",
+                    "<strong>Impact of Renal Dysfunction:</strong> Renal disease has a greater impact on insulin clearance than hepatic dysfunction.",
+                    "<strong>Prolonged Effect:</strong> In patients with renal disease, the effects of insulin are prolonged, increasing the risk of hypoglycemia."
+                ],
+                explanation: "Insulin metabolism involves both the liver and kidneys. Renal dysfunction, however, has a greater impact on insulin metabolism than does hepatic dysfunction. In fact, unexpected prolonged effects of insulin sometimes are seen in patients with renal disease."
+            },
+            {
+                question: "507. Which of the following is most likely to be associated with a falsely elevated Sao2 as measured by pulse oximetry (dual wave)?",
+                options: ["A. Hemoglobin F", "B. Carboxyhemoglobin", "C. Methylene blue dye", "D. Fluorescein dye"],
+                answer: "B. Carboxyhemoglobin",
+                keyPoints: [
+                    "<strong>Pulse Oximeter Function:</strong> Standard pulse oximeters use two wavelengths of light (660 nm red and 940 nm infrared) to differentiate oxyhemoglobin from deoxyhemoglobin.",
+                    "<strong>Carboxyhemoglobin Interference:</strong> Carboxyhemoglobin (COHb) absorbs 660 nm light very similarly to oxyhemoglobin.",
+                    "<strong>False Elevation:</strong> Because the oximeter misinterprets COHb as oxyhemoglobin, it reports a falsely high SpO2 reading.",
+                    "<strong>Other Dyes:</strong> Methylene blue falsely lowers the reading, while methemoglobin causes a reading around 85%."
+                ],
+                explanation: "Most pulse oximeters illuminate tissue with two wavelengths of light: 660-nm red light and 940-nm infrared light. Because carboxyhemoglobin has an absorbance at 660 nm, very similar to O2 hemoglobin, it produces a falsely elevated Sao2 when present in the blood. Hemoglobin F, bilirubin, and fluorescein dye have no effect on pulse oximetry. Methylene blue, as well as indigo carmine and indocyanine green, lowers the Sao2 as measured by pulse oximetry. Methemoglobin absorbs red and infrared light equally well and gives saturation readings of 85%."
+            },
+            {
+                question: "508. Select the FALSE statement regarding clinical performance and sleep deprivation",
+                options: ["A. A period of vulnerability has been identified between 2 am and 7 am", "B. There is an increased incidence of motor vehicle accidents in post-call house staff", "C. When patient simulation was used to study sleep deprivation in anesthesia residents, no reduction in clinical performance was demonstrable", "D. After inception of restriction of resident work hours in July 2003, a reduction in patient death rates was shown to be less in hospitals with large numbers of resident physicians versus those with fewer"],
+                answer: "D. After inception of restriction of resident work hours in July 2003, a reduction in patient death rates was shown to be less in hospitals with large numbers of resident physicians versus those with fewer",
+                keyPoints: [
+                    "<strong>Libby Zion Law:</strong> Public concern over resident fatigue led to work-hour restrictions.",
+                    "<strong>Vulnerability Peaks:</strong> Studies show a major peak in vulnerability to fatigue-related errors between 2 a.m. and 7 a.m.",
+                    "<strong>Simulation Studies:</strong> While sleep deprivation affects mood and psychomotor skills, some simulation studies have not shown a decrease in overall clinical performance.",
+                    "<strong>Mortality Rates:</strong> Studies comparing mortality rates before and after the 2003 work-hour restrictions found **no significant difference**."
+                ],
+                explanation: "On March 4, 1984, Libby Zion, an 18-year-old college freshman, was admitted with a high fever, dehydration, and chills to a New York Hospital and died within a day. The cause of her death was widely believed to be due to a drug interaction between phenelzine, which she had taken for depression, and meperidine, which was used to calm her down. This led to a serotonin syndrome and more agitation. During the night her temperature rose to 107° F (42° C) and she suffered a cardiac arrest and could not be resuscitated. Cocaine had been detected in her body and may have contributed to her death as well. This case was used to exemplify the fact that the intern and residents taking care of her were overworked, and this eventually led to New York State Department of Health Code, Section 405, known as the Libby Zion Law, which limits the amount of work for residents to 80 hours per week. In 2003, the Accreditation Council for Graduate Medical Education (ACGME) adopted regulations for medical training in the United States. Since then, studies have looked at fatigue and clinical performance. A major peak in vulnerability occurs between 2 am and 7 am, with a smaller peak in the midafternoon. Single-occupant motor vehicle accidents occur more frequently in the morning. Although patient simulation of the effects of sleep deprivation have been studied, psychomotor performance and mood have been affected, but clinical performance was not affected. No difference in mortality rates were seen in the 2 years before compared to the 2 years after the 2003 guidelines were put into effect, and no difference in mortality was noted when large teaching programs (thought to be the most affected) were compared to smaller programs."
+            },
+            {
+                question: "509. Gabapentin (Neurontin) as used in the treatment of chronic pain belongs to the same broad class of drugs as",
+                options: ["A. Carbamazepine", "B. Imipramine", "C. Clonidine", "D. Fluoxetine (Prozac)"],
+                answer: "A. Carbamazepine",
+                keyPoints: [
+                    "<strong>Drug Class:</strong> Both gabapentin and carbamazepine are classified as anticonvulsants.",
+                    "<strong>Clinical Use:</strong> While developed for seizures, both drugs are widely used to treat neuropathic pain.",
+                    "<strong>Gabapentin's Mechanism:</strong> Its exact analgesic mechanism is unclear but may involve inhibiting voltage-gated calcium channels.",
+                    "<strong>Carbamazepine's Mechanism:</strong> It primarily works by slowing the recovery of voltage-gated sodium channels."
+                ],
+                explanation: "Gabapentin, an anticonvulsant, was developed to be a centrally active γ-aminobutyric acid (GABA) agonist but does not appear to interact with GABA receptors. Its mechanism for producing analgesia is unclear, but it may involve inhibition of voltage-activated calcium channels as well as potentiating GABA release. Carbamazepine slows the recovery rate of voltage-gated sodium channels, but it also is an anticonvulsant. Carbamazepine is indicated in the treatment of trigeminal neuralgia."
+            },
+            {
+                question: "510. A 72-year-old man with a history of smoking, hypertension, and CHF undergoes a colonoscopy under sedation. The night before the procedure, he took his bowel prep but omitted his metoprolol and lisinopril. At the end of the procedure, his oxygen saturation is 83% and blood pressure is 175/85 mm Hg, and the ECG shows sinus rhythm with a heart rate of 120. Rales are easily heard in both lung fields. The patient is intubated. Echocardiogram shows 80% ejection fraction (EF). Which of the items below would be LEAST helpful in management?",
+                options: ["A. PEEP", "B. Furosemide", "C. Increase Fio2", "D. Esmolol"],
+                answer: "B. Furosemide",
+                keyPoints: [
+                    "<strong>Diagnosis:</strong> This patient has heart failure with preserved ejection fraction (HFpEF), also known as diastolic heart failure, exacerbated by dehydration (from bowel prep) and tachycardia (from omitting metoprolol).",
+                    "<strong>Pathophysiology:</strong> The stiff ventricle cannot fill properly, especially at high heart rates. Despite rales, the patient is volume-depleted.",
+                    "<strong>Management Goals:</strong> The primary goals are to slow the heart rate to improve diastolic filling time (with a β-blocker like esmolol) and improve oxygenation (with increased FiO2 and PEEP).",
+                    "<strong>Contraindicated Therapy:</strong> Giving a diuretic like furosemide would worsen the dehydration and further impair ventricular filling, making it the least helpful and potentially harmful intervention."
+                ],
+                explanation: "In evaluating this patient in heart failure (e.g., rales), one observes that the EF is high (e.g., 80%), afterload is high (e.g., elevated systolic blood pressure), and the heart rate is high (e.g., 120 beats/min). Although he has diffuse rales (often a sign of high preload and fluid overload), this patient is actually dehydrated from his bowel prep, and his left ventricle does not fill properly. To compensate for the low filling volume, the heart rate increases. Patients with heart failure and a normal ejection fraction (HFNEF), previously called diastolic heart failure, have signs of left-sided heart failure. To better understand this, think of the heart as a hydraulic pump that you need to not only empty effectively (during systole) but also need to fill effectively (during diastole). So in this case, your main goals are to slow the heart rate to allow the left ventricle adequate time to fill (e.g., with a β-blocker such as esmolol) and to better oxygenate him (e.g., increase the Fio2 and add PEEP). The diuretic furosemide would exacerbate the situation. Other conditions in which the left ventricle does not fill effectively include less compliant ventricular walls (e.g., thick from long-standing hypertension or aortic valve stenosis, fibrotic walls), less room to fill (e.g., cardiac tamponade), loss of the atrial kick (e.g., atrial fibrillation), and valvular stenosis (e.g., mitral stenosis)."
+            },
+            {
+                question: "511. A 47-year-old morbidly obese patient develops bilateral blindness (only able to perceive light) after a 6-hour, three-segment laminectomy and fusion. The patient received 6 units of blood and 5 L of lactated Ringer solution. A mean arterial blood pressure was maintained at 50 to 60 mm Hg. The MOST likely structure involved in this visual loss is",
+                options: ["A. Central retinal artery", "B. Optic nerve", "C. Retina", "D. Cerebral cortex"],
+                answer: "B. Optic nerve",
+                keyPoints: [
+                    "<strong>Most Common Cause:</strong> The most common cause of perioperative visual loss after spine surgery is Ischemic Optic Neuropathy (ION).",
+                    "<strong>Pathophysiology:</strong> ION is thought to result from inadequate oxygen delivery to the optic nerve.",
+                    "<strong>Risk Factors:</strong> Major risk factors include prolonged surgery in the prone position, significant blood loss, anemia (Hgb <8), and intraoperative hypotension.",
+                    "<strong>Other Causes:</strong> While central retinal artery occlusion can occur, ION is far more common in this specific clinical scenario."
+                ],
+                explanation: "Perioperative visual loss associated with nonocular surgery is rare and may result from corneal trauma, retinal artery occlusion, retinal vein occlusion, optic nerve ischemia, or cortical disease. Although overall it is a rare problem, it may develop in up to 1% of prone spinal surgical cases and is most commonly due to ischemic optic neuropathy. The cause is unknown and multifactorial. Associated factors include prolonged intraoperative hypotension, anemia (Hgb <8), large intraoperative blood loss, prolonged surgery, and facial edema. It is more common in males and in patients with peripheral vascular disease, diabetes mellitus, and in tobacco users."
+            },
+            {
+                question: "512. Each of the following statements regarding postoperative shivering is true EXCEPT",
+                options: ["A. It may increase metabolism and oxygen consumption significantly", "B. It may be treated with meperidine", "C. It may be treated with droperidol", "D. It does not occur in the absence of hypothermia"],
+                answer: "D. It does not occur in the absence of hypothermia",
+                keyPoints: [
+                    "<strong>Metabolic Cost:</strong> Shivering can increase oxygen consumption and metabolic rate by 100-200%, stressing the cardiopulmonary system.",
+                    "<strong>Treatment:</strong> The most effective pharmacologic treatment is low-dose meperidine. Other options include clonidine, magnesium, and active rewarming.",
+                    "<strong>Shivering without Hypothermia:</strong> Postanesthetic shivering is a distinct phenomenon and can occur in normothermic patients, likely due to anesthetic effects on thermoregulatory centers.",
+                    "<strong>Core Temperature:</strong> While shivering is often associated with hypothermia, the absence of a low core temperature does not rule out postanesthetic shivering."
+                ],
+                explanation: "Postoperative shivering or postanesthetic tremor can occur during recovery from all types of general anesthesia. If profound, shivering can increase metabolic rate and O2 consumption (100% to 200%) with an associated increase in cardiac output and minute ventilation. Although shivering usually occurs in patients with decreased body temperature, it also may occur in patients with normal body temperature after anesthesia. Postanesthesia shivering is best treated by a combination of supplemental oxygen, rewarming the patient, and/or administering IV meperidine. Other less frequently used pharmacologic treatments include clonidine, magnesium sulfate, calcium chloride, chlorpromazine, droperidol, and other opioids (e.g., butorphanol). Application of radiant heat to the face, head, neck, chest, and abdomen has been shown to eliminate shivering within minutes in postoperative patients, despite low core body temperatures."
+            },
+            {
+                question: "513. Electrocardiographic (ECG) changes associated with hyperkalemia include",
+                options: ["A. Increased P wave amplitude", "B. Shortened PR interval", "C. Narrowed and peaked T waves", "D. Increase in U-wave amplitude"],
+                answer: "C. Narrowed and peaked T waves",
+                keyPoints: [
+                    "<strong>Earliest Sign:</strong> Narrow, peaked T waves are the first and most classic ECG finding of hyperkalemia.",
+                    "<strong>Progression of Changes:</strong> As potassium levels rise further, the PR interval becomes prolonged, P waves flatten and disappear, and the QRS complex widens.",
+                    "<strong>Severe Hyperkalemia:</strong> In extreme cases, the ECG can degrade into a 'sine wave' pattern, preceding ventricular fibrillation or asystole.",
+                    "<strong>Hypokalemia vs. Hyperkalemia:</strong> U-waves are associated with hypokalemia, not hyperkalemia."
+                ],
+                explanation: "The ECG signs of hyperkalemia include narrowed and peaked T waves (earliest manifestation of hyperkalemia), decrease in P-wave amplitude, prolonged PR interval, and a widened QRS interval. In extreme cases, the ECG can appear as a sine wave as well as cardiac arrhythmias (e.g., sinus arrest, supraventricular tachycardia, atrial fibrillation, premature ventricular contractions, ventricular tachycardia, and ventricular fibrillation). These changes are potentiated by hypocalcemia, and intravenous calcium can rapidly correct some of these ECG changes. An increase in U-wave amplitude suggests hypokalemia, not hyperkalemia."
+            },
+            {
+                question: "514. A 24-year-old is undergoing open reduction of an ankle fracture under general anesthesia with sevoflurane, N2O, and O2 through a laryngeal mask airway (LMA). Just after the vaporizer dial is turned up to 2%, the patient begins spontaneously breathing, but the inspiratory valve is not fully closing. The likely result of this (malfunctioning valve) is an increase in the inspired concentration of",
+                options: ["A. N2O", "B. CO2", "C. O2", "D. All of the above"],
+                answer: "B. CO2",
+                keyPoints: [
+                    "<strong>Normal Gas Flow:</strong> In a circle system, one-way valves (inspiratory and expiratory) ensure that gas flows in a single direction and that exhaled CO2 is directed to the absorber.",
+                    "<strong>Incompetent Inspiratory Valve:</strong> If the inspiratory valve is stuck open, during exhalation, gas can flow backward into the inspiratory limb of the circuit instead of only going through the expiratory limb.",
+                    "<strong>Rebreathing:</strong> This allows CO2-laden gas from the previous breath to mix with fresh gas in the inspiratory limb.",
+                    "<strong>Result:</strong> The patient rebreathes their own CO2, leading to an increased inspired CO2 concentration (hypercapnia)."
+                ],
+                explanation: "If the inspiratory valve becomes stuck in the open position, it will “malfunction” only during exhalation because, during inhalation, it is supposed to be open. During the exhalation phase of breathing, exhaled gases will exit through the expiratory valve into the expiratory limb of the circuit and beyond (proper path), as well as through the inspiratory valve into the inspiratory limb of the circuit (errant path). Gases traveling into the inspiratory limb (old gas) will be returned to the patient with next breath. The volume of recently exhaled gas is now drawn back into the patient’s lungs along with the “new” gas that would be inspired in a fully functional breathing circuit. The net effect is that oxygen, sevoflurane, and N2O will all be diluted, but the patient rebreathes CO2; thus, it will be the only gas with an increased inspired concentration (normal inspired CO2 is zero) as a result of the stuck inspiratory valve."
+            },
+            {
+                question: "515. Each of the following is associated with acromegalic patients undergoing transsphenoidal hypophysectomy EXCEPT",
+                options: ["A. Enlargement of the tongue and epiglottis", "B. Narrowing of the glottic opening", "C. Nasal turbinate enlargement", "D. Continuous positive airway pressure (CPAP) should be used postoperatively because obstructive sleep apnea (OSA) is common"],
+                answer: "D. Continuous positive airway pressure (CPAP) should be used postoperatively because obstructive sleep apnea (OSA) is common",
+                keyPoints: [
+                    "<strong>Airway Changes in Acromegaly:</strong> Patients often have a difficult airway due to macroglossia (enlarged tongue), enlarged epiglottis, vocal cord thickening (narrowing the glottis), and subglottic narrowing.",
+                    "<strong>Nasal Issues:</strong> Enlarged nasal turbinates can make nasal intubation or airway placement difficult.",
+                    "<strong>Post-Op Consideration:</strong> Transsphenoidal surgery involves operating through the sphenoid sinus.",
+                    "<strong>CPAP Contraindication:</strong> Using CPAP postoperatively is contraindicated because the positive pressure could disrupt the surgical repair, potentially causing a cerebrospinal fluid (CSF) leak or introducing air intracranially (pneumocephalus)."
+                ],
+                explanation: "Enlargement of the tongue and epiglottis predisposes the patient to upper airway obstruction and makes visualization of the vocal cords more difficult. The vocal cords are enlarged, making the glottic opening narrower. In addition, subglottic narrowing may be present as well as tracheal compression from an enlarged thyroid (seen in about 25% of acromegalic patients). This often necessitates the use of a narrower endotracheal tube than one might choose based on the facial enlargement. The placement of nasal airways may be more difficult due to the enlarged nasal turbinates. The use of CPAP is contraindicated after transsphenoidal hypophysectomy."
+            },
+            {
+                question: "516. Evidence of an anaphylactic reaction to atracurium 1 to 2 hours after the episode could be best established by measuring blood levels of",
+                options: ["A. Tryptase", "B. Laudanosine", "C. Histamine", "D. Bradykinin"],
+                answer: "A. Tryptase",
+                keyPoints: [
+                    "<strong>Anaphylaxis Mediator:</strong> Anaphylaxis is an IgE-mediated reaction that causes mast cell and basophil degranulation.",
+                    "<strong>Tryptase as a Marker:</strong> Tryptase is an enzyme stored in mast cell granules. Its release into the circulation is specific to mast cell activation, which occurs in true anaphylaxis.",
+                    "<strong>Timing is Key:</strong> Tryptase levels peak around 1-2 hours after the onset of an anaphylactic reaction and remain elevated for several hours, making it the ideal marker for confirmation.",
+                    "<strong>Histamine's Short Half-Life:</strong> Histamine is also released but has a very short half-life, returning to baseline levels within 30-60 minutes, making it less reliable for later diagnosis."
+                ],
+                explanation: "There are four types of immune-mediated allergic reactions. Anaphylaxis is a type I IgE-mediated reaction that involves mast cells and basophils. Anaphylactoid reactions appear like anaphylaxis but are not immune mediated. Tryptase is a neutral protease normally stored in mast cells but is released into systemic circulation during anaphylactic but not anaphylactoid reactions. Tryptase levels would need to be measured within 1 to 2 hours of the suspected allergic reaction. Plasma histamine levels return to baseline within 30 to 60 minutes of an anaphylactic reaction. Laudanosine is a normal metabolic product of atracurium metabolism."
+            },
+            {
+                question: "517. Which of the following findings is NOT consistent with a diagnosis of malignant hyperthermia?",
+                options: ["A. Paco2 150 mm Hg", "B. MVo2 50 mm Hg", "C. pH 6.9", "D. Onset of symptoms an hour after end of operation"],
+                answer: "B. MVo2 50 mm Hg",
+                keyPoints: [
+                    "<strong>MH Pathophysiology:</strong> Malignant Hyperthermia (MH) is a state of extreme hypermetabolism in skeletal muscle.",
+                    "<strong>Hallmark Signs:</strong> This leads to a massive increase in oxygen consumption and CO2 production, resulting in profound hypercapnia (high PaCO2), severe metabolic and respiratory acidosis (low pH), and tachycardia.",
+                    "<strong>Oxygen Consumption:</strong> Because tissues are consuming oxygen at a tremendous rate, the oxygen returning to the right side of the heart is severely depleted. Therefore, mixed venous oxygen tension (MVO2) would be **very low**, not 50 mmHg.",
+                    "<strong>Delayed Onset:</strong> While often intraoperative, MH can have a delayed onset, sometimes occurring in the postoperative period."
+                ],
+                explanation: "Signs of MH reflect the hypermetabolic state (up to 10 times normal) that develops. Clinical signs include tachycardia, tachypnea, arterial hypoxemia, hypercarbia (e.g., Paco2 100-200 mm Hg), metabolic, and respiratory acidosis (e.g., pH 6.80-7.15), hyperkalemia, hypotension, muscle rigidity, trismus after succinylcholine administration, and increased body temperature. Mixed venous oxygen tension would be very low. The clinical presentations are quite variable, and some reactions may not develop until the postoperative period."
+            },
+            {
+                question: "518. A 52-year-old business executive undergoes a radical retropubic prostatectomy uneventfully under general isoflurane anesthesia. He takes fluoxetine (Prozac) for depression. Upon discharge, which of the following analgesics would be the best choice for postoperative pain management in this patient?",
+                options: ["A. Oxycodone plus aspirin (Percodan)", "B. Hydrocodone with acetaminophen (Vicodin)", "C. Codeine with acetaminophen (Tylenol No. 3)", "D. Hydromorphone (Dilaudid)"],
+                answer: "D. Hydromorphone (Dilaudid)",
+                keyPoints: [
+                    "<strong>Drug Interaction:</strong> Fluoxetine (Prozac) is a potent inhibitor of the cytochrome P-450 enzyme CYP2D6.",
+                    "<strong>Prodrug Metabolism:</strong> Codeine, oxycodone, and hydrocodone are prodrugs that require metabolism by CYP2D6 to be converted into their more active forms (morphine, oxymorphone, and hydromorphone, respectively).",
+                    "<strong>Reduced Efficacy:</strong> In a patient taking fluoxetine, this conversion is blocked, leading to significantly reduced analgesic effect from these opioids.",
+                    "<strong>Alternative Choice:</strong> Hydromorphone (Dilaudid) is already in an active form and does not rely on CYP2D6 for its analgesic effect, making it a much better choice in this patient."
+                ],
+                explanation: "The SSRI fluoxetine is one of the most potent inhibitors of the cytochrome P-450 enzymes CYP3A4 and CYP2D6. CYP2D6 facilitates the conversion of codeine to morphine, meaning the response from a “normal” dose would be less than expected because of decreased conversion. Oxycodone and hydrocodone are metabolized by CYP2D6 to their active form as well, and a “normal” dose of these would give less response than expected. Thus, codeine, oxycodone, and hydrocodone would be poor analgesic choices for patients taking SSRIs. CYP3A4 is responsible for the metabolism of fentanyl, sufentanil, and alfentanil. Remifentanil is metabolized by nonspecific plasma esterases."
+            },
+            {
+                question: "519. Anesthesia is induced in a 50-year-old, 125-kg man for anterior cervical fusion. The patient is placed on a ventilator. Peak airway pressure is noted to be 20 cm H2O with O2 saturation 99% on pulse oximeter. An hour later, the peak airway pressure rises to 40 cm H2O and Paco2 is 38 mm Hg on infrared spectrometer and on O2 saturation falls to 88%. Blood pressure and heart rate are unchanged. The MOST likely cause of these findings is",
+                options: ["A. Mainstem intubation", "B. Thrombotic pulmonary embolism", "C. Tension pneumothorax", "D. Venous air embolism"],
+                answer: "A. Mainstem intubation",
+                keyPoints: [
+                    "<strong>Clinical Picture:</strong> The key findings are a sudden increase in peak airway pressure and progressive hypoxemia without hemodynamic instability (no change in BP or HR).",
+                    "<strong>Mainstem Intubation:</strong> If the endotracheal tube migrates into a mainstem bronchus (usually the right), only one lung is ventilated. This creates a large shunt, causing hypoxemia. It also effectively halves the available lung volume, causing a sharp rise in peak airway pressures.",
+                    "<strong>Ruling out other causes:</strong> A tension pneumothorax or large pulmonary embolism would typically cause severe hypotension and tachycardia, which are absent here.",
+                    "<strong>Diagnosis:</strong> This combination of high peak pressures and hypoxemia with stable hemodynamics is classic for an endotracheal tube that has advanced into a mainstem bronchus."
+                ],
+                explanation: "Symptoms of a mainstem or bronchial intubation include asymmetric chest expansion, unilateral breath sounds, elevation of peak airway pressures, and ABG abnormalities (e.g., hypoxemia). Frequently, bronchial intubation is intentional (e.g., thoracic surgery with double-lumen endotracheal tubes), but, if undetected with a single-lumen tube, atelectasis, hypoxia, and pulmonary edema may result in time. Peak airway pressures can also increase with many conditions such as airway obstruction (e.g., kinked endotracheal tube, secretions, overinflated cuffs), bronchospasm, increasing Vt, increase in chest wall muscle tone (rigid chest with narcotics, coughing), and tension pneumothorax. If a tension pneumothorax develops, associated hypotension usually is present. Pulmonary embolism would not cause the peak airway pressure to rise as in this case."
+            },
+            {
+                question: "520. The phase of liver transplantation where the greatest degree of hemodynamic instability is expected is",
+                options: ["A. Induction", "B. Dissection phase", "C. Anhepatic phase", "D. Reperfusion phase"],
+                answer: "D. Reperfusion phase",
+                keyPoints: [
+                    "<strong>Liver Transplant Phases:</strong> The surgery consists of three main phases: dissection (preanhepatic), anhepatic (native liver out, no liver in), and reperfusion (neohepatic).",
+                    "<strong>Reperfusion Event:</strong> The reperfusion phase begins when vascular clamps are released from the new liver graft, allowing blood to flow into it.",
+                    "<strong>Post-Reperfusion Syndrome:</strong> This event releases a large load of cold, hyperkalemic, and acidotic preservation solution and metabolic byproducts from the graft into the systemic circulation.",
+                    "<strong>Hemodynamic Collapse:</strong> The result is often profound hypotension, bradycardia, arrhythmias, decreased cardiac contractility, and even cardiac arrest. This is the most hemodynamically volatile part of the procedure."
+                ],
+                explanation: "Although hemodynamic instability can occur at any time during liver transplantation, it is during the initial part of the reperfusion phase, when the vascular clamps are removed from the liver graft, when cardiovascular instability is most marked. At this time there can be profound hypotension, reduced cardiac contractility, cardiac arrhythmias, and hyperkalemic cardiac arrest. Epinephrine, atropine, calcium, and sodium bicarbonate should be available, as well as blood products, during this critical part of the surgery."
+            },
+            {
+                question: "521. Which of the following drugs is (are) likely to prolong nondepolarizing neuromuscular blockade?",
+                options: ["A. Prednisone", "B. Diltiazem", "C. Clindamycin", "D. All of the above"],
+                answer: "D. All of the above",
+                keyPoints: [
+                    "<strong>Multiple Interactions:</strong> Many medications and conditions can potentiate the effects of nondepolarizing muscle relaxants.",
+                    "<strong>Corticosteroids:</strong> High-dose corticosteroids (like prednisone) can cause muscle weakness and potentiate blockade.",
+                    "<strong>Calcium Channel Blockers:</strong> Drugs like diltiazem interfere with calcium influx at the presynaptic nerve terminal, reducing acetylcholine release and thus prolonging blockade.",
+                    "<strong>Antibiotics:</strong> Many antibiotics, particularly aminoglycosides and lincosamides (like clindamycin), have neuromuscular blocking properties of their own and will potentiate other relaxants."
+                ],
+                explanation: "Metabolic and physiologic conditions as well as certain medications can contribute to a prolonged duration of action of nondepolarizing neuromuscular blockade. Metabolic and physiologic conditions include respiratory acidosis, myasthenia syndromes, hepatic/renal failure, hypocalcemia, hypothermia, and hypermagnesemia. Both inhaled and local anesthetics as well as corticosteroids, many antibiotics (e.g., polymyxins, aminoglycosides, lincosamines [e.g., clindamycin], metronidazole [Flagyl]), calcium channel blockers, dantrolene, and furosemide can prolong nondepolarizing neuromuscular blockade."
+            },
+            {
+                question: "522. Which of the factors in adults listed below is the strongest independent predictor of postoperative nausea and vomiting (PONV) in most studies?",
+                options: ["A. Female gender", "B. History of PONV", "C. History of migraines", "D. History of cigarette smoking"],
+                answer: "A. Female gender",
+                keyPoints: [
+                    "<strong>PONV Risk Factors:</strong> Several factors are used to predict the risk of PONV, often using scoring systems like the Apfel score.",
+                    "<strong>Strongest Predictor:</strong> Across most large prospective studies, female gender has been identified as the single strongest independent predictor for developing PONV.",
+                    "<strong>Other Key Predictors:</strong> Other major predictors include a prior history of PONV or motion sickness, being a non-smoker, and the use of postoperative opioids.",
+                    "<strong>Smoking Paradox:</strong> Interestingly, chronic cigarette smoking is associated with a *lower* incidence of PONV."
+                ],
+                explanation: "PONV is the second most common complaint from patients after surgery (postoperative pain is the number one complaint). Of the many independent predictors of PONV in adult prospective studies, female gender is the strongest predictor for PONV and the need for postoperative antiemetic rescue treatments. It is interesting to note that although patients often experience nausea when smoking their first cigarettes, smokers have a lower incidence of PONV compared to nonsmokers. Other predictors of PONV include nonsmokers, previous history of PONV, history of migraine headaches, use of postoperative narcotics, lengthy surgical procedures, use of nitrous oxide, and the use of volatile anesthetics."
+            },
+            {
+                question: "523. Near the end of a 3-hour colectomy, the surgeon complains that the patient is not relaxed. Two twitch monitors placed at different locations show only one twitch of a train-of-four. Blood gases are reported to be pH 6.9, CO2 82, K 4.6. The most appropriate action would be",
+                options: ["A. Administer more vecuronium", "B. Administer bicarbonate", "C. Increase minute ventilation", "D. Administer dantrolene"],
+                answer: "D. Administer dantrolene",
+                keyPoints: [
+                    "<strong>Clinical Picture:</strong> The combination of muscle rigidity (patient 'not relaxed' despite profound block on monitor), severe respiratory and metabolic acidosis (pH 6.9, CO2 82), and a hypermetabolic state is highly suggestive of Malignant Hyperthermia (MH).",
+                    "<strong>Inadequate Relaxation:</strong> The surgeon's complaint of rigidity despite evidence of deep neuromuscular blockade is a classic sign of MH.",
+                    "<strong>Immediate Action:</strong> The most critical and life-saving intervention for MH is to stop all triggering agents (volatile anesthetics, succinylcholine) and immediately administer dantrolene.",
+                    "<strong>Supportive Care:</strong> While increasing ventilation and giving bicarbonate are important supportive measures to correct the acidosis, they are secondary to administering dantrolene."
+                ],
+                explanation: "Rare muscle diseases can have dramatic anesthetic implications. MH is among the most important manifestations of a muscular disorder. MH is thought to be caused by alterations in calcium control in muscle sarcoplasmic reticulum in response to succinylcholine or potent volatile anesthetics (most likely mediated by mutations of the ryanodine receptor). Because MH is a disorder in muscle metabolism, rigidity during administration of a volatile anesthetic or after succinylcholine use may be the presenting sign. Additionally, administration of any muscle relaxant would not provide muscle relaxation, and succinylcholine would be contraindicated. The patient does have a respiratory and metabolic acidosis and significantly increasing minute ventilation with 100% oxygen, and the use of sodium bicarbonate would be needed; however, stopping the triggering agent and administration of dantrolene is most important."
+            },
+            {
+                question: "524. A 22-year-old parturient is anesthetized for an emergency laparoscopic cholecystectomy. She is in the twenty-fourth week of gestation and receives general sevoflurane anesthesia and has received rocuronium for muscle relaxation. Just before emergence, muscle relaxation is reversed with glycopyrrolate and neostigmine. Three minutes later, the fetal heart rate falls to 88 beats/min. The most likely cause of this is",
+                options: ["A. Fetal head compression", "B. Uteroplacental insufficiency", "C. Fetal hypoxia", "D. Reversal agents"],
+                answer: "D. Reversal agents",
+                keyPoints: [
+                    "<strong>Placental Transfer:</strong> Anticholinergic drugs differ in their ability to cross the placenta. Glycopyrrolate, a quaternary ammonium compound, crosses poorly.",
+                    "<strong>Neostigmine Effect:</strong> Neostigmine, the cholinesterase inhibitor, can cross the placenta to some degree.",
+                    "<strong>Fetal Bradycardia:</strong> When neostigmine crosses to the fetus without a corresponding anticholinergic (since glycopyrrolate doesn't cross well), it causes an increase in acetylcholine in the fetus, leading to profound bradycardia.",
+                    "<strong>Correct Pairing:</strong> To prevent this, atropine, which crosses the placenta more readily, should be paired with neostigmine for reversal in pregnant patients."
+                ],
+                explanation: "Atropine and scopolamine cross the placenta easily, whereas glycopyrrolate is poorly transferred across the placenta. Although neostigmine crosses the placenta poorly, enough does cross the placenta and can cause fetal bradycardia in utero. That is why it is better to reverse muscle relaxants in pregnant patients for nondelivery surgery with neostigmine and atropine."
+            },
+            {
+                question: "525. A 43-year-old woman with end-stage liver disease is admitted to the ICU. Which therapy is LEAST likely to improve symptoms associated with hepatic encephalopathy (HE)?",
+                options: ["A. Amino acid–rich total parenteral nutrition (TPN)", "B. Neomycin", "C. Lactulose", "D. Flumazenil"],
+                answer: "A. Amino acid–rich total parenteral nutrition (TPN)",
+                keyPoints: [
+                    "<strong>Pathophysiology of HE:</strong> Hepatic encephalopathy is caused by the liver's inability to detoxify substances from the gut, most notably ammonia produced from protein breakdown.",
+                    "<strong>Goal of Therapy:</strong> Treatment is aimed at reducing the production and absorption of ammonia from the gut.",
+                    "<strong>Standard Treatments:</strong> Lactulose acidifies the gut to trap ammonia as non-absorbable ammonium. Neomycin is an antibiotic that reduces ammonia-producing gut bacteria.",
+                    "<strong>Contraindicated Therapy:</strong> Administering amino acid-rich TPN provides a large protein load, which will be broken down into more ammonia, thereby worsening the encephalopathy. Protein restriction is a cornerstone of management."
+                ],
+                explanation: "With liver failure, the liver cannot adequately detoxify noxious chemicals. Fifty to seventy percent of patients with end-stage liver disease develop HE. Symptoms vary from mild confusion, drowsiness, and stupor to coma. The etiology of HE is complex. Because an elevation in blood ammonia levels (easily measured) is strongly associated with HE, treatment is aimed at lowering the ammonia level. Other toxins also contribute to HE. To lower the ammonia level, lactulose (which decreases the absorption of ammonia) and neomycin (which reduces the production of ammonia by reducing the ammonia-producing intestinal flora) are commonly administered. Protein restriction is commonly done to decrease ammonia production, so amino acid–rich TPN is not helpful. Flumazenil (a GABA receptor antagonist) has been shown to produce short-duration reversal of the symptoms of HE in some patients and thus suggests that GABA receptors are somehow activated during HE. GABA receptors are responsible for inhibitory neurotransmission in the CNS."
+            },
+            {
+                question: "526. Ketorolac is contraindicated in patients undergoing scoliosis surgery because of",
+                options: ["A. Renal effects", "B. Risk of postoperative hemorrhage", "C. Effects on bone healing", "D. Effects on pulmonary function"],
+                answer: "C. Effects on bone healing",
+                keyPoints: [
+                    "<strong>Scoliosis Surgery Goal:</strong> The primary goal of scoliosis surgery is to achieve a solid spinal fusion, which requires robust bone growth and healing.",
+                    "<strong>NSAID Mechanism:</strong> Nonsteroidal anti-inflammatory drugs (NSAIDs) like ketorolac work by inhibiting cyclooxygenase (COX) enzymes, which reduces prostaglandin synthesis.",
+                    "<strong>Effect on Bone:</strong> Prostaglandins are crucial for osteoblast function and bone formation.",
+                    "<strong>Contraindication:</strong> By inhibiting prostaglandin synthesis, NSAIDs can significantly impair bone healing and increase the risk of nonunion (pseudoarthrosis), making them contraindicated in procedures where spinal fusion is essential."
+                ],
+                explanation: "Ketorolac is one of the few nonsteroidal anti-inflammatory drugs (NSAIDs) approved for parenteral use. Although NSAIDs have analgesic and anti-inflammatory effects without ventilatory depression, they also inhibit platelet aggregation, can produce gastric ulceration, are associated with renal dysfunction, and may impair bone healing. NSAIDs are contraindicated in patients undergoing spinal fusion, where bone healing is essential to a successful surgical procedure."
+            },
+            {
+                question: "527. Causes of sickling in patients with sickle cell anemia include all of the following EXCEPT",
+                options: ["A. Inhaled nitric oxide", "B. Dehydration", "C. Metabolic acidosis", "D. Hypothermia"],
+                answer: "A. Inhaled nitric oxide",
+                keyPoints: [
+                    "<strong>Pathophysiology of Sickling:</strong> Hemoglobin S (HbS) polymerizes under certain conditions, causing red blood cells to deform into a rigid sickle shape, leading to vaso-occlusion and hemolysis.",
+                    "<strong>Triggers for Sickling:</strong> The primary triggers that promote sickling are hypoxemia, acidosis, dehydration (which increases HbS concentration), and hypothermia (which causes vasoconstriction and slows blood flow).",
+                    "<strong>Role of Nitric Oxide:</strong> Inhaled nitric oxide is a potent pulmonary vasodilator and has been shown in some studies to *reduce* sickling and may even help reverse it. It is a potential therapy, not a cause."
+                ],
+                explanation: "Sickle cell anemia is an inherited disease that affects approximately 0.3% to 1% of the black population in the United States. Affected patients are homozygous for hemoglobin S such that 70% to 98% of the hemoglobin found in their RBCs is of the unstable S type, resulting in severe hemolytic anemia. Factors that favor the formation of sickle cells include arterial hypoxemia, acidosis, dehydration, and reductions in body temperature. Inhaled nitric oxide and other new investigational drugs may help reduce the sickling process and may even unsickle cells."
+            },
+            {
+                question: "528. Which of the following factors is the greatest predictor of sleep apneas in an adult?",
+                options: ["A. Neck circumference", "B. Micrognathia", "C. Weight", "D. Body mass index (BMI)"],
+                answer: "A. Neck circumference",
+                keyPoints: [
+                    "<strong>OSA Pathophysiology:</strong> Obstructive Sleep Apnea (OSA) is caused by the collapse of the upper airway during sleep.",
+                    "<strong>Strongest Predictor:</strong> While obesity (high BMI) is a major risk factor, a large neck circumference (>44 cm or ~17 inches) is considered the strongest single independent predictor of OSA.",
+                    "<strong>Anatomical Basis:</strong> A large neck circumference reflects increased soft tissue and fat deposition in the pharyngeal area, which physically narrows the airway and makes it more prone to collapse.",
+                    "<strong>Other Factors:</strong> Other risk factors include male gender, middle age, and craniofacial abnormalities like micrognathia, but neck size is the most highly correlated."
+                ],
+                explanation: "Although many books suggest that obesity is the most common cause of OSA, more recent data suggest that a large neck circumference (>44 cm) reflects pharyngeal fat deposition and is more strongly correlated with OSA than obesity (BMI >30). Other risk factors include male gender, middle age, evening alcohol consumption, or sleep-inducing medications."
+            },
+            {
+                question: "529. The greatest number of malpractice claims made against anesthesiologists (according to the American Society of Anesthesiologists [ASA] closed claims task force) is associated with which adverse outcome?",
+                options: ["A. Eye injury", "B. Brain damage", "C. Nerve damage", "D. Death"],
+                answer: "D. Death",
+                keyPoints: [
+                    "<strong>ASA Closed Claims Project:</strong> This database analyzes malpractice claims to identify trends and improve patient safety.",
+                    "<strong>Most Common Claim Outcome (1990s):</strong> Data from the 1990s showed that the most frequent adverse outcome leading to a malpractice claim was death, accounting for 22% of claims.",
+                    "<strong>Other Major Claims:</strong> Nerve damage (e.g., from regional blocks or positioning) was the second most common at 21%, followed by brain damage (often from hypoxia) at 10%.",
+                    "<strong>Trend Note:</strong> While these are the most common, the relative frequency of claims changes over time with advances in safety and monitoring."
+                ],
+                explanation: "The ASA closed claims task force lists the leading causes of malpractice claims against anesthesiologists in the 1990s to be death (22%), followed by nerve damage (21%) and brain damage (10%)."
+            },
+            {
+                question: "530. Resynchronization therapy",
+                options: ["A. Is indicated for short QRS complexes", "B. Is contraindicated in patients with coronary artery disease", "C. Requires pacemaker implantation", "D. Is usually accomplished with biphasic defibrillator"],
+                answer: "C. Requires pacemaker implantation",
+                keyPoints: [
+                    "<strong>Indication:</strong> Cardiac Resynchronization Therapy (CRT) is used for patients with advanced heart failure (EF <35%) and evidence of ventricular dyssynchrony, which is identified by a **prolonged QRS complex** (typically >120-150 ms) on the ECG.",
+                    "<strong>Mechanism:</strong> The goal is to correct the delayed contraction of the left ventricle. This is achieved by implanting a special pacemaker with three leads: one in the right atrium, one in the right ventricle, and a third threaded through the coronary sinus to pace the lateral wall of the left ventricle.",
+                    "<strong>Biventricular Pacing:</strong> This biventricular pacing 'resynchronizes' the contraction of the ventricles, improving cardiac efficiency and output.",
+                    "<strong>Device:</strong> CRT is a pacing therapy, not a defibrillation therapy, although many CRT devices are combined with an implantable cardioverter-defibrillator (CRT-D)."
+                ],
+                explanation: "Cardiac resynchronization therapy (CRT) is used in patients with heart failure (EF <35%) and ventricular conductive delay (prolonged QRS complex usually is 120 to 150 msec). The conduction delay creates a mechanical dyssynchrony and worsens the heart failure. CRT requires biventricular pacing with one lead in the coronary sinus to activate the left ventricle. CRT has nothing to do with breathing. Although CRT has nothing to do with an implantable cardioverter-defibrillator (ICD), many patients may require both because typically a patient with poor left ventricle function is also at risk for sudden death. Most of these patients also have underlying CAD."
+            },
+            {
+                question: "531. The underlying feature in patients with syndrome X is",
+                options: ["A. Hypertension", "B. Morbid obesity", "C. Hypoglycemia", "D. Insulin resistance"],
+                answer: "D. Insulin resistance",
+                keyPoints: [
+                    "<strong>Definition:</strong> Syndrome X, also known as Metabolic Syndrome, is a cluster of conditions that increase the risk of cardiovascular disease and type 2 diabetes.",
+                    "<strong>Core Pathophysiology:</strong> The fundamental, underlying feature that links the components of the syndrome is insulin resistance.",
+                    "<strong>Manifestations:</strong> Insulin resistance leads to compensatory hyperinsulinemia, which in turn contributes to the other features of the syndrome, including central obesity, hypertension, and dyslipidemia (high triglycerides, low HDL).",
+                    "<strong>Glucose Levels:</strong> Despite high insulin levels, patients are typically hyperglycemic or euglycemic, not hypoglycemic."
+                ],
+                explanation: "Patients with syndrome X (also called metabolic syndrome X) have insulin resistance that leads to elevated levels of insulin and the metabolic changes that occur with elevated insulin levels, except that hypoglycemia does not develop. Associated with it are low levels of high-density lipoproteins, hypertension, and increased plasminogen activator inhibitor-1 levels, which are associated with CAD. Many of these patients are obese."
+            },
+            {
+                question: "532. A 65-year-old hospitalized patient is being treated for pain from pancreatic cancer and is well controlled on 30 mg IV morphine per day. What is the equivalent total oral daily dosage of morphine in this patient for discharge planning?",
+                options: ["A. 10 mg", "B. 30 mg", "C. 90 mg", "D. 120 mg"],
+                answer: "C. 90 mg",
+                keyPoints: [
+                    "<strong>Opioid Conversion:</strong> Converting between parenteral (IV/IM/SQ) and oral (PO) routes requires knowledge of bioavailability.",
+                    "<strong>First-Pass Metabolism:</strong> Oral morphine undergoes significant first-pass metabolism in the liver, meaning a large portion of the drug is inactivated before it reaches systemic circulation. This results in low oral bioavailability.",
+                    "<strong>Conversion Ratio:</strong> The generally accepted parenteral-to-oral conversion ratio for morphine is 1:3.",
+                    "<strong>Calculation:</strong> To find the equivalent oral dose, multiply the IV dose by 3.  30 mg IV morphine × 3 = 90 mg oral morphine."
+                ],
+                explanation: "The parenteral-to-oral conversion for morphine sulfate is 1:3; thus, 30 mg morphine parenterally would be similar to 30 mg × 3 = 90 mg of morphine orally. The parenteral-to-oral conversion for methadone is 1:2."
+            },
+            {
+                question: "533. A 64-year-old patient is brought to the postanesthesia care unit after a 7-hour cosmetic surgery operation under 1.7% sevoflurane anesthesia for the entire case. Which of the following describes the sevoflurane concentration in the vessel-rich group (VRG), the muscle group (MG), and the fat or vessel-poor group (VPG) immediately after the vaporizer is turned off?",
+                options: ["A. VRG: falling, MG: falling, VPG: rising", "B. VRG: falling, MG: rising, VPG: rising", "C. VRG: rising, MG: falling, VPG: falling", "D. All three compartments (VRG, MG, and VPG) falling"],
+                answer: "A. VRG: falling, MG: falling, VPG: rising",
+                keyPoints: [
+                    "<strong>Compartment Model:</strong> The body is modeled into compartments based on blood flow and anesthetic solubility: Vessel-Rich Group (VRG - brain, heart, kidneys), Muscle Group (MG), and Fat/Vessel-Poor Group (VPG).",
+                    "<strong>Emergence Dynamics:</strong> When the vaporizer is turned off, the alveolar (and arterial) anesthetic concentration drops rapidly.",
+                    "<strong>VRG and MG:</strong> The VRG and MG, which had reached or were approaching equilibrium, now have a higher partial pressure than the blood. Anesthetic moves from these tissues back into the blood to be eliminated by the lungs. Thus, their concentrations are **falling**.",
+                    "<strong>Fat Group (VPG):</strong> The fat group has very high solubility but very low blood flow. After 7 hours, it is still far from saturated. Its partial pressure is lower than the blood's. Therefore, even as the blood concentration starts to fall, the fat continues to take up anesthetic from the blood. Its concentration is still **rising**."
+                ],
+                explanation: "The VRG comprises only 10% of the body but receives 75% of the cardiac output. Equilibrium with alveolar partial pressure is rapid (8 to 10 minutes [4 time constants]). After that point, uptake is accounted for by the MG and this equilibrium would be approached in a time frame on the order of 2 to 4 hours. The last compartment to reach equilibrium is the VPG, which includes fat. This equilibrium requires many hours, even days, to be achieved. When the vaporizer is turned off, the alveolar (arterial) partial pressure falls rapidly. The partial pressure in the VRG would also fall, as would the MG. The fat continues to take up volatile anesthetic for hours and actually contributes to recovery. The partial pressure of gas in the VPG at the time the vaporizer is turned off would be lower than the partial pressure in the VRG and MG and thus would initially take up some anesthetic from the higher pressure VRG and MG."
+            },
+            {
+                question: "534. Hazards of O2 administration include",
+                options: ["A. Retinopathy of prematurity", "B. Bronchopulmonary dysplasia", "C. Adsorption atelectasis", "D. All of the above"],
+                answer: "D. All of the above",
+                keyPoints: [
+                    "<strong>Oxygen Toxicity:</strong> While essential for life, high concentrations of oxygen can be toxic to various tissues.",
+                    "<strong>Retinopathy of Prematurity (ROP):</strong> In premature infants, high FiO2 can cause abnormal retinal vessel growth, leading to scarring and potential blindness.",
+                    "<strong>Bronchopulmonary Dysplasia (BPD):</strong> In neonates, prolonged high FiO2 and mechanical ventilation can damage developing lung tissue, leading to this chronic lung disease.",
+                    "<strong>Adsorption Atelectasis:</strong> In adults and children, breathing high FiO2 (>50%) washes out nitrogen from the alveoli. Since oxygen is rapidly absorbed into the blood, the lack of nitrogen (which normally 'splints' alveoli open) can lead to alveolar collapse."
+                ],
+                explanation: "Retinopathy of prematurity (retrolental fibroplasia) is a hazard associated with O2 administration to neonates up to 44 weeks (gestational age + life age). It is especially a hazard in the extremely premature (birth weight <1000 g and gestational age <28 weeks). Bronchopulmonary dysplasia is a chronic lung disorder that afflicts infants who required mechanical ventilation at birth to treat respiratory distress syndrome. CO2 retention is a hazard in patients with chronic obstructive lung disease. Adsorption atelectasis is a potential hazard of oxygen administration in any patient receiving oxygen concentrations greater than 50%. It results from rapid uptake of oxygen into the circulation greater than the delivery of oxygen by ventilation. Normally, the presence of nitrogen serves as an internal splint, protecting the alveoli from collapse. Prolonged high concentration of oxygen can damage “normal lungs” if given for prolonged periods of time and may lead from mild irritation to tracheobronchitis to pulmonary interstitial edema to pulmonary fibrosis."
+            },
+            {
+                question: "535. Which of the following nerves is NOT derived from a cranial nerve?",
+                options: ["A. Great auricular", "B. Infraorbital", "C. Supratrochlear", "D. Supraorbital"],
+                answer: "A. Great auricular",
+                keyPoints: [
+                    "<strong>Trigeminal Nerve (CN V):</strong> This cranial nerve provides sensory innervation to most of the face.",
+                    "<strong>CN V Branches:</strong> The supraorbital and supratrochlear nerves are branches of the ophthalmic division (V1). The infraorbital nerve is a branch of the maxillary division (V2).",
+                    "<strong>Cervical Plexus:</strong> The great auricular nerve is not a cranial nerve; it arises from the cervical plexus, specifically from the C2 and C3 spinal nerve roots.",
+                    "<strong>Great Auricular Innervation:</strong> It provides sensation to the skin over the mastoid process, the parotid gland, and a large part of the outer ear."
+                ],
+                explanation: "All of the nerves listed in this question are derived from the fifth cranial nerve (trigeminal nerve) except the great auricular nerve. The ophthalmic nerve (V1 branch of trigeminal nerve) gives rise to the supratrochlear, infratrochlear, and supraorbital nerves. The infraorbital nerve is a branch of V2 (maxillary branch of the trigeminal nerve). The mental nerve is a branch of V3 (mandibular nerve). The great auricular nerve arises from branches of C2 and C3 spinal nerves and innervates the skin of the outer ear, the mastoid process, and the parotid gland."
+            },
+            {
+                question: "536. A 45-year-old woman is experiencing progressive mental deterioration over a 6-hour period, 5 days after emergency evacuation of a large subarachnoid hemorrhage and clipping of a middle cerebral artery aneurysm. The MOST likely cause for deterioration is",
+                options: ["A. Cerebral edema", "B. Improper placement of the aneurysm clip", "C. Recurrent cerebral hemorrhage", "D. Vasospasm"],
+                answer: "D. Vasospasm",
+                keyPoints: [
+                    "<strong>Subarachnoid Hemorrhage (SAH) Complication:</strong> A major and feared complication after SAH is delayed cerebral ischemia caused by vasospasm.",
+                    "<strong>Timing is Critical:</strong> Cerebral vasospasm characteristically occurs between 4 and 14 days after the initial hemorrhage, with a peak incidence around day 7-8.",
+                    "<strong>Clinical Presentation:</strong> It presents with new or worsening neurological deficits, such as confusion, lethargy, or focal weakness, which matches the patient's deterioration.",
+                    "<strong>Other Causes:</strong> Re-bleeding typically occurs much earlier (within the first 24 hours). While edema or clip issues are possible, the timing is classic for vasospasm."
+                ],
+                explanation: "Cerebral vasospasm is often associated in patients who have suffered a subarachnoid bleed. Angiographic evidence of vasospasm can be noted in up to 70% of patients; however, clinical vasospasm with detectable ischemia (e.g., mental confusion, lethargy, focal motor, and speech impairments) is detected in about 30% of patients. When clinical vasospasm develops, it usually occurs between 4 and 12 days after the bleed. Although it may resolve spontaneously, it may also progress to coma and death within a few hours or days. Rebleeding tends to occur earlier (i.e., within 24 hours)."
+            },
+            {
+                question: "537. The period of vulnerability after three courses of bleomycin for testicular cancer is",
+                options: ["A. 1 month", "B. 1 year", "C. Lifelong", "D. No vulnerability with just three courses"],
+                answer: "C. Lifelong",
+                keyPoints: [
+                    "<strong>Bleomycin-Induced Pulmonary Toxicity:</strong> Bleomycin is a chemotherapeutic agent known to cause dose-related pulmonary fibrosis.",
+                    "<strong>Mechanism:</strong> It is thought to cause oxidative damage to lung tissue, leading to inflammation and fibrosis.",
+                    "<strong>Oxygen as a Risk Factor:</strong> This underlying lung damage makes patients susceptible to further injury from high concentrations of supplemental oxygen.",
+                    "<strong>Duration of Risk:</strong> The risk of oxygen-potentiated pulmonary toxicity is considered to be **lifelong**. Anesthesiologists must be cautious and use the lowest possible FiO2 to maintain adequate saturation in any patient with a history of bleomycin exposure, regardless of when it was given."
+                ],
+                explanation: "Bleomycin is used primarily in the treatment of Hodgkin lymphoma and testicular tumors. Bleomycin causes oxidative damage to nucleotides, which leads to breaks in DNA. Although the more common side effects of bleomycin use are mucocutaneous, it is the dose-related pulmonary toxicity that is the most serious side effect. Early signs and symptoms of pulmonary toxicity include dry cough, fine rales, and diffuse infiltrates on radiograph. Approximately 5% to 10% of patients will develop pulmonary toxicity, and about 1% will die from this complication. Most believe that the risk of pulmonary toxicity increases with dose (especially total dose >250 mg), patients older than 40 years of age, patients with a creatinine clearance (CrCl) of <80 mL/min, and in patients with prior chest radiation or preexisting pulmonary disease. Although a relationship appears to exist between the use of bleomycin and the use of high concentrations of oxygen, the details are unclear. Currently, it has been suggested to use the lowest concentration of oxygen consistent with patient safety, with a careful evaluation of oxygen saturation with pulse oximetry in any patient who has received bleomycin."
+            },
+            {
+                question: "538. The most common adverse cardiac event in the pediatric population is",
+                options: ["A. Hypotension", "B. Bradycardia", "C. Tachycardia", "D. Bigeminy"],
+                answer: "B. Bradycardia",
+                keyPoints: [
+                    "<strong>Pediatric Physiology:</strong> Infants and young children have a relatively fixed stroke volume and are highly dependent on heart rate to maintain cardiac output (Cardiac Output = Stroke Volume × Heart Rate).",
+                    "<strong>Response to Hypoxia:</strong> Unlike adults who typically become tachycardic in response to hypoxia, the primary response in children is **bradycardia**.",
+                    "<strong>Bradycardia as a Warning Sign:</strong> Bradycardia in a pediatric patient is an ominous sign and should be treated as a pre-arrest event, most often caused by hypoxia, until proven otherwise.",
+                    "<strong>Clinical Significance:</strong> It is the most common adverse cardiac event leading to significant morbidity and even cardiac arrest in the pediatric population during anesthesia."
+                ],
+                explanation: "The most common adverse cardiac event in the pediatric population is bradycardia. An outcome study from the Medical College of Virginia examined the incidence of bradycardia in nearly 8000 children younger than 4 years old. The most common causes of bradycardia were cardiac disease or surgery and inhalation anesthesia, followed by hypoxemia. Of those children who had bradycardia, hypotension occurred in 30%, asystole or ventricular fibrillation in 10%, and death in 8%. Tachycardia, which is common, is not an adverse event."
+            },
+            {
+                question: "539. Each of the following is a predictor of difficulty with mask ventilation EXCEPT",
+                options: ["A. Presence of beard", "B. BMI greater than 26", "C. Presence of teeth", "D. Age greater than 55"],
+                answer: "C. Presence of teeth",
+                keyPoints: [
+                    "<strong>Difficult Mask Ventilation Predictors:</strong> Several factors predict difficulty, often remembered by mnemonics like 'BONES' or 'MOANS'.",
+                    "<strong>Key Factors:</strong> These include Obesity (BMI > 26), a Beard (prevents a good seal), Age > 55 (loss of tissue elasticity), No Teeth (edentulousness, which causes the cheeks and lips to fall in, making a seal difficult), and a history of Snoring or OSA.",
+                    "<strong>The Exception:</strong> The presence of teeth is the normal state and provides structure to the face, which actually facilitates mask ventilation. It is the *absence* of teeth that is a predictor of difficulty."
+                ],
+                explanation: "Mask ventilation, one of the most basic anesthesia techniques, can be challenging in some patients. Use of mask ventilation in patients who are prone to airway obstruction can be more difficult because of extra airway tissue (i.e., obese patients with a BMI >26), patients without teeth (i.e., tongue is closer to the roof of the mouth, and face conformity may not fit the mask well), and patients who snore (i.e., already have reason for airway obstruction). Mask ventilation can also be more difficult in patients who have a beard (i.e., harder to get a good mask seal), patients whose age is older than 55 years, patients with facial tumors, and patients with facial trauma. Use of an oral airway may be needed in many of these patients."
+            },
+            {
+                question: "540. In a patient with compartment syndrome, which of the following signs would be the last to appear?",
+                options: ["A. Pulselessness", "B. Pain", "C. Paresthesia", "D. Paralysis"],
+                answer: "A. Pulselessness",
+                keyPoints: [
+                    "<strong>Compartment Syndrome Pathophysiology:</strong> Increased pressure within a fascial compartment compromises microvascular circulation (capillaries and venules) first, leading to tissue ischemia.",
+                    "<strong>The '5 Ps' (or 6 Ps):</strong> The classic signs are Pain (out of proportion to injury), Paresthesias (numbness/tingling), Pallor, Paralysis, and Poikilothermia (coolness).",
+                    "<strong>Early Signs:</strong> Severe pain and paresthesias are the earliest and most reliable indicators as nerve tissue is very sensitive to ischemia.",
+                    "<strong>Late Sign:</strong> **Pulselessness** is a very late and ominous sign. It indicates that the pressure in the compartment has become so high that it has overcome arterial pressure, implying widespread and likely irreversible tissue death."
+                ],
+                explanation: "Whenever perfusion to an extremity is inadequate (e.g., trauma or poor perfusion), hypoxic edema develops, producing swelling. When this occurs in a compartment, tissue pressures rise, decreasing capillary perfusion. Symptoms of compartment syndrome include extreme pain unrelieved by analgesics, paresthesias, paralysis, and pallor. Extensive rhabdomyolysis may develop as well as permanent nerve and muscle injury in the compartment. Because the problem is at the tissue level, pulses and capillary refill may still be present. Treatment includes fasciotomy to relieve the elevated pressure."
+            },
+            {
+                question: "541. Select the TRUE statement regarding the dose per kilogram of body weight and duration, respectively, of local anesthetics for spinals in infants compared with adults.",
+                options: ["A. Greater dose and longer duration", "B. Greater dose and shorter duration", "C. Greater dose and duration is the same", "D. Smaller dose and longer duration"],
+                answer: "B. Greater dose and shorter duration",
+                keyPoints: [
+                    "<strong>CSF Volume:</strong> Infants have a significantly larger volume of cerebrospinal fluid (CSF) per kilogram of body weight compared to adults (4 mL/kg vs 2 mL/kg).",
+                    "<strong>Dose Requirement:</strong> This larger volume of CSF dilutes the local anesthetic to a greater extent, meaning a **greater dose per kilogram** is required to achieve the same level of block.",
+                    "<strong>Duration of Action:</strong> The larger relative CSF volume and potentially faster clearance of the drug from the CSF lead to a **shorter duration** of the spinal block in infants compared to adults given an equivalent block height."
+                ],
+                explanation: "The amount and distribution of cerebrospinal fluid (CSF) is different in neonates compared with adults. The neonate has about 4 mL/kg of CSF compared to the adult’s 2 mL/kg. In addition, almost half of the neonate’s CSF is in the spinal subarachnoid space, compared with about a quarter of the adult’s CSF in the spinal subarachnoid space. These factors help explain why the dose is greater in neonates and infants and of shorter duration compared to adults."
+            },
+            {
+                question: "542. A number 6 endotracheal tube indicates which size?",
+                options: ["A. 6-mm internal diameter (ID)", "B. 6-mm external diameter", "C. 6-mm external circumference", "D. 6-mm internal circumference"],
+                answer: "A. 6-mm internal diameter (ID)",
+                keyPoints: [
+                    "<strong>Standard Convention:</strong> The size of an endotracheal tube (ETT) is universally designated by its internal diameter (ID) in millimeters.",
+                    "<strong>Clinical Relevance:</strong> The internal diameter is the critical measurement as it determines the resistance to airflow and the size of suction catheters that can be passed through the tube.",
+                    "<strong>Example:</strong> A 'size 6' or '6.0' ETT has an internal diameter of 6 millimeters.",
+                    "<strong>External Diameter:</strong> The external diameter (OD) varies between manufacturers depending on the thickness of the tube wall."
+                ],
+                explanation: "Endotracheal tube sizes are measured according to the ID. They are available in 0.5-mm ID increments."
+            },
+            {
+                question: "543. If a patient were to become trapped in the magnetic resonance imaging (MRI) scanner by a metal object and the engineers decided to quench the magnet, the greatest hazard to the patient would be",
+                options: ["A. Heat", "B. Cold", "C. Fire", "D. Noise"],
+                answer: "B. Cold",
+                keyPoints: [
+                    "<strong>MRI Magnet Function:</strong> Superconducting MRI magnets are kept at extremely low temperatures by liquid cryogens, primarily liquid helium.",
+                    "<strong>Quench Procedure:</strong> A 'quench' is an emergency shutdown where the superconducting current is stopped. This causes the massive stored energy to be dissipated as heat, which rapidly boils the liquid cryogens.",
+                    "<strong>Primary Hazard:</strong> As the liquid helium (-269°C or -452°F) and liquid nitrogen (-196°C or -321°F) turn into gas, they escape into the room. This presents two major dangers: **extreme cold** (causing severe frostbite) and asphyxiation as the inert gases displace oxygen in the room.",
+                    "<strong>Other Hazards:</strong> While the quench is loud, the life-threatening hazard is the cryogenic cold and potential for asphyxia."
+                ],
+                explanation: "MRI scanners have superconducting electrical currents that produce large magnetic fields (up to 6 m) and are always “on”. The presence of any ferromagnetic objects in the room may cause a missile-type injury when the objects are strongly attracted to the scanner. If a patient is pinned into the scanner by a magnetic object that flew into the scanner, the MRI technicians may have to turn off the superconducting magnet. During magnetic shutdown (quench) the scanner will become extremely cold."
+            },
+            {
+                question: "544. A 25-year-old black man is brought to the emergency room unconscious. Supplemental oxygen is administered, and a pulse oximeter is placed on his finger and a reading of 98% is recorded. Arterial gas sampling at the same time shows Pao2 of 190 mm Hg, pH 7.2, and O2 saturation of 90%. Presence of which of the following could explain the discrepancies between these two readings?",
+                options: ["A. Methemoglobin (Hb Met)", "B. Sickle cell hemoglobin", "C. Carboxyhemoglobin (HbCO)", "D. Hemoglobin shifted to right"],
+                answer: "C. Carboxyhemoglobin (HbCO)",
+                keyPoints: [
+                    "<strong>The Discrepancy:</strong> There is a significant gap between the pulse oximeter reading (SpO2 98%) and the actual arterial saturation from a co-oximeter (SaO2 90%). This is known as a 'saturation gap'.",
+                    "<strong>Pulse Oximeter Limitation:</strong> Standard two-wavelength pulse oximeters are designed to differentiate between oxyhemoglobin and deoxyhemoglobin. They cannot distinguish other hemoglobin species.",
+                    "<strong>Carboxyhemoglobin Interference:</strong> Carboxyhemoglobin (HbCO), formed from carbon monoxide poisoning, absorbs light at the 660 nm wavelength almost identically to oxyhemoglobin. The oximeter misinterprets the HbCO as being saturated with oxygen, leading to a **falsely high** SpO2 reading.",
+                    "<strong>Co-oximeter:</strong> An arterial blood gas co-oximeter uses multiple wavelengths of light and can accurately measure the different hemoglobin species, revealing the true, lower saturation."
+                ],
+                explanation: "Carbon monoxide is a colorless, odorless gas that binds to hemoglobin with an affinity more than 200 times stronger than oxygen. Inhalation of CO is a major cause of morbidity and mortality in the United States. A dual-wave (660 nm and 940 nm) pulse oximeter is incapable of distinguishing CO hemoglobin from oxyhemoglobin, but the distinction is easily made in the clinical laboratory with a co-oximeter. Significant quantities of methemoglobin would result in a saturation of 85% of the pulse oximeter. The slight right shift from a mild acidemia would be insufficient to account for 90% saturation in the face of a Pao2 of 190. Furthermore, the pulse oximeter reading would be nearly the same as the co-oximeter value."
+            },
+            {
+                question: "545. During surgery for correction of scoliosis, somatosensory evoked potential (SSEP) monitoring is employed. An increase in SSEP latency and a decrease in amplitude could be explained by each of the following EXCEPT",
+                options: ["A. Anterior spinal artery syndrome", "B. Propofol infusion (200 μg/kg/min)", "C. Hypotension", "D. 2 MAC isoflurane anesthesia"],
+                answer: "A. Anterior spinal artery syndrome",
+                keyPoints: [
+                    "<strong>SSEP Pathway:</strong> SSEPs monitor the integrity of the **dorsal (posterior) columns** of the spinal cord, which carry sensory information like vibration and proprioception.",
+                    "<strong>Factors Affecting SSEPs:</strong> SSEP signals (increased latency, decreased amplitude) can be diminished by anything that affects this pathway, including systemic hypotension (reducing cord perfusion) and anesthetic agents like volatile anesthetics (isoflurane) and propofol, which suppress neuronal activity.",
+                    "<strong>Anterior Spinal Artery Syndrome:</strong> This syndrome involves ischemia to the **anterior (ventral) portion** of the spinal cord, which contains the motor tracts (corticospinal tracts).",
+                    "<strong>The Dissociation:</strong> Because SSEPs monitor the posterior cord (supplied by posterior spinal arteries) and motor function is in the anterior cord, an anterior spinal artery syndrome would cause motor deficits (paralysis) but would **not** affect the SSEP signal."
+                ],
+                explanation: "The pathway for SSEP monitoring of the lower extremity starts with a stimulus of the posterior tibial nerve, which generates an impulse that passes through the dorsal root ganglion into the dorsal (posterior) columns and then to the dorsal column nuclei. Second-order nerves carry the impulse across the midline to the thalamus, and the impulse travels over third-order nerves to the sensory cortex of the brain. Electrodes in the scalp record the electrical activity in the brain. Severe hypotension or ischemia in any portion of the pathway along which the induced signal is conducted can result in a reduced evoked potential amplitude or increased latency. Volatile anesthetic administration in MAC values greater than 0.5 to 0.75 can produce a similar effect. Barbiturates, benzodiazepines, propofol, and other sedative drugs can likewise interfere with SSEP monitoring. Anterior spinal artery syndrome affects the anterior (motor) portion of the spinal cord and does not interfere with SSEP monitoring."
+            },
+            {
+                question: "546. In which of the following conditions would the response to atropine be MOST pronounced?",
+                options: ["A. Diabetic autonomic neuropathy", "B. Brain death", "C. Status post heart transplant", "D. High (C8) spinal anesthesia"],
+                answer: "D. High (C8) spinal anesthesia",
+                keyPoints: [
+                    "<strong>Atropine's Mechanism:</strong> Atropine is an anticholinergic (vagolytic) drug that blocks the effect of the vagus nerve on the heart, leading to an increase in heart rate.",
+                    "<strong>High Spinal Anesthesia:</strong> A high spinal block (e.g., to C8) causes a total sympathectomy, blocking all sympathetic nerve input to the heart. This leaves the heart under the unopposed influence of the vagus nerve, often resulting in significant bradycardia.",
+                    "<strong>Pronounced Effect:</strong> Because the bradycardia is caused by high vagal tone, administering atropine will block this tone and cause a very pronounced increase in heart rate.",
+                    "<strong>Blunted Responses:</strong> In the other conditions (diabetic neuropathy, brain death, heart transplant), the autonomic innervation to the heart is damaged, denervated, or non-functional, so atropine would have little to no effect."
+                ],
+                explanation: "Diabetic autonomic neuropathy can affect the autonomic nervous system to such an extent that atropine and propranolol would have little effect (because there would be nothing to block). After heart transplantation, the new heart (donor heart) is denervated and will not respond to autonomic nervous system blocking drugs. Brain death by definition is associated with absence of autonomic function. A high spinal would be associated with total sympathectomy, and propranolol would have no effect on heart rate, but the vagus nerve would be unaffected. Atropine would have no effect on a patient with atrial fibrillation and complete heart block."
+            }
+        ];
+
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let incorrectQuestions = [];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const scoreText = document.getElementById('score-text');
+        const incorrectSummary = document.getElementById('incorrect-summary');
+        const incorrectList = document.getElementById('incorrect-list');
+        const noIncorrectText = document.getElementById('no-incorrect-text');
+        const incorrectNumbersList = document.getElementById('incorrect-numbers-list');
+
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            incorrectQuestions = [];
+            quizContainer.classList.remove('hidden');
+            resultsContainer.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.innerText = currentQuestion.question;
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerText = option;
+                button.classList.add('option-btn', 'w-full', 'p-4', 'text-left', 'bg-gray-50', 'border', 'border-gray-300', 'rounded-lg', 'hover:bg-gray-200', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400');
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            });
+            updateProgress();
+        }
+
+        function resetState() {
+            nextBtn.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            feedbackArea.innerHTML = '';
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const correct = decodeHTMLEntities(selectedBtn.innerText) === decodeHTMLEntities(String(quizData[currentQuestionIndex].answer));
+            
+            if (correct) {
+                score++;
+                showFeedback(true);
+            } else {
+                incorrectQuestions.push(quizData[currentQuestionIndex]);
+                showFeedback(false);
+            }
+
+            Array.from(optionsContainer.children).forEach(button => {
+                if (decodeHTMLEntities(button.innerText) === decodeHTMLEntities(String(quizData[currentQuestionIndex].answer))) {
+                    button.classList.add('correct');
+                }
+                button.disabled = true;
+            });
+            selectedBtn.classList.add(correct ? 'correct' : 'incorrect');
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            feedbackArea.classList.remove('hidden');
+            let feedbackHtml = '';
+
+            if (isCorrect) {
+                feedbackHtml = `
+                    <div class="feedback-card border-l-4 border-green-500 bg-green-50 p-4 rounded-r-lg">
+                        <h3 class="text-lg font-bold text-green-800">Correct!</h3>
+                        <p class="mt-2 text-green-700 font-semibold">Key Exam Points:</p>
+                        <ul class="list-disc list-inside mt-2 space-y-1 text-green-700">
+                            ${currentQuestion.keyPoints.map(point => `<li>${point}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            } else {
+                feedbackHtml = `
+                    <div class="feedback-card border-l-4 border-red-500 bg-red-50 p-4 rounded-r-lg">
+                        <h3 class="text-lg font-bold text-red-800">Incorrect</h3>
+                        <p class="mt-2 text-red-700 font-semibold">Correct Answer: ${currentQuestion.answer}</p>
+                        <p class="mt-2 text-red-700 font-semibold">Explanation:</p>
+                        <p class="mt-1 text-red-700">${currentQuestion.explanation}</p>
+                    </div>
+                `;
+            }
+            feedbackArea.innerHTML = feedbackHtml;
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.innerText = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+        }
+
+        function showResults() {
+            quizContainer.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+            scoreText.innerText = `You scored ${score} out of ${quizData.length}.`;
+
+            if (incorrectQuestions.length === 0) {
+                noIncorrectText.classList.remove('hidden');
+                incorrectList.innerHTML = '';
+                incorrectNumbersList.parentElement.classList.add('hidden');
+            } else {
+                noIncorrectText.classList.add('hidden');
+                incorrectNumbersList.parentElement.classList.remove('hidden');
+                incorrectList.innerHTML = '';
+                const wrongNumbers = [];
+                incorrectQuestions.forEach(q => {
+                    const questionNumber = q.question.split('.')[0];
+                    wrongNumbers.push(questionNumber);
+                    const resultElement = document.createElement('div');
+                    resultElement.classList.add('p-4', 'border', 'border-gray-200', 'rounded-lg', 'bg-gray-50');
+                    resultElement.innerHTML = `
+                        <p class="font-bold text-gray-800">${q.question}</p>
+                        <p class="mt-2 text-red-600 font-semibold">Your Answer Was Incorrect.</p>
+                        <p class="mt-1 text-green-700 font-semibold">Correct Answer: ${q.answer}</p>
+                        <p class="mt-2 text-gray-600"><strong class="font-semibold">Explanation:</strong> ${q.explanation}</p>
+                    `;
+                    incorrectList.appendChild(resultElement);
+                });
+                incorrectNumbersList.textContent = wrongNumbers.join(', ');
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        restartBtn.addEventListener('click', startQuiz);
+
+        startQuiz();
+    </script>
+</body>
+</html>

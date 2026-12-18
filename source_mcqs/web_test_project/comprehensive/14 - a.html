@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesiology Equipment Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .feedback-correct {
+            border-left: 4px solid #22c55e; /* green-500 */
+        }
+        .feedback-incorrect {
+            border-left: 4px solid #ef4444; /* red-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-xl shadow-lg p-6 md:p-8">
+        
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">Anesthesiology Quiz</h1>
+            <p class="text-gray-600 mb-4">Test your knowledge on anesthesia equipment.</p>
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-4">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <div id="progress-text" class="text-sm text-gray-500 text-right mb-6">Question 0 / 22</div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-lg font-semibold text-gray-800 mb-6 min-h-[60px]"></h2>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+        
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 hidden"></div>
+
+        <!-- Navigation -->
+        <div class="mt-8 flex justify-end">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed" disabled>Next</button>
+        </div>
+
+        <!-- Summary Screen -->
+        <div id="summary-screen" class="hidden">
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-4">Quiz Complete!</h2>
+            <p class="text-lg text-gray-700 mb-2">You scored <span id="final-score" class="font-bold"></span>.</p>
+            <p id="summary-message" class="text-gray-600 mb-6"></p>
+            
+            <div id="wrong-answers-summary">
+                <h3 class="text-xl font-bold text-gray-800 mt-8 mb-4 border-b pb-2">Review Your Incorrect Answers</h3>
+                <p id="no-wrong-answers" class="text-gray-500 hidden">Great job! You answered all questions correctly.</p>
+                <div id="wrong-questions-container" class="space-y-6">
+                    <!-- Incorrect questions will be dynamically inserted here -->
+                </div>
+                 <h3 class="text-xl font-bold text-gray-800 mt-8 mb-4 border-b pb-2">List of Incorrect Question Numbers</h3>
+                 <p id="wrong-question-numbers" class="text-red-600 font-semibold"></p>
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "1. Which of the following contributes to the dead space in a circle system?",
+                options: {
+                    A: "CO 2 absorber",
+                    B: "Breathing bag (reservoir)",
+                    C: "Length of tubing from unidirectional valves to Y-piece",
+                    D: "Distance from Y-piece to the terminal bronchioles",
+                    E: "All of the above"
+                },
+                answer: "D",
+                keyPoints: [
+                    "Dead space is defined as the portion of a tidal volume that does not undergo gas exchange.",
+                    "In a circle system, the presence of unidirectional valves limits the dead space. Only the area distal to the Y-piece adds to the anatomic dead space."
+                ],
+                explanation: "Dead space is defined as the portion of a tidal volume that does not undergo gas exchange. As dead space increases, in order to maintain a specified alveolar ventilation, the delivered tidal volume must be increased. A circle system is composed of several components, which together allow lower gas flows, less waste of anesthetic agents, reduced loss of patient heat and humidity, and reduced environmental pollution as compared to Mapleson circuits. These components include a CO2 absorber, breathing bag reservoir with adjustable pressure-limiting valve, inspiratory and expiratory unidirectional valves, corrugated tubing, and a Y-piece that can attach to a mask or endotracheal tube. In a circle system, the presence of unidirectional valves limits the contribution of the ventilatory apparatus to the anatomic dead space. Only the area distal to the Y-piece that joins the inspiratory flow to the expiratory flow at the mask or endotracheal tube is significant. This small volume adds to the patient’s anatomic dead space, which includes the nose, mouth, oropharynx, and airways from the trachea through the terminal bronchioles. The CO2 absorber and breathing bag are proximal to the unidirectional valves in a circle system, and are therefore not exposed to mixing of inspired and expired gases. The unidirectional valves also prevent the mixing of inspired and expired gas proximal to the Y-piece, thereby eliminating the effect of the length of tubing, as exists in the Mapleson circuits. The only relevant addition to the patient’s anatomic dead space is the distance from the Y-piece to the patient’s airway."
+            },
+            {
+                question: "2. Which of the following is the correct arrangement of Mapleson breathing circuit components most effi cient for controlled ventilation (from proximal to distal with patient at distal end)?",
+                options: {
+                    A: "Adjustable pressure-limiting (APL) valve, breathing bag, breathing tube, fresh gas inlet, mask",
+                    B: "Breathing bag, breathing tube, fresh gas inlet, APL valve, mask",
+                    C: "Breathing bag, APL valve, breathing tube, fresh gas inlet, mask",
+                    D: "Fresh gas inlet, breathing bag, breathing tube, APL valve, mask",
+                    E: "None of the above"
+                },
+                answer: "C",
+                keyPoints: [
+                    "The Mapleson D is the most efficient Mapleson circuit for controlled ventilation, and is reasonable for spontaneous ventilation, requiring fresh gas flows of at least two to three times minute ventilation for spontaneous ventilation, but only one to two times minute ventilation for controlled ventilation.",
+                    "The Bain circuit is a modification of the Mapleson D that allows the fresh gas to run through tubing within the breathing tube, allowing warming of fresh gas as it passes by expired gas.",
+                    "The Mapleson A is the most efficient for spontaneous ventilation, requiring a fresh gas flow of only an amount equal to minute ventilation (~80 mL/kg/min).",
+                    "Efficiency for spontaneous ventilation: Mapleson A > D > C > B",
+                    "Efficiency for controlled ventilation: Mapleson D > B > C > A"
+                ],
+                explanation: "Although they are not used as frequently as in the past, Mapleson circuits are simple, inexpensive, and lightweight. Because there is no CO2 absorption, and no unidirectional valves are present, rebreathing does occur to some extent, although this can be limited by increasing fresh gas flow. The efficiency of the systems is related to the amount of fresh gas flow required. Answer A refers to the Mapleson F or Jackson-Rees modification of the Mapleson E or Ayre’s T-piece... Answer B refers to the Mapleson B circuit... Answer C refers to the Mapleson D circuit. This circuit is the most efficient Mapleson circuit for controlled ventilation, and is reasonable for spontaneous ventilation. This type of circuit requires fresh gas flows of at least two to three times minute ventilation for spontaneous ventilation, but only one to two times minute ventilation for controlled ventilation... Answer D refers to the Mapleson A circuit. This type of circuit requires the least fresh gas flow for spontaneous ventilation... It is the least favorable choice of the Mapleson circuits for controlled ventilation, requiring very high and unpredictable gas flows."
+            },
+            {
+                question: "3. Which of the following is the LEAST likely cause of postoperative hypoxia?",
+                options: {
+                    A: "Excessive intraoperative opioid administration",
+                    B: "Negative-pressure pulmonary edema",
+                    C: "Hypothermia",
+                    D: "Hypotension",
+                    E: "Pain aft er thoracic surgery"
+                },
+                answer: "C",
+                keyPoints: [
+                    "Excess opioid administration leading to respiratory depression and hypoventilation",
+                    "Negative-pressure pulmonary edema due to airway obstruction",
+                    "Severe hypotension or decreased cardiac output, shock"
+                ],
+                explanation: "Postoperative hypoxia is common and may be due to a variety of causes. Excessive intraoperative opioid administration may lead to respiratory depression in the postoperative period. The resulting hypoventilation may be significant enough to result in a decrease in oxygen saturation. Airway obstruction in the immediate postoperative period may lead to inspiratory effort against a closed glottis or otherwise obstructed upper airway. Especially in the younger, stronger patient, this can lead to development of negative-pressure pulmonary edema. Hypoxia can ensue from impaired diffusion of oxygen at the alveoli from this or any other cause of pulmonary edema. Temperature is one of the factors that can shift the oxygen–hemoglobin dissociation curve. As the curve shifts to the right, hemoglobin loses affinity for oxygen molecules, thereby requiring a higher oxygen content to maintain a given oxygen saturation. Factors that can shift the oxygen–hemoglobin dissociation curve to the right include hyperthermia, high levels of 2,3-DPG, acidosis, and hypercarbia. Factors that shift the curve to the left include hypothermia, low levels of 2,3-DPG, alkalosis, hypocarbia, and high levels of carbon monoxide. Although it would need to be severe to have a measurable effect in most patients, a decrease in cardiac output can lead to hypoxia. Hypotension as a result of low cardiac output can lead to increased shunting, and therefore a decreased mixed venous and arterial oxygen content. Pain after thoracic surgery could lead to multiple causes of hypoxia, including hypoventilation from splinting, and increased atelectasis resulting in a greater shunt fraction. As more blood flows through nonventilated atelectatic portions of the lung, it reduces the total arterial oxygen content, resulting in hypoxia."
+            },
+            {
+                question: "4. Which of the following statements about electrical shock is INCORRECT?",
+                options: {
+                    A: "If applied directly to the heart, 100 microamps can cause ventricular fi brillation.",
+                    B: "Macroshock refers to current applied outside of the body.",
+                    C: "Th ere is greater tissue penetration with lower frequencies, resulting in greater likelihood of cardiac excitation.",
+                    D: "Th e larger the area of skin exposed to current, the greater the likelihood of damage.",
+                    E: "Th e duration of contact has an eff ect on the degree of damage."
+                },
+                answer: "D",
+                keyPoints: [
+                    "For shock to occur, the person must “close the loop” of an electrical circuit.",
+                    "Macroshock refers to currents above 1 mA, and is relevant for current applied outside the body.",
+                    "Microshock refers to currents below 1 mA, and is relevant for current applied within the body.",
+                    "Duration of contact, frequency, amount of area exposed, and type of current can all affect the degree of damage caused by the shock."
+                ],
+                explanation: "Electrical shock can occur in any situation that allows a person to come in contact with an electrical source or device. For shock to occur, there must be a circuit with a driving voltage that becomes closed by contact with the person. By Ohm’s law (Voltage (V) = Current (I) × Resistance (R)), the current that flows through a person when the circuit, or loop, is closed is related to the resistance offered by the person’s skin or other point of contact, and the driving voltage. There are two classifications of electrical shock relevant to the operating room environment: macroshock and microshock. Macroshock generally refers to current applied outside of the body... Microshock refers to current applied to the inside of the body... Higher frequencies are protective against tissue penetration; therefore, the higher the frequency, the less likely to cause cardiac excitation. The area of skin exposed to current is inversely related to the amount of damage the current will inflict, as the energy is spread over a greater area and damage at any single point will be less. Therefore, the larger the area of skin exposed, the less likelihood of damage. The duration of contact with electrical current is proportional to the damage that can be done. The longer the exposure, the greater the damage."
+            },
+            {
+                question: "5. Which of the following statements regarding the dynamics of laminar fl uid movement through a tube is INCORRECT?",
+                options: {
+                    A: "Flow is inversely proportional to the viscosity of the fl uid.",
+                    B: "Flow is directly proportional to the square of the radius of the tube.",
+                    C: "Flow is inversely proportional to the length of the tube.",
+                    D: "Flow is directly proportional to the pressure gradient between the two ends of the tube.",
+                    E: "All of the above statements are true."
+                },
+                answer: "B",
+                keyPoints: [
+                    "Flow is directly proportional to the radius to the fourth power, making the radius the most important factor in determining the rate of flow.",
+                    "Flow is inversely proportional to viscosity.",
+                    "Flow is inversely proportional to the length of the tube.",
+                    "Flow is directly proportional to the pressure gradient between the two ends of the tube."
+                ],
+                explanation: "The principle that describes the laminar flow of a non-compressible homogeneous and viscous fluid through a tube is called Poiseuille’s law. This law expresses the relationship between the rate of flow of a liquid in a tube and the pressure gradient in the tube, the radius of the tube, the length of the tube, and the viscosity of the liquid. Q = (π * r^4 * ΔP) / (8 * η * L). From the above equation, we see that flow (Q) is inversely proportional to viscosity (η), and the length of the tube (L), and directly proportional to the radius to the fourth power, and the pressure gradient (P) in the tube."
+            },
+            {
+                question: "6. A 72-year-old woman is undergoing a total hip replacement under general anesthesia. Shortly aft er the femoral prosthesis is placed, you notice that the patient’s end-tidal CO 2 is 24 mm Hg. Which of the following is LEAST likely to be the cause?",
+                options: {
+                    A: "Hypothyroidism",
+                    B: "Fat embolus",
+                    C: "Hypoperfusion",
+                    D: "Hyperthermia",
+                    E: "Hyperventilation"
+                },
+                answer: "D",
+                keyPoints: [
+                    "Causes of decreased ETCO2 include: Hypothermia, Hypothyroidism, Pulmonary embolism, Hypoperfusion, Increased patient dead space, Hyperventilation, Muscle relaxation, Leak in CO2 detector tubing.",
+                    "Causes of increased ETCO2 include: Hyperthermia (fever, malignant hyperthermia), Hyperthyroidism, Absorption during laparoscopy, Pain, anxiety, Shivering, Hypoventilation, Convulsions, Administration of sodium bicarbonate."
+                ],
+                explanation: "Capnography is the recording of CO2 concentration over time... Changes in any of these components of CO2 production or transport will lead to changes in the etCO2 concentration. Hypothyroidism is a state of decreased metabolic activity and therefore decreased CO2 production... Any type of pulmonary embolus, whether thrombus, fat, air, or amniotic fluid, will lead to increased dead space in the lungs, and reduced surface area for carbon dioxide transport from the blood to the alveoli, therefore leading to decreased etCO2. Hypoperfusion, as would occur with severe hypotension, limits the amount of CO2 than can be picked up from tissues and brought to the lungs, leading to decreased etCO2. Hyperthermia is a sign of a hypermetabolic state, and as such would lead to increased CO2 production. This would lead to an increased etCO2 value, not a decreased value. Hyperventilation increases the CO2 gradient in the alveoli, leading to greater transport of CO2 from the blood to the expired gas, and would over a short period of time lead to a decreased etCO2."
+            },
+            {
+                question: "7. A low-pressure leak test is performed on the anesthesia machine... The test fails. Which of the following statements about the low-pressure system of the anesthesia system is INCORRECT?",
+                options: {
+                    A: "Leaks in the low-pressure system can cause patient awareness.",
+                    B: "Th e CO 2 absorber is one of the most common sites of leaks in the low-pressure system.",
+                    C: "Th e fl owmeters should be turned on when performing a negative-pressure test.",
+                    D: "Th e low-pressure portion of the system develops leaks more frequently than other parts.",
+                    E: "A loose fi ller cap on a vaporizer can result in failure of the low-pressure leak test."
+                },
+                answer: "C",
+                keyPoints: [
+                    "Leaks in the low-pressure system can cause patient awareness.",
+                    "The CO2 absorber is one of the most common sites of leaks in the low-pressure system.",
+                    "The flowmeters should be turned off when performing a negative-pressure test."
+                ],
+                explanation: "The low-pressure system of an anesthesia machine is the portion of the system that is generally only slightly above atmospheric pressure... Leaks in the low-pressure system can lead to lower-than-intended concentrations of volatile agent being delivered to the patient, and therefore may lead to awareness... The CO2 absorber portion of the breathing system is one of the most common leak sites... The negative-pressure test is performed using a suction bulb attached to the common gas outlet. If there is a leak in the system, the bulb will inflate. This test may be performed automatically by newer anesthesia machines, but it remains important for anesthesia providers to understand how the test works. Flowmeters must be turned OFF before the test, as the goal is to create a negative pressure in the low-pressure system to assess for leaks. If the flowmeters are on, there will be a positive pressure in the system, thereby negating the validity of the test."
+            },
+            {
+                question: "8. Which of the following can result in anesthetic agent overdose?",
+                options: {
+                    A: "Overfi lling of vaporizers",
+                    B: "Incorrect volatile agent in the vaporizer",
+                    C: "Tipped vaporizer",
+                    D: "Failure of the vaporizer interlock system",
+                    E: "All of the above"
+                },
+                answer: "E",
+                keyPoints: [
+                    "Overfilling of vaporizers",
+                    "Incorrect agent in the vaporizer",
+                    "Tipping of a filled vaporizer",
+                    "Failure of the vaporizer interlock system",
+                    "Inadvertently turned-on vaporizer",
+                    "Improper vaporizer installation"
+                ],
+                explanation: "Overfilling of vaporizers is more difficult in modern vaporizers because the use of agent-specific filling devices prevents overfilling... Incorrect agent filling is also limited by the agent-specific filling devices commonly used today... If a vaporizer full of liquid is tipped, as might happen during transport, the initial concentration of volatile agent delivered when the vaporizer is turned on may be significantly higher than the dialed concentration... Vaporizer interlock systems are in place to prevent two vaporizers from being turned on at the same time. If this system is not working properly, two vaporizers may be turned on at the same time, resulting in a potential anesthetic agent overdose."
+            },
+            {
+                question: "9. A 44-year-old man is undergoing lumbar laminectomy... you notice that the patient is hypertensive and tachycardic, and notice that the patient is moving his hands. Which of the following is the LEAST likely cause?",
+                options: {
+                    A: "A tipped vaporizer",
+                    B: "Empty nitrous oxide cylinder",
+                    C: "Use of sevofl urane in a vaporizer for isofl urane",
+                    D: "Entrainment of air into the bellows",
+                    E: "Isofl urane placed in a halothane vaporizer"
+                },
+                answer: "A",
+                keyPoints: [
+                    "Empty vaporizer or gas cylinder",
+                    "Pipeline nitrous oxide problems",
+                    "Leaks in the ventilator, breathing circuit, anesthesia machine, etc.",
+                    "Misfilling of vaporizers",
+                    "Use of sevoflurane with desiccated CO2 absorbent"
+                ],
+                explanation: "The problem here appears to be inadequate anesthesia... Tipping of a filled vaporizer would generally result in a higher, not lower, concentration of volatile agent being delivered to a patient than intended, and may lead to anesthetic overdose. The nitrous oxide pipeline is subject to a number of potential issues... if the cylinder inadvertently runs out during an anesthetic, this could also lead to inadequate anesthesia... Because it is Monday morning, it is possible that the anesthesia machine being used had high fresh gas flow running through it all weekend, leading to a desiccated CO2 absorber. Sevoflurane can react with some desiccated CO2 absorbents so rapidly and extensively that there may be inadequate delivery of agent to the patient... Entrainment of air into the breathing system or ventilator through any sort of leak can result in dilution of anesthetic concentration, thereby leading to inadequate anesthesia... If the vapor pressure of the liquid in the vaporizer is lower than the vapor pressure of the intended liquid, as would occur if sevoflurane was placed in an isoflurane vaporizer, there would be a lower concentration delivered to the patient than dialed."
+            },
+            {
+                question: "10. A 54-year-old man is to undergo an open colectomy... the line isolation monitor (LIM) alarm sounds. Which of the following statements is INCORRECT?",
+                options: {
+                    A: "Th e LIM is useful in protecting against macroshock.",
+                    B: "Th e LIM detects a fi rst fault condition in the secondary circuit.",
+                    C: "Th e LIM will interrupt the power supply and prevent macroshock from occurring.",
+                    D: "Th e alarm signifi es excessive current leak, representing a partial conversion of the ungrounded power system to a grounded one.",
+                    E: "Th e most appropriate next step is to postpone the surgery or move the patient to another operating room."
+                },
+                answer: "C",
+                keyPoints: [
+                    "The line isolation monitor (LIM) alarm sounds when the normally ungrounded operating room power system becomes grounded, placing the patient and operating room personnel at risk of shock with a second fault.",
+                    "LIMs are purely monitors and do not interrupt the electrical current.",
+                    "Given its range of detection, there is no protection against microshock (<1 mA) from the LIM."
+                ],
+                explanation: "The line isolation monitor (LIM) alarm sounds when the normally ungrounded operating room power system becomes grounded... The LIM monitors both isolated power lines of this secondary circuit, and the alarm sounds when the impedance in the system falls below 25,000 ohms, or when the maximum current that a short circuit could cause exceeds 2 to 5 mA... LIMs are in place to ensure that the ungrounded power source in the operating room is maintained as ungrounded. They are purely monitors and do not interrupt the electrical current. They therefore cannot prevent shock from occurring, only warn against the possibility... If a LIM alarm sounds before a surgical procedure has begun, the most appropriate thing to do is to postpone the surgery until the fault is identified and repaired, or until the procedure can be done in another operating room."
+            },
+            {
+                question: "11. A 24-year-old woman is undergoing exploratory laparotomy... Soon aft er induction of general anesthesia, the SaO 2 starts to decrease. Which of the following is LEAST likely to be the cause?",
+                options: {
+                    A: "Hypoventilation",
+                    B: "Malpositioned pulse oximeter probe",
+                    C: "Th e presence of blue nail polish on the digit with the probe",
+                    D: "Severe anemia",
+                    E: "Raynaud’s phenomenon"
+                },
+                answer: "D",
+                keyPoints: [
+                    "Poor perfusion at measurement site",
+                    "Presence of certain dyes or nail polish colors",
+                    "Different hemoglobin types (i.e., methemoglobin, carboxyhemoglobin, sulfhemoglobin)"
+                ],
+                explanation: "The pulse oximeter works by comparing the absorption of two wavelengths of light as they pass through tissue... Pulse oximetry has a variety of limitations... In addition, the presence of black, brown, blue, or green nail polish may artificially reduce the reading of the pulse oximeter as these colors may absorb light in the same range as deoxygenated hemoglobin... In the presence of severe anemia, the oximeter may actually overestimate the oxygen saturation at low saturations, but it is likely to be accurate at normal or high saturations. Raynaud’s phenomenon may cause vasoconstriction in the digits where a probe might be placed, and can cause inaccurately low pulse oximetry readings."
+            },
+            {
+                question: "12. In which of the following patients is an inaccurately low pulse oximetry oxygen saturation reading LEAST likely to be present?",
+                options: {
+                    A: "A 35-year-old woman shivering in the postanesthesia care unit aft er laparoscopic ovarian cystectomy",
+                    B: "A 65-year-old man undergoing cystoscopy who just received an injection of methylene blue",
+                    C: "A 54-year-old man who recently underwent awake fl exible bronchoscopy with use of benzocaine",
+                    D: "A 48-year-old woman undergoing knee replacement with a malpositioned sensor",
+                    E: "A 12-year-old girl found unconscious in her home with a malfunctioning kerosene space heater"
+                },
+                answer: "E",
+                keyPoints: [
+                    "Motion artifact (shivering) can cause inaccurate readings.",
+                    "Dyes like methylene blue cause falsely low readings.",
+                    "Methemoglobinemia (from benzocaine) causes inaccurate readings (low above 85%, high below 85%).",
+                    "Carboxyhemoglobin (from CO poisoning) causes falsely high readings as it's read as oxyhemoglobin."
+                ],
+                explanation: "Pulse oximeters are subject to motion artifact, as occurs in a shivering patient... Dyes such as methylene blue... can cause falsely low pulse oximeter readings... Methemoglobinemia can be congenital or acquired... Drugs that cause methemoglobinemia include... benzocaine... many pulse oximeters give inaccurately low readings for actual saturations above 85% and inaccurately high readings for actual saturations below 85%... The patient in answer E is most likely suffering from carbon monoxide poisoning. This would lead to the presence of high amounts of carboxyhemoglobin, which absorbs the same spectrum of light as oxyhemoglobin. Because the absorption spectrum is so similar, most pulse oximeters read carboxyhemoglobin as oxyhemoglobin, therefore overestimating the actual oxygen saturation."
+            },
+            {
+                question: "13. Which of the following is the LEAST likely potential cause of barotrauma?",
+                options: {
+                    A: "Use of the oxygen fl ush valve during inspiration with certain models of mechanical ventilators",
+                    B: "Closed APL valve when switching from mechanical to spontaneous ventilation",
+                    C: "Obstruction of the expiratory limb of the breathing circuit",
+                    D: "Use of jet ventilation during laryngeal surgery",
+                    E: "Incompetent ventilator relief valve"
+                },
+                answer: "E",
+                keyPoints: [
+                    "Misuse or malfunction of the oxygen flush valve",
+                    "Obstruction of the expiratory limb of the breathing circuit",
+                    "Obstruction at the APL valve"
+                ],
+                explanation: "Barotrauma... refers to damage caused to tissues as a result of excessively high positive airway pressures. There are a number of causes of barotrauma, which can be categorized as due to excessive inflow, or due to reduced outflow. An incompetent ventilator relief valve leads to hypoventilation because anesthetic gas is delivered into the scavenging system instead of the inspiratory limb. EXCESSIVE INFLOW: OXYGEN FLUSH VALVE... MISCONNECTION OF OXYGEN TUBING... DECREASED OUTFLOW: OBSTRUCTION OF THE EXPIRATORY LIMB... OBSTRUCTION AT THE ADJUSTABLE PRESSURE-LIMITING (APL) VALVE... JET VENTILATION... If there is inadequate time for expiration, or an inadequate pathway for gas to be exhaled, barotrauma can occur."
+            },
+            {
+                question: "14. Which of the following statements about turbulent gas fl ow is INCORRECT?",
+                options: {
+                    A: "Flow rate above the critical number is required for turbulent fl ow to exist.",
+                    B: "A higher Reynolds number is predictive of turbulent fl ow.",
+                    C: "Gas viscosity is more important than gas density in turbulent fl ow.",
+                    D: "Constriction in the fl ow tubing can cause turbulent fl ow.",
+                    E: "Resistance is proportional to the square of the fl ow rate with turbulent fl ow."
+                },
+                answer: "C",
+                keyPoints: [
+                    "A higher Reynolds number is predictive of turbulent flow.",
+                    "Gas density is more important than gas viscosity in turbulent flow.",
+                    "Resistance is directly proportional to flow rate with laminar flow and proportional to the square of the flow rate with turbulent flow."
+                ],
+                explanation: "Gas flow in breathing systems and the lungs is a combination of laminar flow and turbulent flow... with turbulent flow the density of the gas becomes more important than the viscosity. The Reynolds number can be used to predict whether flow will be laminar or turbulent... A low Reynolds number (less than 1,000) is generally representative of laminar flow, whereas a Reynolds number above 1,500 is generally associated with turbulent flow... With laminar flow, resistance is directly proportional to flow rate; however, in turbulent flow resistance is proportional to the square of the flow rate."
+            },
+            {
+                question: "15. A 56-year-old woman undergoes a cystectomy... Within minutes of emergence, she is transported to the postanesthesia care unit (PACU) spontaneously ventilating with oxygen by face mask; however, the anesthesiologist does not realize that the oxygen tank is empty... Which of the following is the most likely cause of the patient’s low pulse oximeter reading?",
+                options: {
+                    A: "Negative-pressure pulmonary edema",
+                    B: "Alveolar hypoventilation",
+                    C: "Inadequate neuromuscular blockade reversal",
+                    D: "Diff usion hypoxia",
+                    E: "Pneumothorax"
+                },
+                answer: "D",
+                keyPoints: [
+                    "Diffusion hypoxia can occur in the minutes after a nitrous oxide-based anesthetic.",
+                    "Supplemental oxygen should be provided to prevent diffusion hypoxia.",
+                    "When transporting a patient to the PACU, care should be taken to prevent a disconnection from the oxygen tank and to ensure the tank is not empty."
+                ],
+                explanation: "Diffusion hypoxia refers to a scenario that can occur due to the rapid elimination of nitrous oxide into the alveoli following a nitrous oxide-based anesthetic. Nitrous oxide diffuses so quickly into alveolar gas that the diluted alveolar gas mixture can have decreased partial pressures of oxygen and carbon dioxide. In a patient breathing room air, this decrease in PAO2 can lead to arterial hypoxemia. If supplemental oxygen is not provided, diffusion hypoxia can persist for 5 to 10 minutes following the anesthetic, and can therefore contribute to arterial hypoxemia in the PACU."
+            },
+            {
+                question: "16. Which of the following statements about American Society of Anesthesiologists (ASA) Standards and Guidelines is true?",
+                options: {
+                    A: "G uidelines provide rules or minimum requirements for clinical practice.",
+                    B: "S tandards provide recommendations for clinical practice and represent the opinions, beliefs, and best medical judgments of the ASA House of Delegates.",
+                    C: "G uidelines may be modifi ed only under unusual circumstances, for example extreme emergencies or unavailability of equipment.",
+                    D: "S tandards are subject to revision as warranted by the evolution of medical knowledge, technology, and practice.",
+                    E: "G uidelines provide basic recommendations that are supported by a synthesis and analysis of the current literature, expert opinion, open forum commentary, and clinical feasibility data."
+                },
+                answer: "E",
+                keyPoints: [
+                    "Standards provide rules or minimum requirements for clinical practice and may be modified only under unusual circumstances.",
+                    "Guidelines are systematically developed recommendations that may be adopted, modified, or rejected according to clinical needs and constraints and are not intended as standards or absolute requirements.",
+                    "Statements represent the opinions, beliefs, and best medical judgments of the ASA House of Delegates."
+                ],
+                explanation: "Standards provide rules or requirements for clinical practice and are regarded as generally accepted principles of patient management... They may be modified only under unusual circumstances... Guidelines are not intended as standards or requirements; they are systematically developed recommendations supported by a synthesis and analysis of the current literature, expert opinion, open forum commentary, and clinical feasibility data... Statements simply represent the opinions, beliefs, and best medical judgments of the ASA House of Delegates."
+            },
+            {
+                question: "17. A patient is undergoing surgery under general anesthesia using an anesthesia machine with a ventilator. Which of the following is the LEAST likely consequence from a hole in the ventilator bellows?",
+                options: {
+                    A: "Hyperventilation",
+                    B: "Hypoventilation",
+                    C: "Barotrauma",
+                    D: "Oxygen analyzer value will decrease.",
+                    E: "Oxygen analyzer value will increase."
+                },
+                answer: "B",
+                keyPoints: [
+                    "A hole in the bellows can result in hyperventilation or barotrauma.",
+                    "The type of driving gas can affect whether the oxygen analyzer value will increase or decrease.",
+                    "Ohmeda ventilators use 100% oxygen as the driving gas; Drager ventilators use an air–oxygen mixture."
+                ],
+                explanation: "a hole in the bellows can result in exposure of the breathing system, and therefore the patient’s lungs, to the pressure of the driving gas used to power the ventilator bellows. If that occurs, there exists the possibility of both barotrauma and alveolar hyperventilation. Depending on the composition of the driving gas, the oxygen analyzer may read an increased or decreased value. If, for example, the driving gas is 100% oxygen, as in Ohmeda machines, the oxygen analyzer would read higher. However, if the machine is a Drager, the driving gas would be an air–oxygen mix, and the oxygen analyzer value may decrease."
+            },
+            {
+                question: "18. Capnometry is LEAST useful for monitoring which of the following?",
+                options: {
+                    A: "Accidental extubation",
+                    B: "Complete airway obstruction",
+                    C: "Endobronchial intubation",
+                    D: "Malignant hyperthermia",
+                    E: "Esophageal intubation"
+                },
+                answer: "C",
+                keyPoints: [
+                    "Continual measurement of CO2 is part of the ASA Standards for Basic Monitoring.",
+                    "Capnometry can be useful in detecting and monitoring conditions with altered CO2 production and absorption, significant circulatory changes, and problems with respiration and ventilation.",
+                    "Endobronchial intubation is not reliably detected with capnometry."
+                ],
+                explanation: "Capnometry can be useful for detecting and monitoring altered CO2 production... Circulatory changes may be detected by capnometry as well... It is one of the most reliable monitors for accidental extubation, disconnection, and complete airway obstruction... Esophageal intubation is also most reliably detected with etCO2 monitoring... Endobronchial intubation is not reliably detected by capnometry. Although one might be able to recognize changes in the CO2 waveform with one-lung ventilation, CO2 will continue to be detected by capnometry... Hypoxia and increased airway pressures are more likely to be signs of endobronchial intubation."
+            },
+            {
+                question: "19. A 65-year-old man is undergoing a low anterior resection in Leadville, Colorado... If the patient is under general anesthesia with isofl urane with a perfectly calibrated variable-bypass vaporizer set to deliver 1%, which of the following statements would be true?",
+                options: {
+                    A: "Only the percent concentration of isofl urane delivered will be higher than at sea level.",
+                    B: "Only the partial pressure output of the isofl urane vaporizer will be higher than at sea level.",
+                    C: "Both the percent concentration delivered and the partial pressure will be higher than compared to sea level.",
+                    D: "Both the percent concentration delivered and the partial pressure will be lower than compared to sea level.",
+                    E: "Both the percent concentration delivered and the partial pressure will be approximately equal to those at sea level."
+                },
+                answer: "A",
+                keyPoints: [
+                    "When using a variable-bypass vaporizer at high altitudes, the altitude can mostly be ignored.",
+                    "Although the percent concentration required for anesthesia increases, a variable-bypass vaporizer will already deliver higher percentages at higher altitudes.",
+                    "The partial pressure required for anesthesia remains constant at high altitude, and the delivered partial pressure at altitude is almost the same as at sea level with variable-bypass vaporizers."
+                ],
+                explanation: "At high altitudes, different types of vaporizers can behave quite differently. Traditional variable-bypass vaporizers can be used at any altitude with little change in the dialed setting of the vaporizer, despite the fact that the actual volume percent delivered is significantly different at higher elevations. This is because it is the partial pressure of a particular anesthetic in the central nervous system that seems to be responsible for the effect of the agent, rather than the volume percent... If we are looking at the actual volume percent output of a variable-bypass vaporizer, there is a significant increase with altitude, inversely proportional to the change in barometric pressure... The result of this increased output is that when using a variable-bypass vaporizer at high altitudes, the altitude can mostly be ignored."
+            },
+            {
+                question: "20. Which of the following statements about the oxygen fl ush valve is FALSE?",
+                options: {
+                    A: "Use of the oxygen fl ush valve can cause barotrauma, especially in older anesthesia machines.",
+                    B: "Th e fl ush valve always delivers oxygen to the common gas outlet at 50 psi.",
+                    C: "Use of the oxygen fl ush valve can cause dilution of inspired volatile anesthetic.",
+                    D: "Th e oxygen fl ush valve may be used for jet ventilation in certain circumstances.",
+                    E: "All of the above statements are true."
+                },
+                answer: "B",
+                keyPoints: [
+                    "The oxygen flush valve provides a communication between the high-pressure oxygen system and the low-pressure circuit.",
+                    "The oxygen flush valve may be used for jet ventilation in certain circumstances.",
+                    "Use of the oxygen flush valve can cause barotrauma, especially in older anesthesia machines."
+                ],
+                explanation: "The oxygen flush valve provides a communication between the high-pressure oxygen system... and the low-pressure circuit. Oxygen at very high flows, typically 35 to 75 L/min, is directed to the common gas outlet... In older machines... enough positive pressure can be generated to allow the oxygen flush valve to be used for jet ventilation... and pressure of up to 50 psi can be delivered. This also introduces the risk of barotrauma... Many machines, however, lack the one-way check valve between the vaporizers and the flush valve, allowing some oxygen flow retrograde into the machine, and reducing the pressure generated at the common gas outlet to as low as 7 psig... Regardless of whether the oxygen flush valve stops the flow of other gases or not, there is likely to be some dilution of volatile agents."
+            },
+            {
+                question: "21. A 78-year-old woman has just undergone an abdominal aortic aneurysm resection... The Ambu bag is connected to the oxygen tank... It is a standard E cylinder, and the pressure gauge reads 1,200 psi. How many minutes will you have before the oxygen tank is empty if the oxygen is fl owing at 15 L/min?",
+                options: {
+                    A: "15 minutes",
+                    B: "20 minutes",
+                    C: "25 minutes",
+                    D: "35 minutes",
+                    E: "42 minutes"
+                },
+                answer: "C",
+                keyPoints: [
+                    "A full E cylinder of oxygen contains approximately 625 L at 2,000 psi.",
+                    "The remaining volume can be estimated using a proportion based on pressure (Boyle's Law).",
+                    "Remaining time = Remaining Volume / Flow Rate."
+                ],
+                explanation: "A size E compressed gas cylinder containing oxygen... When full, it contains approximately 625 L of oxygen at a pressure of approximately 2,000 psi. By using Boyle’s law, one can estimate the amount of gas remaining in a cylinder... Using this relationship, and given that oxygen exists only in a gaseous state within the cylinder, we can estimate the remaining volume in an oxygen cylinder as a proportion of the original volume. 1,200 PSI / 2,000 PSI = X / 625 L. This yields a value of 375 L. If the flow rate is 15 L/min, then there are 25 minutes remaining until the tank is empty (375 / 15 = 25)."
+            },
+            {
+                question: "22. A 25-year-old patient is undergoing a dilation and curettage... the E cylinder mounted on the back of the machine has a pressure gauge reading 750 psi. How many minutes can pass before the nitrous oxide tank is empty?",
+                options: {
+                    A: "33",
+                    B: "330",
+                    C: "795",
+                    D: "1,590",
+                    E: "Unable to determine from information given"
+                },
+                answer: "E",
+                keyPoints: [
+                    "Liquefied gases like nitrous oxide exist as both liquid and gas in the cylinder.",
+                    "The pressure gauge reading (vapor pressure) remains constant as long as liquid is present.",
+                    "The pressure only drops after all the liquid has vaporized (at about 25% capacity), so pressure is not a reliable indicator of remaining volume until it's nearly empty."
+                ],
+                explanation: "E-size cylinders can be used to store both nonliquefied and liquefied gases... In contrast, nitrous oxide and carbon dioxide exist as liquid within E cylinders at normal room temperatures. The pressure within a nitrous oxide cylinder depends on the vapor pressure of the liquid gas, and does not vary proportionally with the remaining agent, until all of the liquid has vaporized and there is only gas remaining in the cylinder. For nitrous oxide, a full E cylinder contains 1,590 L at a pressure of 745 psi... As the cylinder empties, the pressure remains at 745 psi until there is only about 25% of the initial capacity of gas remaining. At that point, the pressure begins to fall rapidly."
+            }
+        ];
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        // DOM element references
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryScreen = document.getElementById('summary-screen');
+        const questionArea = document.getElementById('question-area');
+        const quizHeader = document.getElementById('quiz-header');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryScreen.classList.add('hidden');
+            questionArea.classList.remove('hidden');
+            quizHeader.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+            feedbackArea.classList.add('hidden');
+            nextBtn.disabled = true;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizData.length) {
+                showSummary();
+                return;
+            }
+
+            // Reset state for the new question
+            feedbackArea.classList.add('hidden');
+            feedbackArea.innerHTML = '';
+            nextBtn.disabled = true;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update progress
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+            
+            // Display question and options
+            questionText.textContent = currentQuestion.question;
+            optionsContainer.innerHTML = '';
+            
+            for (const key in currentQuestion.options) {
+                const option = currentQuestion.options[key];
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-2">${key}.</span> ${option}`;
+                button.classList.add('w-full', 'text-left', 'p-4', 'border', 'border-gray-300', 'rounded-lg', 'hover:bg-gray-100', 'hover:border-blue-500', 'transition-all', 'duration-200');
+                button.dataset.answer = key;
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedButton = e.currentTarget;
+            const selectedAnswer = selectedButton.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedAnswer === currentQuestion.answer;
+
+            // Disable all option buttons
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                // Highlight correct and incorrect answers
+                if (button.dataset.answer === currentQuestion.answer) {
+                    button.classList.add('bg-green-100', 'border-green-500');
+                } else if (button === selectedButton) {
+                    button.classList.add('bg-red-100', 'border-red-500');
+                }
+            });
+
+            // Update score and display feedback
+            if (isCorrect) {
+                score++;
+                showFeedback(true, currentQuestion.keyPoints);
+            } else {
+                wrongAnswers.push(currentQuestionIndex);
+                showFeedback(false, currentQuestion.explanation);
+            }
+
+            nextBtn.disabled = false;
+        }
+
+        function showFeedback(isCorrect, content) {
+            feedbackArea.classList.remove('hidden');
+            let feedbackHTML = '';
+            if (isCorrect) {
+                feedbackArea.className = 'mt-6 p-4 bg-green-50 rounded-lg feedback-correct';
+                feedbackHTML = `<h3 class="font-bold text-green-800 mb-2">Correct!</h3><p class="font-semibold text-gray-700 mb-2">Key Exam Points:</p><ul class="list-disc list-inside text-gray-700 space-y-1">`;
+                content.forEach(point => {
+                    feedbackHTML += `<li>${point}</li>`;
+                });
+                feedbackHTML += `</ul>`;
+            } else {
+                feedbackArea.className = 'mt-6 p-4 bg-red-50 rounded-lg feedback-incorrect';
+                feedbackHTML = `<h3 class="font-bold text-red-800 mb-2">Incorrect</h3><p class="font-semibold text-gray-700 mb-2">Explanation:</p><p class="text-gray-700">${content}</p>`;
+            }
+            feedbackArea.innerHTML = feedbackHTML;
+        }
+
+        function showSummary() {
+            // Hide quiz elements
+            questionArea.classList.add('hidden');
+            quizHeader.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+
+            // Show summary screen
+            summaryScreen.classList.remove('hidden');
+            
+            const scorePercentage = Math.round((score / quizData.length) * 100);
+            document.getElementById('final-score').textContent = `${score} / ${quizData.length} (${scorePercentage}%)`;
+
+            const summaryMessage = document.getElementById('summary-message');
+            if (scorePercentage === 100) {
+                summaryMessage.textContent = "Excellent work! You've mastered the material.";
+            } else if (scorePercentage >= 75) {
+                summaryMessage.textContent = "Great job! You have a strong understanding of the topics.";
+            } else {
+                summaryMessage.textContent = "Good effort. Review the incorrect answers below to improve.";
+            }
+
+            const wrongQuestionsContainer = document.getElementById('wrong-questions-container');
+            const noWrongAnswersMsg = document.getElementById('no-wrong-answers');
+            const wrongQuestionNumbers = document.getElementById('wrong-question-numbers');
+            
+            wrongQuestionsContainer.innerHTML = '';
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersMsg.classList.remove('hidden');
+                wrongQuestionNumbers.textContent = "None";
+            } else {
+                noWrongAnswersMsg.classList.add('hidden');
+                const wrongNumList = wrongAnswers.map(index => quizData[index].question.split('.')[0]);
+                wrongQuestionNumbers.textContent = wrongNumList.join(', ');
+
+                wrongAnswers.forEach(index => {
+                    const question = quizData[index];
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'p-4 border rounded-lg bg-gray-50';
+                    questionDiv.innerHTML = `
+                        <p class="font-semibold text-gray-800 mb-2">${question.question}</p>
+                        <p class="text-sm text-gray-600 mb-2"><span class="font-bold text-green-600">Correct Answer:</span> ${question.answer}. ${question.options[question.answer]}</p>
+                        <p class="text-sm text-gray-700"><span class="font-bold">Explanation:</span> ${question.explanation}</p>
+                    `;
+                    wrongQuestionsContainer.appendChild(questionDiv);
+                });
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            loadQuestion();
+        });
+
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial load
+        startQuiz();
+    </script>
+</body>
+</html>

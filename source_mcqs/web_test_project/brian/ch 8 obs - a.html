@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obstetrics & Anesthesia Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn.selected {
+            background-color: #3b82f6; /* blue-500 */
+            color: white;
+            border-color: #3b82f6;
+        }
+        .option-btn.correct {
+            background-color: #22c55e; /* green-500 */
+            color: white;
+            border-color: #22c55e;
+        }
+        .option-btn.incorrect {
+            background-color: #ef4444; /* red-500 */
+            color: white;
+            border-color: #ef4444;
+        }
+        .feedback-card {
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-2xl shadow-xl p-6 md:p-8">
+        
+        <!-- Quiz Header -->
+        <div id="quiz-header" class="mb-6">
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-800 mb-2">Obstetrics & Anesthesia Quiz</h1>
+            <p class="text-slate-600">Test your knowledge with these questions.</p>
+            <div class="mt-4">
+                <div class="flex justify-between mb-1">
+                    <span class="text-base font-medium text-slate-700">Progress</span>
+                    <span id="progress-text" class="text-sm font-medium text-slate-700">Question 1 of 29</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 3%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area" class="mb-6">
+            <p id="question-text" class="text-lg font-semibold text-slate-800 leading-relaxed"></p>
+        </div>
+
+        <!-- Options Area -->
+        <div id="options-area" class="grid grid-cols-1 gap-4 mb-6">
+            <!-- Options will be dynamically inserted here -->
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="hidden"></div>
+        
+        <!-- Action Buttons -->
+        <div id="action-buttons" class="flex justify-end mt-6">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-slate-400 disabled:cursor-not-allowed">
+                Next
+            </button>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-slate-800 mb-4">Quiz Complete!</h2>
+            <p class="text-xl text-slate-600 mb-2">Your Score:</p>
+            <p id="score-text" class="text-5xl font-bold text-blue-600 mb-6"></p>
+            <div id="wrong-answers-summary" class="text-left mt-8">
+                <h3 class="text-2xl font-bold text-slate-800 mb-4 border-b pb-2">Review Incorrect Answers</h3>
+                <p id="no-wrong-answers" class="text-slate-600 hidden">Congratulations! You answered all questions correctly.</p>
+                <div id="wrong-answers-list" class="space-y-6">
+                    <!-- Incorrect answers will be dynamically inserted here -->
+                </div>
+                 <div class="mt-6">
+                    <h4 class="text-lg font-bold text-slate-700">Question numbers answered incorrectly:</h4>
+                    <p id="wrong-question-numbers" class="text-slate-600 mt-1"></p>
+                </div>
+            </div>
+            <button id="restart-btn" class="mt-8 bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors">
+                Restart Quiz
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                qId: 643,
+                question: "Which of the following drugs does NOT pass the placenta easily?",
+                options: ["Etomidate", "Ephedrine", "Atropine", "Glycopyrrolate"],
+                answer: "Glycopyrrolate",
+                keyPoints: [
+                    "The fetal/maternal (F/M) drug ratio describes drug transfer across the placenta.",
+                    "Glycopyrrolate has a very low F/M ratio (0.1), meaning it crosses the placenta poorly.",
+                    "Atropine and scopolamine readily cross the placenta (F/M ratio of 1.0).",
+                    "Ionized neuromuscular blockers also cross the placenta very poorly."
+                ],
+                explanation: "The fetal/maternal (F/M) drug ratio is a way to quantitatively describe drug transfer across the placenta. Time is also important when considering how much drug crosses into the fetus. Many anesthetic drugs cross the placenta such as local anesthetics, intravenous induction agents (e.g., propofol [F/M ratio of 0.7-1.1], etomidate [F/M ratio of 0.5], ketamine [F/M ratio of 0.5]), inhalation agents (e.g., volatile anesthetics and nitrous oxide [F/M ratio of 0.7]), and narcotics (e.g., fentanyl [F/M ratio of 0.4], remifentanil [F/M ratio of 0.9], morphine [F/M ratio of 0.6]) and with time may affect the fetus/newborn. For vasopressors, ephedrine has an F/M ratio of 0.7, whereas phenylephrine has an F/M ratio of 0.2. The ionized neuromuscular blocking agents do not readily cross the placenta (F/M ratios of nondepolarizing drugs are around 0.1-0.2); succinylcholine, a depolarizing muscle relaxant, crosses very poorly as well. The anticholinergic drugs atropine and scopolamine have F/M drug ratios of 1.0 and readily cross the placenta, whereas glycopyrrolate has an F/M drug ratio of 0.1 and poorly crosses the placenta. Because the anticholinesterase agents (neostigmine, pyridostigmine, and edrophonium) cross the placenta to a limited extent but more so than glycopyrrolate, a pregnant patient undergoing nonobstetric surgery in which neuromuscular blocking drugs are being reversed with anticholinesterase agents should have atropine rather than glycopyrrolate used with the anticholinesterase mixture to prevent possible fetal bradycardia."
+            },
+            {
+                qId: 644,
+                question: "A 38-year-old obese patient is receiving subcutaneous low-molecular-weight heparin (LMWH) for thromboprophylaxis. She received her epidural 14 hours after the heparin was stopped and developed Horner syndrome on the left side 30 minutes after placement of an epidural for an elective cesarean section. On physical examination, a T4 anesthetic level is noted, but aside from the Horner syndrome no other findings are revealed. The most appropriate course of action at this time would be to",
+                options: ["Remove the epidural", "Consult a neurosurgeon", "Obtain a computed tomographic scan", "None of the above"],
+                answer: "None of the above",
+                keyPoints: [
+                    "The patient is experiencing Horner syndrome (miosis, ptosis, and anhidrosis), a benign and occasional side effect of lumbar epidural anesthesia.",
+                    "Horner syndrome in this context is caused by blockage of the sympathetic nerve supply to the eye.",
+                    "Urgent action (neurosurgical consult, imaging) is required for symptoms of an epidural hematoma, such as severe back pain and unexpected neurologic paralysis, not for isolated Horner syndrome.",
+                    "The course of action described (removing epidural, neurosurgery consult, CT scan) is not indicated for this benign condition."
+                ],
+                explanation: "After low-dose prophylaxis with low-molecular-weight heparin (LMWH) (e.g., enoxaparin 0.5 mg/kg daily), a time of at least 10 to 12 hours should elapse prior to performing neuraxial techniques to decrease the likelihood of an epidural hematoma forming (at least 24 hours after high-dose LMWH [e.g., enoxaparin 1 mg/kg twice daily or 1.5 mg/kg daily] used for therapeutic anticoagulation). If the patient has back pain and unexpected neurologic paralysis, a workup for a hematoma should be performed. This case demonstrates a benign condition in which the sympathetic nerve supply to the eye is blocked (Horner syndrome [triad of miosis, ptosis, and anhidrosis]). This occasionally develops after a lumbar epidural anesthetic even when the highest dermatome level blocked is below T5. It may be related to the superficial anatomic location of the descending spinal sympathetic fibers that lie just below the spinal pia of the dorsolateral funiculus (which is within diffusion range of subanesthetic concentrations of local anesthetics in the cerebrospinal fluid) as well as increased sensitivity of local anesthetics during pregnancy."
+            },
+            {
+                qId: 645,
+                question: "What percentage of all pregnancies in the United States is affected by hypertension?",
+                options: ["2%", "7%", "12%", "17%"],
+                answer: "7%",
+                keyPoints: [
+                    "Hypertension affects approximately 5% to 10% of all pregnancies in the United States, making 7% the closest answer.",
+                    "Hypertension is a leading cause of maternal death worldwide.",
+                    "Preeclampsia-eclampsia is a specific hypertensive disorder of pregnancy, usually associated with proteinuria or other signs of organ dysfunction.",
+                    "The definition of preeclampsia was updated in 2013 to not strictly require proteinuria for diagnosis if other specific criteria are met."
+                ],
+                explanation: "In the United States, hypertension (sustained systolic blood pressure [SBP] >140 mm Hg or a sustained diastolic blood pressure [DBP] >90 mm Hg) occurs with an overall incidence of approximately 5% to 10% of all pregnancies. Hypertension is a leading cause of maternal death worldwide. Hypertension during pregnancy is divided into four groups: preeclampsia-eclampsia, chronic hypertension (of any cause), chronic hypertension with superimposed preeclampsia, and gestational hypertension. Preeclampsia-eclampsia is a hypertensive disorder of pregnancy usually associated with proteinuria (≥300 mg protein per 24-hour urine collection). Recently (November 2013), the presence of proteinuria is no longer needed for the designation of preeclampsia-eclampsia. The reason for the change is that some patients develop proteinuria late and have their diagnosis and needed treatment delayed. Current definition of preeclampsia-eclampsia is the new onset of hypertension associated with thrombocytopenia (platelet count <100,000/mL), impaired liver function, renal insufficiency (serum creatinine >1.1 mg/dL or doubling of serum creatinine in the absence of any other renal disease), pulmonary edema, or new-onset cerebral or visual disturbances. Gestational hypertension is just new onset of hypertension. With both preeclampsia-eclampsia and gestational hypertension, the hypertension resolves several days after delivery. Preeclampsia-eclampsia rarely occurs before the 20th week of gestation (unless a hydatidiform mole is present). The incidence of preeclampsia is significantly higher in parturients with a hydatidiform mole, multiple gestations, obesity, polyhydramnios, or diabetes and occurs more commonly with the first pregnancy. Mothers with preeclampsia during their first pregnancy have a 33% chance of having preeclampsia in subsequent pregnancies. Preeclampsia can progress to eclampsia (preeclampsia accompanied by a seizure not related to other conditions). Eighty percent of the seizures occur before or during delivery; 85% of the remaining 20% will have the seizure within the first 24 hours after delivery. Approximately 5% of untreated parturients with preeclampsia will develop eclampsia."
+            },
+            {
+                qId: 646,
+                question: "A 16-year-old, anxious, preeclamptic patient in active labor develops back pain after the placement of an epidural for labor analgesia. The pain is severe, and the patient has more weakness of the legs than expected. The most appropriate course of action at this time would be to",
+                options: ["Inject a higher concentration of a local anesthetic or add intravenous (IV) narcotics", "Replace the epidural and use epidural narcotics to decrease the motor weakness", "Reassure her that she will get better with delivery", "Consult a neurosurgeon"],
+                answer: "Consult a neurosurgeon",
+                keyPoints: [
+                    "Severe back pain and greater-than-expected leg weakness are red-flag symptoms for spinal cord compression.",
+                    "Potential causes include epidural hematoma or epidural abscess, which are neurological emergencies.",
+                    "Immediate imaging (e.g., MRI) and neurosurgical consultation are required.",
+                    "Neurologic recovery is significantly better if spinal cord decompression occurs within 8 hours of paralysis onset."
+                ],
+                explanation: "Epidural hematomas and epidural abscesses are quite rare. Severe back pain and/or leg weakness that is greater than expected (or the recurrence of weakness after partial recovery of a neuraxial block) are presenting symptoms of spinal cord compression. Epidural hematomas can develop within 12 hours of a neuraxial procedure, whereas epidural abscesses usually take days to develop and also present with fever and leukocytosis. These conditions need imaging (e.g., magnetic resonance imaging [MRI]) and neurosurgical consultation. Studies have shown that when spinal cord decompression occurs within 8 hours of the onset of paralysis, neurologic recovery is significantly better than after 8 hours. Although epidural hematoma formation is rare, clotting disorders and perhaps marked difficulty in placing a block could lead to epidural bleeding and hematoma formation. Because the preeclamptic patient may develop a coagulopathy, one should carefully evaluate her coagulation status prior to initiating a regional block. Most anesthesiologists would evaluate a platelet count in the preeclamptic patient and look for any clinical signs of unexplained bleeding prior to initiating a regional block. Because an epidural blood patch often is performed with 20 mL of blood, the epidural hematoma that causes spinal cord compression must be significantly greater."
+            },
+            {
+                qId: 647,
+                question: "Magnesium sulfate (MgSO4) is used as an anticonvulsant in patients with preeclampsia as well as a tocolytic to prevent preterm delivery. MgSO4 may produce any of the following effects EXCEPT",
+                options: ["Sedation", "Respiratory paralysis", "Inhibition of acetylcholine release at the myoneural junction", "Hypertension when used with nifedipine"],
+                answer: "Hypertension when used with nifedipine",
+                keyPoints: [
+                    "Magnesium sulfate (MgSO4) causes vasodilation and can lead to hypotension, not hypertension.",
+                    "When used with calcium channel blockers like nifedipine, MgSO4 can cause profound hypotension.",
+                    "At therapeutic levels, MgSO4 causes sedation. At toxic levels, it can lead to loss of deep tendon reflexes, respiratory paralysis, and cardiac arrest.",
+                    "MgSO4 inhibits acetylcholine release at the neuromuscular junction, potentiating the effects of nondepolarizing muscle relaxants."
+                ],
+                explanation: "The normal serum magnesium level is 1.5 to 2 mEq/L, with a therapeutic range of 4 to 8 mEq/L. Note: many laboratories report values in mg/dL (1 mEq/L = 1.2 mg/dL). As magnesium sulfate is administered IV, patients often note a warm feeling in the vein as well as some sedation. With increasing serum levels, loss of deep tendon reflexes occurs at 10 mEq/L (12 mg/dL), respiratory paralysis occurs at 15 mEq/L (18 mg/dL), and cardiac arrest at greater than 25 mEq/L (>30 mg/dL) can occur. Magnesium decreases the release of acetylcholine (ACh) at the myoneural junction and decreases the sensitivity of the motor endplate to ACh. This can produce marked potentiation of nondepolarizing muscle relaxants. The effect on depolarizing muscle relaxants is less clear, and most clinicians use standard intubating doses of succinylcholine (i.e., 1 to 1.5 mg/kg) followed by a markedly reduced dose of a nondepolarizing relaxant if needed. Because magnesium antagonizes the effects of α-adrenergic agonists, ephedrine is usually preferred over phenylephrine if a vasopressor is needed to restore blood pressure, along with fluids, after a neuraxial blockade. When a calcium channel blocker, such as nifedipine, is administered along with magnesium, greater hypotension has resulted. The antidote for magnesium toxicity is calcium (which, if needed, should be administered slowly)."
+            },
+            {
+                qId: 648,
+                question: "Normal fetal heart rate (FHR) is",
+                options: ["60 to 100 beats/min", "90 to 130 beats/min", "110 to 160 beats/min", "150 to 200 beats/min"],
+                answer: "110 to 160 beats/min",
+                keyPoints: [
+                    "The normal baseline fetal heart rate (FHR) is between 110 and 160 beats per minute.",
+                    "FHR monitoring assesses the baseline rate, variability, and periodic changes (accelerations or decelerations) with uterine contractions.",
+                    "Deviations from this range can indicate fetal distress or other issues.",
+                ],
+                explanation: "Fetal monitors consist of a two-channel recorder for simultaneous recording of FHR and uterine activity. In looking at the FHR, one assesses the baseline rate, the FHR variability, and the periodic changes (accelerations or decelerations) that occur with uterine contractions. The normal FHR varies between 110 and 160 beats/min."
+            },
+            {
+                qId: 649,
+                question: "Which of the following is the LEAST likely cause of pregnancy-related deaths in the United States (1998-2005)?",
+                options: ["General anesthesia (failed intubation or aspiration)", "Hemorrhage", "Thrombotic pulmonary embolism", "Hypertensive disorders of pregnancy"],
+                answer: "General anesthesia (failed intubation or aspiration)",
+                keyPoints: [
+                    "Anesthetic complications are a rare cause of maternal death in the U.S., accounting for only about 1% of deaths (1998-2005).",
+                    "Major causes of maternal death in the U.S. include hemorrhage, hypertensive disorders, embolism, cardiomyopathy, and sepsis.",
+                    "Worldwide, the leading causes are hemorrhage, infection, and hypertensive disorders (HIP).",
+                ],
+                explanation: "Worldwide, hemorrhage (H), infection (I), and hypertensive disorders of pregnancy (preeclampsia [P]), or HIP, account for more than half of all maternal deaths. In the developed world, hypertensive disorders, embolic disorders, and hemorrhage account for slightly less than half of maternal deaths. In the United States between 1998 and 2005, seven conditions each account for 10% to 13% of all pregnancy-related deaths (hemorrhage, hypertensive disorders of pregnancy, sepsis, thrombotic pulmonary embolism, cardiomyopathy, other cardiovascular disorders, and noncardiovascular disorders). Anesthetic complications are a rare cause of maternal death (1%)."
+            },
+            {
+                qId: 650,
+                question: "Drugs useful in the treatment of uterine atony in an asthmatic patient with severe preeclampsia include",
+                options: ["Oxytocin (Pitocin) only", "Ergonovine (Ergotrate) or methylergonovine (Methergine) only", "15-Methyl prostaglandin F2α (PGF2α) (Carboprost, Hemabate) only", "All of the above are safe and can be used alone or in combination with the others"],
+                answer: "Oxytocin (Pitocin) only",
+                keyPoints: [
+                    "Oxytocin is the first-line drug for uterine atony and is safe in patients with both asthma and preeclampsia.",
+                    "Ergot alkaloids (methylergonovine) are contraindicated in preeclampsia due to their vasoconstrictive effects, which can worsen hypertension.",
+                    "Prostaglandin F2α (Carboprost/Hemabate) is contraindicated in asthmatic patients because it can cause significant bronchospasm.",
+                    "Therefore, in a patient with both conditions, oxytocin is the only safe option among those listed."
+                ],
+                explanation: "Uterine atony is a common cause of postpartum hemorrhage (2%-5% of all vaginal deliveries). Treatment consists of uterine massage, drugs, and, in rare cases, hysterectomy. Drugs commonly used include oxytocin, ergot alkaloids (ergonovine, methylergonovine), and prostaglandins (PGE2, PGF2α, 15-methyl PGF2α). Oxytocin is the first-line drug used for the treatment of uterine atony and may be used in patients with asthma or hypertensive disorders of pregnancy. If oxytocin is given as an IV bolus, vasodilation and hypotension often result. The ergot alkaloids are associated with a high incidence of nausea and vomiting. They not infrequently cause vasoconstriction, producing elevations in blood pressure, and are contraindicated in patients with hypertension (and in this case preeclampsia). Ergot alkaloids have also been associated with bronchospasm (rarely) and may not be appropriate in asthmatic patients. Thus, the ergot alkaloids are relatively contraindicated in patients with hypertension (such as preeclampsia), coronary artery disease, and asthma. The prostaglandin 15-methyl PGF2α (Carboprost, Hemabate) is the only prostaglandin currently approved for uterine atony in the United States and may cause significant bronchospasm in susceptible patients (and is contraindicated in asthmatic patients). Other smooth muscle contraction-associated side effects of prostaglandin 15-methyl PGF2α include venoconstriction as well as gastrointestinal muscle spasm (nausea, vomiting, and diarrhea)."
+            },
+            {
+                qId: 651,
+                question: "What is the P50 of fetal hemoglobin at term?",
+                options: ["12", "18", "24", "30"],
+                answer: "18",
+                keyPoints: [
+                    "P50 is the partial pressure of oxygen at which hemoglobin is 50% saturated.",
+                    "The P50 of fetal hemoglobin (HbF) is approximately 18-19 mm Hg.",
+                    "The P50 of adult hemoglobin (HbA) is higher, around 27 mm Hg.",
+                    "The lower P50 of HbF indicates a higher affinity for oxygen, which facilitates oxygen transfer from mother to fetus across the placenta."
+                ],
+                explanation: "Newborns have high hemoglobin levels around 15 to 20 g/100 mL. The term P50 denotes the blood oxygen tension (Pao2) that produces 50% saturation of erythrocyte hemoglobin. The P50 value of fetal hemoglobin is 18 mm Hg versus the adult value of 27 mm Hg. Thus, fetal hemoglobin has a higher affinity for oxygen than maternal hemoglobin."
+            },
+            {
+                qId: 652,
+                question: "Side effects of terbutaline include all of the following EXCEPT",
+                options: ["Hypertension", "Hyperglycemia", "Pulmonary edema", "Hypokalemia"],
+                answer: "Hypertension",
+                keyPoints: [
+                    "Terbutaline is a β-adrenergic agonist used as a tocolytic.",
+                    "As a β-agonist, it causes vasodilation and therefore leads to hypotension, not hypertension.",
+                    "Common side effects include tachycardia, hyperglycemia, hypokalemia (due to intracellular potassium shift), and pulmonary edema.",
+                    "It can also cause anxiety and ECG changes (ST depression, T wave flattening)."
+                ],
+                explanation: "Terbutaline is a β-adrenergic agonist with tocolytic properties and can be administered intravenously and subcutaneously as well as orally. Side effects are similar to those of other β-adrenergic drugs and include tachycardia, hypotension, myocardial ischemia, pulmonary edema (0.3% incidence), hypoxemia (inhibition of hypoxic pulmonary vasoconstriction), hyperglycemia (30% incidence), metabolic (lactic) acidosis, hypokalemia (39% incidence and due to a shift of potassium from extracellular to intracellular space), anxiety, and nervousness. Electrocardiogram (ECG) changes in ST segment depression and T wave flattening or inversion may occur and typically resolve after stopping the β-adrenergic therapy. Whether these ECG changes reflect myocardial ischemia or hypokalemia is unclear."
+            },
+            {
+                qId: 653,
+                question: "Cardiac output increases dramatically during pregnancy and delivery. The cardiac output returns to nonpregnant values by how long postpartum?",
+                options: ["12 hours", "1 day", "2 weeks", "6 months"],
+                answer: "2 weeks",
+                keyPoints: [
+                    "Cardiac output increases by 30-40% in the first trimester and is 50% above baseline at term.",
+                    "The greatest increase in cardiac output occurs immediately after delivery (up to 75% above prelabor values).",
+                    "Cardiac output falls to prelabor values within 2 days postpartum.",
+                    "It takes approximately 2 weeks for cardiac output to return to nonpregnant values."
+                ],
+                explanation: "The numerous changes that take place in the cardiovascular system during pregnancy provide for the needs of the fetus and prepare the mother for labor and delivery. During the first trimester of pregnancy, cardiac output increases by approximately 30% to 40%. At term, the cardiac output is increased 50% over nonpregnant values. This increase in cardiac output is due to an increase in stroke volume and an increase in heart rate. During labor, the cardiac output increases another 10% to 15% during the latent phase, 25% to 30% during the active phase, and 40% to 45% during the expulsive stage. Each uterine contraction increases the cardiac output by about 10% to 25%. The greatest increase in cardiac output occurs immediately after delivery of the newborn, when the cardiac output can increase to 75% above prelabor values. This final increase in cardiac output is attributed primarily to autotransfusion and increased venous return associated with uterine involution. Cardiac output falls to prelabor values within 2 days after delivery; however, it takes about 2 weeks for the cardiac output to decrease to nonpregnant values."
+            },
+            {
+                qId: 654,
+                question: "A 32-year-old parturient with a history of spinal fusion, severe asthma, and hypertension (blood pressure 180/110) is brought to the operating room wheezing. She needs an emergency cesarean section under general anesthesia for a prolapsed umbilical cord. Which of the following induction agents would be MOST appropriate for her induction?",
+                options: ["Sevoflurane", "Midazolam", "Ketamine", "Propofol"],
+                answer: "Propofol",
+                keyPoints: [
+                    "The patient has severe hypertension, making agents that stimulate the cardiovascular system, like ketamine, less ideal.",
+                    "Propofol is a suitable induction agent in asthmatic patients and does not cause the cardiovascular stimulation seen with ketamine.",
+                    "Ketamine has bronchodilator properties but its hypertensive and tachycardic effects are undesirable in this patient.",
+                    "A rapid-sequence IV induction is preferred over an inhalation induction (sevoflurane) for an emergency cesarean section."
+                ],
+                explanation: "Asthma occurs in about 4% to 8% of all pregnancies. Although sevoflurane is a good induction agent for asthmatic patients, a rapid-sequence IV induction with endotracheal intubation to secure the airway is preferred. Because midazolam has a slow onset of action, it is not recommended for a rapid-sequence induction. When inducing general anesthesia in an asthmatic patient, it is imperative to establish an adequate depth of anesthesia before placing an endotracheal tube. If the patient is “light,” then severe bronchospasm may occur. In patients with asthma, intravenous induction will work with ketamine or propofol. Ketamine is considered by many as the induction agent of choice due to its mild bronchodilator properties, but because propofol (also a good induction agent in asthmatic patients) does not stimulate the cardiovascular system as ketamine does, in this case propofol would be preferred in this patient with hypertensive disorders of pregnancy. In patients with mild asthma who do not need the accessory muscles of respiration regional anesthesia should be strongly considered if time permits, because it would eliminate the need for endotracheal intubation. In addition, inhaled β2-adrenergic agonist (e.g., albuterol) and intravenous steroids may be beneficial as well."
+            },
+            {
+                qId: 655,
+                question: "Uterine blood flow at term pregnancy typically increases to about",
+                options: ["100 mL/min", "250 mL/min", "500 mL/min", "750 mL/min"],
+                answer: "750 mL/min",
+                keyPoints: [
+                    "Uterine blood flow increases dramatically from 50-100 mL/min pre-pregnancy to 700-900 mL/min at term.",
+                    "This represents over a unit of blood per minute.",
+                    "70-90% of this flow goes to the intervillous spaces to supply the placenta.",
+                    "Uterine blood flow can be decreased by systemic hypotension, aortocaval compression, uterine contractions, and vasoconstriction."
+                ],
+                explanation: "Uterine blood flow increases dramatically from 50 to 100 mL/min before pregnancy to about 700 to 900 mL/min at term (i.e., >1 unit of blood per minute). From 70% to 90% of the uterine blood flow at term goes to the intervillous spaces. Uterine blood flow is related to the perfusion pressure (uterine arterial pressure minus uterine venous pressure) divided by the uterine vascular resistance. Thus, factors that decrease uterine blood flow include systemic hypotension, aortocaval compression, uterine contraction, and vasoconstriction."
+            },
+            {
+                qId: 656,
+                question: "Which one of the following statements is TRUE regarding human immunodeficiency virus (HIV) infected parturients?",
+                options: ["Central neurologic blockade as well as epidural blood patches increase the chance of neurologic complications", "Ninety percent of newborns of untreated HIV-seropositive mothers become infected in utero, during vaginal delivery, or with breastfeeding", "The pharmacologic effects of benzodiazepines and narcotics are prolonged in patients taking protease inhibitors", "The risk of seroconversion after percutaneous exposure to HIV-infected blood is about 5%"],
+                answer: "The pharmacologic effects of benzodiazepines and narcotics are prolonged in patients taking protease inhibitors",
+                keyPoints: [
+                    "Protease inhibitors, part of antiretroviral therapy, inhibit the cytochrome P-450 enzyme system.",
+                    "This inhibition leads to prolonged effects of drugs metabolized by this system, including benzodiazepines and narcotics.",
+                    "Neuraxial anesthesia (spinal/epidural) is considered safe in HIV-infected parturients.",
+                    "Vertical transmission rate is 15-40% if untreated, but drops to 1-2% with treatment and elective C-section.",
+                    "The risk of seroconversion after an HIV-infected needlestick is about 0.3%."
+                ],
+                explanation: "Central neurologic blockade (i.e., epidural, spinal, or combined spinal-epidural) as well as epidural blood patches, appear to be safe for HIV-infected parturients. Vertical transmission from the mother to the newborn can occur in 15% to 40% when the mother is untreated. With antiretroviral therapy and elective cesarean delivery, the rate of transmission is reduced to about 1% to 2%. The risk of developing HIV after a needlestick injury with HIV-infected blood is 0.3%. (Risk of developing hepatitis B from a needlestick injury with hepatitis B–infected blood is 30% and hepatitis C from a needlestick injury with hepatitic C–infected blood is 2% to 4%.) Patients taking protease inhibitors as part of their drug therapy have inhibition of cytochrome P-450, and both benzodiazepines as well as narcotics have prolonged effects."
+            },
+            {
+                qId: 657,
+                question: "Which of the following cardiovascular parameters is decreased at term?",
+                options: ["Central venous pressure", "Pulmonary capillary wedge pressure", "Systemic vascular resistance", "Left ventricular end-systolic volume"],
+                answer: "Systemic vascular resistance",
+                keyPoints: [
+                    "During pregnancy, systemic vascular resistance (SVR) decreases by about 20%.",
+                    "This decrease is due to the vasodilatory effects of hormones like progesterone and the low-resistance uteroplacental circulation.",
+                    "Central venous pressure (CVP), pulmonary capillary wedge pressure (PCWP), and left ventricular end-systolic volume remain unchanged.",
+                    "Cardiac output, stroke volume, and heart rate are all increased."
+                ],
+                explanation: "There is no change in central venous pressure, pulmonary capillary wedge pressure, pulmonary artery diastolic pressure, or left ventricular end-systolic volume. Left ventricular end-diastolic volume is increased, as is stroke volume, ejection fraction, heart rate, and cardiac output. Systemic vascular resistance is decreased about 20%."
+            },
+            {
+                qId: 658,
+                question: "Which of the following signs and symptoms is NOT associated with amniotic fluid embolism?",
+                options: ["Chest pain", "Bleeding (disseminated intravascular coagulation [DIC])", "Pulmonary vasospasm with severe pulmonary hypertension and right heart failure", "Left ventricular failure and pulmonary edema"],
+                answer: "Chest pain",
+                keyPoints: [
+                    "Chest pain is a very rare symptom of amniotic fluid embolism (AFE), occurring in only about 2% of patients.",
+                    "The classic triad of AFE is acute hypoxemia, hemodynamic collapse, and coagulopathy (DIC).",
+                    "The hemodynamic response is biphasic: an initial phase of pulmonary vasospasm and right heart failure is followed by left ventricular failure and pulmonary edema.",
+                    "Bronchospasm is also rare (<15%)."
+                ],
+                explanation: "Amniotic fluid embolism (AFE) is a very rare but serious complication of labor and delivery that results from the entrance of amniotic fluid and constituents of amniotic fluid into the maternal systemic circulation. About 10% of maternal deaths are caused by AFE, and two thirds of these deaths occur within 5 hours. Of those patients who survive the AFE, about 50% have significant neurologic dysfunction. For AFE to occur, the placental membranes must be ruptured, and abnormal open sinusoids at the uteroplacental site or lacerations of endocervical veins must exist. The classic triad is acute hypoxemia, hemodynamic collapse (i.e., severe hypotension), and coagulopathy without an obvious cause. More than 80% of these women develop cardiopulmonary arrest. Hemodynamic monitoring often shows a biphasic response; initially pulmonary vasospasm with severe pulmonary hypertension and right heart dysfunction is seen, followed by left ventricular failure and pulmonary edema. DIC occurs in about 66% of cases, and seizures occur about 50% of the time. Recently, AFE is believed to be a bit different from a pure embolic event, because findings of anaphylaxis and septic shock also are involved. Bronchospasm, however, is rare (<15%) during an AFE, and chest pain is very rare (2% of patients)."
+            },
+            {
+                qId: 659,
+                question: "When is the fetus most susceptible to the effects of teratogenic agents?",
+                options: ["1 to 2 weeks of gestation", "3 to 8 weeks of gestation", "9 to 14 weeks of gestation", "15 to 20 weeks of gestation"],
+                answer: "3 to 8 weeks of gestation",
+                keyPoints: [
+                    "The period of organogenesis, from day 15 to day 56 (weeks 3-8) of gestation, is when the fetus is most vulnerable to teratogens.",
+                    "This is the critical period when major organs and body systems are forming.",
+                    "Exposure to teratogens during this time can cause major structural anomalies.",
+                    "No currently used anesthetic agents have been conclusively proven to be teratogenic in humans."
+                ],
+                explanation: "Organogenesis mainly occurs between the 15th and 56th days (3-8 weeks) of gestation in humans and is the time during which the fetus is most susceptible to teratogenic agents. Although all commonly used anesthetic drugs are teratogenic in some animal species, there is no conclusive evidence to implicate any currently used local anesthetics, IV induction agents, or volatile anesthetic agents in the causation of human congenital anomalies."
+            },
+            {
+                qId: 660,
+                question: "A 28-week estimated gestational age (EGA), 1000-g male infant is born to a 24-year-old mother who is addicted to heroin. The mother admits taking an extra “hit” of heroin before coming to the hospital because she was nervous. The infant’s respiratory depression would be best managed by",
+                options: ["0.1 mg/kg naloxone intramuscularly (IM) in the newborn’s thigh muscle", "0.1 mg/kg naloxone down the endotracheal tube", "0.4 mg naloxone IM to the mother during the second stage of labor", "None of the above"],
+                answer: "None of the above",
+                keyPoints: [
+                    "The correct management for respiratory depression in a newborn of an opioid-addicted mother is supportive ventilation.",
+                    "Administering naloxone (an opioid antagonist) is contraindicated in this situation.",
+                    "Naloxone can precipitate an acute, severe, and potentially life-threatening withdrawal reaction in a chronically exposed newborn.",
+                    "Current recommendations are to assist ventilation and avoid naloxone in these infants."
+                ],
+                explanation: "Opioid abuse during pregnancy is estimated to occur in about 5% of patients in the United States, most often with the nonprescription use of pain-relieving drugs such as oxycodone. Other opioids include morphine, heroin, methadone, meperidine, and fentanyl. The problems associated with abuse are many and include the drug effect itself and substances mixed with the narcotics (e.g., talc, cornstarch), as well as infection and malnutrition. Newborn respiratory depression as manifested by a low respiratory rate is treated with controlled ventilation but not with naloxone. Naloxone can precipitate an acute withdrawal reaction and should not be administered to patients with chronic narcotic use (mother or newborn). The dose of naloxone to treat narcotic-induced respiratory depression in the nonaddicted newborn was 0.1 mg/kg, but more recent data suggest that it may worsen the neurologic damage caused by asphyxia. Current recommendations are to assist ventilation until the narcotic effects wear off and not to use naloxone."
+            },
+            {
+                qId: 661,
+                question: "Cardiac output is GREATEST",
+                options: ["During the first trimester of pregnancy", "During the third trimester of pregnancy", "During labor", "Immediately after delivery of the newborn"],
+                answer: "Immediately after delivery of the newborn",
+                keyPoints: [
+                    "Cardiac output peaks immediately after delivery, increasing up to 75% above prelabor values.",
+                    "This surge is caused by autotransfusion from the contracting uterus and relief of aortocaval compression.",
+                    "While cardiac output is significantly elevated throughout pregnancy and labor, this immediate postpartum period sees the highest values.",
+                    "This peak is transient and begins to decline within hours."
+                ],
+                explanation: "Immediately after delivery, the cardiac output can increase 75% above prelabor values. This is thought to result from autotransfusion and increased venous return to the heart associated with involution of the uterus, as well as increased blood return as the result of the lithotomy position. See also Answer 653."
+            },
+            {
+                qId: 662,
+                question: "A 1000-g, 27-week EGA boy is born with a heart rate of 80 beats/min. He has slow irregular respiratory efforts, grimaces when a suction catheter is in inserted into the mouth and nose for suctioning, and flexes his limbs some but is totally cyanotic. The umbilical cord has only two vessels. The 1-minute Apgar score would be",
+                options: ["3", "4", "6", "7"],
+                answer: "4",
+                keyPoints: [
+                    "The Apgar score is calculated based on 5 signs: Heart Rate, Respiratory Effort, Reflex Irritability, Muscle Tone, and Color.",
+                    "Heart Rate: 80 bpm = 1 point.",
+                    "Respiratory Effort: Slow, irregular = 1 point.",
+                    "Reflex Irritability: Grimace = 1 point.",
+                    "Muscle Tone: Some flexion = 1 point.",
+                    "Color: Blue/pale = 0 points. Total Score = 1+1+1+1+0 = 4."
+                ],
+                explanation: "The Apgar score is a subjective scoring system used to evaluate the newborn and is commonly performed 1 minute and 5 minutes after delivery. If the score is less than 7, the scoring is also performed at 10, 15, and 20 minutes after delivery. A value of 0, 1, or 2 is given to each of five signs (heart rate, respiratory effort, reflex irritability, muscle tone, and color) and totaled. In this case, the child gets 1 point for heart rate, 1 point for respiratory effort, 1 point for reflex irritability, 1 point for muscle tone, and 0 points for color. An Apgar score of 7 to 10 is normal, 4 to 6 is moderate, and 0 to 3 indicates severe depression. Weight, gestational age, and sex are not factors included in the scoring system."
+            },
+            {
+                qId: 663,
+                question: "Which of the following respiratory parameters is NOT increased in the parturient?",
+                options: ["Minute ventilation", "Tidal volume (Vt)", "Arterial Pao2", "Serum bicarbonate"],
+                answer: "Serum bicarbonate",
+                keyPoints: [
+                    "During pregnancy, minute ventilation increases by 45-50%, primarily due to a 40-45% increase in tidal volume.",
+                    "This hyperventilation leads to a chronic respiratory alkalosis, with a decreased PaCO2 (to ~30-32 mm Hg).",
+                    "The kidneys compensate for this respiratory alkalosis by excreting bicarbonate, causing serum bicarbonate levels to decrease by an average of 4 mEq/L.",
+                    "Arterial PaO2 increases slightly due to the hyperventilation."
+                ],
+                explanation: "The respiratory system undergoes many important changes during pregnancy. Oxygen consumption increases about 20% to 60%. To help supply the needed oxygen for the metabolically active mother and fetus, minute ventilation (MV) increases about 45% to 50%. The increase in MV is primarily due to an increase in tidal volume (Vt) of 40% to 45%, with a slight increase in respiratory rate. The increase in MV produces a fall in the Paco2 to approximately 30 to 32 mm Hg, and a respiratory alkalosis develops. To help get the pH back to normal, the serum bicarbonate level falls an average of 4 mEq/L. The arterial Pao2 increases slightly due to the fall in Paco2."
+            },
+            {
+                qId: 664,
+                question: "Which of the following drugs should NOT be used during transvaginal oocyte retrieval (TVOR) for assisted reproductive technology (ART)?",
+                options: ["Propofol", "Ketamine", "Midazolam", "All are safe and can be used"],
+                answer: "All are safe and can be used",
+                keyPoints: [
+                    "Most common anesthetic drugs, including propofol, ketamine, midazolam, and short-acting opioids (fentanyl, remifentanil), have been studied and found to be safe for TVOR.",
+                    "High-dose morphine is not recommended due to evidence of chromosomal abnormalities in animal studies.",
+                    "Dopamine antagonists (e.g., droperidol, metoclopramide) should be avoided as they can induce hyperprolactinemia, which impairs follicular maturation.",
+                    "The drugs listed in the options (propofol, ketamine, midazolam) are all considered acceptable for this procedure."
+                ],
+                explanation: "In 2011, there were more than 163,000 ART cycles in the United States, with live births occurring in almost 40% of these procedures. The oocytes can be retrieved by laparoscopy or, more commonly now, transvaginally (transvaginal oocyte retrieval [TVOR]). Most anesthetic drugs have been studied and found not to be a problem, including propofol, midazolam, ketamine, alfentanil, fentanyl, remifentanil, and meperidine. When general anesthesia was used (laparoscopic retrieval), isoflurane with and without nitrous oxide was usually used and appeared safe. However, with increased time during general anesthesia, the oocytes retrieved earlier had better fertilization rates than the oocytes obtained near the end of the laparoscopy. It is unclear whether this was due to our anesthetics or to the lowered pH as a result of the carbon dioxide pneumoperitoneum. Etomidate has not been widely used, and patient numbers are too small to recommend its use. When morphine is used in high doses in anmial studies, chromosomal abnormalities are very common (25%-33%), and morphine is not recommended for ART procedures. It is recommended to avoid using the dopamine antagonists (e.g., droperidol and metoclopramide) during ART cycles because these drugs induce hyperprolactinemia, which impairs ovarian follicular maturation. A single dose immediately prior to oocyte retrieval probably is safe. The 5-hydroxytrptamine type 3 (5-HT3) receptor antagonists are commonly used, but there is insufficient evidence to recommend their use. The phenothiazines and the antihistamine H1-receptor antagonists are thought to be preferred because they have been studied without adverse effects."
+            },
+            {
+                qId: 665,
+                question: "Which of the following conditions is associated with increased bleeding during pregnancy?",
+                options: ["Lupus anticoagulant", "Factor V Leiden mutation", "Protein C deficiency", "None of the above"],
+                answer: "None of the above",
+                keyPoints: [
+                    "All the listed conditions—Lupus anticoagulant, Factor V Leiden mutation, and Protein C deficiency—are prothrombotic, meaning they cause a hypercoagulable state.",
+                    "These conditions increase the risk of thrombosis (blood clots), not bleeding.",
+                    "They can lead to complications like placental thrombosis, intrauterine growth restriction, preeclampsia, and fetal death.",
+                    "Lupus anticoagulant is named paradoxically; while it can prolong in vitro clotting tests (like aPTT), it causes thrombosis in vivo."
+                ],
+                explanation: "All of the conditions listed in this question, as well as deficiencies of antithrombin III and protein S (a cofactor for protein C), lead to hypercoagulable states. Unless treated with anticoagulation therapy, these conditions will have an increased frequency of thrombosis. These conditions may also cause placental thrombosis and insufficiency, and can increase the incidence of obstetric conditions such as intrauterine growth restriction, preeclampsia, placental abruption, and intrauterine death. Lupus anticoagulant, also called lupus antibody, is a prothrombotic agent. It gets its name because the presence of these antibodies causes an increase in the activated partial thromboplastin (aPTT) test, as these antibodies interfere with phospholipids used to induce in vitro coagulation. However, in vivo, these antibodies interact with platelet membrane phospholipids, increasing adhesions and the aggregation of platelets. Factor V Leiden mutation allows factor V to persist longer in the circulation (not metabolized as rapidly by activated protein C), leading to a hypercoagulable state. Protein C inhibits activated clotting factors V and VIII; thus, during a deficiency state, factors V and VIII persist longer in the circulation, leading again to a hypercoagulable state. During pregnancy, the incidence of thrombosis with protein C deficiency is about 25% unless anticoagulation therapy is administered."
+            },
+            {
+                qId: 666,
+                question: "What is the BEST way to prevent autonomic hyperreflexia in a quadriplegic woman who is to undergo induction of labor? The complete spinal cord lesion occurred 2 years ago.",
+                options: ["Only IV drugs should be used; spinal and epidural anesthesia are contraindicated", "Spinal or epidural lumbar local anesthetics such as bupivacaine alone are effective", "Spinal or epidural narcotics such as fentanyl alone are effective", "Autonomic hyperreflexia appears only when the complete spinal cord lesion is below T6, so there is no need to worry"],
+                answer: "Spinal or epidural lumbar local anesthetics such as bupivacaine alone are effective",
+                keyPoints: [
+                    "Autonomic hyperreflexia is a risk in patients with spinal cord lesions at or above T6.",
+                    "It is triggered by noxious stimuli below the level of the lesion, such as labor contractions.",
+                    "Neuraxial anesthesia (spinal or epidural) with local anesthetics is the most effective method to prevent and treat autonomic hyperreflexia during labor.",
+                    "Epidural narcotics alone (except meperidine, which has local anesthetic properties) are not effective."
+                ],
+                explanation: "Patients with complete spinal cord lesions above T10 do not have pain with labor. However, about 85% of women with complete spinal cord lesions at the T6 and higher level will develop autonomic hyperreflexia (severe headache, hypertension, bradycardia, sweating above the lesion, and facial flushing) during labor and delivery. Autonomic hyperreflexia typically occurs with the contractions and disappears between contractions. An epidural or a spinal with local anesthetics works well to prevent and/or treat autonomic hyperreflexia. Epidural narcotics such as fentanyl alone are not effective (unless the narcotic is meperidine, which has local anesthetic properties in addition to narcotic effects). To check whether the epidural or spinal that is loaded with a local anesthetic is working in a quadriplegic patient, check the reflexes below the expected level of anesthesia (e.g., patellar) before and after the block. The local anesthetic concentration for labor epidurals (alone without narcotics) typically is 0.25% or higher. If a cesarean section is needed, 2% lidocaine with epinephrine (1:200,000) has been reported to be safe. If a cesarean section is needed with general anesthesia, typical IV anesthetics and inhalation drugs are used except for muscle relaxation, where succinylcholine is contraindicated (hyperkalemic response) and a nondepolarizing muscle relaxant such as rocuronium is preferred."
+            },
+            {
+                qId: 667,
+                question: "A 24-year-old gravida 2, para 1 parturient is anesthetized for emergency cesarean section. On emergence from general anesthesia, the endotracheal tube is removed and the patient becomes cyanotic. Oxygen is administered by positive-pressure bag and mask ventilation. High airway pressures are necessary to ventilate the patient, and wheezing is noted over both lung fields. The patient’s blood pressure falls from 120/80 to 60/30 mm Hg, and heart rate increases from 105 to 180 beats/min. The MOST likely cause of these manifestations is",
+                options: ["Amniotic fluid embolism", "Mucous plug in trachea", "Pneumothorax", "Aspiration"],
+                answer: "Aspiration",
+                keyPoints: [
+                    "The clinical picture of sudden cyanosis, difficult ventilation with high airway pressures, wheezing, and hemodynamic collapse (hypotension, tachycardia) immediately after extubation is classic for gastric acid aspiration.",
+                    "Aspiration can occur on induction or emergence from anesthesia.",
+                    "Parturients are at high risk for aspiration due to decreased gastric motility and increased intra-abdominal pressure.",
+                    "Wheezing and bronchospasm are key features pointing towards aspiration rather than an amniotic fluid embolism."
+                ],
+                explanation: "Many of the signs are consistent with the choices described in this question. From the temporal perspective, gastric acid aspiration is the most likely cause, because aspiration can develop not only on induction but also on extubation, as in this case. That is why it is so important to always empty the patient’s stomach with an orogastric tube after an endotracheal tube is placed in any pregnant patient over 20 weeks’ undergoing general anesthesia, and extubate the patient when she is fully awake and responsive. Morbidity and mortality occurring after gastric acid aspiration is determined by both the amount and the pH of the aspirated material. Based on an animal study in which 0.4 mL/kg with a pH less than 2.5 injected into the right mainstem of one rhesus monkey caused death, many have used that definition (0.4 mL/kg with a pH <2.5) to categorize patients who are “at risk” for significant aspiration morbidity and mortality. Using these values, up to 70% of women who fasted before elective cesarean section are “at risk for aspiration.” Recently, it has been noted that the volume needed to cause aspiration in primates should be greater (e.g., 0.8 mL/kg) and the pH less than 2.5. Regardless of the definition of the “patient at risk,” when aspiration occurs it can be lethal. Bronchospasm (often associated with higher airway pressures) and wheezing are suggestive of gastric acid aspiration and not amniotic fluid embolism. Other signs and symptoms of aspiration include sudden coughing or laryngospasm, dyspnea, tachypnea, the presence of foreign material in the mouth or posterior pharynx, chest wall retraction, cyanosis not relieved by oxygen supplementation, tachycardia, hypotension, and the development of pinky frothy exudates. The onset of these signs and symptoms is usually rapid. Early treatment consists of supplemental oxygen with positive-pressure ventilation, PEEP, or continuous positive airway pressure, and suctioning of the airway can decrease the incidence of mortality from acid aspiration. Mortality seems to be reduced when protective ventilatory strategies are used (i.e., tidal volumes of 6 mL/kg with plateau pressures of <30 cm H2O are better than if 12 mL/kg and plateau pressures of 50 cm H2O are used). Conservative as compared to liberal fluid management (guided by central venous pressures and/or pulmonary artery wedge pressures) also appears to improve lung function. The use of prophylactic antibiotics and/or steroids has not been helpful."
+            },
+            {
+                qId: 668,
+                question: "A 29-year-old gravida 1, para 0 parturient at 8 weeks of gestation is to undergo an emergency appendectomy under general anesthesia with isoflurane, N2O, and oxygen. Which of the following is a proven untoward consequence of general anesthesia in the unborn fetus?",
+                options: ["Congenital heart disease", "Cleft palate", "Behavioral defects", "None of the above"],
+                answer: "None of the above",
+                keyPoints: [
+                    "There is no conclusive evidence that modern anesthetic agents (local anesthetics, IV induction agents, volatile agents) cause congenital anomalies or behavioral defects in humans when used for non-obstetric surgery during pregnancy.",
+                    "The primary goals are maternal safety, avoiding fetal asphyxia, and preventing preterm labor.",
+                    "The most common complication of non-obstetric surgery during pregnancy is preterm labor, especially with intra-abdominal procedures.",
+                    "No specific anesthetic agent or technique has been proven to be superior in preventing these complications."
+                ],
+                explanation: "The primary objectives in the anesthetic management of parturients undergoing general anesthesia for nonobstetric surgery are as follows: to (1) ensure maternal safety; (2) avoid teratogenic drugs; (3) avoid intrauterine fetal asphyxia; and (4) prevent the induction of preterm labor. Premature onset of labor is the most common complication associated with surgery during the second trimester of pregnancy. Performance of intra-abdominal procedures in which the uterus is manipulated is the most significant factor in causing premature labor in these patients. Neurosurgical, orthopedic, thoracic, or other surgical procedures that do not involve manipulation of the uterus do not cause preterm labor. No anesthetic agent or technique has been found to be significantly associated with a higher or lower incidence of preterm labor. Furthermore, there is no evidence that the risk of developing any of the conditions listed in this question is increased for the offspring of patients who receive general anesthesia during pregnancy."
+            },
+            {
+                qId: 669,
+                question: "A lumbar epidural is placed in a 24-year-old gravida 1, para 0 parturient with myasthenia gravis (MG) for labor. Select the TRUE statement regarding neonatal MG.",
+                options: ["The newborn is almost always affected with myasthenia", "The newborn is affected by maternal immunoglobulin M (IgM) antibodies", "The newborn may require anticholinesterase therapy for up to 4 weeks", "The newborn will need lifelong treatment"],
+                answer: "The newborn may require anticholinesterase therapy for up to 4 weeks",
+                keyPoints: [
+                    "Neonatal myasthenia gravis is a transient condition caused by the placental transfer of maternal IgG antibodies.",
+                    "It affects about 10-20% of infants born to mothers with MG.",
+                    "Symptoms like hypotonia and respiratory difficulty usually appear within the first 4 days of life.",
+                    "The condition resolves as the maternal antibodies are metabolized, which can take several weeks. During this time, the infant may require supportive care and anticholinesterase therapy."
+                ],
+                explanation: "Myasthenia gravis (MG) is an autoimmune neuromuscular disease in which immunoglobulin G (IgG) antibodies are directed against the ACh receptors in skeletal muscle, causing patients to present with general muscle weakness and easy fatigability. Smooth muscle and cardiac muscle are not affected. About 10% to 20% of newborns born to mothers with MG are transiently affected because the IgG antibody is transferred through the placenta. Neonatal MG is characterized by muscle weakness (e.g., hypotonia, respiratory difficulty) and may appear within the first 4 days of life (80% appear within the first 24 hours). Anticholinesterase therapy may be required for several weeks until the maternal IgG antibodies are metabolized."
+            },
+            {
+                qId: 670,
+                question: "A patient having which of the following conditions is LEAST likely to develop DIC?",
+                options: ["Severe preeclampsia", "Placenta abruption", "Placenta previa (bleeding)", "Dead fetus syndrome"],
+                answer: "Placenta previa (bleeding)",
+                keyPoints: [
+                    "Disseminated intravascular coagulation (DIC) is a consumptive coagulopathy.",
+                    "Major obstetric causes of DIC include placental abruption (most common), amniotic fluid embolism, severe preeclampsia/HELLP syndrome, dead fetus syndrome, and sepsis.",
+                    "Bleeding from placenta previa is typically due to blood loss from a disrupted vascular bed and does not typically trigger the systemic clotting cascade that leads to DIC.",
+                ],
+                explanation: "Disseminated intravascular coagulation (DIC) is an acquired coagulopathy characterized by excessive fibrin deposition, depression of the normal coagulation inhibition mechanism, and impaired fibrin degradation. The formation of clots causes a depletion of platelets and factors. Laboratory diagnosis of DIC is based on the demonstration of abnormalities in platelet count (i.e., <100,000/mm3), prolonged prothrombin time (i.e., >3 seconds above normal), presence of fibrin degradation products, and fibrinogen level (i.e., ≤1 g/L). DIC is associated with the following obstetric conditions: placental abruption, dead fetus syndrome, amniotic fluid embolism, gram-negative sepsis, and severe preeclampsia. Placental abruption is the most common cause of DIC in pregnant patients. If one looks at severe placenta abruptions (in which the abruption is large enough to cause fetal death), about 30% of patients will develop DIC within 8 hours of the abruption. Nonobstetric causes of DIC include sepsis and malignancy. Patients with placenta previa who are bleeding do not develop DIC because the blood loss does not induce a coagulopathy."
+            },
+            {
+                qId: 671,
+                question: "A 28-year-old gravida 1, para 0 parturient with Eisenmenger syndrome (pulmonary hypertension with an intracardiac right-to-left or bidirectional shunt) is to undergo placement of a lumbar epidural for analgesia during labor. It may be wise to avoid a local anesthetic with epinephrine in this patient because it",
+                options: ["Lowers pulmonary vascular resistance", "Lowers systemic vascular resistance", "Increases heart rate", "Causes excessive increases in systolic blood pressure"],
+                answer: "Lowers systemic vascular resistance",
+                keyPoints: [
+                    "In Eisenmenger syndrome, pulmonary vascular resistance is fixed and high, leading to a right-to-left shunt.",
+                    "Any decrease in systemic vascular resistance (SVR) will worsen the right-to-left shunt, increasing cyanosis and potentially causing right heart failure.",
+                    "Epinephrine, even in low doses used in epidurals, has β2-adrenergic effects that can lower SVR.",
+                    "Therefore, epinephrine should be used with extreme caution or avoided to prevent exacerbating the shunt."
+                ],
+                explanation: "Eisenmenger syndrome may develop in patients with uncorrected left-to-right intracardiac shunting such as for ventricular septal defect, atrial septal defect, or patent ductus arteriosus. In this syndrome, the pulmonary and vascular tone and right ventricular muscle undergo changes in response to the shunt, producing pulmonary hypertension and a change in the direction of the shunt to a right-to-left or bidirectional type with peripheral cyanosis. The maternal mortality rate is 30% to 50%. Approximately 3% of all patients with congenital heart defects will develop this condition over time. When the Eisenmenger syndrome develops, the pulmonary vascular resistance becomes fixed, making this condition not amenable to surgical correction. Survival beyond age 40 years is uncommon. Any event or drug that increases pulmonary vascular resistance (e.g., hypercarbia, acidosis, hypoxia) or decreases systemic vascular resistance will worsen the right-to-left shunt, will exacerbate peripheral cyanosis, and may precipitate right ventricular heart failure in these patients. Controversy exists regarding pain management for these patients because pain can elevate pulmonary artery pressures and cause more shunting. Many practitioners prefer a narcotic-based analgesic (spinal or epidural). Because these patients are very dependent upon preload and afterload, placing invasive monitors (central venous pressure and arterial catheter), and using the pulse oximeter to evaluate the amount of shunting, aggressive treatment of any fall in preload or peripheral vascular resistance can be performed. It should be recalled that centrally administered local anesthetics reduce preload and afterload. Low-dose epinephrine, which can be used to decrease the absorption of local anesthetics, should be used cautiously, if at all, because a further decrease in systemic vascular resistance may result from the β effect of absorbed epinephrine, and intravascular injection may elevate pulmonary pressures more, exacerbating the right-to-left shunt."
+            }
+        ];
+
+        // DOM Elements
+        const quizContainer = document.getElementById('quiz-container');
+        const quizHeader = document.getElementById('quiz-header');
+        const questionArea = document.getElementById('question-area');
+        const optionsArea = document.getElementById('options-area');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionText = document.getElementById('question-text');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const scoreText = document.getElementById('score-text');
+        const wrongAnswersList = document.getElementById('wrong-answers-list');
+        const noWrongAnswersMsg = document.getElementById('no-wrong-answers');
+        const wrongQuestionNumbersEl = document.getElementById('wrong-question-numbers');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // Quiz State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let wrongAnswers = [];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            selectedAnswer = null;
+            
+            quizHeader.style.display = 'block';
+            questionArea.style.display = 'block';
+            optionsArea.style.display = 'grid';
+            document.getElementById('action-buttons').style.display = 'flex';
+            resultsScreen.style.display = 'none';
+            feedbackArea.style.display = 'none';
+            
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            // Reset from previous question
+            selectedAnswer = null;
+            feedbackArea.innerHTML = '';
+            feedbackArea.style.display = 'none';
+            nextBtn.disabled = true;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update question text
+            questionText.innerHTML = `<span class="font-bold text-slate-500">${currentQuestion.qId}.</span> ${currentQuestion.question}`;
+            
+            // Update progress bar
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+
+            // Clear old options and display new ones
+            optionsArea.innerHTML = '';
+            currentQuestion.options.forEach((option, index) => {
+                const optionLetter = String.fromCharCode(65 + index); // A, B, C, D
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-2">${optionLetter}.</span> ${option}`;
+                button.className = 'option-btn w-full text-left p-4 border-2 border-slate-300 rounded-lg hover:bg-slate-200 hover:border-blue-400';
+                button.onclick = () => selectAnswer(button, option);
+                optionsArea.appendChild(button);
+            });
+        }
+
+        function selectAnswer(button, answer) {
+            // Remove 'selected' from any other button
+            const allOptions = optionsArea.querySelectorAll('.option-btn');
+            allOptions.forEach(btn => btn.classList.remove('selected'));
+
+            // Add 'selected' to the clicked button
+            button.classList.add('selected');
+            selectedAnswer = answer;
+            
+            // Check answer immediately
+            checkAnswer();
+        }
+        
+        function checkAnswer() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedAnswer === currentQuestion.answer;
+            
+            // Disable all option buttons
+            const allOptions = optionsArea.querySelectorAll('.option-btn');
+            allOptions.forEach(btn => {
+                btn.disabled = true;
+                // Reveal correct answer
+                if (btn.textContent.includes(currentQuestion.answer)) {
+                    btn.classList.add('correct');
+                    btn.classList.remove('selected');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                // Find the selected button and mark it as correct
+                const selectedBtn = Array.from(allOptions).find(btn => btn.textContent.includes(selectedAnswer));
+                if (selectedBtn) {
+                    selectedBtn.classList.add('correct');
+                }
+                showFeedback(true, currentQuestion.keyPoints);
+            } else {
+                // Find the selected button and mark it as incorrect
+                const selectedBtn = Array.from(allOptions).find(btn => btn.textContent.includes(selectedAnswer));
+                if (selectedBtn) {
+                    selectedBtn.classList.add('incorrect');
+                }
+                wrongAnswers.push(currentQuestion);
+                showFeedback(false, currentQuestion.explanation);
+            }
+            
+            nextBtn.disabled = false;
+        }
+        
+        function showFeedback(isCorrect, content) {
+            feedbackArea.innerHTML = '';
+            feedbackArea.style.display = 'block';
+
+            const card = document.createElement('div');
+            card.className = `feedback-card p-4 mt-6 rounded-lg border-l-4 ${isCorrect ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500'}`;
+            
+            let feedbackHTML = '';
+            if (isCorrect) {
+                feedbackHTML += `<h3 class="font-bold text-lg text-green-800 mb-2">Correct! Key Points:</h3>`;
+                feedbackHTML += `<ul class="list-disc list-inside space-y-1 text-green-700">`;
+                content.forEach(point => {
+                    feedbackHTML += `<li>${point}</li>`;
+                });
+                feedbackHTML += `</ul>`;
+            } else {
+                feedbackHTML += `<h3 class="font-bold text-lg text-red-800 mb-2">Incorrect. Explanation:</h3>`;
+                feedbackHTML += `<p class="text-red-700">${content}</p>`;
+            }
+            
+            card.innerHTML = feedbackHTML;
+            feedbackArea.appendChild(card);
+        }
+        
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                displayQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizHeader.style.display = 'none';
+            questionArea.style.display = 'none';
+            optionsArea.style.display = 'none';
+            feedbackArea.style.display = 'none';
+            document.getElementById('action-buttons').style.display = 'none';
+            resultsScreen.style.display = 'block';
+
+            scoreText.textContent = `${score} / ${quizData.length}`;
+            
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersMsg.style.display = 'block';
+                wrongAnswersList.style.display = 'none';
+                wrongQuestionNumbersEl.textContent = "None";
+            } else {
+                noWrongAnswersMsg.style.display = 'none';
+                wrongAnswersList.style.display = 'block';
+                wrongAnswersList.innerHTML = '';
+                const wrongQNumbers = [];
+
+                wrongAnswers.forEach(q => {
+                    wrongQNumbers.push(q.qId);
+                    const resultItem = document.createElement('div');
+                    resultItem.className = 'p-4 bg-slate-50 rounded-lg border border-slate-200';
+                    resultItem.innerHTML = `
+                        <p class="font-bold text-slate-800 mb-2">${q.qId}. ${q.question}</p>
+                        <p class="text-green-600 font-semibold mb-2">Correct Answer: ${q.answer}</p>
+                        <p class="text-slate-600"><span class="font-semibold">Explanation:</span> ${q.explanation}</p>
+                    `;
+                    wrongAnswersList.appendChild(resultItem);
+                });
+                wrongQuestionNumbersEl.textContent = wrongQNumbers.join(', ');
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial call
+        startQuiz();
+    </script>
+</body>
+</html>

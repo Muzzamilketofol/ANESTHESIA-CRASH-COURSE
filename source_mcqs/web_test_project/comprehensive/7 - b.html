@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesiology Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #10B981 !important; /* Emerald-500 */
+            color: white !important;
+            border-color: #059669 !important;
+        }
+        .incorrect {
+            background-color: #EF4444 !important; /* Red-500 */
+            color: white !important;
+            border-color: #DC2626 !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Progress Bar -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-medium text-slate-600">Progress</span>
+                <span id="progress-text" class="text-sm font-medium text-slate-600">Question 1 / 25</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-xl md:text-2xl font-bold text-slate-800 mb-6">Question text goes here...</h2>
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+        
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden">
+             <h3 id="feedback-title" class="text-lg font-bold mb-2"></h3>
+             <div id="feedback-content" class="text-base"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 flex justify-end">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-300 hidden">Next</button>
+        </div>
+    </div>
+
+    <!-- Summary Screen -->
+    <div id="summary-container" class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg hidden">
+        <h2 class="text-3xl font-bold text-slate-800 mb-4 text-center">Quiz Complete!</h2>
+        <p id="score-text" class="text-xl text-slate-600 mb-6 text-center">Your score: 15 / 25</p>
+        
+        <div id="wrong-answers-summary">
+            <h3 class="text-2xl font-semibold text-slate-700 mb-4 border-b pb-2">Review Incorrect Answers</h3>
+            <p id="wrong-serial-numbers" class="mb-4 text-slate-600 font-medium"></p>
+            <div id="wrong-answers-list" class="space-y-6">
+                <!-- Incorrect answers will be listed here -->
+            </div>
+        </div>
+        <div class="mt-8 text-center">
+             <button id="restart-btn" class="bg-blue-600 text-white font-bold py-2 px-8 rounded-lg hover:bg-blue-700 transition duration-300">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                questionNumber: 26,
+                question: "Which of the following statements is TRUE regarding a femoral nerve block?",
+                options: {
+                    A: "The femoral nerve is located below both the fascia lata and fascia iliaca.",
+                    B: "Stimulation of the sartorius muscle will lead to reliable anesthesia in the femoral nerve distribution.",
+                    C: "The femoral nerve is approximately 1 cm medial to the femoral artery.",
+                    D: "A femoral nerve block can provide complete anesthesia for a femoral fracture.",
+                    E: "The needle entry point for a fascia iliaca block is at the intersection of the lateral two-thirds and the medial one-third of the line connecting the pubic tubercle and anterior superior iliac spine (inguinal ligament)."
+                },
+                correctAnswer: "A",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>The femoral nerve is located 1 cm <b>lateral</b> to the femoral artery.</li>
+                        <li>The nerve lies deep to both the fascia lata and fascia iliaca, often felt as two distinct "pops" during needle insertion.</li>
+                        <li>Reliable anesthesia requires stimulation of the quadriceps (patellar twitch), not the sartorius muscle.</li>
+                        <li>A femoral nerve block only covers the anterior thigh, which is insufficient for a complete femoral fracture.</li>
+                    </ul>`,
+                explanation: "The femoral nerve is located 1 cm lateral to the femoral artery, which is lateral to the femoral vein. The nerve is located deep to the fascia lata and fascia iliacus (two “pops”) and can be blocked by performing a fascia iliaca compartment block. Stimulation of the sartorius muscle will not provide reliable anesthesia in the femoral distribution. A quadriceps twitch/patellar retraction is required for reliable anesthesia. A properly placed femoral block should provide anesthesia for a patellar fracture, but not necessarily a femoral fracture, as the femoral nerve supplies only the anterior thigh, but not lateral, medial, or posterior thigh. For a fascia iliaca block, the intersection of the medial two-thirds and the lateral one-third of the line is used (well away from the femoral artery)."
+            },
+            {
+                questionNumber: 27,
+                question: "Which of the following is NOT a branch coming off from the T5 intercostal nerve?",
+                options: {
+                    A: "Posterior cutaneous branch",
+                    B: "Anterior cutaneous branch",
+                    C: "Medial cutaneous branch",
+                    D: "Lateral cutaneous branch",
+                    E: "Gray ramus communicans"
+                },
+                correctAnswer: "C",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Each intercostal nerve typically has four main branches.</li>
+                        <li>These branches are the <b>gray ramus communicans</b>, <b>posterior cutaneous</b>, <b>lateral cutaneous</b>, and <b>anterior cutaneous</b> branches.</li>
+                        <li>There is no "medial cutaneous branch" of a typical intercostal nerve.</li>
+                    </ul>`,
+                explanation: "Each intercostal nerve has four branches. The gray ramus communicans passes anterior to the sympathetic ganglion. The posterior cutaneous branch supplies the skin and paravertebral area; the lateral cutaneous branch arises in the mid-axillary region and sends branches anteriorly and posteriorly. The anterior cutaneous branch travels anteriorly along the thorax and terminates at midline. T1 fibers contribute to the brachial plexus and T2 and T3 contribute branches to the intercostobrachial nerve."
+            },
+            {
+                questionNumber: 28,
+                question: "Which of the following will provide the most reliable analgesia for a chest tube placed in the midaxillary region?",
+                options: {
+                    A: "Walking off cephalad from the rib and injecting 3 to 5 mL of local anesthetic at the angle of the rib posteriorly",
+                    B: "Walking off cephalad from the rib and injecting 3 to 5 mL of local anesthetic 3 to 5 cm anterior to the insertion site",
+                    C: "Walking off caudad from the rib and injecting 3 to 5 mL of local anesthetic just lateral to the sternum",
+                    D: "Walking off caudad from the rib and injecting 3 to 5 mL of local anesthetic at the angle of the rib posteriorly",
+                    E: "Walking off caudad from the rib and injecting 3 to 5 mL of local anesthetic just anterior to the insertion site"
+                },
+                correctAnswer: "D",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>The intercostal neurovascular bundle runs along the <b>inferior border (caudad)</b> of the rib.</li>
+                        <li>To avoid the bundle, the needle should be "walked off" the lower edge of the rib.</li>
+                        <li>Injecting posteriorly (6-8 cm from the midline) ensures the block covers the entire nerve distribution, including the lateral cutaneous branch which supplies the midaxillary line.</li>
+                    </ul>`,
+                explanation: "The neurovascular bundle travels just underneath the rib in the intercostal space. The block should be done by walking caudad off the rib to ensure injection around the nerve. The nerve travels around the thorax from posterior to anterior. A block done anterior to the chest tube will not provide analgesia for the chest tube. By injecting 6 to 8 cm from midline posteriorly and just below the rib, the entire distribution of the corresponding intercostal nerve will be anesthetized."
+            },
+            {
+                questionNumber: 29,
+                question: "After successful placement of a brachial plexus block at the interscalene level for shoulder surgery, the surgeon informs you that he will need to operate on the hand also. An additional injection of local anesthetic at which of the following locations will most likely ensure adequate analgesia for the entire operation?",
+                options: {
+                    A: "Adjacent to the brachial artery at the level of the elbow",
+                    B: "At the groove formed by the olecranon and medial condyle of the humerus",
+                    C: "At the level of the wrist, lateral to the radial artery near the tendons of the extensor pollicis brevis and extensor pollicis longus",
+                    D: "At the upper arm, into the body of the coracobrachialis muscle",
+                    E: "At the elbow level, 2 cm lateral to the biceps tendon"
+                },
+                correctAnswer: "B",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Interscalene blocks are excellent for shoulder surgery but are known for frequently <b>sparing the ulnar nerve</b> (C8-T1 nerve roots).</li>
+                        <li>The ulnar nerve provides sensation to the medial hand (pinky and half of the ring finger).</li>
+                        <li>The ulnar nerve can be reliably blocked at the elbow in the groove between the olecranon and the medial epicondyle (the "funny bone").</li>
+                    </ul>`,
+                explanation: "A brachial plexus block performed at the interscalene level is most useful for surgeries at the shoulder level as well as procedures at or proximal to the elbow. Inadequate analgesia is most likely to occur in the ulnar distribution. To ensure adequate analgesia, an ulnar nerve block can be performed as a supplement. The ulnar nerve traverses a groove formed by the olecranon and medial condyle of the humerus, and can be blocked here. Choice A would result in a selective median nerve block, which would be unnecessary given an already established interscalene block. Choice C refers to a selective radial nerve block. Choice D refers to a musculocutaneous nerve block. Choice E also refers to a selective radial nerve block."
+            },
+            {
+                questionNumber: 30,
+                question: "Which of the following factors and its effect on postoperative gastrointestinal (GI) motility are paired INCORRECTLY?",
+                options: {
+                    A: "Use of epidural analgesia—Increased motility",
+                    B: "Nitrous oxide—Decreased motility",
+                    C: "Volatile anesthetics—Increased motility",
+                    D: "Intravenous local anesthetics—Increased motility",
+                    E: "Splanchnic nerve blockade—Increased motility"
+                },
+                correctAnswer: "C",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><b>Volatile anesthetics decrease GI motility</b>, similar to opioids and nitrous oxide.</li>
+                        <li>Neuraxial blockade (epidural/spinal) and IV lidocaine increase motility by blocking sympathetic outflow, leading to unopposed parasympathetic (vagal) activity.</li>
+                        <li>This effect is a key component of Enhanced Recovery After Surgery (ERAS) protocols.</li>
+                    </ul>`,
+                explanation: "Epidural and spinal local anesthetics as well as IV lidocaine, parasympathetic stimulation, splanchnic nerve blockade, cholinergic agonists, and anticholinesterases have been shown to improve postoperative GI motility. Sympathetic stimulation, pain, opiates, nitrous oxide, volatile anesthetics, and catecholamines (administered and endogenous) have been shown to decrease postoperative GI motility. Nitrous oxide has a more prolonged effect, while volatile anesthetic effects are much shorter in duration."
+            },
+            {
+                questionNumber: 31,
+                question: "A 68-year-old, 80-kg man presents for surgery to release trigger fingers of the third and fourth digits of his right hand. The surgeon’s time estimate for the surgery is 60 to 90 minutes. In performing IV regional anesthesia, injection of which of the following will provide safe and reliable surgical anesthesia for the hand?",
+                options: {
+                    A: "10 mL of 0.5% bupivacaine",
+                    B: "10 mL of 1% lidocaine",
+                    C: "10 mL of 0.25% bupivacaine",
+                    D: "20 mL of 0.125% bupivacaine",
+                    E: "50 mL of 0.5% lidocaine"
+                },
+                correctAnswer: "E",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>IV regional anesthesia (Bier block) requires a <b>large volume of dilute local anesthetic</b> to fill the venous system of the limb.</li>
+                        <li>A typical dose is 40-50 mL of 0.5% lidocaine for an arm.</li>
+                        <li><b>Bupivacaine is contraindicated</b> for IV regional anesthesia due to its high risk of cardiotoxicity if the tourniquet fails.</li>
+                    </ul>`,
+                explanation: "Injecting 50 mL of 0.5% lidocaine (3 mg/kg) will provide adequate surgical anesthesia for this patient. Although bupivacaine is longer-acting, because of potential cardiotoxicity and death associated with bupivacaine, intravenous administration of bupivacaine is not recommended by experts. 10 mL of 1% lidocaine is unlikely to produce adequate anesthesia for surgery."
+            },
+            {
+                questionNumber: 32,
+                question: "Five minutes after intravascular injection of local anesthetic for an IV regional technique for hand surgery, the surgeon is notified that the equipment he needs is not available. It will take approximately 1 hour to get the instruments in the operating room. Which of the following options is appropriate for tourniquet management of this patient?",
+                options: {
+                    A: "Deflate the tourniquet and perform an axillary block.",
+                    B: "Deflate the tourniquet after 30 minutes and perform general anesthesia.",
+                    C: "Deflate the tourniquet and perform general anesthesia.",
+                    D: "Maintain the tourniquet and wait for the instruments.",
+                    E: "Inject more lidocaine into the anesthetized hand to allow the block to last longer."
+                },
+                correctAnswer: "B",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Early deflation of the tourniquet (<20-25 minutes) after a Bier block can cause a rapid systemic absorption of local anesthetic, leading to <b>Local Anesthetic Systemic Toxicity (LAST)</b>.</li>
+                        <li>It is recommended to wait at least 25-30 minutes to allow the local anesthetic to bind to tissues, reducing the peak plasma concentration upon tourniquet release.</li>
+                        <li>Maintaining the tourniquet for over an hour without surgery will cause significant tourniquet pain.</li>
+                    </ul>`,
+                explanation: "Immediate deflation of the tourniquet may likely lead to lidocaine toxicity (CNS, cardiac). It is recommended to wait at least 25 minutes before deflating the tourniquet to allow transfer of lidocaine into local tissue and decrease plasma concentrations. Performing an axillary block immediately may additionally expose the patient to more local anesthetic and lead to toxicity. Using a different local anesthetic agent will not help since it is believed that different drugs are additive in terms of their toxic dose. Maintaining the tourniquet will likely lead to wearing off of anesthesia, as IV regional techniques are recommended for surgery lasting less than 90 minutes."
+            },
+            {
+                questionNumber: 33,
+                question: "According to the guidelines for neuraxial anesthesia published by the American Society of Regional Anesthesia and Pain Medicine, which of the following statements concerning neuraxial anesthesia and anticoagulation is FALSE?",
+                options: {
+                    A: "Patients receiving fractionated low-molecular-weight heparin (LMWH) preoperatively at thromboprophylactic doses should have the drug held for 12 hours before performing a neuraxial block.",
+                    B: "There is no significant added risk of spinal hematomas for patients taking aspirin to undergo a neuraxial block.",
+                    C: "Clopidogrel should be discontinued for 1 week, and ticlopidine for 2 weeks, prior to placing a neuraxial block.",
+                    D: "Patients receiving thrombolytic therapy should wait 12 hours before receiving a neuraxial block.",
+                    E: "There is no contraindication to performing a neuraxial block for patients on unfractionated heparin dosed at 5,000 units twice a day."
+                },
+                correctAnswer: "D",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><b>Thrombolytic/fibrinolytic therapy is a strong contraindication</b> to neuraxial anesthesia due to the high risk of spinal hematoma.</li>
+                        <li>ASRA guidelines do not provide a specific "safe" time interval after thrombolytic administration because the risk is considered too high.</li>
+                        <li>The other statements reflect current ASRA guidelines for LMWH, aspirin, antiplatelets (clopidogrel), and subcutaneous unfractionated heparin.</li>
+                    </ul>`,
+                explanation: "According to the American Society of Regional Anesthesia and Pain Medicine, neuraxial techniques should be avoided in patients who have received fibrinolytic or thrombolytic therapy, and there are insufficient data to clearly outline the length of time until neuraxial techniques can be safely performed without an increased risk of spinal hematomas. Nonsteroidal anti-inflammatory drugs do not pose an added risk to patients undergoing neuraxial procedures, provided the patients are not expected to receive other anticoagulation therapies (such as oral anticoagulants, fractionated or unfractionated heparin) in the immediate postoperative period. The other statements are true."
+            },
+            {
+                questionNumber: 34,
+                question: "Which of the following shows the correct sequence of local anesthetics from least potent to most potent for peripheral nerve blockade?",
+                options: {
+                    A: "Prilocaine < lidocaine < mepivacaine < bupivacaine",
+                    B: "Mepivacaine < lidocaine < bupivacaine < ropivacaine",
+                    C: "Mepivacaine < lidocaine < ropivacaine < bupivacaine",
+                    D: "Lidocaine < mepivacaine < prilocaine < bupivacaine",
+                    E: "Prilocaine < mepivacaine < lidocaine < bupivacaine"
+                },
+                correctAnswer: "A",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>The <b>potency of a local anesthetic is directly related to its lipid solubility</b>. More lipid-soluble drugs can penetrate the nerve membrane more easily.</li>
+                        <li>Bupivacaine is significantly more lipid-soluble and potent than the other amides listed.</li>
+                        <li>For peripheral nerve blocks, mepivacaine is considered more potent than lidocaine.</li>
+                        <li>The general order of potency is: Prilocaine < Lidocaine < Mepivacaine < Ropivacaine ≈ Bupivacaine.</li>
+                    </ul>`,
+                explanation: "Increased lipid solubility increases the potency of local anesthetics. For amide local anesthetics, mepivacaine and prilocaine have similar lipid solubility. Lidocaine is more lipid-soluble than mepivacaine, followed by ropivacaine, then etidocaine. Bupivacaine is the most lipid-soluble of the amide local anesthetics. For ester local anesthetics, tetracaine is the most lipid-soluble, chloroprocaine is intermediate, and procaine is the least. The relative potency of local anesthetics largely follows this pattern, with the exception that mepivacaine is considered more potent than lidocaine when used in peripheral nerve blockade: prilocaine 0.8, lidocaine 1, mepivacaine 2.6, ropivacaine 3.6 = bupivacaine 3.6."
+            },
+            {
+                questionNumber: 35,
+                question: "Which of the following is TRUE regarding regional anesthesia in pediatrics?",
+                options: {
+                    A: "Pediatric patients have an increased volume of distribution.",
+                    B: "Pediatric patients have increased protein binding of local anesthetics.",
+                    C: "Pediatric patients have increased enzymatic activity and breakdown of local anesthetics.",
+                    D: "Pediatric patients have decreased systemic absorbance of local anesthetics.",
+                    E: "Adding epinephrine to local anesthetics is not as effective in prolonging blocks compared to adults."
+                },
+                correctAnswer: "A",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Infants and young children have a higher percentage of total body water and extracellular fluid, leading to a <b>larger volume of distribution (Vd)</b> for water-soluble drugs like local anesthetics.</li>
+                        <li>They have lower levels of plasma proteins (albumin, AAG), leading to a higher free fraction of the drug.</li>
+                        <li>Metabolism is slower due to immature liver enzymes.</li>
+                        <li>Systemic absorption is faster due to higher cardiac output and regional blood flow.</li>
+                    </ul>`,
+                explanation: "The increased amount of extracellular fluids in pediatric patients leads to an increased volume of distribution. Low plasma protein content leads to an increased plasma concentration of unbound molecules. Enzymatic immaturity leads to slower metabolism, which may be important in pediatric patients on local anesthetic infusions. Increased cardiac output and heart rate generally lead to increased regional blood flow and increased systemic absorption and shorter duration. For this reason, the addition of epinephrine leads to a more prolonged block and the efficacy of epinephrine in prolonging the block is higher."
+            },
+            {
+                questionNumber: 36,
+                question: "Which of the following statements is FALSE?",
+                options: {
+                    A: "Commercially available premixed solutions of local anesthetics with epinephrine are more basic in order to preserve the potency of epinephrine.",
+                    B: "Epinephrine added to ropivacaine will intensify blockade but not prolong the duration of an epidural block.",
+                    C: "Epinephrine can more effectively prolong the effects of lidocaine and 2-chloroprocaine than bupivacaine.",
+                    D: "The addition of epinephrine can more effectively decrease plasma lidocaine and 2-chloroprocaine levels than plasma bupivacaine levels.",
+                    E: "Epinephrine contributes to analgesia in the neuraxis due to its presynaptic adrenergic receptor activity."
+                },
+                correctAnswer: "A",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Commercial preparations of local anesthetic with epinephrine are made more <b>acidic (lower pH)</b> to stabilize the epinephrine and prevent its oxidation.</li>
+                        <li>This lower pH actually slows the onset of the block because less of the local anesthetic is in its un-ionized, lipid-soluble form.</li>
+                        <li>This is why some practitioners add sodium bicarbonate ("freshening the epi") just before injection to raise the pH and speed onset.</li>
+                    </ul>`,
+                explanation: "Commercially available premixed solutions of local anesthetics with epinephrine are more acidic in order to preserve the potency of epinephrine. The lower pH will slow the time of onset of blockade. Thus, adding epinephrine to local anesthetic solutions at the time of use is preferred. Epinephrine is more effective at prolonging the duration of shorter-acting local anesthetics such as lidocaine and 2-chloroprocaine, and is also more effective at decreasing their plasma levels by vasoconstriction of the epidural venous plexus and reducing blood flow. Epinephrine added to ropivacaine will intensify blockade but will not prolong the duration of an epidural block."
+            },
+            {
+                questionNumber: 37,
+                question: "Which of the following statements is FALSE?",
+                options: {
+                    A: "Addition of 1 mL of 8.4% NaHCO3 (sodium bicarbonate) to 9 mL of 2% lidocaine will increase the speed of onset of a neuraxial block.",
+                    B: "Alkalinization of bupivacaine will decrease the time of onset of an epidural block.",
+                    C: "Alkalinization of ropivacaine does not result in a faster onset of block.",
+                    D: "Alkalinization of ropivacaine is less likely to result in precipitation than alkalinization of bupivacaine.",
+                    E: "Alkalinization of a local anesthetic solution increases the un-ionized fraction of anesthetic."
+                },
+                correctAnswer: "D",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Local anesthetics are weak bases; adding sodium bicarbonate increases the pH, shifting the equilibrium towards the un-ionized (lipid-soluble) form, which speeds nerve penetration and onset.</li>
+                        <li>However, this also makes the drug less water-soluble and can cause it to precipitate out of solution.</li>
+                        <li><b>Ropivacaine and bupivacaine are particularly prone to precipitation</b> with alkalinization, and it is generally not recommended, especially for ropivacaine.</li>
+                    </ul>`,
+                explanation: "Local anesthetics are weak bases. They are prepared for use in the form of their hydrochloride salts, which improves water solubility (thereby allowing for more concentrated storage), and this in turn is responsible for the solution’s acidity. Alkalinization of this solution by adding sodium bicarbonate increases the un-ionized fraction of the local anesthetic, which enables a quicker time to onset of the block. 1 mL of sodium bicarbonate can be added to 9 mL of lidocaine or mepivacaine to achieve this goal. 0.1 mL of sodium bicarbonate added to 10 mL of bupivacaine will also decrease the time of onset of block, as will the addition of 0.3 mL of sodium bicarbonate to 2-chloroprocaine. Studies have shown that alkalinization of ropivacaine does not routinely result in a faster onset of block, and is actually not recommended due to an increased risk of precipitation of solution."
+            },
+            {
+                questionNumber: 38,
+                question: "A patient who previously developed profound hypotension, tachycardia, and bronchospasm after receiving procaine could develop a similar reaction if he were to receive",
+                options: {
+                    A: "2-chloroprocaine",
+                    B: "Lidocaine",
+                    C: "Ropivacaine",
+                    D: "Mepivacaine",
+                    E: "Any other local anesthetic"
+                },
+                correctAnswer: "A",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>True allergic reactions to local anesthetics are rare but are more common with the <b>ester class</b>.</li>
+                        <li>Esters (like procaine and 2-chloroprocaine) are metabolized to <b>para-aminobenzoic acid (PABA)</b>, which is a known allergen.</li>
+                        <li>There is cross-reactivity among ester local anesthetics but NOT between esters and amides (like lidocaine, ropivacaine, mepivacaine).</li>
+                        <li>Note: Some multi-dose vials of amides contain methylparaben, a preservative structurally similar to PABA, which can cause a reaction in PABA-allergic patients.</li>
+                    </ul>`,
+                explanation: "True IgE-mediated immunologic reactions to local anesthetics are rare, but they appear to be more common with ester local anesthetics that are metabolized to para-aminobenzoic acid (PABA). There is a potential for cross-allergenicity when patients receive other derivatives of PABA, such as other ester local anesthetics or methylparaben. Methylparaben is a preservative used in multidose vials to prevent microbial growth. Thus, it is possible for patients with a history of ester local anesthetic allergy to develop true allergic reactions to amide local anesthetics if the solution contains methylparaben. Further, antioxidants such as bisulfites contained in solution can also cause an IgE-mediated reaction."
+            },
+            {
+                questionNumber: 39,
+                question: "Blockade of all of the following combinations of nerves EXCEPT which one will provide adequate anesthesia for surgery of the entire foot?",
+                options: {
+                    A: "Femoral, sciatic",
+                    B: "Popliteal, saphenous",
+                    C: "Sural, saphenous, deep peroneal, superficial peroneal, posterior tibial",
+                    D: "Obturator, sciatic, sural, posterior tibial",
+                    E: "Common peroneal, tibial, femoral"
+                },
+                correctAnswer: "D",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>The foot is innervated by <b>five key nerves</b>: four from the sciatic nerve (superficial peroneal, deep peroneal, posterior tibial, sural) and one from the femoral nerve (saphenous).</li>
+                        <li>The <b>obturator nerve does not provide any cutaneous sensation to the foot</b>. Its sensory distribution is to the medial thigh.</li>
+                        <li>Therefore, a combination including the obturator nerve while missing key foot nerves (like the peroneal branches) would be inadequate.</li>
+                    </ul>`,
+                explanation: "Five nerves provide sensation to the foot: saphenous, superficial peroneal, deep peroneal, sural, and posterior tibial. The saphenous nerve is a continuation of the femoral nerve and supplies sensation to the anteromedial surface of the foot. It is most likely to be located anterior to the medial malleolus. The superficial peroneal nerve is a branch of the common peroneal nerve. It enters the ankle just lateral to the extensor digitorum longus at the level of the lateral malleolus and provides cutaneous sensation to the dorsum of the foot and all five toes. The deep peroneal nerve, also a branch of the common peroneal nerve, is most consistently located just lateral to the flexor hallucis longus at the level of the medial malleolus. It innervates toe extensors as well as provides sensation to the dorsum of the first and second digits (the webspace of the first and second toes). The posterior tibial nerve continues from the tibial nerve and enters the foot posterior to the medial malleolus and provides sensation to the heel, the medial sole, and part of the lateral sole of the foot. The sural nerve continues also from the tibial nerve and provides sensation to the lateral foot. It is located between the Achilles tendon and the lateral malleolus."
+            },
+            {
+                questionNumber: 40,
+                question: "Extravasation of a large amount of intravenous fluid was noticed at a peripherally placed IV catheter at the antecubital fossa. An hour later, the patient complains of tingling in his thumb and index and middle fingers, as well as weakness on thumb opposition. Which nerve is most likely injured?",
+                options: {
+                    A: "Radial nerve",
+                    B: "Ulnar nerve",
+                    C: "Musculocutaneous nerve",
+                    D: "Recurrent branch of the median nerve",
+                    E: "Median nerve"
+                },
+                correctAnswer: "E",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>IV extravasation can cause a <b>compartment syndrome</b>, compressing nerves and vessels.</li>
+                        <li>The <b>median nerve</b> runs through the antecubital fossa, medial to the brachial artery.</li>
+                        <li>Its sensory distribution covers the palmar aspect of the thumb, index, middle, and lateral half of the ring finger.</li>
+                        <li>It also provides motor function to the thenar muscles, including thumb opposition (opponens pollicis). The symptoms described perfectly match a median nerve injury.</li>
+                    </ul>`,
+                explanation: "The median nerve is formed by the C5–C7 roots from the lateral cord, as well as the C8–T1 roots from the medial cord. Inside the cubital fossa, the median nerve travels medial to the brachial artery. At the level of the hand, the median nerve innervates sensation to the palmar surface of the thumb, the index and middle fingers, the lateral half of the fourth finger, as well as small distal portions of the dorsal surface of the thumb and index and middle fingers. The median nerve also supplies motor to the abductor pollicis brevis, the opponens pollicis, and the first and second lumbricals. If the nerve injury is higher than the level of the elbow, forearm muscles can also be affected (pronator teres, flexor carpi radialis, flexor carpi sublimis)."
+            },
+            {
+                questionNumber: 41,
+                question: "A patient in the intensive care unit is to undergo a bedside bronchoscopic procedure. His nasopharynx was lubricated with viscous lidocaine and the oropharynx was sprayed twice with 20% benzocaine solution. Fifteen minutes into the procedure, the patient becomes cyanotic and oxygen saturation by pulse oximetry has dropped from 97% to 70%. His blood pressure has been unchanged but he has become slightly tachycardic. Soon the patient develops tachypnea and appears to be in significant respiratory distress. His trachea is immediately intubated, and an inspired oxygen fraction of 1.0 is delivered. His oxygen saturation improves to 85%, but an arterial blood gas analysis shows an arterial oxygen tension of 390 mm Hg. Which of the following would most likely confirm your diagnosis?",
+                options: {
+                    A: "A stat portable chest x-ray",
+                    B: "Co-oximetry analysis of an arterial blood gas",
+                    C: "CT of his chest",
+                    D: "Continued bronchoscopy will reveal the etiology of his respiratory failure.",
+                    E: "A transesophageal echocardiogram"
+                },
+                correctAnswer: "B",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>This is a classic presentation of <b>methemoglobinemia</b>, a known complication of topical anesthetics, especially benzocaine.</li>
+                        <li>The key diagnostic clue is <b>refractory hypoxemia</b>: the pulse oximeter reads low (typically plateauing around 85%) despite a very high PaO2 on the ABG. This discrepancy is called the "saturation gap".</li>
+                        <li>Standard pulse oximetry cannot differentiate methemoglobin from oxyhemoglobin, leading to a falsely low reading.</li>
+                        <li><b>Co-oximetry</b> is the gold standard for diagnosis as it directly measures the different hemoglobin species (oxyhemoglobin, deoxyhemoglobin, methemoglobin, carboxyhemoglobin).</li>
+                    </ul>`,
+                explanation: "The patient has significant methemoglobinemia from the topical benzocaine spray. Methemoglobin is formed when the heme iron of unoxygenated hemoglobin is oxidized to the ferric (Fe3+) state. In this oxidized state, hemoglobin cannot perform its basic function of binding and transporting oxygen. Methemoglobin normally accounts for 1% of all circulating hemoglobin, but the level can be elevated from genetic etiologies and from external oxidizing agents such as benzocaine and prilocaine (the topical anesthetic EMLA cream consists of prilocaine and lidocaine). As methemoglobin rises to 10% of all hemoglobin levels, cyanosis ensues. Fatigue, anxiety, and tachycardia are evident at levels between 20% and 50%, and death can occur at even higher levels. These symptoms occur due to hemoglobin’s decreased oxygen-carrying capacity. Diagnosis of methemoglobinemia is suggested by an oxygen-unresponsive drop in oxygen saturation by pulse oximetry (since hemoglobin is unable to bind oxygen) despite a normal or high oxygen tension on arterial blood gas analysis. Chocolate-colored cyanosis can also be seen. Some literature reports suggest that SpO2 typically plateaus at 85% during methemoglobinemia, but lower SpO2 values have also been observed and should not deter one from considering methemoglobinemia in the differential. The diagnosis would be confirmed by measuring methemoglobin levels by co-oximetry. The treatment is methylene blue 1 to 2 mg/kg IV over 10 minutes. This allows methemoglobin to be reduced back to hemoglobin."
+            },
+            {
+                questionNumber: 42,
+                question: "Which statement regarding methylparaben is FALSE?",
+                options: {
+                    A: "Most allergic reactions to methylparaben are IgE-mediated.",
+                    B: "Cross-sensitivity between methylparaben and ester-type local anesthetics does occur.",
+                    C: "Antimicrobial activity from methylparaben and similar preservatives is temperature-dependent.",
+                    D: "Methylparaben in combination with lidocaine has greater bactericidal activity than lidocaine alone.",
+                    E: "Methylparaben alone is a less effective antimicrobial agent than when combined with a local anesthetic."
+                },
+                correctAnswer: "A",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Methylparaben is a preservative found in some multi-dose vials of local anesthetics.</li>
+                        <li>It is structurally similar to PABA, the metabolite of ester local anesthetics, so cross-sensitivity can occur.</li>
+                        <li>Most allergic-like reactions to local anesthetics and their additives are <b>non-IgE-mediated anaphylactoid reactions</b>, not true IgE-mediated allergies.</li>
+                    </ul>`,
+                explanation: "Methylparaben (methyl ester of p-hydroxybenzoic acid) is the most common preservative used in local anesthetics. It can be found in formulations of chloroprocaine, lidocaine, bupivacaine, and mepivacaine. Methylparaben shows greater bactericidal activity at 37 degrees C than at room temperature. In addition, methylparaben in combination with a local anesthetic is more effective than when either drug is used alone. Methylparaben is a structurally similar compound to p-aminobenzoic acid (PABA), a metabolite of procaine and benzocaine that is a known antigen. Since methylparaben can be metabolized to PABA, in theory it can confer some cross-sensitivity to other ester-type local anesthetics that are metabolized also to PABA. Most allergic reactions to local anesthetics and additives (methylparaben) are the non-IgE-mediated anaphylactoid type. True IgE-mediated anaphylaxis from these agents is less common."
+            },
+            {
+                questionNumber: 43,
+                question: "Which combination of nerves, when blocked, will provide adequate anesthesia for knee surgery?",
+                options: {
+                    A: "Lumbar plexus",
+                    B: "Femoral nerve, lateral femoral cutaneous nerve, sciatic nerve",
+                    C: "Lumbar plexus, obturator nerve, lateral femoral cutaneous nerve",
+                    D: "Femoral nerve, sciatic nerve, obturator nerve",
+                    E: "Femoral nerve, lateral femoral cutaneous nerve, popliteal fossa"
+                },
+                correctAnswer: "D",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>The knee joint receives innervation from three main nerves:</li>
+                        <li><b>Femoral nerve:</b> Supplies the anterior and medial aspects of the knee.</li>
+                        <li><b>Sciatic nerve:</b> Supplies the posterior aspect of the knee (via its tibial and common peroneal branches).</li>
+                        <li><b>Obturator nerve:</b> Supplies a variable portion of the medial and posterior-medial aspect of the knee joint capsule. Blocking it is often necessary for complete anesthesia, especially for procedures involving the medial side of the knee like a total knee arthroplasty.</li>
+                    </ul>`,
+                explanation: "Adequate anesthesia for knee procedures can be provided by blockade of the femoral, sciatic, and obturator nerves. The femoral nerve supplies the anteromedial surfaces of the thigh and knee. The lateral femoral cutaneous nerve exits the lumbar plexus at the L2–3 level and supplies cutaneous sensation for the lateral thigh. The obturator nerve is also a component of the lumbar plexus and is responsible for sensation to the medial thigh and hip joint, and motor innervation to the thigh adductor muscles. It is commonly performed as a complement to additional blocks performed for knee surgery. The sciatic nerve originates from the lumbosacral trunk, involving nerve roots from L4–5 and S1–3. It supplies sensation to the posterior hip and knee, motor to the hamstrings and to all lower-extremity muscles distal to the knee, as well as all sensation distal to the knee except along the anteromedial aspect (by the saphenous)."
+            },
+            {
+                questionNumber: 44,
+                question: "Which of the following solutions, given through a L3–4 epidural catheter, will result in a block of longest duration?",
+                options: {
+                    A: "10 mL of 0.5% bupivacaine",
+                    B: "10 mL of 3% 2-chloroprocaine with epinephrine",
+                    C: "10 mL of 0.5% ropivacaine",
+                    D: "10 mL of 2% lidocaine",
+                    E: "10 mL of 2% mepivacaine with epinephrine"
+                },
+                correctAnswer: "A",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><b>Bupivacaine is the longest-acting</b> of the local anesthetics listed. Its duration is due to high lipid solubility and high protein binding, which keeps it at the site of action longer.</li>
+                        <li>Ropivacaine has a slightly shorter duration than bupivacaine.</li>
+                        <li>Mepivacaine and lidocaine are intermediate-acting.</li>
+                        <li>2-chloroprocaine is very short-acting, even with epinephrine.</li>
+                    </ul>`,
+                explanation: "Epidural blockade with 0.5% bupivacaine will have at least a 160- to 220-minute duration. 0.5% ropivacaine is expected to have up to a 3-hour duration. 2% mepivacaine with epinephrine will have a 160- to 200-minute duration (90 to 160 minutes without epinephrine). 2% lidocaine without epinephrine should last from 80 to 120 minutes (120 to 180 minutes with epinephrine). 3% 2-chloroprocaine will have a 45- to 60-minute duration without and a 60- to 90-minute duration with epinephrine."
+            },
+            {
+                questionNumber: 45,
+                question: "In regards to the oculocardiac reflex (OCR), which of the following statements is FALSE?",
+                options: {
+                    A: "The afferent pathway involves the ophthalmic division of the trigeminal nerve, and the efferent pathway is mediated by the vagus nerve.",
+                    B: "The ciliary and gasserian ganglions are involved in the pathway.",
+                    C: "Deep anesthesia potentiates this pathway and should be avoided.",
+                    D: "The OCR can occur during placement of a retrobulbar block.",
+                    E: "The OCR can result in ventricular fibrillation and nodal rhythms."
+                },
+                correctAnswer: "C",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>The oculocardiac reflex (OCR) is a trigemino-vagal reflex that causes bradycardia in response to pressure on the globe or traction on the extraocular muscles.</li>
+                        <li><b>Light anesthesia, hypoxia, and hypercarbia potentiate (worsen) the reflex</b>.</li>
+                        <li>Therefore, ensuring an adequate depth of anesthesia is a key strategy to prevent or mitigate the OCR.</li>
+                    </ul>`,
+                explanation: "The OCR is thought to be triggered by traction on extraocular muscles and pressure on the globe. The afferent limb of this pathway involves transmission from the ciliary ganglion to the ophthalmic division of the trigeminal nerve, to the gasserian ganglion, and to the main trigeminal sensory nucleus in the fourth ventricle. The efferent limb is mediated via the vagus nerve, resulting in bradycardia, nodal rhythms, ectopic beats, fibrillation, and even asystole. A retrobulbar block does not reliably prevent this reflex. In fact, massaging the eye after placement of a retrobulbar block can stimulate the OCR. A slowly expanding retrobulbar hematoma (for example, after placement of a block) can also elicit this reflex. Hypoxia, hypercarbia, and light anesthesia have been described as potentiators of this reflex. A higher incidence of OCR is seen during strabismus surgery. Administering anticholinergic premedications such as atropine and glycopyrrolate, as well as maintaining adequate oxygenation, ventilation, and depth of anesthesia, may lower the likelihood of occurrence of OCR, although these methods may not be consistently effective."
+            },
+            {
+                questionNumber: 46,
+                question: "All of the following are complications of pediatric caudal anesthesia EXCEPT",
+                options: {
+                    A: "Infections with the use of a caudal catheter",
+                    B: "A postdural puncture headache",
+                    C: "Seizures",
+                    D: "Total spinal anesthesia",
+                    E: "Profound hypotension with a caudal injection to the T6 level"
+                },
+                correctAnswer: "E",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Unlike adults, healthy pediatric patients have a very stable cardiovascular system and do not typically experience significant hypotension from neuraxial anesthesia, even with high thoracic blocks.</li>
+                        <li>Their immature sympathetic nervous system and compliant vascular system allow them to maintain hemodynamic stability.</li>
+                        <li>The other options are all known, albeit rare, complications: infection, dural puncture, intravascular injection (seizures), and intrathecal injection (total spinal).</li>
+                    </ul>`,
+                explanation: "Although bacterial colonization rates are higher with caudal than epidural catheters, infection rates have not been found to be higher. The overall infection rate with caudal catheters appear to be low. Postdural puncture headaches are uncommon if care is taken to avoid advancing the needle too far into the sacral canal. Seizures can occur with intravascular injections of local anesthetics. Total spinal anesthesia is possible if a large intrathecal injection is made. Significant changes in heart rate, blood pressure, or cardiac index are not seen with a caudal injection to the T6 level. Even when a thoracic epidural is combined with general anesthesia, healthy pediatric patients usually maintain hemodynamic stability."
+            },
+            {
+                questionNumber: 47,
+                question: "Compared to adults, in the pediatric patient",
+                options: {
+                    A: "The dural sac ends at a lower level",
+                    B: "The CSF volume per kilogram of body weight is less",
+                    C: "“Loss of resistance” is usually more prominent during placement of an epidural",
+                    D: "The upper limit to local anesthetic dosing is greater than in adults",
+                    E: "Volume of distribution of local anesthetic is smaller than in adults"
+                },
+                correctAnswer: "A",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>In infants and young children, the spinal cord and dural sac extend further down the spinal canal.</li>
+                        <li>The dural sac terminates at approximately <b>S3-S4 in infants</b>, compared to S1-S2 in adults.</li>
+                        <li>This is an important anatomical consideration for caudal and lumbar epidural placement to avoid inadvertent dural puncture.</li>
+                    </ul>`,
+                explanation: "The dural sac ends at S4 in the young pediatric population, compared to S2 in adults. CSF volume per kilogram of body weight is greater in pediatric patients. Loss of resistance is usually more subtle than in adults because the subcutaneous tissues and vertebral ligaments are less densely packed in infants. The recommended limit to local anesthetic dosing is similar in adults and children. Lower plasma protein binding in young patients leads to a proportionately higher free drug concentration in the blood. However, the volume of distribution is significantly greater in children."
+            },
+            {
+                questionNumber: 48,
+                question: "Which of the following combinations of nerves, when blocked, will facilitate an awake fiberoptic nasotracheal intubation?",
+                options: {
+                    A: "Trigeminal, glossopharyngeal, superior laryngeal",
+                    B: "Facial, glossopharyngeal, superior laryngeal, recurrent laryngeal",
+                    C: "Trigeminal, glossopharyngeal, recurrent laryngeal",
+                    D: "Lingual, glossopharyngeal, superior laryngeal",
+                    E: "Maxillary, glossopharyngeal, superior laryngeal"
+                },
+                correctAnswer: "A",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><b>Trigeminal nerve (V):</b> Its maxillary branch (V2) supplies the nasal cavity and palate. Anesthetizing this is crucial for nasal passage of the scope.</li>
+                        <li><b>Glossopharyngeal nerve (IX):</b> Supplies the posterior third of the tongue, oropharynx, and vallecula. Blocking it obtunds the gag reflex.</li>
+                        <li><b>Superior Laryngeal nerve (branch of Vagus, X):</b> Its internal branch provides sensation to the larynx *above* the vocal cords. Blocking this is key to preventing laryngospasm when the scope approaches the glottis.</li>
+                        <li>The recurrent laryngeal nerve (sensation *below* the cords) is often anesthetized topically via a 'spray-as-you-go' technique through the scope itself.</li>
+                    </ul>`,
+                explanation: "The nasal cavity is completely innervated by branches of the trigeminal nerve. The anterior nasal cavity is supplied by a branch of the ophthalmic nerve, and the remaining parts by the maxillary nerve branches. The glossopharyngeal nerve supplies the posterior third of the tongue and is also responsible for the afferent arc of the gag reflex, whereas the motor innervation of the pharynx is by efferents from the vagus nerve. The superior laryngeal nerve (a branch of the vagus) divides into an internal and an external branch. The internal branch supplies sensation to the larynx above the vocal cords. The external branch supplies motor to the cricothyroid muscle. The rest of the laryngeal musculature, as well as infraglottic sensation, is supplied by the recurrent laryngeal nerve. This area can be blocked by a translaryngeal approach."
+            },
+            {
+                questionNumber: 49,
+                question: "In regards to phenol and alcohol as neurolytic agents, which of the following statements is correct?",
+                options: {
+                    A: "Injection with phenol is more painful than injection with alcohol.",
+                    B: "Peripheral neurolysis with alcohol, but not phenol, can lead to denervation pain.",
+                    C: "Alcohol neurolysis is more intense.",
+                    D: "Alcohol has a biphasic action as a local anesthetic and a neurolytic.",
+                    E: "Neurolysis with phenol is usually permanent."
+                },
+                correctAnswer: "C",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><b>Alcohol</b> causes more intense and non-selective tissue destruction compared to phenol, resulting in a more profound neurolytic block.</li>
+                        <li>Because of this, injection of alcohol is significantly more painful and often requires simultaneous local anesthetic or sedation.</li>
+                        <li><b>Phenol</b> has a biphasic action, first acting as a local anesthetic which makes its injection less painful.</li>
+                        <li>Both agents can cause dysesthesia or denervation pain (anesthesia dolorosa).</li>
+                    </ul>`,
+                explanation: "Pain from malignancy that is intractable to routine treatments may warrant the use of neurolytic nerve blocks. This method is often considered when life expectancy is short. Other factors to consider include the patient’s general condition, the type of pain, risks of the procedure, and response to prior conservative therapies. Peripheral nerve destruction with both alcohol and phenol can lead to denervation pain that is as severe or worse than the underlying pain. This is why neuraxial locations are preferred for neurolytic injection. Injection of alcohol is painful, but the neurolytic effects are more intense and the block can be evaluated quite quickly. Phenol has a biphasic action because it has both local anesthetic and neurolytic properties. Neurolytic nerve blocks are not permanent and pain can return within several weeks to months."
+            },
+            {
+                questionNumber: 50,
+                question: "Which of the following statements about peripheral nociceptors is INCORRECT?",
+                options: {
+                    A: "Nociceptors are present at the free nerve endings of C and Aδ fibers.",
+                    B: "The amount of neural activity in nociceptive efferents does not depend on intensity and duration; it is an all-or-none response.",
+                    C: "Skin rubbing and vibration may decrease the nociceptive neuronal activity.",
+                    D: "Sensitization of nociceptors occurs by repeated noxious stimuli.",
+                    E: "Primary hyperalgesia is associated with a lowered pain threshold and spontaneous pain."
+                },
+                correctAnswer: "B",
+                keyPoints: `
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Nociceptive neurons are not "all-or-none." They are <b>graded potential</b> responders.</li>
+                        <li>The frequency and pattern of action potentials fired by nociceptors <b>encode the intensity and duration</b> of the painful stimulus. A stronger or longer stimulus leads to more neural activity.</li>
+                        <li>This is in contrast to a simple binary on/off signal.</li>
+                    </ul>`,
+                explanation: "Tissue damage activates nociceptors at the free nerve endings of C and Aδ fibers located in various body tissues. The amount of neural activity in nociceptive afferents is influenced not only by the intensity and duration of stimulation, but also by the microenvironment of the nociceptors. With repeated stimulation, these nerve endings display enhanced sensitivity, a lowered threshold to stimulation, and a prolonged and exaggerated response to stimulation. Nociceptive activity can be enhanced by repeated noxious stimuli, lowering of the threshold by pain-producing substances, and segmental reflex responses provoked by tissue injury. Inhibition of this activity may be produced by counter-irritation in the skin by rubbing, vibration, electrical stimulators, and acupuncture. Primary hyperalgesia is the effect of tissue injury producing sensitization that is characterized by a lowered pain threshold, spontaneous pain, and increased sensitivity to suprathreshold stimuli."
+            }
+        ];
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        // DOM element references
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryContainer = document.getElementById('summary-container');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            // Reset feedback and button states
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            
+            // Get current question data
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update question text and progress
+            questionText.textContent = `${currentQuestion.questionNumber}. ${currentQuestion.question}`;
+            updateProgressBar();
+
+            // Clear old options and create new ones
+            optionsContainer.innerHTML = '';
+            Object.entries(currentQuestion.options).forEach(([key, value]) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn w-full text-left p-4 bg-white border-2 border-slate-300 rounded-lg hover:bg-slate-50 hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400';
+                button.innerHTML = `<span class="font-bold mr-3">${key}.</span> ${value}`;
+                button.dataset.option = key;
+                button.addEventListener('click', () => selectAnswer(button, key));
+                optionsContainer.appendChild(button);
+            });
+        }
+        
+        function selectAnswer(selectedButton, selectedOption) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.correctAnswer;
+
+            // Disable all option buttons
+            const optionButtons = optionsContainer.querySelectorAll('.option-btn');
+            optionButtons.forEach(btn => {
+                btn.disabled = true;
+                // Highlight the correct answer
+                if (btn.dataset.option === currentQuestion.correctAnswer) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct');
+                showFeedback(true, currentQuestion.keyPoints);
+            } else {
+                selectedButton.classList.add('incorrect');
+                wrongAnswers.push(currentQuestion);
+                showFeedback(false, currentQuestion.explanation);
+            }
+            
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, content) {
+            if (isCorrect) {
+                feedbackArea.classList.remove('bg-red-100', 'border-red-500', 'text-red-700');
+                feedbackArea.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-800');
+                feedbackTitle.textContent = 'Correct! Key Exam Points:';
+            } else {
+                feedbackArea.classList.remove('bg-emerald-100', 'border-emerald-500', 'text-emerald-800');
+                feedbackArea.classList.add('bg-red-100', 'border-red-500', 'text-red-700');
+                feedbackTitle.textContent = 'Incorrect. Explanation:';
+            }
+            feedbackContent.innerHTML = content;
+            feedbackArea.classList.remove('hidden');
+        }
+
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            quizContainer.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            const scoreText = document.getElementById('score-text');
+            scoreText.textContent = `Your score: ${score} / ${quizData.length}`;
+
+            const wrongAnswersList = document.getElementById('wrong-answers-list');
+            const wrongSerialNumbers = document.getElementById('wrong-serial-numbers');
+            
+            wrongAnswersList.innerHTML = '';
+            
+            if (wrongAnswers.length > 0) {
+                document.getElementById('wrong-answers-summary').classList.remove('hidden');
+                const serials = wrongAnswers.map(q => q.questionNumber).join(', ');
+                wrongSerialNumbers.textContent = `Questions missed: ${serials}`;
+
+                wrongAnswers.forEach(question => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'p-4 border border-slate-200 rounded-lg';
+                    questionDiv.innerHTML = `
+                        <p class="font-bold text-slate-800 mb-2">${question.questionNumber}. ${question.question}</p>
+                        <p class="mb-2"><span class="font-semibold text-emerald-700">Correct Answer: ${question.correctAnswer}.</span> ${question.options[question.correctAnswer]}</p>
+                        <p class="text-slate-600"><span class="font-semibold">Explanation:</span> ${question.explanation}</p>
+                    `;
+                    wrongAnswersList.appendChild(questionDiv);
+                });
+            } else {
+                 document.getElementById('wrong-answers-summary').classList.add('hidden');
+                 wrongAnswersList.innerHTML = '<p class="text-center text-lg text-emerald-600 font-semibold">Congratulations! You answered all questions correctly!</p>';
+            }
+        }
+
+        function updateProgressBar() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+        }
+        
+        // Event Listeners
+        nextBtn.addEventListener('click', handleNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial call to start the quiz
+        startQuiz();
+    </script>
+</body>
+</html>

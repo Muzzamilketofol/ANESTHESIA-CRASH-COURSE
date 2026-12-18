@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airway Management Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .quiz-option.selected {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .correct {
+            border-color: #16a34a;
+            background-color: #f0fdf4;
+        }
+        .incorrect {
+            border-color: #dc2626;
+            background-color: #fef2f2;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-xl shadow-lg p-6 md:p-8">
+        <!-- Progress Bar and Score -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <p class="text-sm font-medium text-gray-600">Question <span id="question-number">1</span> of <span id="total-questions">46</span></p>
+                <p class="text-sm font-medium text-gray-600">Score: <span id="score">0</span></p>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-xl md:text-2xl font-bold mb-6">Loading question...</h2>
+            <div id="options-container" class="space-y-4">
+                <!-- Options will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden">
+            <h3 id="feedback-title" class="text-lg font-bold mb-2"></h3>
+            <div id="feedback-content" class="text-sm"></div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="mt-8 flex justify-end">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 transition disabled:bg-gray-400 disabled:cursor-not-allowed" disabled>Next</button>
+        </div>
+
+        <!-- Summary Screen -->
+        <div id="summary-screen" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Quiz Complete!</h2>
+            <p class="text-lg text-gray-600 mb-2">Your final score is:</p>
+            <p class="text-5xl font-extrabold text-blue-600 mb-8"><span id="final-score">0</span> / <span id="summary-total-questions">46</span></p>
+            
+            <div id="wrong-answers-summary" class="text-left mt-8">
+                <h3 class="text-xl font-bold mb-4 border-b pb-2">Review Your Incorrect Answers</h3>
+                <p class="mb-4 text-sm text-gray-600">Questions answered incorrectly: <span id="wrong-questions-list" class="font-semibold"></span></p>
+                <div id="wrong-answers-container" class="space-y-6">
+                    <!-- Incorrect questions will be listed here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Compared to nonsmokers, smokers have an increased rate of",
+                options: ["All pulmonary complications", "Infectious pulmonary complications", "Intensive care unit (ICU) admission after surgery", "Prolonged mechanical ventilation after surgery", "All of the above"],
+                answer: "E",
+                keyPoints: [
+                    "Smokers have significantly higher rates of **all pulmonary complications** compared to nonsmokers.",
+                    "This includes increased risks of **infection, ICU admission, and prolonged mechanical ventilation** after surgery.",
+                    "**Sputum production** is a major factor contributing to these complications.",
+                    "The link between smoking and pulmonary complications has been established for decades."
+                ],
+                explanation: "A higher rate of pulmonary complications has been recognized in smokers since a 1944 prospective study of 1,257 patients undergoing abdominal surgery showed an incidence of pulmonary complications six times higher in smokers than in nonsmokers. More recent studies have supported this trend. Smokers appear to have increased rates of all pulmonary complications, including infection, ICU admission, and prolonged ventilation. The causative factor with the greatest impact on complications appears to be sputum production. In one prospective study of 127 patients undergoing abdominal surgery, chest infection occurred in 83% of smokers with chronic bronchitis, 21% of smokers without chronic bronchitis, and 7% of nonsmokers."
+            },
+            {
+                question: "Smoking is an independent risk factor for which of the following events occurring with management of the airway?",
+                options: ["Oxygen desaturation", "Lower preoperative oxygen saturation", "Bronchospasm", "Dental injury", "Mucus plugging"],
+                answer: "C",
+                keyPoints: [
+                    "Smoking is an independent risk factor for **bronchospasm** during airway management.",
+                    "Smokers also have increased rates of **reintubation, laryngospasm, and hypoventilation**.",
+                    "The presence of **chronic bronchitis** further elevates the risk of these airway complications."
+                ],
+                explanation: "Smoking is associated with a higher incidence of perioperative airway complications. The rates of reintubation, laryngospasm, bronchospasm, and hypoventilation are all increased in smokers. Chronic bronchitis further increases risk of these complications. Smoking is also an independent risk factor for bronchospasm."
+            },
+            {
+                question: "The rate of failed intubation, or inability to place an endotracheal tube, is approximately 0.05% for surgical patients. The rate of difficult intubation (requiring multiple attempts) is",
+                options: ["0.5% to 1%", "1% to 4%", "4% to 8%", "8% to 15%", "Greater than 15%"],
+                answer: "B",
+                keyPoints: [
+                    "**Failed intubation** (inability to place a tube) is rare, at about 0.05%.",
+                    "**Difficult intubation** (requiring multiple attempts) is more common, occurring in **1% to 4%** of surgical patients.",
+                    "Difficult intubation is often a result of difficult laryngoscopy.",
+                    "Optimal attempts involve skilled operators and maneuvers like cricoid pressure and bimanual laryngoscopy."
+                ],
+                explanation: "Failed endotracheal intubation is defined as the absence of endotracheal tube placement after multiple attempts. Difficult endotracheal intubation is described as intubation after multiple attempts and is often the result of difficult laryngoscopy. The best attempt at intubation and laryngoscopy should incorporate the most skilled operator, changing the patient’s position, changing the size and type of laryngoscope blade, as well as maneuvers to aid intubation such as cricoid pressure, cricoid manipulation, and bimanual laryngoscopy."
+            },
+            {
+                question: "The modified Cormack-Lehane grading system of the laryngoscopic view and its modifications are used to grade the visualization of the vocal cords, glottis, and epiglottis at the time of laryngoscopy. A grade IIb view as classified by the original Cormack-Lehane system means the operator can visualize",
+                options: ["More than 50% of the glottic opening", "Posterior part of the glottis and arytenoids", "Arytenoids, but not the glottis", "The epiglottis only, which can be lifted from the posterior pharyngeal wall", "The epiglottis only, which cannot be lifted from the posterior pharyngeal wall"],
+                answer: "B",
+                keyPoints: [
+                    "The Cormack-Lehane system grades the view during laryngoscopy.",
+                    "A **Grade IIb** view means only the **posterior part of the glottis and the arytenoids** are visible.",
+                    "This modification by Yentis and Lee helps refine the definition of a difficult laryngoscopy.",
+                    "A Grade III view shows only the epiglottis."
+                ],
+                explanation: "Yentis and Lee modified the Cormack-Lehane scoring system by dividing the grade II view into IIa (partial view of glottis) and IIb (only arytenoids visible). This modification allows for the definition of difficult laryngoscopy to be refined to include the IIb, III, and IV laryngoscopic views. A grade III view denotes that only the epiglottis is visible in both the original and modified Cormack-Lehane grading systems."
+            },
+            {
+                question: "The Mallampati classification focuses on the visibility of oropharyngeal structures when the patient is examined in which of the following positions?",
+                options: ["Supine, mouth fully open, tongue protruded, with phonation", "Semirecumbent, mouth fully open, tongue protruded, without phonation", "Sitting, mouth opened, tongue in neutral position, without phonation", "Sitting, mouth fully opened, tongue protruded, without phonation", "E. Sitting, mouth fully opened, tongue protruded, with phonation"],
+                answer: "D",
+                keyPoints: [
+                    "The Mallampati classification is performed with the patient **sitting up**.",
+                    "The patient must **open their mouth fully** and **protrude the tongue completely**.",
+                    "Crucially, the patient should **not phonate** (make a sound) during the examination.",
+                    "A tongue depressor is not used."
+                ],
+                explanation: "Assessment of the Mallampati classification must be made with the patient in the sitting position with the mouth fully opened and the tongue completely protruded. A tongue depressor is not used and the patient should not phonate during the examination."
+            },
+            {
+                question: "Which of the following patient presentations presents with the LEAST risk of difficult intubation ?",
+                options: [
+                    "67-year-old woman, 82 kg, thyromental distance 7 cm, mouth opening 3 cm, Mallampati II, prominent incisors",
+                    "45-year-old man, 145 kg, thyromental distance 5 cm, mouth opening 6 cm, Mallampati III, short neck with limited extension",
+                    "56-year-old man, 72 kg, thyromental distance 5 cm, mouth opening 5 cm, Mallampati III, poor dentition",
+                    "52-year-old man, 45 kg, thyromental distance 5 cm, mouth opening 5 cm, Mallampati II, history of neck radiation, limited submandibular compliance",
+                    "34-year-old woman, 72 kg, thyromental distance 6 cm, mouth opening 5 cm, Mallampati II, high-arched palate, prominent incisors with two maxillary incisors missing"
+                ],
+                answer: "C",
+                keyPoints: [
+                    "Difficult intubation risk is assessed by combining multiple factors (mouth opening, jaw protrusion, head extension, etc.).",
+                    "No single factor is uniformly predictive.",
+                    "The patient in option C has only **one non-reassuring factor (Mallampati III)**, which by itself is not a reliable predictor.",
+                    "Other options present multiple risk factors like limited mouth opening, short neck, or history of neck radiation."
+                ],
+                explanation: "Airway assessment to predict difficulty with laryngoscopy is based on anatomic features, and values have been selected as probable indicators of difficulty. The combination of mouth opening, jaw protrusion, and head extension is the basis of airway assessment. Mouth opening is measured as the interincisor distance, and an opening of less than 4 cm (two fingerbreadths) has been proposed as an indicator of probable difficult intubation. Prognathic inability of the mandible (the mandibular incisors cannot be brought in line with the maxillary incisors) is associated with difficult intubation. Limited head (more accurately described as occipito-atlanto-axial) extension impairs direct laryngoscopy. It can be measured as the angle between the occlusal surface of the maxillary teeth and the horizontal, with angles of less than 20 degrees suggesting difficult laryngoscopy. The Mallampati test is of limited value on its own but can be combined with an assessment of dentition. The thyromental distance is of limited value as a predictor of difficult laryngoscopy, but examination ensures that the laryngeal cartilage is palpated and submandibular compliance assessed. Dental patterns, such as protruding or single or missing maxillary incisors, increase the difficulty of direct laryngoscopy. The examination described by El-Ganzouri and colleagues (assessment of mouth opening, prognathic ability, head extension, thyromental distance, and Mallampati test) has been used with minor modification by others. No single anatomic factor has been shown to be uniformly predictive of difficult intubation, but multiple nonreassuring factors seem to increase the likelihood of difficult laryngoscopy and therefore intubation. The patient described in answer C has only the Mallampati III as a risk factor, which by itself is not a reliable predictor of difficult intubation."
+            },
+            {
+                question: "Inability to ventilate will eventually lead to hypoxemia and hypercarbia. The rate of difficult mask ventilation is estimated to be between 0.1% and 5%. Which of the following has NOT been associated with difficult mask ventilation?",
+                options: ["Lack of teeth", "Age more than 55 years", "Presence of beard", "History of snoring", "Male sex"],
+                answer: "E",
+                keyPoints: [
+                    "Predictors of difficult mask ventilation include: **Age > 55**, **BMI > 26**, **lack of teeth**, **presence of a beard**, and a **history of snoring**.",
+                    "High Mallampati class (III & IV) and reduced jaw protrusion are also risk factors.",
+                    "**Male sex** is not listed as an independent predictor in this context."
+                ],
+                explanation: "The following criteria have been found to be predictive of difficult mask ventilation: Age > 55, BMI > 26 kg/m2, Lack of teeth, Presence of beard, History of snoring, Mallampati class III and IV, Reduced jaw protrusion (mandibular subluxation)."
+            },
+            {
+                question: "The development of hypoxemia within 10 minutes of endotracheal intubation must be assumed to be due to esophageal intubation UNLESS",
+                options: ["The tube can be visualized passing through the vocal cords and there is a normal waveform by capnography", "Bilateral breath sounds can be auscultated in the presence of chest wall expansion", "There is normal chest wall compliance with hand-bag ventilation", "There is an absence of breath sounds over the stomach", "None of the above"],
+                answer: "A",
+                keyPoints: [
+                    "**Esophageal intubation** must be the primary suspicion for post-intubation hypoxemia.",
+                    "The definitive confirmation of correct placement is **visualizing the tube pass through the vocal cords** AND having a **continuous, normal capnography waveform**.",
+                    "Other signs like breath sounds, chest rise, and absence of gastric sounds are useful but not definitive proof."
+                ],
+                explanation: "Esophageal intubation is the inadvertent placement of the endotracheal tube into the esophagus at the time of intubation or its displacement into the esophagus later. It can occur due to difficulty either in visualizing the larynx or in passing the endotracheal tube. Changes in patient position may lead to tube displacement. Abnormally low or absent end-tidal CO2, absent breath sounds, abnormal compliance during hand ventilation, endotracheal tube cuff leak, abdominal distention with ventilation, gastric fluid in the tube or ventilatory circuit, or oxygen desaturation may all be signs of esophageal intubation. If esophageal intubation is suspected, the anesthesiologist must verify the position of the endotracheal tube by confirming a continuous and normal-appearing capnography waveform and by direct laryngoscopy and/or fiberoptic bronchoscopy to visualize endotracheal tube position."
+            },
+            {
+                question: "Which of the following structures in the infant and adult respectively determine the correct size for an endotracheal tube?",
+                options: ["Glottis; vocal cords", "Vocal cords; vocal cords", "Cricoid cartilage; vocal cords", "Vocal cords; cricoid cartilage", "Cricoid cartilage; thyroid cartilage"],
+                answer: "C",
+                keyPoints: [
+                    "There are key anatomical differences between infant and adult airways.",
+                    "In an **infant**, the narrowest part of the airway is the **cricoid cartilage**.",
+                    "In an **adult**, the narrowest part is at the **vocal cords**.",
+                    "Therefore, the correct ETT size is determined by the cricoid cartilage in infants and the vocal cords in adults."
+                ],
+                explanation: "There are many anatomic differences between the infant and adult airway. The infant tongue is larger relative to the oral cavity and therefore tends to obstruct more easily. The larynx itself sits in a more cephalad position, making the angle between the glottic opening and the base of the tongue more acute. This can obscure visualization by direct laryngoscopy. The infant epiglottis is narrower and more difficult to manipulate with a laryngoscope. As opposed to the adult airway, where the narrowest part is at the vocal cords, the infant airway is narrowest at the cricoid cartilage. This can result in successful passage of the endotracheal tube through the vocal cords only to be followed by the inability to pass beyond the cricoid cartilage."
+            },
+            {
+                question: "An airway fire is one of the most serious complications of laser surgery. The “fire triad” describes the three necessary components: an oxidizing source (endotracheal tube), an ignition source (laser), and oxygen. To reduce the risk of airway fire during laser surgery, many specialized tubes have been created. Which of the following statements is INCORRECT?",
+                options: [
+                    "Wrapped Teflon/silicon/aluminum tubes (Laser-Shield II Tracheal Tubes) are designed for use with CO2 and KTP lasers. However, part of the tube and cuff is unprotected, so the tube must be wrapped in cottonoids and kept moist to reduce fire risk.",
+                    "Flexible stainless steel tubes (Laser-Flex Tracheal Tubes) and red rubber tubes wrapped with copper tape (Sheridan Laser Trach Tubes) are designed for use with the Nd-YAG laser but do not hold up well when used with CO2 or KTP lasers.",
+                    "Laser tube cuffs often contain methylene blue crystals and should always be filled with saline. The methylene blue acts as a marker for cuff rupture or perforation due to laser damage. Also, fluid acts as a heat sink and makes the cuff more difficult to perforate.",
+                    "Positive end-expiratory pressure (PEEP) can reduce the risk of fire in PVC tubes when CO2 lasers are in use.",
+                    "Nitrogen, air, or helium should be used to reduce the oxygen concentration to the lowest level possible while still providing adequate oxygenation."
+                ],
+                answer: "B",
+                keyPoints: [
+                    "The 'fire triad' consists of an ignition source (laser), fuel (ETT), and an oxidizer (oxygen).",
+                    "To minimize risk, use the lowest possible FiO2, fill ETT cuffs with saline (often with methylene blue), and use laser-resistant tubes.",
+                    "The incorrect statement is that flexible stainless steel and copper-wrapped tubes are for Nd-YAG lasers; they are actually designed for **CO2 and KTP lasers**."
+                ],
+                explanation: "Flexible stainless steel and copper-covered red rubber tubes as well as Teflon/silicon/aluminum tubes are all designed for use with CO2 and KTP lasers. The best tubes for use with an Nd-YAG laser are those that are reusable, spiral-wound metal tubes with thick walls (Norton Tube) or the white rubber tubes with a cuff-within-a-cuff (Lasertube). The CO2 laser is widely used in upper airway surgery. The beam is invisible so a helium-neon aiming beam is used as a marker. The Nd-YAG laser is transmitted down fiberoptic cables. Because it is taken up by pigment, colored markings on tracheal tubes are more likely to be damaged than clear portions. Blood or mucus on the tube makes it less resistant to this type of laser beam. The KTP laser is also transmitted down fiberoptic cables. It passes through clear substances but is absorbed by hemoglobin. Pigment also reacts instantly with the KTP laser. The risk of airway fires can be minimized by using the following: low fraction of inspired oxygen, laser protocols, endotracheal tube cuffs filled with saline instead of air, protectively wrapped and specially designed tubes, and PEEP."
+            },
+            {
+                question: "You are called to the bedside of a patient in the postanesthesia care unit (PACU) with stridor and moderate respiratory distress who underwent a total thyroidectomy for a multinodular goiter that day. The patient was asymptomatic upon admission to the PACU and had been alert until 15 minutes ago. As you review the chart, obtain a brief history, and examine the patient, the patient’s distress worsens and oxygen saturation begins to fall despite receiving 100% inspired oxygen. The most likely cause of her symptoms is",
+                options: ["Hypocalcemia", "Bilateral recurrent laryngeal nerve injury", "Postextubation stridor", "Bilateral superior laryngeal nerve injury", "Hematoma"],
+                answer: "E",
+                keyPoints: [
+                    "The patient's symptoms (stridor, respiratory distress) developed suddenly after a period of being asymptomatic post-thyroidectomy.",
+                    "This delayed onset makes immediate post-extubation issues like nerve injury or stridor less likely.",
+                    "**Hypocalcemia** typically presents 24-48 hours later.",
+                    "The most likely cause for rapid, delayed airway compromise after neck surgery is a **hematoma** compressing the airway."
+                ],
+                explanation: "Hypocalcemia can occur after thyroidectomy and may cause fatigue and respiratory distress due to weakness of the respiratory and pharyngeal musculature. It would not, however, occur suddenly in the recovery room, but is most commonly seen 24 to 48 hours postoperatively. Hypocalcemia is suggested by a positive Chvostek’s or Trousseau’s sign and is confirmed by laboratory testing. Bilateral recurrent laryngeal nerve injury would result in stridor or complete airway obstruction immediately after extubation. Unilateral recurrent laryngeal nerve injury results in one vocal cord in the paramedian position due to unopposed adduction by the ipsilateral cricothyroid muscle. This can cause mild hoarseness but negligible airway obstruction and minimal aspiration risk. The fact that this patient was speaking normally for some period of time makes any nerve injury less likely. Postextubation stridor also tends to present immediately after extubation and rarely presents after a period of normal speech. Motor branches of the superior laryngeal nerve innervate the cricothyroid muscle and the inferior pharyngeal constrictor muscles and would not be involved in this scenario. The most likely explanation for the patient’s symptoms is the development of a hematoma with compression of the airway (Table 15.3)."
+            },
+            {
+                question: "Which of the following has the greatest effect on the resistance of a breathing circuit?",
+                options: ["One-way valves", "CO2 absorbent", "Y-piece", "Endotracheal tube", "None of the above"],
+                answer: "D",
+                keyPoints: [
+                    "Resistance in a breathing circuit is determined by the components that narrow the pathway for gas flow.",
+                    "According to Poiseuille's law, resistance is inversely proportional to the fourth power of the radius.",
+                    "The **endotracheal tube**, due to its long length and relatively small diameter, creates the **greatest resistance** in the circuit."
+                ],
+                explanation: "Due to its long length and relatively small diameter, the endotracheal tube creates the greatest resistance in a breathing circuit."
+            },
+            {
+                question: "You are called to evaluate a patient in the emergency department for severe airway swelling after administration of an angiotensin-converting enzyme (ACE) inhibitor. On examination the patient exhibits inspiratory “crowing” and expiratory stridor. The patient’s oxygen saturation is slowly dropping despite the administration of an increased fraction of inspired oxygen. The most appropriate next step is to",
+                options: [
+                    "Administer intravenous epinephrine and give oxygen via a nasal cannula",
+                    "Administer high-dose steroids and request an emergent ENT consult",
+                    "Start an intravenous line and induce general anesthesia in preparation for intubation",
+                    "Assess the patient’s airway, call for help, administer topical anesthetic to the airway for an awake fiberoptic intubation with surgical backup for a possible tracheostomy",
+                    "Transfer the patient to the intensive care unit for close monitoring"
+                ],
+                answer: "D",
+                keyPoints: [
+                    "The patient has signs of impending complete airway obstruction (angioedema, stridor, falling saturation).",
+                    "Inducing general anesthesia is extremely dangerous as it may lead to a 'can't intubate, can't ventilate' scenario.",
+                    "The safest approach is to secure the airway while the patient is still breathing spontaneously.",
+                    "The correct plan is an **awake fiberoptic intubation** with **surgical backup** readily available."
+                ],
+                explanation: "The patient is exhibiting sign of impending complete airway obstruction due to angioedema. The safest course of action is to perform an awake fiberoptic intubation after topical anesthesia. Observation of the patient or transfer to another location may result in total airway obstruction, hypoxemia, and death. Induction of general anesthesia prior to intubation may result in a lost airway in this high-risk patient."
+            },
+            {
+                question: "An 85-year-old, 65-kg man is brought to the operating room from a nursing home for an exploratory laparotomy, lysis of adhesions, and possible small bowel resection under general anesthesia. You have chosen propofol as your induction agent. With regard to propofol, which of the following statements is INCORRECT?",
+                options: [
+                    "The appropriate induction dose of propofol for a general anesthetic is 2.0 to 2.5 mg/kg.",
+                    "Because propofol is quickly metabolized, a continuous infusion can be used with little drug accumulation, allowing for rapid emergence from general anesthesia.",
+                    "Propofol has antiemetic effects and can be used to treat postoperative nausea and vomiting.",
+                    "Propofol causes respiratory depression in all patients and pain upon injection in 10% to 50% of patients.",
+                    "Propofol is metabolized by the liver and excreted from the body as glucuronide and sulfate conjugates primarily in the urine. Because clearance of propofol exceeds hepatic blood flow, extrahepatic clearance mechanisms have also been proposed."
+                ],
+                answer: "A",
+                keyPoints: [
+                    "Propofol is a common induction agent with antiemetic and respiratory depressant effects.",
+                    "The standard adult induction dose is 2.0 to 2.5 mg/kg.",
+                    "However, this dose **must be reduced** in elderly, hypovolemic, or cardiovascularly compromised patients.",
+                    "Giving a full dose to this 85-year-old patient would likely cause profound hypotension."
+                ],
+                explanation: "The adult dose of propofol for induction of anesthesia is 2 to 2.5 mg/kg. This should be reduced in patients who are older, who are hypovolemic, or who have limited cardiovascular function. In this elderly patient with possible small bowel ischemia, a 2- to 2.5-mg/kg induction dose of propofol would lead to profound hypotension and possibly cardiac arrest. A 2-mg/kg dose of propofol induces general anesthesia in less than 1 minute. Its mechanism of action is likely GABAergic, and it causes decreased cerebral metabolism, cerebral blood flow, and intracranial pressure. It also produces dose-dependant respiratory depression and blunts laryngeal reflexes, thus facilitating airway management by bag-mask ventilation, LMA placement, or laryngoscopy. Propofol is also a very effective antiemetic."
+            },
+            {
+                question: "Awake intubation may be facilitated by administration of local anesthesia to the upper airway and by intravenous sedatives, when safe. Which of the following statements regarding awake intubation is CORRECT?",
+                options: [
+                    "Premedication with cholinergic medications serves to decrease secretions.",
+                    "Topical anesthesia can be administered via atomizers, pledgets, nebulization, or “swish and spit” of solutions containing lidocaine. Absorption is minimal from the mucosa and therefore the toxic dose of local anesthetic is less of a concern.",
+                    "The superior laryngeal nerve supplies sensory fibers to the vocal cords and can be blocked to reduce the risk of vomiting and gagging.",
+                    "Cocaine is the preferred drug for anesthetizing the nasal mucosa.",
+                    "The tracheal mucosa can be anesthetized with a transtracheal block. This can be performed by rapid injection of lidocaine through the cricothyroid membrane during inspiration."
+                ],
+                answer: "E",
+                keyPoints: [
+                    "**Anticholinergics** (not cholinergics) are used to decrease secretions.",
+                    "Systemic absorption of topical anesthetics is a significant concern and toxic doses can be reached.",
+                    "Cocaine is no longer preferred for nasal anesthesia; a mix of phenylephrine and lidocaine is used instead.",
+                    "A **transtracheal block** (injecting lidocaine through the cricothyroid membrane) is a correct and effective method for anesthetizing the tracheal mucosa."
+                ],
+                explanation: "For awake endotracheal intubation, anticholinergics, not cholinergics, can be used to reduce secretions and speed the onset of topical local anesthetics. While topicalization via atomizers, pledgets, and nebulization can be effective, absorption is variable and difficult to quantify. Exceeding the toxic dose is of concern. Although the superior laryngeal nerve does supply sensory fibers to the vocal cords, blocking it may impair the patient’s ability to protect the airway. This can be catastrophic in the setting of vomiting. Due to the abuse potential of cocaine, anesthesia to the nasal mucosa should be provided with a mixture of phenylephrine and lidocaine."
+            },
+            {
+                question: "A patient is brought to the operating room for exploration of presumed cardiac tamponade on postoperative day 1 after aortic valve replacement. Induction of general anesthesia, placement of an endotracheal tube, and positive-pressure ventilation in the presence of significant cardiac tamponade can potentially cause life-threatening hypotension for all the following reasons EXCEPT",
+                options: ["Anesthetic-induced hypotension", "Myocardial depression", "Decreased venous return", "Ventricular dysrhythmias", "Increased intrathoracic pressure secondary to positive-pressure ventilation"],
+                answer: "D",
+                keyPoints: [
+                    "Cardiac tamponade severely restricts ventricular filling, making cardiac output highly dependent on preload (venous return).",
+                    "Anesthesia induction and positive-pressure ventilation both **decrease venous return** and can cause **myocardial depression**, leading to cardiovascular collapse.",
+                    "While dysrhythmias can occur, they are not a primary mechanism by which induction/ventilation causes hypotension in tamponade.",
+                    "The core issue is the precipitous drop in preload."
+                ],
+                explanation: "Reasons for hypotension in patients with cardiac tamponade include decreased systemic vascular resistance due to anesthetics, myocardial depression, and reduced venous return. Many experts recommend pericardiocentesis, if possible, prior to the induction of general anesthesia. This can generally be performed with local anesthesia alone and may make it safer to induce general anesthesia. If pericardiocentesis cannot be done prior to induction, extreme caution must be taken to maintain cardiac output and blood pressure, with vasopressor support as needed. Vigorous positive-pressure ventilation leads to a decrease in cardiac output and can precipitate cardiovascular collapse in tamponade. Ketamine, etomidate, midazolam, and fentanyl all have a relatively stable cardiovascular profile and can be useful drugs for these patients. Surgical support should be available, and having the patient prepped and draped for surgery at the time of anesthetic induction should be considered. Central venous access and continuous arterial blood monitoring should be used."
+            },
+            {
+                question: "Prolonged mechanical ventilation has multiple risks, including ventilator-associated pneumonia (VAP) and tracheal stenosis/malacia. Tracheal stenosis/malacia is thought to develop from decreased tracheal capillary blood flow from an overinflated cuff. What is the maximum recommended cuff pressure?",
+                options: ["5 to 15 mm Hg", "15 to 25 mm Hg", "25 to 35 mm Hg", "35 to 45 mm Hg", "45 to 55 mm Hg"],
+                answer: "C",
+                keyPoints: [
+                    "Overinflation of an ETT cuff can impede blood flow to the tracheal mucosa, causing ischemia and leading to stenosis or malacia.",
+                    "The pressure in the cuff must be high enough to create a seal but low enough to not exceed tracheal capillary perfusion pressure.",
+                    "The recommended maximum cuff pressure for tracheostomy cuffs is **25 to 35 mm Hg**."
+                ],
+                explanation: "The risk factors for tracheal mucosal injury and tracheal stenosis include prolonged hypotension, infection, prolonged intubation, and cuff pressures exceeding the tracheal capillary blood pressure, resulting in tissue ischemia. The recommended cuff pressure for tracheostomy cuffs is 25 to 35 mm Hg."
+            },
+            {
+                question: "A 25-year-old man is brought to the emergency room after a near-drowning. Witnesses saw him dive into a shallow pond while intoxicated. He hit his head, was unable to swim, and was then rapidly pulled from the pond by his family. He never lost consciousness yet appears to have aspirated some pond water. He is complaining of severe weakness in his arms and hands and cannot move his feet. The emergency department physician would like the patient intubated due to marginal oxygen saturation, presumed aspiration pneumonia, and anticipated surgery to stabilize the cervical spine. All of the following are true EXCEPT",
+                options: [
+                    "Cervical alignment with manual in-line stabilization should be maintained during laryngoscopy.",
+                    "An awake fiberoptic intubation should be attempted if the patient is cooperative.",
+                    "The patient’s head and neck should be stabilized in a neutral position by a rigid cervical neck collar and standard induction of anesthesia and intubation attempted.",
+                    "Because the injury has already been sustained with neurologic sequelae, proceeding with a standard rapid sequence intubation and direct laryngoscopy is appropriate.",
+                    "The use of succinylcholine is not contraindicated."
+                ],
+                answer: "D",
+                keyPoints: [
+                    "The primary concern is an unstable cervical spine injury.",
+                    "All airway maneuvers must prioritize **minimizing neck movement** to prevent further spinal cord damage.",
+                    "Techniques like manual in-line stabilization or awake fiberoptic intubation are appropriate.",
+                    "It is **inappropriate** to proceed with a standard intubation without regard for the cervical spine just because an injury has already occurred. The goal is to prevent worsening the injury."
+                ],
+                explanation: "The fear of permanent damage to the spinal cord in patients with cervical spine disease during induction, intubation, and positioning is paramount. Neck extension can compress the cervical cord in patient with cervical spine disease. Quadriplegia/paresis has been reported. Attention must be paid to minimizing cervical spine extension and rotation. Cervical alignment with in-line stabilization (assistant stabilizes the patient’s head by placing his or her hand alongside the head with fingertips on the mastoid bone, meanwhile holding the occiput down to the bed or backboard) is effective. Alternatively, the patient’s head and neck can be stabilized in a neutral position by a rigid cervical neck collar that decreases flexion and extension to 30% of normal and lateral movement to 50% of normal. An awake fiberoptic approach is also very reasonable, as long the patient is cooperative and not at risk of coughing and bucking. It would not be prudent to approach this like any other airway situation and simply induce without mindfulness to the cervical cord and spine. Hyperkalemia in patients with spinal cord injury does not occur until a few days after the injury, so succinylcholine would not be contraindicated in this setting."
+            },
+            {
+                question: "A patient in the intensive care unit has massive hemoptysis and pulmonary hemorrhage. You are asked to place a double-lumen endotracheal tube for lung isolation. Which of the following is CORRECT regarding lung isolation?",
+                options: [
+                    "Double-lumen tubes are smaller than single-lumen tubes and are therefore more difficult to provide pulmonary toilet through.",
+                    "It is necessary to know which lung is bleeding prior to placement of the double-lumen endotracheal tube in order to know which type of tube to place.",
+                    "A bronchial blocker is equally efficacious for lung isolation during pulmonary hemorrhage.",
+                    "A left double-lumen tube advanced into either the left or right mainstem bronchus will achieve lung isolation.",
+                    "A single-lumen tube advanced into either the right or left mainstem bronchus is equally efficacious for lung isolation during pulmonary hemorrhage."
+                ],
+                answer: "D",
+                keyPoints: [
+                    "Lung isolation is crucial in massive hemoptysis to protect the non-bleeding lung.",
+                    "A **left-sided double-lumen tube (DLT)** is standard and can be used to isolate either lung.",
+                    "If a left DLT inadvertently enters the right mainstem, it will still provide lung isolation (though it may occlude the right upper lobe bronchus).",
+                    "Bronchial blockers are less useful in hemorrhage because they don't allow for suctioning of the isolated lung."
+                ],
+                explanation: "One option for lung isolation is a left double-lumen tube. With a double-lumen tube it is not necessary to know which lung is bleeding. If a left double-lumen tube inadvertently enters the right mainstem bronchus, it will provide lung isolation but may occlude the takeoff of the right upper lobe. A double-lumen tube is of benefit during pulmonary hemorrhage due to the ability to suction both lungs and provide pulmonary toilet. Although each lumen (of a double-lumen tube) is often smaller than the lumen of a single-lumen tube, the tube itself has a larger outer diameter than single-lumen endotracheal tubes. Clot may occlude the narrower lumens of double-lumen endotracheal tubes. Endobronchial intubation may isolate one lung from the other but does not allow pulmonary toilet to the bleeding lung. This is also true of bronchial blockers, making them less useful in these situations."
+            },
+            {
+                question: "The potential advantage of the LMA-ProSeal over classic LMA is that the Pro-Seal LMA provides",
+                options: [
+                    "Better seal at the epiglottis, thereby allowing for positive-pressure ventilation to be employed.",
+                    "Conduit to permit gastric fluids to bypass the glottis",
+                    "Conduit to facilitate blind or fiberoptic intubation",
+                    "More flexible shaft that is resistant to kinking and thereby facilitates its use during oral, dental, or head and neck surgery",
+                    "Lower-profile design that can easily be inserted into even awake patients"
+                ],
+                answer: "B",
+                keyPoints: [
+                    "The LMA-ProSeal has two key design advantages over the classic LMA.",
+                    "It provides a **better seal** around the glottis, allowing for more reliable positive-pressure ventilation.",
+                    "It features a separate **gastric drainage conduit**, which allows gastric fluids and gas to bypass the glottis, potentially reducing aspiration risk."
+                ],
+                explanation: "The LMA-ProSeal was designed with a principal objective of providing a separate conduit to permit gastric fluids to bypass the glottis and to provide a better seal around the glottis and allow positive-pressure ventilation in a more reliable manner than the LMA classic. The LMA-ProSeal permits access to the stomach using standard gastric tubes, provides a more comfortable fit within the pharynx, reduces leakage of gases into the stomach, and permits the diagnosis of incorrect LMA placement. It is not designed for intubation. It can, as can all LMAs, be placed into awake patients with adequate topicalization. The shaft is not kink-resistant."
+            },
+            {
+                question: "When lidocaine is used for topical anesthesia for airway management, which of the following is INCORRECT?",
+                options: [
+                    "Most reports show that systemic absorption of topical lidocaine is limited.",
+                    "Oral lidocaine that is swallowed, as opposed to spit out, can result in very high plasma concentrations because lidocaine is not subject to first-pass metabolism by the liver.",
+                    "Lidocaine applied directly to the trachea results in much higher blood levels than lidocaine applied topically.",
+                    "The toxic dose of intravenous lidocaine is 4 to 5 mg/kg and the toxic level of lidocaine is 5 to 6 mcg/mL.",
+                    "Swallowing lidocaine in the setting of topical airway anesthesia can cause nausea and vomiting."
+                ],
+                answer: "B",
+                keyPoints: [
+                    "Topical lidocaine is absorbed systemically, especially from highly vascular areas like the trachea.",
+                    "The incorrect statement is about swallowed lidocaine. Oral lidocaine that is swallowed undergoes significant **first-pass metabolism** by the liver.",
+                    "This hepatic metabolism results in **very low** plasma concentrations, not high ones."
+                ],
+                explanation: "Oral lidocaine produces very low plasma lidocaine concentrations, probably due to first-pass metabolism. Toxic reactions to systemic absorption involve the central nervous system and the cardiovascular system, and can ultimately lead to cardiovascular collapse."
+            },
+            {
+                question: "Respiratory gases have an effect on airway function. Which of the following statements is INCORRECT?",
+                options: ["Hypercapnia causes bronchoconstriction.", "Hypoxia enhances airway irritability.", "Nitroglycerine directly relaxes airway smooth muscle.", "Hypocapnia causes bronchoconstriction.", "None of the above"],
+                answer: "E",
+                keyPoints: [
+                    "Both **hypercapnia** (high CO2) and **hypocapnia** (low CO2) cause bronchoconstriction.",
+                    "**Hypoxia** (low oxygen) can enhance the airway's response to other irritants.",
+                    "**Nitro-compounds** like nitroglycerine directly relax airway smooth muscle.",
+                    "Since all the statements (A-D) are correct, the answer is 'None of the above'."
+                ],
+                explanation: "Hypercapnia and hypocapnia both cause bronchoconstriction. It is not known whether hypoxia causes bronchodilation or bronchoconstriction; however, it seems that hypoxia will enhance the action of other airway irritants. Nitrocompounds such as nitroglycerine relax airway smooth muscle."
+            },
+            {
+                question: "The recurrent laryngeal nerve may be traumatized during surgery on the thyroid and parathyroid glands. All of the following are true EXCEPT",
+                options: [
+                    "Pressure from the endotracheal tube or LMA can affect the function of the recurrent laryngeal nerve after surgery and anesthesia.",
+                    "The right recurrent laryngeal nerve is injured twice as often as the left due to the higher-riding and larger-sized right lung.",
+                    "Damage to the external branch of the superior laryngeal nerve during thyroidectomy is the most common cause of voice change.",
+                    "When laryngeal spasm occurs, both the false and true cords lie tightly in the midline opposite each other.",
+                    "Bilateral incomplete recurrent laryngeal nerve palsy is more dangerous than bilateral complete nerve injury."
+                ],
+                answer: "B",
+                keyPoints: [
+                    "Bilateral **incomplete** recurrent laryngeal nerve (RLN) palsy is dangerous because unopposed adductor muscles close the vocal cords, causing severe airway obstruction.",
+                    "The statement that the **right RLN** is injured more often is incorrect.",
+                    "The **left RLN** is injured twice as frequently as the right, often due to its longer course through the thorax where it can be compressed by tumors or aneurysms."
+                ],
+                explanation: "The left recurrent laryngeal nerve may be compressed by tumor in the thorax, aortic aneurysm of the aorta. The left nerve is injured twice as frequently as the right. Malignancy in the neck can affect recurrent laryngeal nerve function. The recurrent laryngeal nerve carries both abductor and adductor fibers. The abductor fibers are more vulnerable (Selmon’s law). When abductor fibers are damaged bilaterally (incomplete damage to the recurrent laryngeal nerve), the adductor fibers draw the cords toward each other, resulting in a very narrow glottic opening and, potentially, respiratory distress."
+            },
+            {
+                question: "Risk factors for aspiration of gastric contents at the time of airway management include all of the following EXCEPT",
+                options: ["Emergency surgery", "Higher ASA classification", "Small bowel obstruction", "Obesity", "Inexperienced anesthetist encountering airway problems"],
+                answer: "D",
+                keyPoints: [
+                    "Aspiration risk factors include conditions that increase gastric volume/pressure or decrease esophageal sphincter tone.",
+                    "**Emergency surgery, bowel obstruction, and high ASA status** are all significant risk factors.",
+                    "While traditionally thought to be a high-risk group, recent literature has challenged the idea that **obesity** itself is an independent risk factor for aspiration, as obese patients appear to have normal lower esophageal pressure."
+                ],
+                explanation: "Gastrointestinal obstruction places patients at high risk of aspiration. The sicker the patient, as classified by the ASA, the greater the risk of aspiration pneumonia/pneumonitis. Emergency surgery, hypotension in the awake patient, preoperative opioid use, increased intragastric volume and pressure, as well as decreased lower esophageal barrier pressure all increase the risk of gastric aspiration. Obese patients were traditionally thought to pose a high risk for aspiration due to increased gastric volume and decreased gastric pH, but this assumption has been challenged in recent literature. Obese patients appear to have a normal lower esophageal pressure."
+            },
+            {
+                question: "Cricoid pressure (Sellick’s maneuver) can be used in an attempt to",
+                options: ["Reduce gastric distention during bag-mask ventilation", "Reduce passive regurgitation of gastric contents", "Improve laryngoscopic view by applying backward, upward, and rightward pressure", "Occlude the esophagus against the C6 vertebra", "All of the above"],
+                answer: "E",
+                keyPoints: [
+                    "Cricoid pressure (Sellick's maneuver) is a key component of rapid sequence induction.",
+                    "Its primary goal is to **occlude the esophagus** against the C6 vertebra to **prevent passive regurgitation**.",
+                    "It can also help **reduce gastric distention** during mask ventilation.",
+                    "While external laryngeal manipulation (BURP maneuver) is used to improve the view, cricoid pressure itself can sometimes inadvertently affect the view."
+                ],
+                explanation: "Sellick’s maneuver is a component of a rapid sequence induction in patients with a full stomach. It has been noted to reduce gastric distention during mask ventilation. Although there have been concerns with cricoid pressure in terms of its unproven benefits and possible risks, it is still widely used and may be considered standard of care. Regurgitation of stomach contents is dependent on esophageal pressure, gastrointestinal pathology, intragastric pressure, and the esophageal sphincter pressure as well as the patency of the esophagus. It stands to reason that if cricoid pressure can occlude the esophagus, it may aid in the reduction of regurgitation."
+            },
+            {
+                question: "The process of preoxygenation/denitrogenation greatly increases the time to desaturation during intubation. The reasons for failure to achieve an FiO2 close to 100% include leak, rebreathing of gases, and using systems incapable of delivering highly enriched oxygen. The main causes of circuit leak include all of the following EXCEPT",
+                options: ["Beards", "Edentulous patients", "Nasogastric tubes", "Incorrect facemask size", "None of the above"],
+                answer: "E",
+                keyPoints: [
+                    "Effective preoxygenation requires a tight mask seal to prevent room air entrainment.",
+                    "Factors that compromise the seal include **beards**, being **edentulous** (lacking teeth), the presence of a **nasogastric tube**, and using an **incorrectly sized facemask**.",
+                    "Since all the listed options are causes of circuit leak, the correct answer is 'None of the above'."
+                ],
+                explanation: "All of the above are sources of air entrainment, thus hindering the ability to preoxygenate."
+            },
+            {
+                question: "Because pregnant women are at high risk for pulmonary aspiration, rapid sequence induction should be used whenever general anesthesia is needed for obstetric or nonobstetric surgery. Which of the following statements is INCORRECT?",
+                options: [
+                    "Maximal preoxygenation can be achieved faster in pregnant than nonpregnant women because of increased alveolar ventilation.",
+                    "Maximal preoxygenation can be achieved faster in pregnant than nonpregnant women because of decreased functional residual capacity.",
+                    "During apnea, pregnant women become hypoxic faster than nonpregnant women due to decreased functional residual capacity.",
+                    "During apnea, pregnant women become hypoxic faster than nonpregnant women due to increased oxygen consumption.",
+                    "After the fifth month of pregnancy, the functional residual capacity (FRC) is decreased by 40% and oxygen consumption is increased by 80%."
+                ],
+                answer: "E",
+                keyPoints: [
+                    "Pregnant women have a **decreased Functional Residual Capacity (FRC)** and **increased oxygen consumption**.",
+                    "This combination leads to rapid desaturation during apnea.",
+                    "The incorrect statement contains exaggerated values. After the fifth month, FRC decreases by about **20%** (not 80%) and oxygen consumption increases by **20-30%** (not 40%)."
+                ],
+                explanation: "Beyond the fifth month of pregnancy, the FRC is decreased by 20% and oxygen consumption increases by 20% to 30%. During apnea, pregnant women become hypoxemic rapidly because of limited FRC and increased consumption. Effective preoxygenation can be achieved in pregnant women with either 3 minutes of tidal breathing or deep breathing for 1 minute."
+            },
+            {
+                question: "If rheumatoid arthritis (RA) is severe, airway management may prove difficult. Which of the following may be a sign of a difficult airway in the RA patient?",
+                options: ["Recent change in voice with stridor", "A sense of fullness in the throat and tracheal deviation either by palpation or radiography", "Flexion deformity of the cervical spine with radiculopathy", "Temporomandibular joint ankylosis", "All of the above"],
+                answer: "E",
+                keyPoints: [
+                    "Rheumatoid arthritis can affect multiple joints critical for airway management.",
+                    "**Cervical spine involvement** can cause instability and limited motion.",
+                    "**Temporomandibular joint (TMJ) ankylosis** restricts mouth opening.",
+                    "**Laryngeal involvement** can cause stridor, voice changes, and a narrowed airway.",
+                    "All listed signs point towards a potentially difficult airway in an RA patient."
+                ],
+                explanation: "Rheumatoid arthritis may involve any joint in the body, including the cervical spine. A change in voice, dysphagia, stridor, or fullness in the throat may indicate laryngeal involvement. Changes in phonation may indicate decreased mobility of the vocal cords, making an endotracheal tube difficult to pass. Temporomandibular joint involvement or cervical spondylosis can make intubation difficult or impossible by direct laryngoscopy. Joint and vertebral destruction can lead to instability of the cervical spine. Neck pain, reduced neck range of motion, and cervical spine arthritis should lead the anesthesiologist to suspect instability. In patients with an unstable neck, laryngoscopy should be performed with in-line stabilization."
+            },
+            {
+                question: "All of the following congenital syndromes are known for their grossly abnormal head and neck anatomy and possible difficult airway EXCEPT",
+                options: ["Crouzon syndrome", "Pierre Robin syndrome", "Treacher Collins syndrome", "Becker’s muscular dystrophy", "Goldenhar syndrome"],
+                answer: "D",
+                keyPoints: [
+                    "**Crouzon, Pierre Robin, Treacher Collins, and Goldenhar syndromes** are all craniofacial anomalies associated with difficult airways (e.g., micrognathia, midface hypoplasia).",
+                    "**Becker's muscular dystrophy** is a neuromuscular disease affecting muscles.",
+                    "While muscular dystrophies present other anesthetic challenges (e.g., sensitivity to anesthetics, respiratory muscle weakness), they are not primarily known for abnormal head and neck anatomy causing difficult intubation."
+                ],
+                explanation: "Muscular dystrophies, including Becker’s and Duchenne’s, are not associated with difficult airway scenarios. All of the other syndromes listed can be associated with abnormal head and neck anatomy."
+            },
+            {
+                question: "Shortly after the induction of general anesthesia and during mask ventilation, bile-stained fluid filling the facemask is observed. Your next course of action should be all of the following EXCEPT",
+                options: ["Turn the patient’s head to the side.", "Call for help.", "Attempt to clear the pharynx of gastric fluid with a Yankauer suction.", "Check the patient’s vital signs.", "Place the patient into the reverse Trendelenburg position."],
+                answer: "E",
+                keyPoints: [
+                    "This scenario represents active vomiting or regurgitation with a high risk of aspiration.",
+                    "Immediate actions should be to clear the airway (suction), position the patient to facilitate drainage, and call for help.",
+                    "The patient should be placed in the **Trendelenburg (head-down)** position, not reverse Trendelenburg.",
+                    "The head-down position uses gravity to help drain gastric contents out of the pharynx and away from the tracheal opening."
+                ],
+                explanation: "In the setting of postinduction vomiting, the patient is at risk for aspiration and should be placed in the head-down position, not the head-up position. Trendelenburg positioning may facilitate drainage and minimize entry of gastric contents into the lungs."
+            },
+            {
+                question: "During induction of general anesthesia and initial airway management, your patient becomes markedly rigid. Which of the following statements about postintubation rigidity is correct?",
+                options: [
+                    "It is known as generalized hypertonus of skeletal muscle and usually occurs after rapid intravenous boluses of opioid antagonists.",
+                    "It can occur with fentanyl, alfentanil, sufentanil, and remifentanil but most commonly occurs with morphine.",
+                    "It generally involves only the abdominal and thoracic muscles.",
+                    "It is more common in the elderly.",
+                    "It is usually unaffected by muscle relaxants."
+                ],
+                answer: "D",
+                keyPoints: [
+                    "Opioid-induced rigidity (or 'chest wall rigidity') is a hypertonus of skeletal muscle caused by rapid boluses of potent, lipid-soluble **opioids** (like fentanyl), not antagonists.",
+                    "It affects thoracic, abdominal, neck, and laryngeal muscles, making ventilation difficult.",
+                    "It is **more common in the elderly** and with co-administration of nitrous oxide.",
+                    "It is effectively treated with muscle relaxants."
+                ],
+                explanation: "Rigidity is known as generalized hypertonus of skeletal muscle and occurs after intravenous boluses of opioids. Morphine can induce rigidity, but it is much more common with fentanyl, alfentanil, sufentanil, and remifentanil. It manifests not only in the abdominal and thoracic musculature but also the neck, extremity, laryngeal, and pharyngeal muscles. The incidence and severity are greatest when large amounts of opioids are given, but it can occur with very small doses as well. The effect usually occurs immediately after induction. Rigidity can also occur at the time of emergence and is more common in the elderly and with the coadministration of nitrous oxide. High inspiratory pressures are often needed for ventilation, leading to decreased venous return and gastric insufflation. Rigidity can be managed with a small dose of a rapidly acting muscle relaxant."
+            },
+            {
+                question: "Negative-pressure pulmonary edema can occur at or around the time of extubation. All of the following statements are correct EXCEPT",
+                options: [
+                    "It may occur in spontaneously breathing patients.",
+                    "The inciting factor is inspiratory effort against a closed glottis, generating a negative intrathoracic pressure in excess of 100 cm H2O.",
+                    "Rib retraction, laryngospasm, and stridor may lead to this condition.",
+                    "Furosemide should be administered rapidly to facilitate fluid removal.",
+                    "Increases in left ventricular preload and afterload are part of the pathophysiologic development of pulmonary edema."
+                ],
+                answer: "D",
+                keyPoints: [
+                    "Negative-pressure pulmonary edema (NPPE) is caused by forceful inspiration against an obstructed airway (e.g., laryngospasm).",
+                    "This creates highly negative intrathoracic pressure, which increases venous return (preload), increases LV afterload, and causes fluid to shift into the alveoli.",
+                    "Treatment is primarily supportive, focusing on relieving the obstruction and providing positive pressure ventilation (CPAP or re-intubation).",
+                    "While diuretics like **furosemide** may be used, they are not the primary or most important rapid intervention. The priority is correcting the underlying pathophysiology with oxygen and pressure support."
+                ],
+                explanation: "Negative-pressure pulmonary edema is caused by a closed glottis in the spontaneously ventilating patient and the generation of a significant negative intrathoracic pressure due to rib retraction from an inspiration attempt. This causes increased left ventricular preload and afterload, as well as altered pulmonary capillary permeability, a hyperadrenergic state, right ventricular dilatation, and increased hydrostatic pressure. The negative pleural pressure can result in fluid entry into the lung. This can also happen when an endotracheal tube becomes occluded, most commonly by a mucus plug, clot, or biting on the endotracheal tube."
+            },
+            {
+                question: "Laryngeal edema",
+                options: [
+                    "Is an important cause of postextubation airway obstruction, especially in neonates and infants",
+                    "Is most common when intubation lasts longer than 1 hour",
+                    "Usually presents with stridor within 30 minutes after extubation, but may start as late as 6 hours after extubation",
+                    "Can often be prevented or minimized with corticosteroid prophylaxis, and can be treated with racemic epinephrine",
+                    "All of the above"
+                ],
+                answer: "E",
+                keyPoints: [
+                    "Laryngeal edema is a significant cause of post-extubation airway obstruction, particularly in **infants and children**.",
+                    "Risk factors include traumatic or prolonged intubation.",
+                    "It typically presents with stridor soon after extubation but can be delayed up to 6 hours.",
+                    "Treatment includes **racemic epinephrine** and humidified oxygen; **corticosteroids** can be used for prophylaxis.",
+                    "All the provided statements are correct."
+                ],
+                explanation: "Laryngeal edema is an important cause of postextubation airway obstruction. It is most common in children and infants. It may result from surgical manipulation, positioning, hematoma, fluid excess, impaired venous drainage, or coexisting conditions such as angioedema. Traumatic intubation is a risk factor, as is prolonged intubation and bucking on the endotracheal tube at the time of emergence. It usually develops rapidly but may be delayed for up to 6 hours. Management depends on the severity of the condition. Therapy consists of humidified gases, racemic epinephrine, head-up positioning, and reintubation with a smaller tube if needed. Steroids may help prevent this condition."
+            },
+            {
+                question: "Which of the following choices of endotracheal tube (ETT) size and position is most appropriate?",
+                options: [
+                    "12-month-old—3.0 ETT taped at 7 cm at the mouth",
+                    "2-year-old—4.5 ETT taped at 8 cm at the mouth",
+                    "3-year-old—4.5 ETT taped at 13 cm at the mouth",
+                    "6-year-old—6.5 ETT taped at 12 cm at the mouth",
+                    "10-year-old—7.0 ETT taped at 15 cm at the mouth"
+                ],
+                answer: "C",
+                keyPoints: [
+                    "Pediatric ETT size can be estimated with the formula: **(Age in years / 4) + 4** for uncuffed tubes.",
+                    "Depth of insertion can be estimated as **3 x ETT size**.",
+                    "For a 3-year-old: Size = (3/4) + 4 = 4.75, so a 4.5 or 5.0 ETT is appropriate. Depth = 3 x 4.5 = 13.5 cm.",
+                    "Option C (4.5 ETT at 13 cm) is the most appropriate choice based on these formulas."
+                ],
+                explanation: "Several different methods of determining the appropriate ETT size in children are available. For patients 1 year of age and older the following formula may be used: (Age of patient + 4) / 4 = Size of ETT diameter. This formula is valid for uncuffed tubes, which are generally used in children until 8 years of age. Cuffed endotracheal tubes are being used more often, even in children, but care should be used to avoid overinflation of the cuff. In general, a cuffed tube will be 0.5 size smaller than an uncuffed one for any given patient. For children less than 1 year of age, sizes are as follows: Premature: 2.5 to 3.0, Full-term neonate: 3.0 to 3.5, 6 to 12 months: 3.5 to 4.0. Appropriate size is determined by air leak around the ETT. This should be checked in all children. Generally acceptable leak is 0 to 30 cm H2O. The appropriate depth (in cm) of the ETT at the teeth or alveolar ridge can be approximated by three times the size of the ETT for oral intubations (if the patient takes the appropriate-size ETT). The oral/nasal mark should be visible at the nares for nasal tubes. Extension of the head pulls the ETT backward. Flexion of the head pushes the ETT in. Turning the head to the side moves the ETT backward."
+            },
+            {
+                question: "You are called to intubate an obtunded patient in the emergency department. Upon review of the chart you find one of the documents listed below. Which of these documents holds the greatest weight with regard to your next course of action in terms of intubation?",
+                options: ["Living will", "“Do not intubate” order in the chart", "A healthcare surrogate, such as spouse or next of kin", "A healthcare proxy/agent/power of attorney for healthcare", "All are equal."],
+                answer: "D",
+                keyPoints: [
+                    "When a patient cannot make their own decisions, legal documents dictate who can make decisions on their behalf.",
+                    "A **healthcare proxy/power of attorney** is a legally appointed person specifically designated to make healthcare decisions.",
+                    "This document holds the **greatest legal weight** over other documents like a living will (which is a statement of wishes) or the opinion of next-of-kin who have not been legally appointed."
+                ],
+                explanation: "The healthcare agent/proxy/power of attorney has the greatest impact on healthcare decisions when patients are obtunded and cannot make decisions for themselves."
+            },
+            {
+                question: "You are called to evaluate a patient in the medical intensive care unit with an ETT cuff leak. Your first course of action should be which of the following?",
+                options: ["Review the most recent x-ray and order another.", "Check the patient’s vital signs and evaluate for immediate reintubation.", "Suction the posterior oropharynx.", "Deflate the pilot balloon.", "Add additional air to the cuff."],
+                answer: "B",
+                keyPoints: [
+                    "An ETT cuff leak can compromise ventilation and airway protection, potentially leading to rapid deterioration.",
+                    "The **first and most critical step** is to assess the patient's clinical stability.",
+                    "This involves **checking vital signs** and evaluating the adequacy of ventilation and oxygenation to determine if emergent re-intubation is necessary.",
+                    "Other actions (adding air, checking x-ray) are secondary to ensuring patient safety."
+                ],
+                explanation: "The purpose of the ETT cuff is to facilitate positive-pressure ventilation and prevent aspiration of secretions. When a cuff leak occurs, the first maneuver is always to assess the patient’s vital signs and evaluate for possible emergent intervention. Very often practitioners simply add extra air to the cuff; this risks cuff overinflation and mucosal ischemia as well as cuff herniation above the cords. After assessing the patient, the ETT position should be confirmed. Usually an ETT at 20 to 24 cm places the tube in the midtrachea in most adults. When checking a cuff leak, do the following: review the x-rays, obtain a repeat x-ray, suction the posterior pharynx, deflate the balloon to determine how much air is in the cuff, and reinflate the balloon with 3 to 6 mL of air up to a maximum of 10 mL to obtain a seal (if greater than 10 mL is withdrawn there is either overinflation of the cuff or a cuff rupture). Consider direct visualization by direct laryngoscopy or fiberoptic bronchoscopy."
+            },
+            {
+                question: "You are called to the postanesthesia care unit to emergently intubate a patient for respiratory distress 6 hours postoperatively from a laparotomy. She was extubated without event in the operating room postoperatively. You struggle to intubate her and desaturation forces you to abandon your plan for a rapid sequence intubation. You mask ventilate her for some time with difficulty while you gather airway equipment and wait for help to arrive. You intubate the patient. A portable colorimetric end-tidal CO2 detector shows color change, and you confirm bilateral breath sounds over each hemithorax and inaudible breath sounds over the stomach. Which of the following statements is correct?",
+                options: [
+                    "Multiple breaths of detectable end-tidal CO2 are required to confirm ETT placement.",
+                    "The presence of bilateral breath sounds confirms ETT position.",
+                    "Intubation of the esophagus will never produce end-tidal CO2.",
+                    "Only a chest x-ray can confirm proper ETT position.",
+                    "None of the above"
+                ],
+                answer: "A",
+                keyPoints: [
+                    "Confirming correct ETT placement is critical.",
+                    "A single breath with CO2 detection can be misleading, as CO2 can be present in the stomach from mask ventilation or ingestion of carbonated beverages.",
+                    "Therefore, **multiple (usually 3-5) consecutive breaths** with a consistent, normal end-tidal CO2 waveform are required to reliably confirm tracheal placement.",
+                    "Bilateral breath sounds are a supportive but not definitive sign."
+                ],
+                explanation: "Detection of end-tidal CO2 with a single breath is not sufficient to confirm ETT placement. Gastric insufflation with partially exhaled CO2 will produce aberrant CO2 during esophageal intubation. Bicarbonate tablets will also produce end-tidal CO2 from the stomach. A chest x-ray is commonly used to confirm proper ETT position, but a clinical decision using end-tidal CO2 and bilateral breath sounds is sufficient to use the ETT for ventilation of the patient."
+            },
+            {
+                question: "During laser surgery on the trachea under general endotracheal anesthesia, dark smoke appears in the bronchoscopic surgical field. The most appropriate initial action is which of the following?",
+                options: ["Change to high-flow fresh gas flow with air.", "Stop fresh gas flow.", "Flood the field with water.", "Clamp the endotracheal tube.", "Remove the endotracheal tube."],
+                answer: "E",
+                keyPoints: [
+                    "Smoke in the airway during laser surgery signifies an **airway fire**, a critical emergency.",
+                    "The immediate priority is to remove the fuel source (the burning ETT) and the oxidizer (oxygen/gases).",
+                    "The single most important and immediate action is to **remove the endotracheal tube**.",
+                    "Simultaneously, the flow of all medical gases should be stopped to prevent a 'blowtorch' effect."
+                ],
+                explanation: "According to the Practice Advisory for the Prevention and Management of Operating Room Fires, if an airway fire is suspected, the procedure should be stopped and the endotracheal tube removed before the gas flow is stopped. In the advisory, some experts and educators recommend an initial step that involves two simultaneous actions: removing the tracheal tube and stopping the flow of medical gases (e.g., by disconnecting the breathing circuit at the Y-piece or the inspiratory gas limb). The intent is to prevent a “blowtorch” effect caused by continued gas flow through a burning tracheal tube. This “blowtorch” effect can spread fire to other locations on or near the patient, and may cause additional burns on the patient or other members of the operating room team. The Task Force has carefully considered this concern and agrees that these simultaneous actions represent an ideal response. However, the Task Force is concerned that, in actual practice, the simultaneous actions may be difficult to accomplish or may result in delay when one team member waits for another. Therefore, the Task Force recommends that the actions take place as fast as possible. In the setting of a non-airway fire, gases are stopped, drapes and burning material are removed, and fire is extinguished with saline or by other means. The patient is not immediately extubated if a non-airway fire is suspected."
+            },
+            {
+                question: "Hypoxemia is defined as a partial pressure of oxygen in arterial blood (PaO2) less than _______ mm Hg while breathing room air.",
+                options: ["50", "60", "70", "80", "100"],
+                answer: "D",
+                keyPoints: [
+                    "**Hypoxemia** refers to a low level of oxygen in the arterial blood.",
+                    "It is clinically defined as a **PaO2 less than 80 mm Hg** while the patient is breathing room air.",
+                    "Normal PaO2 on room air is typically between 80-100 mm Hg."
+                ],
+                explanation: "Hypoxemia is defined as a PaO2 less than 80 mm Hg while breathing room air."
+            },
+            {
+                question: "Oxygen saturation varies with PaO2 in a _______ relationship and is affected by which of the following factors?",
+                options: [
+                    "Linear; temperature, partial pressure of CO2, barometric pressure, pH, cardiac output",
+                    "Nonlinear; temperature, partial pressure of CO2 in the arterial blood (PaCO2), pH, 2,3-diphosphoglycerate concentration, barometric pressure",
+                    "Nonlinear; temperature, partial pressure of CO2 in the arterial blood (PaCO2), pH, 2,3-diphosphoglycerate concentration",
+                    "Linear; temperature and pH",
+                    "None of the above"
+                ],
+                answer: "C",
+                keyPoints: [
+                    "The relationship between PaO2 and oxygen saturation (SaO2) is described by the oxyhemoglobin dissociation curve, which is **nonlinear (sigmoidal)**.",
+                    "The position of this curve (and thus the affinity of hemoglobin for oxygen) is affected by several factors.",
+                    "These factors are: **temperature, PaCO2, pH, and 2,3-diphosphoglycerate (2,3-DPG) concentration**."
+                ],
+                explanation: "The arterial oxygen content (PaO2) is the amount of oxygen in solution in the blood, whereas the oxygen saturation (SaO2) is the percent of oxyhemoglobin relative to total hemoglobin. The oxygen saturation varies in a nonlinear relationship with the PaO2. The oxyhemoglobin dissociation curve depends on the pH, temperature, PaCO2, and 2,3-DPG concentration. Low pulse oximeter saturation can be seen with a poor waveform or dark blue or black nail polish. Methemoglobinemia can cause a falsely low saturation, whereas carboxyhemoglobinemia can cause falsely elevated O2 saturation. Because of this variation in the oxygen hemoglobin dissociation curve, the saturation may vary for any given PaO2."
+            },
+            {
+                question: "Retrograde intubation can be a useful technique for the difficult airway. It would be reasonable to consider it in all of the following situations EXCEPT",
+                options: ["Trismus", "Ankylosis of the mandible", "Obese patient with a beard", "Ankylosis of the cervical spine", "Maxillofacial trauma"],
+                answer: "C",
+                keyPoints: [
+                    "**Retrograde intubation** is a technique where a wire is passed upwards through the cricothyroid membrane and out the mouth/nose to guide an ETT into the trachea.",
+                    "It is useful when direct laryngoscopy is impossible due to issues like **trismus (lockjaw), ankylosis, or trauma**.",
+                    "It is **not a good choice** for a patient who is predicted to be difficult to mask ventilate (like an obese patient with a beard), because the procedure takes time and does not secure the airway quickly."
+                ],
+                explanation: "Retrograde intubation requires several steps and a long period of time before oxygenation and ventilation via endotracheal tube can be established. The bearded obese individual would likely be difficult to mask ventilate and therefore not a great candidate for a retrograde intubation."
+            },
+            {
+                question: "The ASA Difficult Airway Practice Guidelines offer tube exchangers as part of an extubation plan for patients who are difficult to intubate. While they can be lifesaving, they also may contribute to reintubation or failed intubation if not properly used. All of the following are true EXCEPT",
+                options: [
+                    "Exchange catheters can be irritating to the airway, leading to uncontrollable coughing or bronchospasm.",
+                    "Barotrauma, mucosal injury, or tension pneumothorax may develop from the catheter or through its use in jet ventilation.",
+                    "The catheter may cause increased work of breathing.",
+                    "The exchange catheter may be dislodged from the trachea during removal of the original endotracheal tube and can migrate into the esophagus, leading to an esophageal intubation.",
+                    "Direct laryngoscopy should always be employed when using an exchange catheter."
+                ],
+                answer: "E",
+                keyPoints: [
+                    "Airway exchange catheters (AECs) are used to maintain access to the trachea during extubation of a difficult airway.",
+                    "Potential complications include irritation, barotrauma, and dislodgement into the esophagus.",
+                    "The statement that **direct laryngoscopy should always be used** is incorrect. One of the main advantages of an AEC is that it allows for 'blind' re-intubation over the catheter without needing laryngoscopy, which may be difficult or impossible."
+                ],
+                explanation: "Exchange catheters can be irritating to the airway, leading to uncontrollable coughing or bronchospasm. Barotrauma, mucosal injury, or tension pneumothorax may develop from the catheter or through its use in jet ventilation. The catheter may cause increased work of breathing. The exchange catheter may be dislodged from the trachea during removal of the original endotracheal tube and can migrate into the esophagus, leading to an esophageal intubation. Direct laryngoscopy should always be employed when using an exchange catheter."
+            },
+            {
+                question: "When extubating a patient after cardiac surgery, all of the following criteria should be satisfied EXCEPT",
+                options: [
+                    "Vital capacity more than 10 to 15 cc/kg",
+                    "Negative inspiratory force more than 25 cm H2O",
+                    "Respiratory rate less than 25 breaths/minute",
+                    "Rapid Shallow Breathing Index less than 200",
+                    "PaCO2 less than 48 torr, pH 7.32 to 7.45, PaO2 more than 70 torr on an FiO2 less than 50%"
+                ],
+                answer: "D",
+                keyPoints: [
+                    "Extubation criteria assess a patient's readiness to breathe independently.",
+                    "Standard criteria include adequate vital capacity, negative inspiratory force (NIF), respiratory rate, and acceptable blood gas values.",
+                    "The **Rapid Shallow Breathing Index (RSBI)** is the ratio of respiratory rate to tidal volume. A value **less than 105** is generally considered predictive of successful extubation.",
+                    "An RSBI of less than 200 is too high and not a standard criterion for extubation."
+                ],
+                explanation: "When extubating a patient after cardiac surgery, all of the following criteria should be satisfied EXCEPT a Rapid Shallow Breathing Index less than 200. A value less than 105 is typically used."
+            },
+            {
+                question: "Severe postintubation hypertension should be avoided in all cases. In some patients it is particularly likely to precipitate cardiovascular collapse. Patients with which of the following conditions would tend to BEST tolerate hypertension during airway management in the operating room?",
+                options: ["Aortic insufficiency", "Ventricular septal defect", "Aortic stenosis", "Coronary artery disease", "Mitral regurgitation"],
+                answer: "C",
+                keyPoints: [
+                    "Hypertension increases afterload (the pressure the heart must pump against).",
+                    "In conditions like **aortic insufficiency** and **mitral regurgitation**, increased afterload worsens the regurgitant flow, which is poorly tolerated.",
+                    "In **aortic stenosis**, the ventricle is already pressure-overloaded. Patients are dependent on adequate pressure to perfuse the hypertrophied ventricle. While extreme hypertension is bad, they tolerate it better than hypotension, which can be catastrophic."
+                ],
+                explanation: "Patients with aortic stenosis have a fixed cardiac output and are highly dependent on systemic vascular resistance to maintain coronary perfusion pressure. While severe hypertension is not ideal, they tolerate it far better than hypotension, which can lead to cardiovascular collapse. In contrast, conditions like aortic insufficiency and mitral regurgitation worsen with increased afterload (hypertension)."
+            },
+            {
+                question: "According to the American Society of Anesthesiologists Difficult Airway Algorithm, which actions should be considered after initial intubation attempts are unsuccessful?",
+                options: ["Calling for help", "Returning to spontaneous ventilation", "Awakening the patient", "Placement of a laryngeal mask airway (LMA)", "All of the above"],
+                answer: "E",
+                keyPoints: [
+                    "The ASA Difficult Airway Algorithm provides a structured approach to a failed intubation.",
+                    "After initial attempts fail, the primary goal is to **maintain oxygenation**.",
+                    "Key steps include **calling for help**, attempting to ventilate via a supraglottic airway like an **LMA**, and considering **awakening the patient** if ventilation is not possible.",
+                    "Returning to spontaneous ventilation is also a crucial step if feasible."
+                ],
+                explanation: "The ASA Difficult Airway Algorithm emphasizes a multi-pronged approach after failed intubation. The priority shifts from securing a definitive airway to ensuring patient oxygenation. This includes calling for assistance, attempting ventilation with a supraglottic device (LMA), and, if ventilation is inadequate and the situation is not emergent, awakening the patient is a primary safety goal."
+            },
+            {
+                question: "Which of the following is NOT a suggested use for the laryngeal mask airway?",
+                options: [
+                    "Emergency ventilation when tracheal intubation has failed",
+                    "Assisting a tracheal intubation",
+                    "To protect against aspiration",
+                    "Providing an airway with minimal changes in blood pressure and heart rate",
+                    "To assist in fiberoptic bronchoscopy"
+                ],
+                answer: "C",
+                keyPoints: [
+                    "The Laryngeal Mask Airway (LMA) is a versatile supraglottic airway device.",
+                    "It is used for routine anesthesia, as a rescue device in failed intubation, and as a conduit for fiberoptic intubation.",
+                    "However, a standard LMA sits above the glottis and **does not provide a definitive seal** of the airway.",
+                    "Therefore, it does **NOT reliably protect against aspiration** of gastric contents."
+                ],
+                explanation: "The laryngeal mask airway (LMA) is a supraglottic airway device that provides an effective airway for spontaneous or positive pressure ventilation. It is a valuable tool in difficult airway management as a rescue device and as a conduit for intubation. However, it does not isolate the trachea from the esophagus and therefore does not protect against aspiration of gastric contents."
+            }
+        ];
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+        let answerSelected = false;
+
+        // DOM Elements
+        const questionNumberEl = document.getElementById('question-number');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const scoreEl = document.getElementById('score');
+        const progressBarEl = document.getElementById('progress-bar');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackAreaEl = document.getElementById('feedback-area');
+        const feedbackTitleEl = document.getElementById('feedback-title');
+        const feedbackContentEl = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryScreen = document.getElementById('summary-screen');
+        const finalScoreEl = document.getElementById('final-score');
+        const summaryTotalQuestionsEl = document.getElementById('summary-total-questions');
+
+        function loadQuestion() {
+            answerSelected = false;
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            questionNumberEl.textContent = currentQuestionIndex + 1;
+            questionTextEl.innerHTML = `${currentQuestionIndex + 1}. ${currentQuestion.question}`;
+            optionsContainerEl.innerHTML = '';
+            
+            const optionLetters = ['A', 'B', 'C', 'D', 'E'];
+            currentQuestion.options.forEach((option, index) => {
+                const optionEl = document.createElement('button');
+                optionEl.classList.add('quiz-option', 'w-full', 'text-left', 'p-4', 'border-2', 'border-gray-200', 'rounded-lg', 'hover:bg-gray-50');
+                optionEl.innerHTML = `<span class="font-bold mr-3">${optionLetters[index]}.</span> ${option}`;
+                optionEl.dataset.answer = optionLetters[index];
+                optionEl.addEventListener('click', selectAnswer);
+                optionsContainerEl.appendChild(optionEl);
+            });
+
+            updateProgress();
+            feedbackAreaEl.classList.add('hidden');
+            nextBtn.disabled = true;
+        }
+
+        function updateProgress() {
+            scoreEl.textContent = score;
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBarEl.style.width = `${progressPercentage}%`;
+        }
+        
+        function selectAnswer(e) {
+            if (answerSelected) return;
+            answerSelected = true;
+
+            // Remove selection from others
+            const allOptions = optionsContainerEl.querySelectorAll('.quiz-option');
+            allOptions.forEach(opt => opt.classList.remove('selected'));
+
+            // Highlight selected
+            const selectedBtn = e.currentTarget;
+            selectedBtn.classList.add('selected');
+
+            checkAnswer(selectedBtn.dataset.answer);
+        }
+
+        function checkAnswer(selectedAnswer) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedAnswer === currentQuestion.answer;
+            
+            const allOptions = optionsContainerEl.querySelectorAll('.quiz-option');
+            allOptions.forEach(opt => {
+                opt.disabled = true; // Disable all options
+                if (opt.dataset.answer === currentQuestion.answer) {
+                    opt.classList.add('correct');
+                } else if (opt.dataset.answer === selectedAnswer) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                scoreEl.textContent = score;
+                feedbackTitleEl.textContent = 'Correct!';
+                feedbackTitleEl.className = 'text-lg font-bold mb-2 text-green-700';
+                feedbackContentEl.innerHTML = '<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2 space-y-1">' + currentQuestion.keyPoints.map(p => `<li>${p}</li>`).join('') + '</ul>';
+            } else {
+                wrongAnswers.push({ ...currentQuestion, questionIndex: currentQuestionIndex });
+                feedbackTitleEl.textContent = 'Incorrect';
+                feedbackTitleEl.className = 'text-lg font-bold mb-2 text-red-700';
+                feedbackContentEl.innerHTML = `<strong>Explanation:</strong><p class="mt-2">${currentQuestion.explanation}</p>`;
+            }
+
+            feedbackAreaEl.classList.remove('hidden');
+            nextBtn.disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            document.getElementById('question-area').classList.add('hidden');
+            document.querySelector('.flex.justify-between.items-center.mb-2').parentElement.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            
+            summaryScreen.classList.remove('hidden');
+            finalScoreEl.textContent = score;
+            summaryTotalQuestionsEl.textContent = quizData.length;
+
+            const wrongAnswersContainer = document.getElementById('wrong-answers-container');
+            const wrongQuestionsListEl = document.getElementById('wrong-questions-list');
+            
+            if (wrongAnswers.length > 0) {
+                wrongQuestionsListEl.textContent = wrongAnswers.map(q => q.questionIndex + 1).join(', ');
+                wrongAnswers.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'p-4 border rounded-lg bg-gray-50';
+                    div.innerHTML = `
+                        <p class="font-bold text-gray-700">${item.questionIndex + 1}. ${item.question}</p>
+                        <p class="mt-2 text-green-700 font-semibold">Correct Answer: ${item.answer}. ${item.options[['A','B','C','D','E'].indexOf(item.answer)]}</p>
+                        <p class="mt-2 text-sm text-gray-600"><strong>Explanation:</strong> ${item.explanation}</p>
+                    `;
+                    wrongAnswersContainer.appendChild(div);
+                });
+            } else {
+                document.getElementById('wrong-answers-summary').innerHTML = '<h3 class="text-xl font-bold mb-4 border-b pb-2">Congratulations!</h3><p>You answered all questions correctly.</p>';
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', nextQuestion);
+
+        // Initial Load
+        totalQuestionsEl.textContent = quizData.length;
+        loadQuestion();
+    </script>
+
+</body>
+</html>

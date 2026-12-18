@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Quiz</title>
+    <script src="https://cdn.tailwindcss.com">
+
+        function decodeHTMLEntities(str) {
+            if (!str) return '';
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn.selected {
+            background-color: #3b82f6; /* bg-blue-500 */
+            color: white;
+            border-color: #3b82f6;
+        }
+        .option-btn.correct {
+            background-color: #22c55e; /* bg-green-500 */
+            color: white;
+            border-color: #22c55e;
+        }
+        .option-btn.incorrect {
+            background-color: #ef4444; /* bg-red-500 */
+            color: white;
+            border-color: #ef4444;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-10 transition-all duration-500">
+        
+        <!-- Progress Bar and Counter -->
+        <div id="progress-section" class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <h2 class="text-xl font-bold text-slate-700">Medical Quiz</h2>
+                <p id="question-counter" class="text-sm font-medium text-slate-500"></p>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Section -->
+        <div id="question-area">
+            <p id="question-text" class="text-lg font-semibold mb-6 leading-relaxed"></p>
+            <div id="options-container" class="space-y-3"></div>
+        </div>
+
+        <!-- Control Buttons -->
+        <div id="controls" class="mt-8 flex justify-end">
+            <button id="submit-btn" class="px-8 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-75 transition-transform transform hover:scale-105 disabled:bg-slate-400 disabled:cursor-not-allowed disabled:transform-none">Submit</button>
+            <button id="next-btn" class="hidden px-8 py-3 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-75 transition-transform transform hover:scale-105">Next Question</button>
+        </div>
+
+        <!-- Feedback Modal -->
+        <div id="feedback-modal" class="hidden mt-6 p-6 rounded-lg transition-all duration-300">
+            <h3 id="feedback-title" class="text-2xl font-bold mb-3"></h3>
+            <div id="feedback-content" class="text-base leading-7 space-y-2"></div>
+        </div>
+
+        <!-- Final Summary Section -->
+        <div id="summary-section" class="hidden">
+            <h2 class="text-3xl font-bold text-center mb-4 text-slate-800">Quiz Complete!</h2>
+            <p id="score-text" class="text-xl text-center mb-8 font-medium"></p>
+            
+            <div id="wrong-answers-summary" class="mt-6">
+                <h3 class="text-2xl font-semibold mb-4 border-b-2 border-slate-200 pb-2">Review Incorrect Answers</h3>
+                <div id="wrong-answers-list" class="space-y-8"></div>
+            </div>
+             <div id="wrong-answers-indices" class="mt-8">
+                <h3 class="text-xl font-semibold mb-3">Questions answered wrong:</h3>
+                <p id="wrong-indices-list" class="text-lg font-medium text-red-600"></p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            // Question 1
+            {
+                question: "1. You are asked to anaesthetise a 40-year-old man for an elective brain tumour resection. He has a Glasgow coma score (GCS) of 15/15 and his CT shows minimal midline shift. Which volatile-based anaesthetic is least likely to detrimentally affect his intracranial pressure?",
+                options: ["A. Desflurane", "B. Isoflurane", "C. Nitrous oxide and sevoflurane", "D. Sevoflurane", "E. Halothane"],
+                answer: "D. Sevoflurane",
+                keyPoints: [
+                    "All volatile agents can cause cerebral vasodilation, potentially increasing intracranial pressure (ICP).",
+                    "Sevoflurane has the minimal effect on ICP, especially at concentrations of 1.5 MAC or less, making it the preferred choice in neuroanaesthesia.",
+                    "Cerebral blood flow (CBF) is influenced by autoregulation, cerebral metabolism, and biochemical reactivity (especially to CO2). Volatiles can disrupt these mechanisms.",
+                    "The vasodilatory effect of volatiles is ranked: Halothane > Isoflurane/Desflurane > Sevoflurane.",
+                    "While nitrous oxide disturbs autoregulation, it's often avoided in neurosurgery due to the risk of expanding intracranial air (pneumocephalus)."
+                ],
+                explanation: "All volatile agents have the potential to cause cerebral vasodilation and affect cerebral blood flow (CBF) autoregulation. The resulting increased cerebral blood volume ultimately leads to an increased intracranial pressure (ICP) – an effect more pronounced in cases where the ICP is already raised or there is evidence of midline shift. All volatile anaesthetics inhibit the autoregulation of cerebral blood flow. By causing vasodilation, volatile agents obtund the myogenic reaction of the arterial smooth muscle when exposed to increased pressure, thereby preventing the control of blood flow. Halothane has the most potent effect, followed by isoflurane and desflurane, with sevoflurane having a minimal effect at ≤ MAC 1.5. No volatile agent is considered fully beneficial to the management of ICP but Sevoflurane is accepted as the gold standard in neuroanaesthesia as it is least likely to cause a detrimental effect if used appropriately."
+            },
+            // Question 2
+            {
+                question: "2. A 76-year-old man has been admitted following coronary artery bypass grafting. He has severe left ventricular dysfunction postoperatively and failed to wean from cardiopulmonary bypass necessitating intra-aortic balloon pump insertion. Concerning the expected haemodynamic effects of a correctly sited and timed intra-aortic balloon pump, which of the following is the most appropriate answer?",
+                options: ["A. Increased aortic systolic pressure, increased left ventricular end-diastolic pressure", "B. Reduced aortic systolic pressure, increased preload", "C. Increased coronary blood flow, reduced aortic diastolic pressure", "D. Increased left ventricular volume, increased coronary blood flow", "E. Reduced preload, reduced left ventricular wall tension"],
+                answer: "E. Reduced preload, reduced left ventricular wall tension",
+                keyPoints: [
+                    "The Intra-aortic balloon pump (IABP) works by 'counterpulsation': inflating during diastole and deflating just before systole.",
+                    "Diastolic inflation increases aortic diastolic pressure, which enhances coronary artery perfusion.",
+                    "Systolic deflation rapidly lowers aortic pressure, reducing the afterload the left ventricle must pump against.",
+                    "Reduced afterload allows the LV to eject blood more effectively, leading to a decrease in end-systolic volume, preload, and LV wall tension.",
+                    "The net effects are improved myocardial oxygen supply (via coronary flow) and reduced myocardial oxygen demand (via reduced afterload and wall tension)."
+                ],
+                explanation: "The aim of Intra-aortic balloon pump (IABP) counterpulsation is to better match myocardial oxygen demand and supply and thus improve cardiac function. The balloon inflates in diastole and deflates in early systole. Inflation in diastole displaces blood, increasing coronary and systemic flow, and raising aortic diastolic pressure. Deflation in early systole reduces the volume in the aorta, leading to lower aortic systolic pressure and reduced left ventricular (LV) afterload. This allows the LV to eject blood more effectively, increasing stroke volume, reducing end-systolic volume, and subsequently reducing preload. This leads to lower LV wall tension."
+            },
+            // Question 3
+            {
+                question: "3. You are anaesthetising a patient for a right pneumonectomy. You have successfully inserted a left-sided double lumen tube (DLT) and the patient is taken into the operating room and placed in the right lateral position. Initial ventilator settings are intermittent positive pressure ventilation (IPPV) with a tidal volume of 600 mL and Fio2 1.0. Shortly after clamping the catheter mount and deflating the right lung the patient rapidly desaturates to 88%. The peak pressure alarm on the ventilator sounds. What is the first appropriate course of action?",
+                options: ["A. Deflate the bronchial cuff", "B. Apply 5 cm H2O CPAP", "C. Check the position of the tube with a fibrescope", "D. Administer 5 L/minute oxygen to the deflated lung", "E. Advance the DLT 2 cm"],
+                answer: "A. Deflate the bronchial cuff",
+                keyPoints: [
+                    "Sudden, severe desaturation and high peak pressures after repositioning a patient with a DLT strongly suggest tube malposition.",
+                    "Proximal migration of the DLT can cause the bronchial cuff to obstruct the trachea.",
+                    "Distal migration can obstruct ventilation to one or more lobes.",
+                    "The immediate first action is to deflate the bronchial cuff. This may restore two-lung ventilation (if migrated proximally) or relieve lobar obstruction (if migrated distally), rapidly improving oxygenation.",
+                    "After this immediate life-saving maneuver, the definitive position should be confirmed with a fibrescope."
+                ],
+                explanation: "In this scenario, the most likely reason for sudden and serious desaturation combined with high peak pressures is misplacement of the double lumen tube (DLT) following repositioning of the patient. Proximal migration of the DLT may lead to obstruction of the trachea by the bronchial cuff, whilst distal migration may lead to obstruction to ventilation of one or more lobes. Immediate deflation of the bronchial cuff may allow two-lung ventilation (via the tracheal lumen) if the DLT has migrated proximally or restoration of ventilation to the upper lobes in the case of distal migration. This manoeuvre may restore oxygenation and can then be swiftly followed by definitive repositioning of the DLT with a fibrescope. Other options like applying CPAP or administering oxygen to the non-ventilated lung are treatments for shunt, not for an obstructed airway due to malposition."
+            },
+            // Question 4
+            {
+                question: "4. A 70-year-old woman is receiving laser therapy to vocal cord polyps. Her grade 1 intubation with a laser-resistant cuffed tube filled with methylene blue was uneventful and she is being ventilated with 2% sevoflurane and 50% oxygen. Suddenly the surgeon notices flames and methylene blue around the endotracheal tube so stops lasering and floods the site with saline. What is the most appropriate next step in managing her airway?",
+                options: ["A. Reduce the Fio2 and perform bronchoalveolar lavage", "B. Stop the flow of all airway gases and remove the endotracheal tube", "C. Reduce the Fio2 and pack wet swabs around the endotracheal cuff", "D. Reduce the Fio2 and perform a tracheostomy", "E. Reduce the Fio2 and inspect the endotracheal tube lumen via fibrescope"],
+                answer: "B. Stop the flow of all airway gases and remove the endotracheal tube",
+                keyPoints: [
+                    "An airway fire requires three components (the fire triad): an ignition source (laser), fuel (endotracheal tube), and an oxidiser (oxygen).",
+                    "The endotracheal tube cuff is particularly vulnerable to laser puncture, which can cause an oxygen-enriched environment and catastrophic fire.",
+                    "After the surgeon stops lasering and applies saline, the anaesthetist's most critical next step is to eliminate the fuel and oxidiser.",
+                    "This is achieved by immediately stopping the flow of all airway gases and removing the burning endotracheal tube.",
+                    "Subsequent management involves re-establishing ventilation (e.g., with a bag-valve-mask and air) and assessing airway damage, typically with rigid bronchoscopy."
+                ],
+                explanation: "An airway fire is an emergency. The fire triad consists of an ignition source (laser), fuel (endotracheal tube), and an oxidiser (oxygen). Although laser-resistant tubes offer protection, they are not fireproof, and the cuff is a weak point. The presence of methylene blue confirms cuff rupture. After the surgeon has stopped the laser and applied saline, the most important step is to remove the remaining components of the fire triad. This means stopping the flow of all airway gases (the oxidiser) and removing the endotracheal tube (the fuel). Once the fire is extinguished, the airway can be re-established and the extent of the damage assessed."
+            },
+            // Question 5
+            {
+                question: "5. A 27-year-old man with type 1 diabetes is listed for day case shoulder arthroscopy under general anaesthesia. He is listed first on an afternoon list and will take an early breakfast on the morning of surgery. He takes Novomix 30 twice a day after his morning and evening meals. His HbA1c measured last month was 53 mmol/mol (7%). What is the most appropriate advice for his insulin adjustment on the day of surgery?",
+                options: ["A. Take usual morning dose, and usual insulin with evening meal", "B. Halve usual morning dose, take usual insulin with evening meal", "C. Omit usual morning dose, take normal insulin with evening meal", "D. Halve usual morning dose, halve evening dose", "E. Omit usual morning dose, halve evening dose"],
+                answer: "B. Halve usual morning dose, take usual insulin with evening meal",
+                keyPoints: [
+                    "The goal for diabetic patients undergoing day surgery is to minimize disruption to their normal routine and glucose control.",
+                    "Patients should be scheduled early on the list to reduce starvation time.",
+                    "For patients on twice-daily premixed insulin (like Novomix 30), a common recommendation for both morning and afternoon surgery is to take half of their usual morning dose.",
+                    "This approach mitigates the risk of hypoglycemia during the preoperative fasting period.",
+                    "The evening dose can usually be taken as normal, assuming the patient resumes normal oral intake post-surgery."
+                ],
+                explanation: "For patients with well-controlled type 1 diabetes undergoing day surgery, the aim is to minimise disruption to their routine. They should be placed first on a list to keep starvation time short. For a patient on a twice-daily premixed insulin regimen (such as Novomix 30, Humulin M3), the standard advice for either a morning or an afternoon procedure is to halve the usual morning dose. The normal evening dose can be taken, assuming the patient returns to normal eating habits post-procedure."
+            },
+            // Question 6
+            {
+                question: "6. A 25-year-old woman is having a hysteroscopic myomectomy for infertility under general anaesthesia. The procedure has been prolonged and the irrigation bags have been changed several times. On screen you can see some blood and bubbles in the uterine cavity. She is positioned in the lithotomy position and is slightly head down. You suddenly notice a stepwise decrement in end-tidal waveform capnography, the patient desaturates and there is new T wave inversion on her ECG. Which of the following is the most appropriate immediate management?",
+                options: ["A. Call for help, ask the surgeon to stop. Place the patient flat. Give a fluid challenge and high-flow oxygen.", "B. Call for help, ask the surgeon to flood the uterus with irrigation. Place the patient flat. Give a fluid challenge and high-flow oxygen.", "C. Call for help, ask the surgeon to externally compress the uterus. Place the patient lateral. Give a fluid challenge and high-flow oxygen.", "D. Call for help, ask the surgeon to empty the uterus. Place the patient head up. Give a fluid challenge and high-flow oxygen.", "E. Call for help. Steepen the head down to insert a central venous line into the right internal jugular vein, pass it into the right atrium and attempt to aspirate air."],
+                answer: "D. Call for help, ask the surgeon to empty the uterus. Place the patient head up. Give a fluid challenge and high-flow oxygen.",
+                keyPoints: [
+                    "The clinical picture (hysteroscopy, gas bubbles, sudden drop in ETCO2, desaturation, ECG changes) is highly suggestive of a venous gas embolism.",
+                    "Gas enters the venous system, travels to the right heart, and can cause a right ventricular outflow tract obstruction, leading to cardiovascular collapse.",
+                    "Immediate management focuses on preventing further air entry and resuscitation.",
+                    "To prevent further air entry from the uterus, the surgical site (uterus) should be positioned higher than the heart. This is achieved with a head-up (reverse Trendelenburg) position.",
+                    "The surgeon should be asked to stop the procedure and empty the uterus to remove the source of pressurized gas. Supportive care includes 100% oxygen and fluid resuscitation."
+                ],
+                explanation: "The clinical signs—sudden drop in end-tidal CO2, desaturation, and cardiovascular instability during a procedure with a risk of gas insufflation into open vessels—are classic for a venous gas embolism (VAE). The immediate goals are to prevent further gas entry and to provide resuscitation. To prevent more gas from entering the uterine veins, the venous pressure at the surgical site must be increased relative to the gas pressure. Placing the patient in a head-up position lowers the uterus relative to the heart, increasing venous pressure at the site and helping to prevent further gas entrainment. Asking the surgeon to empty the uterus removes the source of the pressurized gas. Supportive measures include calling for help, administering 100% oxygen to aid nitrogen washout from the embolus, and giving a fluid challenge to support the circulation."
+            },
+            // Question 7
+            {
+                question: "7. A 68-year-old man undergoing vocal cord surgery is receiving high frequency jet ventilation via a subglottic catheter with the following standard settings: Fio2 0.9, driving pressure 2 atmospheres, frequency 150 min-1, inspiratory time 50%. Blood gas analysis shows a respiratory acidosis and clinically there is no evidence of air trapping. Which action is most likely to improve the respiratory acidosis?",
+                options: ["A. Increasing the driving pressure", "B. Increasing the ventilator frequency", "C. Increasing the inspiratory time", "D. Increasing the Fio2", "E. Increasing the expiratory time"],
+                answer: "A. Increasing the driving pressure",
+                keyPoints: [
+                    "High frequency jet ventilation (HFJV) uses small tidal volumes at high rates. Gas exchange relies on mechanisms other than simple bulk flow, such as Pendelluft and coaxial flow.",
+                    "In HFJV, CO2 clearance (alveolar ventilation) is primarily determined by the tidal volume delivered with each jet.",
+                    "The most direct way to increase the tidal volume is by increasing the driving pressure of the jet ventilator.",
+                    "Counterintuitively, increasing the frequency in HFJV can worsen CO2 retention by reducing the time available for passive exhalation.",
+                    "Since there is no evidence of air trapping, the problem is inadequate ventilation, not insufficient expiratory time. Therefore, increasing the driving pressure is the most effective action."
+                ],
+                explanation: "In high frequency jet ventilation (HFJV), gas exchange is complex. Unlike conventional ventilation, increasing the respiratory rate can worsen CO2 retention by impeding passive exhalation. CO2 clearance is primarily related to the volume of gas delivered with each jet pulse (tidal volume). The most effective way to increase this tidal volume is by increasing the driving pressure. This will increase alveolar ventilation and improve the respiratory acidosis. Since the scenario states there is no clinical evidence of air trapping, reducing the frequency or increasing expiratory time is not the primary solution. Increasing FiO2 affects oxygenation, not CO2 clearance."
+            },
+            // Question 8
+            {
+                question: "8. A patient 10 days post coronary artery bypass grafting requires an MRI brain scan for neurological deterioration. Which of the following is most likely to be a safety hazard during the scan?",
+                options: ["A. History of a total hip replacement", "B. Presence of sternal wires", "C. Use of an endotracheal tube with metallic spring in the pilot balloon", "D. Epicardial pacing wires", "E. Invasive arterial blood pressure transducer"],
+                answer: "D. Epicardial pacing wires",
+                keyPoints: [
+                    "MRI scanners use powerful magnetic fields that can interact with metallic objects.",
+                    "The main hazards are the projectile effect (ferromagnetic objects being pulled into the magnet) and heating/burns from induced electrical currents in conductive materials.",
+                    "Epicardial pacing wires and pulmonary artery catheters contain long conductive wires that can form a loop.",
+                    "This loop can have a current induced in it by the MRI's radiofrequency pulses, leading to significant heating at the tip of the wire, potentially causing severe myocardial burns.",
+                    "Most modern orthopaedic implants and sternal wires are made of non-ferromagnetic materials and are considered safe, though they may cause image artifact."
+                ],
+                explanation: "The primary safety concern in MRI is the interaction between the strong magnetic field and metallic implants. Epicardial pacing wires, like pulmonary artery catheters, contain long conductive wires. These wires can act as an antenna, picking up the radiofrequency energy from the scanner and inducing a current. This current can cause significant heating at the tip of the wire, leading to a risk of thermal injury (burns) to the myocardium. For this reason, MRI is contraindicated in patients with epicardial pacing wires that cannot be removed. Sternal wires and most modern orthopaedic prostheses are generally considered safe. The metallic spring in an ETT pilot balloon is small and considered safe, though it should be positioned away from the imaging area to prevent artifact."
+            },
+            // Question 9
+            {
+                question: "9. A 27-year-old woman is to have femoral nerve block with the aid of a nerve stimulator. What is the most important feature of an electrical peripheral nerve stimulator?",
+                options: ["A. Short pulse duration", "B. Stimulation frequency of 2 Hz", "C. Constant current generator", "D. Negative stimulation polarity", "E. Actual current digital display"],
+                answer: "C. Constant current generator",
+                keyPoints: [
+                    "Peripheral nerve stimulators are used to locate nerves by delivering an electrical current that causes muscle contraction.",
+                    "The tissues between the needle tip and the nerve have variable electrical impedance (resistance).",
+                    "A constant current generator is the most crucial feature because it delivers a consistent, predictable current regardless of changes in tissue impedance.",
+                    "This ensures that as the needle gets closer to the nerve, the observed motor response is due to proximity, not a random fluctuation in current delivery caused by changing resistance.",
+                    "Other features like pulse duration, frequency, and polarity are important for optimizing the technique, but the constant current output is fundamental to the device's reliability and safety."
+                ],
+                explanation: "While all the listed features are desirable in a modern nerve stimulator, the most important characteristic is the constant current generator. Tissues in the body have varying electrical impedances. A constant current generator ensures that the current delivered to the tissues remains the same regardless of these variations in resistance. This is crucial for safety and accuracy, as it allows the practitioner to know that a motor response at a low current (e.g., 0.2–0.5 mA) is due to close proximity of the needle to the nerve, rather than a coincidental drop in tissue impedance allowing a larger current to flow. This predictability is the foundation of the technique."
+            },
+            // Question 10
+            {
+                question: "10. You have been called to site an epidural for a 32-year-old term primigravida patient. She is now 3 cm dilated with slow progress and very distressed with each contraction. While you are placing the Tuohy needle in the epidural space, you see an obvious flow of clear fluid through the needle. What would be the most appropriate next course of action?",
+                options: ["A. Pull the needle out and arrange alternative analgesia", "B. Inject 10 mL of normal saline into the subarachnoid space to prevent postdural puncture headache (PDPH) and then re-site the epidural catheter in another interspace", "C. Remove the needle and re-site the epidural catheter in another interspace. Tell the midwife to use 10 mL of epidural mixture for each top-up", "D. Thread the epidural catheter through the punctured dural hole and use it as intrathecal catheter. Make sure only an anaesthetist gives every top-up dose", "E. Pull the needle out and call the consultant on call to perform a blood patch to prevent PDPH"],
+                answer: "D. Thread the epidural catheter through the punctured dural hole and use it as intrathecal catheter. Make sure only an anaesthetist gives every top-up dose",
+                keyPoints: [
+                    "An obvious flow of clear fluid from the Tuohy needle indicates an accidental dural puncture (ADP).",
+                    "One valid management option is to intentionally thread the epidural catheter into the intrathecal space to provide continuous spinal analgesia (CSA).",
+                    "CSA provides excellent analgesia with very small doses of local anaesthetic and opioid.",
+                    "It is absolutely critical that if this option is chosen, the catheter is clearly labeled as 'INTRATHECAL', and only an anaesthetist administers any top-up doses, as epidural-sized doses given intrathecally would be catastrophic (total spinal).",
+                    "The alternative is to remove the needle and re-site the epidural at a different interspace."
+                ],
+                explanation: "When an accidental dural puncture (ADP) occurs with a Tuohy needle, the anaesthetist has two main options: remove the needle and re-site the epidural in a different space, or intentionally thread the catheter into the subarachnoid space to be used for continuous spinal analgesia. The latter option can provide excellent labour analgesia. However, it carries the significant risk of an epidural-volume dose being given intrathecally, which would result in a high or total spinal block. Therefore, if this technique is used, it is imperative that the catheter is clearly labelled and that only an anaesthetist, who understands the profound difference in required dosage, administers any top-up medication. Prophylactic blood patch is not recommended, and saline injection is not proven to be effective."
+            },
+            // Question 11
+            {
+                question: "11. You have been called to an acute medical ward to help manage a man who has become distressed and angry with the medical management of a relative, and is now behaving violently toward one of the ward staff. When you arrive the situation is heated, security and porter staff are already in attendance. The sister tells you and the on call psychiatrist that the man is unreasonable and needs to be sedated for safety. How do you proceed?",
+                options: ["A. Offer the man a dose of oral lorazepam", "B. Attempt to assess his capacity, and discuss with your consultant. Defer immediate management to the security staff and police", "C. Give intramuscular lorazepam and haloperidol", "D. Give a dose of intramuscular ketamine and transfer to a monitored environment", "E. Organise the security staff to restrain the man, and give intramuscular lorazepam"],
+                answer: "B. Attempt to assess his capacity, and discuss with your consultant. Defer immediate management to the security staff and police",
+                keyPoints: [
+                    "The man in this scenario is a visitor, not a patient. He has not consented to treatment.",
+                    "Administering medication without consent constitutes assault, unless the person lacks capacity and it is in their best interest, or under specific mental health legislation.",
+                    "The immediate management of violence and aggression from a visitor falls to trained security staff and, if necessary, the police.",
+                    "The Royal College of Anaesthetists guidance states that anaesthetists should not be involved in the pharmacological restraint of visitors.",
+                    "The anaesthetist's role is to ensure their own safety, discuss with senior colleagues, and allow the appropriate personnel (security/police) to manage the situation."
+                ],
+                explanation: "This is a question about professional boundaries, consent, and safety. The aggressive individual is a visitor, not a patient. As such, he has not consented to any medical treatment, and forcibly sedating him would be considered assault. The Royal College of Anaesthetists explicitly advises against the involvement of anaesthetists in the rapid tranquillisation of violent visitors. The correct course of action is to ensure personal safety, not to get involved in physical or pharmacological restraint, and to defer the immediate management of the situation to the trained security staff and police, who have the legal authority and training to handle it. The anaesthetist's responsibility is to their patients, not to policing the hospital."
+            },
+            // Question 12
+            {
+                question: "12. A 24-year-old 60 kg woman has been injured in a house fire. She has sustained 40% full thickness lower limb and abdominal burns. Her burns were sustained at 11 pm. She is intubated in the emergency department for suspected inhalational injury and resuscitated with 2 litres of crystalloid in total. At 3 am she is ready for transfer to the regional burns unit that is 4 hours away. What is the most appropriate fluid regime during transfer?",
+                options: ["A. Colloid solution, at 500 mL/hour", "B. Compound sodium lactate, at 500 mL/hour", "C. 0.9% sodium chloride, at 500 mL/hour", "D. Colloid solution, at 700 mL/hour", "E. Compound sodium lactate, at 700 mL/hour"],
+                answer: "E. Compound sodium lactate, at 700 mL/hour",
+                keyPoints: [
+                    "Fluid resuscitation in major burns is typically guided by the Parkland formula.",
+                    "Parkland Formula: Total fluid in first 24h = 4 mL x body weight (kg) x % Total Body Surface Area (TBSA) burn.",
+                    "Half of the total calculated volume should be given in the first 8 hours from the time of the burn injury.",
+                    "The remaining half is given over the subsequent 16 hours.",
+                    "The fluid of choice for initial resuscitation is a balanced crystalloid solution, such as Compound Sodium Lactate (Hartmann's solution)."
+                ],
+                explanation: "This question requires application of the Parkland formula for burns resuscitation. First, calculate the total fluid required in the first 24 hours: 4 mL x 60 kg x 40% = 9600 mL. Half of this volume, 4800 mL, needs to be given in the first 8 hours from the time of the burn (11 pm). The transfer is happening at 3 am, which is 4 hours after the burn. In these first 4 hours, she has already received 2000 mL (2 litres). Therefore, she still needs to receive 4800 mL - 2000 mL = 2800 mL over the next 4 hours (from 3 am to 7 am) to complete the first 8-hour period. The required rate is 2800 mL / 4 hours = 700 mL/hour. The preferred fluid is a balanced crystalloid like compound sodium lactate (Hartmann's solution)."
+            },
+            // Question 13
+            {
+                question: "13. A previously well 28-year-old man presents to the emergency department with a 48-hour history of feeling generally unwell and complains of polyuria and abdominal pain. His arterial blood gas on room air is shown... Which of the following is the most likely diagnosis?",
+                options: ["A. Renal tubular acidosis", "B. Severe sepsis", "C. Pancreatitis", "D. Addison’s disease", "E. Diabetic ketoacidosis"],
+                answer: "E. Diabetic ketoacidosis",
+                keyPoints: [
+                    "The key to this diagnosis is identifying the type of metabolic acidosis.",
+                    "First, calculate the anion gap: (Na+ + K+) – (Cl- + HCO3-). Using the ABG values: (136 + 5.9) - (102 + 19.7) = 20.2 mmol/L.",
+                    "A normal anion gap is typically 8-16 mmol/L. This patient has a high anion gap metabolic acidosis (HAGMA).",
+                    "The clinical presentation of polyuria, abdominal pain, and general malaise in a young, previously well person, combined with a HAGMA, is classic for diabetic ketoacidosis (DKA).",
+                    "In DKA, the unmeasured anions are ketones (acetoacetate and β-hydroxybutyrate)."
+                ],
+                explanation: "The patient presents with a metabolic acidosis (pH 7.18, base excess –8.8 mmol/L). To differentiate the cause, we calculate the anion gap: (Na⁺ + K⁺) – (HCO₃⁻ + Cl⁻) = (136 + 5.9) – (19.7 + 102) = 141.9 – 121.7 = 20.2 mmol/L. A normal anion gap is 8–16 mmol/L, so this is a high anion gap metabolic acidosis. This indicates the presence of unmeasured anions. The clinical history of polyuria and abdominal pain in a previously well young man is highly suggestive of a new presentation of type 1 diabetes with diabetic ketoacidosis (DKA), where the unmeasured anions are ketones. Sepsis could cause a lactic acidosis, but the lactate here is only mildly elevated (1.8 mmol/L). The other options typically cause a normal anion gap acidosis."
+            },
+            // Question 14
+            {
+                question: "14. A 64-year-old man with a background of hypertension and ischaemic heart disease is being managed for septic shock... His latest haemodynamic monitoring studies from a minimally invasive device are: CI 1.94, ITBVI 650, SVRI 3854, EVLWI 14. What is the most appropriate next course of action?",
+                options: ["A. Fluid bolus of 500 mL crystalloid and repeat studies", "B. Increase the noradrenaline to increase MAP to 70 mmHg", "C. Add dobutamine at 2.5 μg/kg/min", "D. Order an urgent transthoracic echo and send cardiac troponin measurement", "E. Commence urgent haemofiltration aiming to reduce pulmonary interstitial fluid"],
+                answer: "A. Fluid bolus of 500 mL crystalloid and repeat studies",
+                keyPoints: [
+                    "The patient is in shock with a low Cardiac Index (CI) of 1.94 L/min/m² (Normal: 3-5), indicating poor cardiac output.",
+                    "The Intra-thoracic Blood Volume Index (ITBVI) of 650 mL/m² is low (Normal: 850-1000), suggesting the patient is hypovolemic and would be responsive to fluids (low preload).",
+                    "The Systemic Vascular Resistance Index (SVRI) of 3854 is very high (Normal: 1970-2390), indicating intense vasoconstriction, likely driven by the high-dose noradrenaline and the body's response to shock.",
+                    "The Extra-vascular Lung Water Index (EVLWI) of 14 mL/kg is high (Normal: 3-7), indicating pulmonary edema. However, this is likely due to capillary leak from sepsis, not fluid overload, given the low ITBVI.",
+                    "The primary problem is low preload. Therefore, the most appropriate action is to administer a fluid bolus to improve cardiac output, despite the high EVLWI."
+                ],
+                explanation: "This patient is in septic shock. The haemodynamic data shows a state of low cardiac output (CI 1.94), high systemic vascular resistance (SVRI 3854), and low preload (ITBVI 650). Although the extra-vascular lung water (EVLWI 14) is high, indicating pulmonary oedema, the low ITBVI suggests that the patient is intravascularly volume depleted and is likely to be fluid responsive. The high SVRI is a result of the high dose of noradrenaline trying to compensate for the low cardiac output. The most appropriate next step is to address the low preload with a fluid bolus to try and improve the cardiac output. Increasing noradrenaline further would worsen the already high afterload, and adding dobutamine without addressing the preload first may not be effective. Haemofiltration is for fluid removal, which is inappropriate given the low ITBVI."
+            },
+            // Question 15
+            {
+                question: "15. A 17-year-old man is admitted to the critical care unit having ingested 11 g of paracetamol 18 hours ago... His blood pressure is 80/43 mmHg... He is agitated... Spo2 is 92% on 100% oxygen, with a respiratory rate of 42... ABG shows pH 6.9, Paco2 2.8 kPa, Lactate 10.8 mmol/L. The next most appropriate intervention in his management would be:",
+                options: ["A. Central venous catheter and start noradrenaline", "B. Intubation and ventilation", "C. Urgent transfer to a liver specialist intensive care unit", "D. CT head", "E. Placement of a urinary catheter"],
+                answer: "B. Intubation and ventilation",
+                keyPoints: [
+                    "This patient is in extremis due to fulminant liver failure from a paracetamol overdose.",
+                    "He has profound metabolic acidosis (pH 6.9, lactate 10.8) and is working extremely hard to breathe (RR 42) to compensate by blowing off CO2 (Paco2 2.8 kPa).",
+                    "This level of respiratory effort is unsustainable; he will eventually tire, leading to respiratory arrest and rapid decompensation.",
+                    "He is also agitated and hypoxic (SpO2 92% on 100% O2), making assessment and other interventions difficult and unsafe.",
+                    "The immediate priority is to secure his airway and take over the work of breathing through intubation and mechanical ventilation. This provides a stable platform for all other treatments."
+                ],
+                explanation: "This patient is critically ill with fulminant liver failure, profound metabolic acidosis, and impending respiratory failure. His tachypnoea (RR 42) is a compensatory mechanism for his severe acidosis (pH 6.9). This effort is unsustainable, and he is at immediate risk of tiring and having a respiratory arrest. Furthermore, his agitation and hypoxia make him unsafe and difficult to manage. The most appropriate and urgent intervention is to secure his airway and institute mechanical ventilation. This will protect his airway, allow for controlled oxygenation and ventilation, reduce the metabolic cost of breathing, and facilitate other interventions like central line placement and transfer. While all other options are part of his management, securing the airway is the immediate life-saving priority."
+            },
+            // Question 16
+            {
+                question: "16. A 28-year-old woman presents to the emergency department with pleuritic chest pain, shortness of breath and dizziness shortly after disembarking a flight... Her respiratory rate is 45, blood pressure is 70/40 mmHg and heart rate is 160... Which piece of information would most influence your choice to administer thrombolysis?",
+                options: ["A. Currently on anticoagulation", "B. Information from a CT pulmonary angiography", "C. Information from a bedside transthoracic echo", "D. A history of being 20 weeks pregnant", "E. A history of peptic ulcer disease"],
+                answer: "C. Information from a bedside transthoracic echo",
+                keyPoints: [
+                    "The patient presents with signs of a massive pulmonary embolism (PE): hypotension, tachycardia, and severe respiratory distress.",
+                    "In a haemodynamically unstable patient, the decision to give thrombolysis is urgent. The key question is whether the shock is caused by right ventricular (RV) failure due to the PE.",
+                    "A CTPA can confirm the presence of a clot but is time-consuming to arrange and involves transferring an unstable patient. It provides anatomical but not functional information.",
+                    "A bedside transthoracic echocardiogram (TTE) is rapid, non-invasive, and can be performed at the bedside.",
+                    "The TTE can immediately demonstrate signs of acute RV strain and dysfunction (e.g., RV dilatation, paradoxical septal motion), which, in this clinical context, confirms a massive PE and is the strongest indication for immediate thrombolysis."
+                ],
+                explanation: "This patient is presenting with a suspected massive pulmonary embolism (PE) given her profound haemodynamic instability. The critical decision is whether to administer thrombolysis, a high-risk treatment. While a CTPA is the gold standard for diagnosing a PE, it requires moving an unstable patient and takes time. A bedside transthoracic echo can be performed immediately and provides crucial functional information. If the echo shows evidence of acute right ventricular (RV) dysfunction (e.g., a dilated, hypokinetic RV), this confirms that the shock is due to the PE (i.e., it is a massive PE). This finding is the most powerful piece of information to justify the immediate administration of life-saving thrombolysis, weighing the benefits against the risks (like pregnancy or PUD)."
+            },
+            // Question 17
+            {
+                question: "17. A 46-year-old man is sedated and intubated for respiratory failure secondary to community acquired pneumonia. He is known to have recurrent admissions with pneumonia. Your junior colleague sustains a needlestick injury whilst inserting an arterial line, is anxious and would like you to test this patient for HIV. With regards to HIV testing in this patient, the best course of action is:",
+                options: ["A. Request consent from the next of kin", "B. Test the patient for HIV", "C. Do not test this patient for HIV because you suspect he is low risk", "D. Do not test this patient for HIV as it is unethical", "E. Wait until the patient has capacity and gain consent from the patient for HIV testing"],
+                answer: "B. Test the patient for HIV",
+                keyPoints: [
+                    "In an incapacitated patient, medical tests can be performed without explicit consent if it is deemed to be in the patient's best clinical interest.",
+                    "This patient has severe pneumonia and a history of recurrent pneumonia, which are clinical indicators for investigating potential underlying immunosuppression, including HIV.",
+                    "Therefore, testing for HIV is clinically indicated for the direct management and benefit of the patient, irrespective of the needlestick injury.",
+                    "While the result is important for managing the colleague's post-exposure prophylaxis (PEP), the primary justification for the test must be the patient's own health.",
+                    "Requesting consent from next of kin is not legally valid for this purpose (unless they hold a specific power of attorney), and waiting for the patient to regain capacity would cause an unnecessary delay in diagnosis and treatment."
+                ],
+                explanation: "Current guidance allows for HIV testing in an incapacitated patient without consent, provided the test is in the patient's best clinical interest. This patient has severe pneumonia on a background of recurrent pneumonia, which is a strong clinical indication to investigate for an underlying immunodeficiency, including HIV. An early diagnosis would significantly impact his management. Therefore, performing the test is clinically justified for the patient's own benefit. While the result will also guide the management of the junior colleague's needlestick injury, the primary reason for testing must be for the patient's care. It is not appropriate to seek consent from the next of kin for this decision, nor is it appropriate to delay the test until the patient regains capacity."
+            },
+            // Question 18
+            {
+                question: "18. A 25-year-old woman is undergoing a category 1 lower segment Caesarean section (LSCS) for fetal bradycardia. You perform a rapid sequence induction... but are unable to intubate... you are unable to ventilate... You successfully perform a needle cricothyroid puncture... The fetal heart rate remains at 60 bpm. What is the next appropriate step?",
+                options: ["A. Continue oxygenation and proceed with emergency LSCS", "B. Delay LSCS until ENT have performed surgical tracheostomy", "C. Once ENT arrive, perform surgical tracheostomy and LSCS at the same time", "D. Abandon LSCS and continue oxygenation until patient wakes up", "E. Continue oxygenation until patient wakes up and then perform a spinal anaesthetic"],
+                answer: "B. Delay LSCS until ENT have performed surgical tracheostomy",
+                keyPoints: [
+                    "This is a 'Can't Intubate, Can't Oxygenate' (CICO) emergency. The anaesthetist's absolute priority is the mother's life.",
+                    "A needle cricothyroidotomy is a temporary, life-saving rescue technique for oxygenation; it is not a definitive, secure airway.",
+                    "Ventilation (CO2 clearance) is poor with this technique, and there are risks of barotrauma and surgical emphysema.",
+                    "Proceeding with major surgery (LSCS) with an unsecured, temporary airway puts the mother at extreme risk of aspiration, hypoxia, and hypercapnia, especially if complications like haemorrhage occur.",
+                    "The correct and safest course of action is to focus solely on securing a definitive airway (in this case, a surgical tracheostomy by the arriving ENT surgeon) before allowing the LSCS to proceed."
+                ],
+                explanation: "In an obstetric airway crisis, the mother's life is the paramount priority. A needle cricothyroidotomy is a rescue measure for oxygenation, not a stable, definitive airway suitable for proceeding with surgery. It does not protect against aspiration and provides inadequate ventilation. To proceed with the Caesarean section at this point would expose the mother to unacceptable risks. The safest course of action is to stabilize the maternal situation first. This means delaying the surgery until a definitive, secure airway has been established by the ENT surgeon (a surgical tracheostomy). Only once the mother's airway is secure should the obstetric team proceed with the delivery."
+            },
+            // Question 19
+            {
+                question: "19. A 30-year-old woman who is 32/40 pregnant is undergoing an open appendicectomy under general anaesthesia... At the end of the procedure... the patient is going into preterm labour. Which of the following is the least likely cause of her preterm labour?",
+                options: ["A. Third trimester pregnancy", "B. Acute appendicitis", "C. Surgical manipulation of the uterus", "D. Sevoflurane", "E. Maternal pyrexia"],
+                answer: "D. Sevoflurane",
+                keyPoints: [
+                    "Preterm labour during non-obstetric surgery in pregnancy is a significant risk.",
+                    "The underlying inflammatory condition (acute appendicitis) and associated pyrexia are potent triggers for uterine contractions.",
+                    "Surgery itself, particularly abdominal surgery with potential manipulation or irritation of the uterus, can stimulate labour.",
+                    "The risk of preterm labour naturally increases as pregnancy advances into the third trimester.",
+                    "In contrast, volatile anaesthetic agents like sevoflurane are uterine relaxants (tocolytics). They reduce uterine tone and suppress contractions, and are therefore the least likely cause of preterm labour; in fact, they may help to prevent it."
+                ],
+                explanation: "Several factors increase the risk of preterm labour in a pregnant patient undergoing non-obstetric surgery. The underlying pathology (appendicitis), the systemic inflammatory response and pyrexia it causes, the surgical manipulation near the uterus, and the advanced stage of pregnancy (third trimester) are all well-known triggers for uterine irritability and contractions. Volatile anaesthetic agents, including sevoflurane, have the opposite effect. They are potent uterine relaxants (tocolytics) and are known to decrease uterine tone. Therefore, sevoflurane is not a cause of preterm labour and may even have a protective effect. It is the least likely cause among the options provided."
+            },
+            // Question 20
+            {
+                question: "20. A 4-month-old 4.5-kg boy is on your elective day case surgical list for bilateral inguinal hernia repair. He was born at 27 weeks gestation and his current corrected gestational age is 44 weeks... The most appropriate anaesthetic management would be:",
+                options: ["A. Proceed with day case surgery under general anaesthesia supplemented with regional anaesthesia", "B. Proceed with day case surgery under regional anaesthesia supplemented with minimal intravenous sedation", "C. Postpone surgery until 60 weeks gestational age", "D. Postpone surgery until 52 weeks gestational age", "E. Proceed with surgery under general anaesthesia supplemented with regional anaesthesia and admit postoperatively for apnoea monitoring"],
+                answer: "E. Proceed with surgery under general anaesthesia supplemented with regional anaesthesia and admit postoperatively for apnoea monitoring",
+                keyPoints: [
+                    "Postoperative apnoea is a major risk in former premature infants.",
+                    "Key risk factors include prematurity, a post-conceptual age (PCA) of less than 60 weeks (this patient's is 44 weeks), and a history of apnoea or ventilator requirement.",
+                    "This patient has multiple significant risk factors, making him very high risk for postoperative apnoea.",
+                    "Due to this high risk, he is not a suitable candidate for day case surgery. He requires admission for overnight apnoea monitoring.",
+                    "Postponing surgery is inappropriate because the history of an obstructed hernia means there is a high risk of re-incarceration, which is a surgical emergency."
+                ],
+                explanation: "This infant has multiple risk factors for postoperative apnoea: he was born prematurely (27 weeks), his corrected gestational age (post-conceptual age) is only 44 weeks (the risk is considered high until 52-60 weeks), he has a history of ventilation, and anaemia of prematurity. These factors place him at a very high risk of developing apnoea after anaesthesia, regardless of the technique used. Therefore, performing the surgery as a day case is inappropriate and unsafe. The history of a previously obstructed hernia makes postponing the surgery risky due to the chance of re-incarceration. The most appropriate management is to proceed with the necessary surgery but to admit the patient postoperatively for at least 12-24 hours of cardiorespiratory (apnoea) monitoring."
+            },
+            // Question 21
+            {
+                question: "21. A 16 kg 4-year-old girl with diabetic ketoacidosis (DKA) is given 40 mL/kg of 0.9% saline for resuscitation and 85 mL/hour of 0.45% saline with 5% glucose... 2 hours later she has become drowsy with a blood glucose of 11 mmol/l... heart rate is 96, blood pressure is 128/68 mmHg... The most likely cause of her reduced level of consciousness is:",
+                options: ["A. Cerebral oedema", "B. Meningitis", "C. Hypokalaemia", "D. Dehydration", "E. Exhaustion"],
+                answer: "A. Cerebral oedema",
+                keyPoints: [
+                    "Cerebral oedema is the most feared and life-threatening complication of DKA in children.",
+                    "A new or worsening headache, inappropriate slowing of heart rate (bradycardia), and rising blood pressure (hypertension) in a child being treated for DKA are classic warning signs.",
+                    "This patient's neurological status has deteriorated (drowsy, lethargic) despite improvement in her blood glucose.",
+                    "The combination of neurological deterioration with bradycardia (for her age and condition) and hypertension (Cushing's triad) is highly suggestive of developing cerebral oedema and raised intracranial pressure.",
+                    "Risk factors include young age, large initial fluid boluses, and rapid changes in osmolality during treatment."
+                ],
+                explanation: "Cerebral oedema is the most serious complication of diabetic ketoacidosis (DKA) in children. A deterioration in the level of consciousness during treatment for DKA should always raise a high index of suspicion for this complication. The patient's drowsiness, lethargy, relatively low heart rate for the clinical context, and elevated blood pressure are red flags. While her glucose is improving, the rapid fluid shifts and changes in serum osmolality during DKA treatment can lead to fluid moving into brain cells, causing swelling. This is a clinical diagnosis and a medical emergency requiring immediate intervention with mannitol or hypertonic saline."
+            },
+            // Question 22
+            {
+                question: "22. A 65-year-old man was scheduled for a below knee amputation for peripheral vascular disease. He is currently on 10 mg morphine sulphate twice daily for analgesia. What would be the most appropriate pre-medication to reduce the risk of development of chronic pain?",
+                options: ["A. Morphine sulphate 15 mg", "B. Gabapentin 900 mg", "C. Amitriptyline 25 mg", "D. Ketamine 20 mg", "E. Epidural analgesia 24 hours preoperatively"],
+                answer: "B. Gabapentin 900 mg",
+                keyPoints: [
+                    "Chronic post-surgical pain (CPSP), including phantom limb pain after amputation, is a significant problem.",
+                    "Pre-emptive and multi-modal analgesia strategies are used to try and prevent the central sensitization that leads to chronic pain.",
+                    "There is growing evidence that perioperative administration of gabapentinoids (gabapentin and pregabalin) can reduce the incidence of CPSP.",
+                    "Gabapentinoids work by modulating calcium channels in the central nervous system, which is thought to dampen down the hyperexcitability that can lead to chronic pain states.",
+                    "While other agents like ketamine and epidurals are used in pain management, gabapentinoids have the strongest evidence base specifically for the prevention of CPSP when given as a pre-medication."
+                ],
+                explanation: "There is increasing evidence that perioperative use of gabapentinoids, such as gabapentin and pregabalin, can help prevent the development of chronic post-surgical pain. They are thought to work by preventing the central sensitization that can occur following surgical nerve injury. While ketamine and preoperative epidurals have also been studied, the evidence for their effectiveness in preventing chronic pain is less robust or has been disproven in prospective trials. Amitriptyline is used to treat established neuropathic pain, not typically as a pre-medication for prevention. Increasing the morphine dose treats acute pain but is not the best strategy for preventing the transition to chronic pain. Therefore, gabapentin is the most appropriate choice based on current evidence."
+            },
+
+            // Question 23
+            {
+                question: "23. A 34-year-old woman presents with a 3-month history of poor sleep, fatigue, and worsening widespread muscular pain. On examination, she is extremely tender on finger palpation of several muscle groups and a diagnosis of fibromyalgia is made. Regarding management of her symptoms, which of the following is the most appropriate first step?",
+                options: ["A. Trigger point injection", "B. Morphine", "C. Amitriptyline", "D. Ibuprofen", "E. Gabapentin"],
+                answer: "C. Amitriptyline",
+                keyPoints: [
+                    "Fibromyalgia is a chronic pain syndrome characterized by widespread pain, fatigue, and sleep disturbance.",
+                    "Management is multidisciplinary, focusing on education, exercise, and psychological therapies.",
+                    "Pharmacologically, the first-line agents are often low-dose tricyclic antidepressants (TCAs) like amitriptyline.",
+                    "Amitriptyline is effective not just for the pain, but also for improving sleep quality and mood, which are key components of the condition.",
+                    "Strong opioids like morphine are generally not recommended for fibromyalgia. NSAIDs like ibuprofen are often ineffective."
+                ],
+                explanation: "The management of fibromyalgia is holistic. Pharmacologically, drugs that modulate neurotransmitters in the central nervous system are most effective. Low-dose tricyclic antidepressants (TCAs) like amitriptyline are a first-line choice. They have been shown to be effective in reducing pain, improving sleep, and alleviating fatigue in patients with fibromyalgia. They are typically started at a very low dose (e.g., 5-10 mg) at night. Other agents like gabapentin or duloxetine may also be used, but amitriptyline is a very common and appropriate first step. Strong opioids are generally avoided, and simple analgesics are often insufficient."
+            },
+            // Question 24
+            {
+                question: "24. A 3-year-old boy presents for circumcision. He is previously fit and well, and weighs approximately 10 kg. You decide to give him intravenous paracetamol intraoperatively. Which of the following is the correct dose?",
+                options: ["A. 150 mg", "B. 200 mg", "C. 75 mg", "D. 100 mg", "E. 500 mg"],
+                answer: "C. 75 mg",
+                keyPoints: [
+                    "Dosing intravenous paracetamol in children requires careful calculation to avoid overdose, which can lead to significant liver injury.",
+                    "There have been specific safety alerts (e.g., from the MHRA) regarding IV paracetamol dosing in children.",
+                    "For children weighing 10 kg or less, the recommended single dose of IV paracetamol is 7.5 mg/kg.",
+                    "For a 10 kg child, the calculation is: 10 kg * 7.5 mg/kg = 75 mg.",
+                    "The dose increases to 15 mg/kg for children weighing more than 10 kg (up to a maximum dose)."
+                ],
+                explanation: "Due to reports of accidental overdose and significant harm, dosing recommendations for intravenous paracetamol in children are very specific and weight-based. According to UK guidance (from the MHRA and Royal College of Anaesthetists), for term neonates, infants, and children weighing 10 kg or less, the correct dose is 7.5 mg/kg. For this 10 kg child, the dose is 10 kg × 7.5 mg/kg = 75 mg. The commonly used 15 mg/kg dose is for children weighing over 10 kg."
+            },
+            // Question 25
+            {
+                question: "25. A 49-year-old diabetic man with peripheral vascular disease presents for right below knee amputation. He has been in severe pain in his right leg for several months and no oral analgesia has provided any relief. An epidural is to be commenced preoperatively and continued into the postoperative period. Which of the following factors increase his risk of developing chronic post surgical pain?",
+                options: ["A. Severe preoperative pain", "B. Increasing age", "C. Male gender", "D. Use of an epidural", "E. Diabetes mellitus"],
+                answer: "A. Severe preoperative pain",
+                keyPoints: [
+                    "Chronic post-surgical pain (CPSP) is pain that persists for months after surgery and is not explained by other causes.",
+                    "One of the strongest and most consistent predictors for developing CPSP is the presence and severity of pain before the operation.",
+                    "Severe preoperative pain is thought to 'prime' the central nervous system, leading to a state of central sensitization that is more likely to persist after the surgical insult.",
+                    "Other risk factors include the type of surgery (amputation is high risk), younger age, and certain psychosocial factors.",
+                    "Use of an epidural is a treatment aimed at reducing pain and does not increase the risk; it may even be protective."
+                ],
+                explanation: "Several factors have been identified that increase the risk of developing chronic post-surgical pain (CPSP). One of the most significant and well-established risk factors is the intensity of preoperative pain. The presence of severe pain before surgery suggests that a state of central sensitization may already exist, which makes the nervous system more susceptible to developing a chronic pain state after the additional trauma of surgery. Other risk factors include the type of surgery (amputation carries a high risk of phantom limb pain), younger age, and psychological factors. Use of an epidural is an intervention intended to prevent pain."
+            },
+            // Question 26
+            {
+                question: "26. A 30-year-old man has sustained a partial brachial plexus injury to his left arm. He describes constant, sharp pain with spontaneous burning and shock-like symptoms. Light touch elicits painful episodes and there are constant tingling sensations. Which of these statements about pain classifications would apply?",
+                options: ["A. Neuropathic pain requires a disease or lesion of the somatosensory system to be present", "B. Dysaesthesias are not always unpleasant", "C. Paraesthesia is usually painful", "D. Complex regional pain syndrome results from serious trauma", "E. Hyperalgesia is pain from a non-painful stimuli"],
+                answer: "A. Neuropathic pain requires a disease or lesion of the somatosensory system to be present",
+                keyPoints: [
+                    "Neuropathic pain is defined by the IASP as 'pain caused by a lesion or disease of the somatosensory nervous system'. The patient's brachial plexus injury fits this definition.",
+                    "The symptoms described (burning, shock-like pain, pain from light touch) are characteristic of neuropathic pain.",
+                    "Allodynia is pain from a stimulus that does not normally provoke pain (e.g., light touch). This is what the patient is experiencing.",
+                    "Hyperalgesia is an increased pain response to a stimulus that is normally painful.",
+                    "Paraesthesia is an abnormal sensation (like tingling) which is not necessarily unpleasant. Dysaesthesia is an abnormal sensation that is unpleasant."
+                ],
+                explanation: "This question tests the definitions of different types of pain. The patient's symptoms are a classic description of neuropathic pain, which, by definition from the International Association for the Study of Pain (IASP), is pain arising as a direct consequence of a lesion or disease affecting the somatosensory system. The brachial plexus injury is such a lesion. Let's look at the other options: Dysaesthesia is, by definition, an unpleasant sensation. Paraesthesia (e.g., tingling) is an abnormal sensation but is not always unpleasant. Hyperalgesia is an exaggerated response to a painful stimulus, whereas pain from a non-painful stimulus (like light touch) is allodynia. Complex regional pain syndrome can result from minor trauma, not necessarily serious trauma."
+            },
+            // Question 27
+            {
+                question: "27. A 33-year-old man is brought to the emergency department with an 18% body surface area (BSA) burn. Regarding fluid resuscitation, what is the most appropriate statement?",
+                options: ["A. The Parkland formula should not be used as he is an adult with < 20% BSA burn", "B. 4 mL/kg/% burn predicts the fluid required in the first 24 hours. Half the fluid should be given in the first 8 hours and the remaining half over the next 16 hours from presentation to hospital", "C. Fluid requirement should be calculated as per the Baxter formula: 4 mL/kg/% burn. Half the fluid should be given in the first 8 hours and the remaining half over the next 16 hours from the time of burn", "D. Fluid requirement should be calculated as per the modified Brooke formula: 2 mL/kg/% burn", "E. Fluid requirement should be calculated as per the Parkland formula. Half should be given as colloid and the other half as crystalloid to reduced the complications of massive fluid resuscitation"],
+                answer: "C. Fluid requirement should be calculated as per the Baxter formula: 4 mL/kg/% burn. Half the fluid should be given in the first 8 hours and the remaining half over the next 16 hours from the time of burn",
+                keyPoints: [
+                    "The Parkland formula and the Baxter formula are two names for the same fluid resuscitation formula.",
+                    "The formula is: Total fluid for first 24h = 4 mL x body weight (kg) x % BSA burn.",
+                    "A critical detail is the timing: the 24-hour period starts from the time the burn occurred, not from the time the patient arrives at the hospital.",
+                    "Half of the total calculated volume is administered over the first 8 hours from the time of the burn.",
+                    "The remaining half is administered over the subsequent 16 hours. The initial fluid of choice is a crystalloid (e.g., Hartmann's solution)."
+                ],
+                explanation: "This question tests the details of the Parkland (or Baxter) formula. IV fluid resuscitation is indicated for adults with burns >15% BSA. The formula is 4 mL/kg/% burn over 24 hours. The most crucial detail, and a common point of error, is that the clock starts from the time of the burn injury, not from the time of hospital presentation. Half the fluid is given in the first 8 hours from the burn, and the second half over the next 16 hours. The initial fluid is crystalloid, not colloid. The modified Brooke formula uses 2 mL/kg/% burn, but the Parkland/Baxter formula is the most widely used and is described correctly in option C."
+            },
+            // Question 28
+            {
+                question: "28. During the initial surgical dissection of an aortic abdominal aneurysm, the surgeon warns you that he needs to apply the aortic cross-clamp above the coeliac arteries, following which the patient undergoes significant haemodynamic changes. What are the changes in left ventricle preload and afterload that are caused by the aortic cross-clamp?",
+                options: ["A. Increased preload, increased afterload", "B. Decrease preload, increased preload", "C. No change in preload or afterload", "D. No change in preload, increased afterload", "E. Increased preload, decreased afterload"],
+                answer: "A. Increased preload, increased afterload",
+                keyPoints: [
+                    "Aortic cross-clamping dramatically increases afterload by suddenly obstructing aortic outflow, effectively increasing systemic vascular resistance.",
+                    "The heart must pump against this new, much higher resistance.",
+                    "Clamping also causes a redistribution of blood volume from the body below the clamp to the circulation above the clamp.",
+                    "This redistribution, along with reflex venoconstriction in the splanchnic circulation, increases venous return to the heart.",
+                    "Increased venous return leads to an increase in left ventricular end-diastolic volume, which is an increase in preload."
+                ],
+                explanation: "Applying an aortic cross-clamp, especially a high one (supracoeliac), has profound haemodynamic consequences. The clamp creates an immediate, severe obstruction to aortic outflow, which dramatically increases the impedance against which the left ventricle must eject blood. This is a significant increase in afterload. Simultaneously, blood volume from the lower body and the large splanchnic vascular bed is redistributed to the upper body. This translocation of volume, coupled with reflex venoconstriction, increases venous return to the right and left heart, leading to an increase in ventricular filling and therefore an increase in preload."
+            },
+            // Question 29
+            {
+                question: "29. A 45-year-old chronic alcoholic in the emergency department was found lying unconscious on the floor of his flat amidst claims that he was not contactable for almost 48 hours. On arrival his Glasgow coma scale (GCS) is 8... His has a heart rate of 104 and a blood pressure of 80/60 mmHg. His blood gas shows severe metabolic acidosis and hyperkalaemia. His urine output in the last hour has been 5 mL and is brown in colour. The most appropriate investigation would be:",
+                options: ["A. Creatinine kinase", "B. Urininary haem", "C. Myoglobinuria", "D. Blood urea", "E. Alkaline phosphatase"],
+                answer: "A. Creatinine kinase",
+                keyPoints: [
+                    "The clinical picture—prolonged immobilization ('long lie'), unconsciousness, shock, acute kidney injury (oliguria), and dark urine—is classic for rhabdomyolysis.",
+                    "Rhabdomyolysis is the breakdown of striated muscle, which releases intracellular contents like myoglobin, potassium, and creatinine kinase (CK) into the circulation.",
+                    "Myoglobin is nephrotoxic and causes the dark brown urine and acute kidney injury.",
+                    "The release of intracellular potassium causes hyperkalaemia.",
+                    "The most sensitive and specific blood test to confirm the diagnosis of rhabdomyolysis is a massively elevated serum creatinine kinase (CK) level, often thousands or tens of thousands of U/L."
+                ],
+                explanation: "This patient's presentation is highly suggestive of rhabdomyolysis, likely caused by prolonged muscle compression from being immobile on the floor for an extended period (a 'long lie'), exacerbated by his alcoholism. Rhabdomyolysis involves the breakdown of skeletal muscle, releasing its contents into the bloodstream. This leads to hyperkalaemia, metabolic acidosis, and myoglobinuria, which causes the characteristic dark brown urine and can lead to acute kidney injury. While a urine dipstick would be positive for haem (as it detects myoglobin), the most sensitive and specific diagnostic investigation to confirm and quantify the extent of muscle breakdown is the measurement of serum creatinine kinase (CK), which will be grossly elevated."
+            },
+            // Question 30
+            {
+                question: "30. A malnourished 93-year-old man with dementia complains of lethargy, breathlessness, myalgia and bone pain, and has petechiae, bleeding gums and gingivitis. Which of the following nutritional deficiencies would most likely be attributed to this clinical condition:",
+                options: ["A. Ascorbic acid", "B. Iron", "C. Thiamine", "D. Vitamin A", "E. Vitamin D"],
+                answer: "A. Ascorbic acid",
+                keyPoints: [
+                    "This constellation of symptoms points towards a classic diagnosis of scurvy.",
+                    "Scurvy is caused by a deficiency of Vitamin C (ascorbic acid).",
+                    "Vitamin C is essential for collagen synthesis. Defective collagen leads to fragile capillaries, causing petechiae, bruising, and bleeding gums (gingivitis).",
+                    "Impaired collagen synthesis also affects bone and muscle, leading to bone pain and myalgia.",
+                    "Scurvy is rare but can be seen in malnourished individuals, such as the elderly with poor dietary intake or alcoholics."
+                ],
+                explanation: "The clinical features described—petechiae, bleeding gums, gingivitis, myalgia, and bone pain in a malnourished elderly patient—are the classic signs and symptoms of scurvy. Scurvy is the disease caused by deficiency of vitamin C (ascorbic acid). Vitamin C is a crucial cofactor in the synthesis of collagen. Without it, collagen is unstable, leading to weakened capillary walls (causing bleeding and bruising), poor wound healing, and defects in bone matrix formation. While the other deficiencies cause specific problems (iron-deficiency anaemia, thiamine-deficiency beriberi, vitamin A-deficiency visual problems, vitamin D-deficiency rickets/osteomalacia), the specific combination of bleeding manifestations and musculoskeletal pain strongly points to scurvy."
+            }
+        ];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const questionArea = document.getElementById('question-area');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const feedbackModal = document.getElementById('feedback-modal');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const summarySection = document.getElementById('summary-section');
+        const scoreText = document.getElementById('score-text');
+        const wrongAnswersSummary = document.getElementById('wrong-answers-summary');
+        const wrongAnswersList = document.getElementById('wrong-answers-list');
+        const progressSection = document.getElementById('progress-section');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        const wrongIndicesList = document.getElementById('wrong-indices-list');
+        const wrongAnswersIndices = document.getElementById('wrong-answers-indices');
+
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let wrongAnswers = [];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summarySection.classList.add('hidden');
+            progressSection.classList.remove('hidden');
+            questionArea.classList.remove('hidden');
+            document.getElementById('controls').classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            deselectOptions();
+            feedbackModal.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.innerHTML = currentQuestion.question.replace(/\n/g, '<br>');
+            optionsContainer.innerHTML = '';
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-slate-300', 'rounded-lg', 'hover:bg-slate-200', 'hover:border-blue-400', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-300');
+                button.onclick = () => selectOption(button, option);
+                optionsContainer.appendChild(button);
+            });
+
+            updateProgress();
+        }
+
+        function selectOption(button, option) {
+            deselectOptions();
+            button.classList.add('selected');
+            selectedOption = option;
+            submitBtn.disabled = false;
+        }
+
+        function deselectOptions() {
+            const options = document.querySelectorAll('.option-btn');
+            options.forEach(opt => {
+                opt.classList.remove('selected', 'correct', 'incorrect');
+            });
+            selectedOption = null;
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        submitBtn.addEventListener('click', () => {
+            if (selectedOption === null) return;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.answer;
+            const optionButtons = optionsContainer.querySelectorAll('.option-btn');
+
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+
+            optionButtons.forEach(btn => {
+                btn.disabled = true;
+                if (decodeHTMLEntities(btn.innerText) === decodeHTMLEntities(String(currentQuestion.answer))) {
+                    btn.classList.add('correct');
+                }
+                if (decodeHTMLEntities(btn.innerText) === decodeHTMLEntities(String(selectedOption)) && !isCorrect) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                feedbackModal.classList.remove('border-red-400', 'bg-red-50');
+                feedbackModal.classList.add('border-green-400', 'bg-green-50');
+                feedbackTitle.textContent = 'Correct!';
+                feedbackTitle.classList.remove('text-red-700');
+                feedbackTitle.classList.add('text-green-700');
+                let pointsHTML = '<ul class="list-disc list-inside space-y-2">';
+                currentQuestion.keyPoints.forEach(point => {
+                    pointsHTML += `<li>${point}</li>`;
+                });
+                pointsHTML += '</ul>';
+                feedbackContent.innerHTML = pointsHTML;
+            } else {
+                wrongAnswers.push({ ...currentQuestion, selected: selectedOption });
+                feedbackModal.classList.remove('border-green-400', 'bg-green-50');
+                feedbackModal.classList.add('border-red-400', 'bg-red-50');
+                feedbackTitle.textContent = 'Incorrect';
+                feedbackTitle.classList.remove('text-green-700');
+                feedbackTitle.classList.add('text-red-700');
+                feedbackContent.innerHTML = `<p class="font-semibold">The correct answer is: ${currentQuestion.answer}</p><p class="mt-2">${currentQuestion.explanation}</p>`;
+            }
+
+            feedbackModal.classList.remove('hidden');
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        function showSummary() {
+            questionArea.classList.add('hidden');
+            document.getElementById('controls').classList.add('hidden');
+            feedbackModal.classList.add('hidden');
+            progressSection.classList.add('hidden');
+            summarySection.classList.remove('hidden');
+
+            scoreText.textContent = `You scored ${score} out of ${quizData.length}.`;
+            
+            if (wrongAnswers.length === 0) {
+                wrongAnswersSummary.innerHTML = '<p class="text-lg text-green-600 font-semibold text-center">Congratulations! You answered all questions correctly!</p>';
+                 wrongAnswersIndices.classList.add('hidden');
+            } else {
+                 wrongAnswersIndices.classList.remove('hidden');
+                wrongAnswersList.innerHTML = '';
+                const wrongIndices = [];
+                wrongAnswers.forEach(item => {
+                    const questionNumber = parseInt(item.question.split('.')[0]);
+                    wrongIndices.push(questionNumber);
+
+                    const summaryItem = document.createElement('div');
+                    summaryItem.classList.add('p-6', 'bg-slate-50', 'rounded-lg', 'border', 'border-slate-200');
+                    summaryItem.innerHTML = `
+                        <p class="font-bold text-md mb-3">${item.question.replace(/\n/g, '<br>')}</p>
+                        <p class="text-sm text-red-600 font-semibold">Your answer: ${item.selected}</p>
+                        <p class="text-sm text-green-600 font-semibold mb-3">Correct answer: ${item.answer}</p>
+                        <p class="text-sm text-slate-600 leading-relaxed">${item.explanation}</p>
+                    `;
+                    wrongAnswersList.appendChild(summaryItem);
+                });
+                wrongIndicesList.textContent = wrongIndices.join(', ');
+            }
+        }
+
+        // Initial load
+        startQuiz();
+    </script>
+</body>
+</html>

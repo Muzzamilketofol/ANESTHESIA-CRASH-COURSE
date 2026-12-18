@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacology Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #10B981 !important; /* Tailwind green-500 */
+            color: white !important;
+            border-color: #059669 !important; /* Tailwind green-700 */
+        }
+        .incorrect {
+            background-color: #EF4444 !important; /* Tailwind red-500 */
+            color: white !important;
+            border-color: #B91C1C !important; /* Tailwind red-700 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div id="quiz-app" class="quiz-container p-4 sm:p-8 bg-white rounded-2xl shadow-lg">
+        <!-- Quiz View -->
+        <div id="quiz-view">
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <p class="text-sm font-medium text-gray-600">Progress</p>
+                    <p id="progress-text" class="text-sm font-semibold text-indigo-600">Question 1 of 20</p>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full" style="width: 5%"></div>
+                </div>
+            </div>
+
+            <!-- Question -->
+            <h2 id="question-text" class="text-xl md:text-2xl font-bold mb-6 text-gray-900"></h2>
+
+            <!-- Options -->
+            <div id="options-container" class="grid grid-cols-1 gap-4 mb-6"></div>
+
+            <!-- Feedback -->
+            <div id="feedback-container" class="hidden p-5 rounded-lg mt-6 border-l-4"></div>
+            
+            <!-- Navigation -->
+            <div class="flex justify-end mt-8">
+                <button id="next-btn" class="hidden bg-indigo-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">Next Question</button>
+            </div>
+        </div>
+
+        <!-- Summary View -->
+        <div id="summary-view" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Quiz Complete!</h2>
+            <p class="text-lg text-gray-600 mb-6">You answered <span id="score-text" class="font-bold text-indigo-600"></span> questions correctly.</p>
+            
+            <div id="wrong-answers-summary" class="mt-8 text-left">
+                <h3 class="text-2xl font-bold mb-4 border-b pb-2">Review Your Incorrect Answers</h3>
+                <p id="all-correct-msg" class="hidden text-lg text-green-600 font-semibold">Congratulations! You answered all questions correctly!</p>
+                <div id="wrong-questions-container"></div>
+                <div class="mt-6">
+                    <h4 class="font-bold text-lg mb-2">Serial numbers of questions answered wrong:</h4>
+                    <p id="wrong-serial-numbers" class="text-red-600 font-semibold">-</p>
+                </div>
+            </div>
+
+            <button id="restart-btn" class="mt-8 bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: 1,
+                question: "A 39-year old man presents to the emergency room with hemiplegia, epistaxis, hematuria, nausea, vomiting, and abdominal pain 4 days after taking an overdose of a substance intending to commit suicide. The substance most likely ingested is",
+                options: ["Rodenticide", "Flunitrazepam", "Fluoxetine", "Cocaine, in combination with alcohol", "Chlorine bleach"],
+                answer: "A",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>Rodenticides, especially "superwarfarins," are long-acting anticoagulants.</li><li>They inhibit vitamin K-dependent clotting factors (II, VII, IX, X), leading to severe bleeding.</li><li>Symptoms of overdose, like bleeding, appear a few days after ingestion due to the half-lives of existing clotting factors.</li><li>Treatment involves vitamin K and, in severe cases, fresh frozen plasma (FFP).</li></ul>`,
+                explanation: `<strong>Explanation:</strong> The patient's symptoms of severe bleeding (hemiplegia, epistaxis, hematuria) developing several days after an overdose are characteristic of poisoning with long-acting anticoagulants, commonly found in rodenticides and known as “superwarfarins.” These substances inhibit the synthesis of vitamin K-dependent clotting factors (II, VII, IX, X), leading to a delayed but severe anticoagulant effect. The other substances listed would cause different clinical pictures: Flunitrazepam (a benzodiazepine) would cause sedation; Fluoxetine (an SSRI) could cause sedation or serotonin syndrome; Cocaine can cause hypertension and myocardial ischemia; and Chlorine bleach ingestion leads to pulmonary edema and circulatory collapse.`
+            },
+            {
+                id: 2,
+                question: "Hydrolysis by plasma cholinesterase is the primary elimination route of all the following drugs EXCEPT",
+                options: ["Succinylcholine", "Mivacurium", "Remifentanil", "Procaine", "Chloroprocaine"],
+                answer: "C",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>Plasma cholinesterase (PChE) metabolizes succinylcholine, mivacurium, and ester-type local anesthetics like procaine.</li><li>Remifentanil is unique among opioids as it is metabolized by non-specific esterases in the blood and tissues, not by PChE.</li><li>This rapid metabolism gives remifentanil an ultra-short duration of action.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> Plasma cholinesterase (PChE), also known as pseudocholinesterase, is responsible for the metabolism of succinylcholine, mivacurium, and all ester-type local anesthetics (e.g., procaine, chloroprocaine). Remifentanil is an opioid that is rapidly hydrolyzed by non-specific esterases found in blood and tissues, but not by plasma cholinesterase. This distinct metabolic pathway accounts for its ultra-short context-sensitive half-time.`
+            },
+            {
+                id: 3,
+                question: "Which statement about neuromuscular blocking agents (NMBAs) is INCORRECT?",
+                options: [
+                    "Hypothermia prolongs the duration of action of rocuronium and vecuronium, but not of atracurium and cis-atracurium.",
+                    "The onset time of nondepolarizing NMBAs can be expedited by fast intravenous injection.",
+                    "The difference in onset times of vecuronium and mivacurium in different muscle groups is based on regional perfusion differences between these muscle groups.",
+                    "Neuromuscular blockade onset time is generally shorter in children compared to adults.",
+                    "The duration of action of rocuronium and cisatracurium is increased during the intravenous administration of magnesium."
+                ],
+                answer: "A",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>Hypothermia slows down metabolic processes, including the Hofmann elimination of atracurium and cis-atracurium.</li><li>Therefore, hypothermia prolongs the duration of action of all non-depolarizing muscle relaxants, including atracurium and cis-atracurium.</li><li>Faster injection creates a steeper concentration gradient, speeding onset.</li><li>Muscle perfusion dictates how quickly the drug reaches the neuromuscular junction.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> The incorrect statement is A. Hypothermia prolongs the duration of action of atracurium and cis-atracurium. Hofmann elimination, the primary metabolic pathway for atracurium and cis-atracurium, is dependent on temperature and pH. Hypothermia slows this process, thereby prolonging their duration of action, just as it prolongs the action of other NMBAs like rocuronium and vecuronium.`
+            },
+            {
+                id: 4,
+                question: "Which NDMR should be especially avoided in patients with chronic renal failure?",
+                options: ["Rocuronium", "Mivacurium", "Vecuronium", "Pancuronium", "Cis-atracurium"],
+                answer: "D",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>Pancuronium is primarily (around 65%) eliminated by the kidneys.</li><li>In renal failure, its elimination half-life is dangerously prolonged, leading to an unpredictable and extended duration of action.</li><li>Cis-atracurium, eliminated by Hofmann elimination, is the safest choice in renal failure.</li><li>Rocuronium and vecuronium have some renal excretion, so their duration can be prolonged, but not as dramatically as pancuronium.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> Pancuronium is primarily eliminated by the kidneys (65% excreted in urine). In patients with severe kidney failure, its elimination half-life can be prolonged to several hours, leading to an unpredictable and dangerously long duration of action and an increased risk of residual paralysis. While rocuronium and vecuronium also have some renal excretion, their primary route is hepatic. Cis-atracurium is the ideal choice as its Hofmann elimination is independent of kidney function.`
+            },
+            {
+                id: 5,
+                question: "Which of these statements about liver failure is INCORRECT?",
+                options: [
+                    "Induction of cytochrome P450 occurs in early alcoholic liver failure.",
+                    "Hofmann elimination is not affected by liver failure.",
+                    "Patients with liver failure need higher doses of NMBA to achieve a certain block level compared to those with normal liver function.",
+                    "Aminosteroid NMBA doses should be reduced in end-stage liver failure.",
+                    "The elimination half-life of atracurium, but not cis-atracurium, is significantly slower in patients with moderate liver failure."
+                ],
+                answer: "E",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>Both atracurium and cis-atracurium are eliminated by Hofmann elimination, a process independent of liver and kidney function.</li><li>Therefore, the elimination half-life of neither drug is significantly changed in patients with liver failure.</li><li>Liver failure increases the volume of distribution (Vd), which can delay block onset and increase initial dose requirements.</li><li>In early liver disease, enzyme induction can speed up metabolism of aminosteroids, while in late-stage disease, metabolism is slowed.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> The incorrect statement is E. The elimination half-life of cis-atracurium will not be significantly changed in patients with liver failure. Both atracurium and cis-atracurium are primarily metabolized via Hofmann elimination, which is a spontaneous chemical breakdown at physiological pH and temperature, independent of liver or kidney function. Therefore, liver failure does not significantly affect the elimination half-life of either agent.`
+            },
+            {
+                id: 6,
+                question: "Which of the following electrolyte imbalances does NOT enhance neuromuscular block?",
+                options: ["Hypokalemia", "Hypercalcemia", "Hypermagnesemia", "Hypocalcemia", "Hypernatremia"],
+                answer: "B",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>Hypercalcemia enhances muscle contractility and therefore weakens or antagonizes neuromuscular blockade.</li><li>Hypocalcemia decreases muscle contractility and potentiates the block.</li><li>Hypermagnesemia inhibits presynaptic acetylcholine release, potentiating the block.</li><li>Hypokalemia can also potentiate the block by affecting muscle membrane potential.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> Hypercalcemia does not enhance neuromuscular block; it antagonizes it. Calcium is essential for muscle contraction. Increased extracellular calcium enhances muscle contractility, making it more difficult for NMBAs to produce a block. Conversely, hypocalcemia, hypermagnesemia (which inhibits presynaptic ACh release), and hypokalemia all potentiate or enhance the effects of nondepolarizing neuromuscular blockers.`
+            },
+            {
+                id: 7,
+                question: "A patient survived a motorcycle accident 4 days ago but is left paraplegic. In the intensive care unit he develops respiratory failure, requiring urgent intubation. Shortly after administration of succinylcholine, the patient develops asystole. Blood gas analysis shows a serum potassium of 8.5 mmol/L. What treatment would NOT be appropriate at this time?",
+                options: ["IV calcium chloride (1000 mg = 10 mL of 10% solution)", "IV insulin and glucose (15 units rapid-acting insulin in 50 mL 50% dextrose)", "IV sodium bicarbonate (50 mmol)", "Polystyrene sulfonate", "Hemodialysis"],
+                answer: "D",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>Life-threatening hyperkalemia requires immediate intervention to stabilize the cardiac membrane and shift potassium intracellularly.</li><li>Calcium chloride is given immediately to stabilize the myocardium.</li><li>Insulin/glucose and sodium bicarbonate rapidly shift potassium into cells.</li><li>Polystyrene sulfonate (e.g., Kayexalate) is a cation-exchange resin that works slowly in the gut to remove potassium from the body and is not an emergency treatment.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> In a life-threatening hyperkalemic cardiac arrest, immediate action is required. Calcium chloride is given to stabilize the cardiac membrane. Insulin with glucose, and sodium bicarbonate are given to rapidly shift potassium intracellularly. Hemodialysis is the definitive treatment for removing potassium from the body. Polystyrene sulfonate is a cation-exchange resin that works slowly in the gastrointestinal tract to remove potassium and is not appropriate for an emergency situation like cardiac arrest.`
+            },
+            {
+                id: 8,
+                question: "Of the following neuromuscular blocking drugs, the correct order of histamine release potential at equipotent doses, from biggest to smallest potential, is",
+                options: [
+                    "Succinylcholine, rapacuronium, mivacurium, cis-atracurium",
+                    "Cis-atracurium, mivacurium, rapacuronium, succinylcholine",
+                    "Rapacuronium, succinylcholine, cis-atracurium, mivacurium",
+                    "Succinylcholine, rocuronium, mivacurium, cis-atracurium",
+                    "Succinylcholine, mivacurium, rapacuronium, cis-atracurium"
+                ],
+                answer: "A",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>Succinylcholine has the highest potential for histamine release among commonly used NMBAs.</li><li>Benzylisoquinolinium compounds (mivacurium, atracurium) are known for histamine release, but cis-atracurium is an isomer designed to have minimal histamine release.</li><li>Aminosteroids (rocuronium, vecuronium) do not typically cause histamine release.</li><li>Rapacuronium was withdrawn from the market due to severe bronchospasm caused by histamine release.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> The potential for histamine release varies among NMBAs. Succinylcholine is well-known for causing significant histamine release. Rapacuronium was withdrawn from the market due to its high potential for histamine release leading to bronchospasm. Mivacurium, a benzylisoquinolinium, also causes histamine release, especially with rapid injection. Cis-atracurium is an isomer of atracurium specifically developed to have minimal histamine-releasing properties. Therefore, the correct order from greatest to least potential is Succinylcholine > Rapacuronium > Mivacurium > Cis-atracurium.`
+            },
+            {
+                id: 9,
+                question: "A burn victim can safely be given succinylcholine when",
+                options: [
+                    "The burn was acquired less than 2 days ago",
+                    "Precurarization with low-dose rocuronium is used",
+                    "The patient’s age is less than 6 months",
+                    "Total body surface area (TBSA) burned is less than 40%",
+                    "Never; succinylcholine is always contraindicated in burn victims"
+                ],
+                answer: "A",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>The upregulation of extrajunctional acetylcholine receptors (AChRs) following a burn injury is the cause of hyperkalemia with succinylcholine.</li><li>This upregulation process takes time, becoming clinically significant approximately 48 hours (2 days) after the injury.</li><li>Therefore, succinylcholine is considered safe only within the first 48 hours post-burn.</li><li>After this period, it is contraindicated for up to 18 months, regardless of TBSA, age, or precurarization.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> The risk of life-threatening hyperkalemia from succinylcholine in burn patients is due to the upregulation of extrajunctional acetylcholine receptors. This process begins around 48 hours after the burn injury. Therefore, it is generally considered safe to administer succinylcholine within the first 48 hours (less than 2 days) following the burn. After this window, it is contraindicated for an extended period (up to 18 months), and precurarization does not prevent this dangerous side effect.`
+            },
+            {
+                id: 10,
+                question: "Side effects of neuromuscular blockade reversal with neostigmine and glycopyrrolate include all of the following symptoms EXCEPT",
+                options: ["Bronchoconstriction", "Drowsiness", "Bradycardia", "Abdominal cramps", "Urinary retention"],
+                answer: "E",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>Neostigmine is an acetylcholinesterase inhibitor, which increases acetylcholine at muscarinic receptors, causing parasympathomimetic effects.</li><li>These effects include bradycardia, bronchoconstriction, hypersalivation, and increased bowel motility (cramps).</li><li>Neostigmine increases urinary frequency, it does not cause urinary retention.</li><li>Glycopyrrolate is an antimuscarinic given to counteract these side effects, but the balance is not always perfect.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> Neostigmine is an acetylcholinesterase inhibitor that increases acetylcholine levels at both nicotinic and muscarinic receptors. The muscarinic effects are parasympathomimetic and include bradycardia, bronchoconstriction, hypersalivation, and increased bowel motility (abdominal cramps). It also increases urinary frequency. Urinary retention is an anticholinergic (parasympatholytic) effect, not a parasympathomimetic one. Glycopyrrolate is given to block these muscarinic effects, but imbalances can still lead to symptoms like bradycardia or drowsiness.`
+            },
+            {
+                id: 11,
+                question: "Which of the following statements about succinylcholine is correct?",
+                options: [
+                    "Succinylcholine does not effectively bind to presynaptic acetylcholine receptors.",
+                    "Succinylcholine is very short-acting, because it is metabolized at the neuromuscular junction.",
+                    "Succinylcholine is metabolized to the inactive component succinylmonocholine.",
+                    "Succinylcholine is an antagonist of both muscarinic and nicotinic acetylcholine receptors.",
+                    "Succinylcholine is very short-acting, because it binds to the acetylcholine receptor only once before being metabolized."
+                ],
+                answer: "A",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>Succinylcholine has a low affinity for presynaptic acetylcholine receptors, which is why it doesn't typically cause TOF fade in a Phase I block.</li><li>It is a partial agonist, not an antagonist, at nicotinic receptors.</li><li>It is metabolized by plasma cholinesterase in the blood, not at the neuromuscular junction.</li><li>Its metabolite, succinylmonocholine, is active, though weaker than succinylcholine itself.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> The correct statement is A. Unlike nondepolarizing muscle relaxants, succinylcholine has a low affinity for presynaptic acetylcholine receptors. This is why a classic Phase I block does not exhibit train-of-four (TOF) fade. The other statements are incorrect: B) It is metabolized by plasma cholinesterase in the bloodstream, not at the NMJ. C) Its metabolite, succinylmonocholine, is an active, albeit weaker, metabolite. D) It is a partial agonist, not an antagonist, of nicotinic receptors. E) It binds repetitively to the receptor, causing sustained depolarization.`
+            },
+            {
+                id: 12,
+                question: "Which of these conditions is NOT a relative contraindication to succinylcholine?",
+                options: ["Subarachnoid hemorrhage", "Transplanted heart", "Sepsis", "Dibucaine number of 20", "Strabismus surgery"],
+                answer: "B",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>A transplanted heart is denervated and will not respond to the vagal (muscarinic) stimulation from succinylcholine that can cause bradycardia.</li><li>Succinylcholine can increase intracranial pressure (contraindicated in subarachnoid hemorrhage).</li><li>Sepsis causes receptor upregulation, risking hyperkalemia.</li><li>A low dibucaine number (e.g., 20) indicates atypical plasma cholinesterase, leading to a prolonged block.</li><li>It can increase intraocular pressure and cause muscle contracture, making it relatively contraindicated in strabismus surgery.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> A transplanted heart is denervated, meaning it lacks vagal innervation. Therefore, the muscarinic stimulation from succinylcholine that typically causes bradycardia will have no effect, so it is not a contraindication. All other options are relative contraindications: A) Subarachnoid hemorrhage (risk of increased ICP), C) Sepsis (risk of hyperkalemia due to receptor upregulation), D) Dibucaine number of 20 (indicates atypical plasma cholinesterase and prolonged paralysis), and E) Strabismus surgery (risk of increased intraocular pressure and extraocular muscle contraction).`
+            },
+            {
+                id: 13,
+                question: "Which statement about the effects of succinylcholine in healthy patients is correct?",
+                options: [
+                    "A phase I block is commonly associated with a fade of train-of-four (TOF).",
+                    "A phase I block can be antagonized with acetylcholinesterase inhibitors.",
+                    "A phase II block is defined as TOF ratio of less than 10%.",
+                    "A phase II block is observed at a cumulative succinylcholine dose of more than 7.5 mg/kg.",
+                    "A phase II block cannot be antagonized with acetylcholinesterase inhibitors."
+                ],
+                answer: "D",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>A Phase II block, which resembles a non-depolarizing block, develops after high or repeated doses of succinylcholine.</li><li>The threshold is variable but is likely with cumulative doses >7.5 mg/kg (or 3-5 mg/kg with volatile anesthetics).</li><li>A Phase I block shows a generalized reduction in twitch height but no fade.</li><li>A Phase I block is potentiated, not antagonized, by acetylcholinesterase inhibitors.</li><li>Once a Phase II block is established and spontaneous recovery has begun, it can be reversed with acetylcholinesterase inhibitors.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> The correct statement is D. A phase II block, which clinically resembles a nondepolarizing block (with TOF fade), typically develops after high cumulative doses of succinylcholine, generally considered to be greater than 7.5 mg/kg with TIVA or 3-5 mg/kg with volatile anesthetics. The other statements are incorrect: A) A phase I block is characterized by the absence of TOF fade. B) Acetylcholinesterase inhibitors potentiate a phase I block. C) A phase II block is usually defined as a TOF ratio of less than 50%. E) Once spontaneous recovery from a phase II block has started, it can be antagonized with acetylcholinesterase inhibitors.`
+            },
+            {
+                id: 14,
+                question: "Which of the following statements about dantrolene is correct?",
+                options: [
+                    "It must be reconstituted with sodium bicarbonate solution.",
+                    "It has an elimination half-life of 12 hours.",
+                    "It has a pH of 4.5 after reconstitution.",
+                    "It is a potent diuretic.",
+                    "It must be warmed before administration."
+                ],
+                answer: "B",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>Dantrolene has a long elimination half-life of approximately 12 hours after IV injection, which is why it must be continued for at least 24 hours after an MH crisis to prevent recrudescence.</li><li>It must be reconstituted with sterile water, not bicarbonate.</li><li>The reconstituted solution is highly alkaline (pH >9), not acidic.</li><li>It contains mannitol, which is a diuretic, but dantrolene itself is not.</li><li>Warming the water can speed up reconstitution but is not mandatory.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> The correct statement is B. Dantrolene has an elimination half-life of approximately 12 hours after intravenous injection. This long half-life necessitates continued administration for at least 24 hours to prevent the recurrence of a malignant hyperthermia crisis. The other statements are incorrect: A) It must be reconstituted with 60 mL of sterile water per vial. C) The reconstituted solution is highly alkaline (pH > 9). D) Each vial contains mannitol, which is a diuretic, but dantrolene itself is not. E) Using warm water can speed up the difficult reconstitution process, but it is not a requirement.`
+            },
+            {
+                id: 15,
+                question: "Which of the following agents does NOT have parasympathicolytic properties?",
+                options: ["Pilocarpine", "Ipratropium bromide", "Atropine", "Scopolamine", "Pancuronium"],
+                answer: "A",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>"Parasympatholytic" means blocking the effects of the parasympathetic nervous system (i.e., anticholinergic).</li><li>Pilocarpine is a parasympathomimetic; it is a muscarinic acetylcholine receptor agonist used to stimulate saliva production.</li><li>Atropine, scopolamine, and ipratropium are classic anticholinergic drugs.</li><li>Pancuronium is a neuromuscular blocker that also has vagolytic (anticholinergic) properties, causing tachycardia.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> Parasympatholytic agents are drugs that block the effects of the parasympathetic nervous system; they are also known as antimuscarinic or anticholinergic agents. Atropine, ipratropium bromide, and scopolamine are classic examples. Pancuronium also has vagolytic (anticholinergic) properties. Pilocarpine is the exception; it is a parasympathomimetic agent, meaning it is a muscarinic receptor agonist and stimulates parasympathetic effects.`
+            },
+            {
+                id: 16,
+                question: "A 6-year-old boy is brought to the emergency department with symptoms of agitation, blurred vision, and flushed, red skin. Upon examination, you see a confused and agitated schoolchild, with bright red, dry skin, wide pupils, and tachycardia. His temperature is 100.22 fahrenheit. What agent is most likely to have been ingested by the child?",
+                options: ["Pyridostigmine", "Amiodarone", "St. John’s wort (Hypericum perforatum)", "Atropine", "Metoclopramide"],
+                answer: "D",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>The clinical presentation is classic for central anticholinergic syndrome.</li><li>The mnemonic "mad as a hatter" (agitation, confusion), "blind as a bat" (mydriasis, blurred vision), "red as a beet" (flushed skin), "hot as a hare" (hyperthermia), and "dry as a bone" (dry skin, dry mucous membranes) describes this syndrome.</li><li>Atropine is a potent antimuscarinic agent that causes these symptoms in overdose.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> The child's symptoms—agitation and confusion ("mad as a hatter"), wide pupils and blurred vision ("blind as a bat"), flushed red skin ("red as a beet"), hyperthermia ("hot as a hare"), and dry skin ("dry as a bone")—are the classic signs of central anticholinergic syndrome. Atropine is a potent antimuscarinic agent that would cause this toxidrome upon ingestion. The other agents would produce different clinical pictures.`
+            },
+            {
+                id: 17,
+                question: "Which of these statements about opioid receptors is INCORRECT?",
+                options: [
+                    "Agonism at the μ2 receptor produces respiratory depression.",
+                    "Naloxone reverses opioid effects at all opioid receptors.",
+                    "Opioids with a more specific selectivity for the σ receptor could eliminate unwanted neurobehavioral effects.",
+                    "The analgesia produced by agonism at the κ receptor occurs primarily at the spinal level.",
+                    "Bradycardia may result from agonism at the μ1 receptor."
+                ],
+                answer: "C",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>The sigma (σ) receptor is not a true opioid receptor and is associated with undesirable neurobehavioral effects like dysphoria, delirium, and hallucinations.</li><li>Therefore, selectivity for the σ receptor would cause, not eliminate, these effects.</li><li>The μ receptor is divided into μ1 (supraspinal analgesia, bradycardia) and μ2 (respiratory depression, euphoria, GI effects).</li><li>The κ receptor primarily mediates spinal analgesia.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> The incorrect statement is C. The sigma (σ) receptor is no longer classified as a true opioid receptor and its activation is associated with negative psychomimetic effects such as dysphoria, delirium, and hallucinations. Therefore, selectivity for the σ receptor would cause, not eliminate, unwanted neurobehavioral effects. The other statements are correct: μ2 agonism causes respiratory depression, naloxone is a universal opioid antagonist, κ agonism produces spinal analgesia, and μ1 agonism can cause bradycardia.`
+            },
+            {
+                id: 18,
+                question: "Which of the following statements is INCORRECT?",
+                options: [
+                    "Morphine-6-glucuronide is more potent than morphine.",
+                    "Plasma concentrations after subcutaneous and intramuscular morphine administration peak equally quickly.",
+                    "Morphine is extensively metabolized in the cerebrospinal fluid.",
+                    "An appropriate epidural dose of morphine is 3 to 5 mg.",
+                    "Morphine’s duration of action is significantly prolonged in patients with congestive heart failure."
+                ],
+                answer: "C",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>Morphine undergoes minimal metabolism in the cerebrospinal fluid (CSF).</li><li>Its long duration of action when given neuraxially is due to its low lipid solubility, which causes it to remain in the CSF for an extended period before being cleared.</li><li>Morphine-6-glucuronide (M6G) is an active and potent analgesic metabolite.</li><li>Congestive heart failure reduces liver blood flow, impairing morphine clearance and prolonging its action.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> The incorrect statement is C. Morphine undergoes minimal metabolism in the cerebrospinal fluid. Its long duration of action after neuraxial administration is due to its low lipid solubility, which traps it in the CSF, allowing for slow rostral spread and prolonged receptor interaction. The other statements are correct: M6G is a potent active metabolite, SC and IM absorption are similarly rapid, 3-5 mg is a standard epidural dose, and reduced liver blood flow in CHF prolongs morphine's duration.`
+            },
+            {
+                id: 19,
+                question: "Which of the following statements about opioids is correct?",
+                options: [
+                    "The lipid solubility of sufentanil is similar to that of fentanyl.",
+                    "At equianalgesic doses, fentanyl produces similar respiratory depression compared to morphine.",
+                    "Context-sensitive half-times of opioids correspond to their respective elimination half-lives.",
+                    "Intravenous opioid administration produces hypnosis.",
+                    "Pruritus following opioid administration is caused by histamine release."
+                ],
+                answer: "B",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>Respiratory depression is a class effect of μ-opioid agonists. At doses that provide equal levels of pain relief (equianalgesic doses), all pure μ-agonists like morphine and fentanyl will produce a similar degree of respiratory depression.</li><li>Sufentanil is significantly more lipid-soluble than fentanyl.</li><li>Context-sensitive half-time is different from elimination half-life and describes drug concentration after an infusion is stopped.</li><li>Opioids cause sedation, not hypnosis.</li><li>Opioid-induced pruritus is centrally mediated, not primarily caused by histamine release.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> The correct statement is B. Respiratory depression is a class effect of μ-opioid agonists. When given at equianalgesic doses, all pure agonists (morphine, fentanyl, etc.) produce a comparable degree of respiratory depression. The other statements are incorrect: A) Sufentanil is much more lipid-soluble than fentanyl. C) Context-sensitive half-time is a distinct pharmacokinetic concept from elimination half-life, especially relevant for infusions. D) Opioids produce sedation and analgesia, not hypnosis (a state of unconsciousness). E) Opioid-induced pruritus is primarily a centrally mediated effect, not caused by peripheral histamine release.`
+            },
+            {
+                id: 20,
+                question: "What is the correct order of the following opioids in regards to lipophilic properties, from most to least lipophilic?",
+                options: [
+                    "Morphine—Remifentanil—Alfentanil—Sufentanil",
+                    "Sufentanil—Fentanyl—Alfentanil—Morphine",
+                    "Remifentanil—Alfentanil—Fentanyl—Sufentanil",
+                    "Sufentanil—Remifentanil—Alfentanil—Fentanyl",
+                    "Sufentanil—Morphine—Fentanyl—Remifentanil"
+                ],
+                answer: "B",
+                keyPoints: `<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2"><li>Lipid solubility determines how quickly an opioid can cross the blood-brain barrier and affects its onset and redistribution.</li><li>Sufentanil is the most lipophilic of the common synthetic opioids.</li><li>Fentanyl is also highly lipophilic, but less so than sufentanil.</li><li>Alfentanil is less lipophilic than fentanyl.</li><li>Morphine is the least lipophilic (most water-soluble) of this group, which explains its slower onset and longer duration in the CSF.</li></ul>`,
+                explanation: `<strong>Explanation:</strong> The degree of lipophilicity (lipid solubility) is a key property of opioids that influences their pharmacokinetics, particularly the speed of onset. The correct order from most lipophilic to least lipophilic is: Sufentanil > Fentanyl > Alfentanil > Morphine. Sufentanil's extremely high lipid solubility contributes to its very rapid onset. Morphine's relative lack of lipid solubility (it is more water-soluble) accounts for its slower onset of action.`
+            }
+        ];
+
+
+        // DOM Elements
+        const quizView = document.getElementById('quiz-view');
+        const summaryView = document.getElementById('summary-view');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const scoreText = document.getElementById('score-text');
+        const wrongAnswersContainer = document.getElementById('wrong-questions-container');
+        const wrongSerialNumbers = document.getElementById('wrong-serial-numbers');
+        const allCorrectMsg = document.getElementById('all-correct-msg');
+
+        // State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryView.classList.add('hidden');
+            quizView.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset UI
+            feedbackContainer.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+
+            // Load content
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.innerHTML = `${currentQuestion.id}. ${currentQuestion.question}`;
+
+            currentQuestion.options.forEach((option, index) => {
+                const optionLetter = String.fromCharCode(65 + index);
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-3">${optionLetter}.</span> ${option}`;
+                button.className = 'option-btn w-full text-left p-4 bg-white border-2 border-gray-200 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500';
+                button.onclick = () => selectAnswer(optionLetter, button);
+                optionsContainer.appendChild(button);
+            });
+
+            // Update progress
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        function selectAnswer(selectedOption, btn) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.answer;
+
+            // Disable all buttons
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+            });
+
+            if (isCorrect) {
+                score++;
+                btn.classList.add('correct');
+                feedbackContainer.innerHTML = currentQuestion.keyPoints;
+                feedbackContainer.className = 'p-5 rounded-lg mt-6 border-l-4 bg-green-50 border-green-500 text-green-800';
+            } else {
+                btn.classList.add('incorrect');
+                wrongAnswers.push(currentQuestion);
+                feedbackContainer.innerHTML = currentQuestion.explanation;
+                feedbackContainer.className = 'p-5 rounded-lg mt-6 border-l-4 bg-red-50 border-red-500 text-red-800';
+
+                // Also highlight the correct answer
+                const correctButtonIndex = currentQuestion.answer.charCodeAt(0) - 65;
+                optionsContainer.children[correctButtonIndex].classList.add('correct');
+            }
+
+            feedbackContainer.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            quizView.classList.add('hidden');
+            summaryView.classList.remove('hidden');
+
+            scoreText.textContent = `${score} out of ${quizData.length}`;
+            wrongAnswersContainer.innerHTML = '';
+
+            if (wrongAnswers.length === 0) {
+                allCorrectMsg.classList.remove('hidden');
+                wrongSerialNumbers.textContent = "None";
+            } else {
+                allCorrectMsg.classList.add('hidden');
+                const serials = wrongAnswers.map(q => q.id).join(', ');
+                wrongSerialNumbers.textContent = serials;
+
+                wrongAnswers.forEach(q => {
+                    const div = document.createElement('div');
+                    div.className = 'p-4 mb-4 border rounded-lg bg-gray-50';
+                    div.innerHTML = `
+                        <p class="font-semibold text-gray-800 mb-2">${q.id}. ${q.question}</p>
+                        <p class="text-green-600 font-medium mb-2"><strong>Correct Answer:</strong> ${q.answer}. ${q.options[q.answer.charCodeAt(0) - 65]}</p>
+                        <div class="text-sm text-gray-700">${q.explanation}</div>
+                    `;
+                    wrongAnswersContainer.appendChild(div);
+                });
+            }
+        }
+
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial load
+        startQuiz();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENT & Ophthalmology Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn:hover {
+            background-color: #f0f4f8;
+        }
+        .option-btn.selected {
+            border-color: #3b82f6;
+            background-color: #dbeafe;
+        }
+        .option-btn.correct {
+            background-color: #dcfce7;
+            border-color: #22c55e;
+            color: #166534;
+        }
+        .option-btn.incorrect {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .feedback-card {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Progress Bar -->
+        <div class="mb-6">
+            <div class="flex justify-between mb-2">
+                <span id="question-counter" class="text-sm font-medium text-slate-600">Question 1 of 25</span>
+                <span id="score-display" class="text-sm font-medium text-slate-600">Score: 0</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 4%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-xl md:text-2xl font-semibold mb-6"></h2>
+            <div id="options-container" class="space-y-3"></div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6"></div>
+
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors hidden">Next</button>
+        </div>
+    </div>
+
+    <!-- Summary Screen -->
+    <div id="summary-container" class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg hidden">
+        <h2 class="text-3xl font-bold text-center mb-4">Quiz Complete!</h2>
+        <p id="final-score" class="text-center text-xl text-slate-700 mb-6"></p>
+        
+        <div id="wrong-answers-summary">
+            <h3 class="text-2xl font-semibold border-b pb-2 mb-4">Review Your Incorrect Answers</h3>
+            <p id="no-wrong-answers-msg" class="text-slate-600 hidden">Congratulations! You answered all questions correctly.</p>
+            <div id="wrong-questions-list" class="space-y-6"></div>
+        </div>
+        
+        <div class="mt-8 text-center">
+            <button onclick="location.reload()" class="bg-blue-600 text-white font-bold py-2 px-8 rounded-lg hover:bg-blue-700 transition-colors">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "A 79- year- old man attends for preoperative assessment prior to bilateral cataract surgery under general anaesthetic. His past medical history includes NYHA grade 3 heart failure. He had an acute coronary event ten months prior for which a drug- eluting stent was placed. He remains on aspirin and ticagrelor. The best management of his thromboprophylaxis in the perioperative period is:",
+                options: [
+                    "A. Stop both antiplatelet agents and proceed",
+                    "B. Stop both antiplatelet agents and bridge with IV heparin and proceed",
+                    "C. Stop both antiplatelet agents and give platelet transfusion immediately preoperatively",
+                    "D. Stop ticagrelor but continue aspirin and proceed",
+                    "E. Stop both antiplatelet agents and postpone operation for two months"
+                ],
+                correctAnswer: "D",
+                keyPoints: [
+                    "Dual antiplatelet therapy (DAPT) is recommended for 12 months after a drug-eluting stent.",
+                    "Stent thrombosis carries a high mortality rate of 45%.",
+                    "For low-risk surgery within the 12-month window, the best practice is to stop the P2Y12 inhibitor (ticagrelor) but continue aspirin."
+                ],
+                explanation: "Dual antiplatelet therapy is recommended for 12 months following insertion of a drug- eluting stent. During this period, any change to this regimen must balance the risk of bleeding from surgery, the risk of stent occlusion, and the risk of postponing surgery. Stent thrombosis carries a mortality of 45%. The complex decision making has been simplified into an algorithm. This allocates patients to a high or low risk of bleeding depending on the type of surgery and then again on the urgency of surgery. In this case the patient is in a low risk situation and answer D is the best answer. Answer E would also be a reasonable option, accepting that the patient is left awaiting surgery for a further 2 months."
+            },
+            {
+                question: "You perform an awake fibreoptic intubation on a patient with a difficult airway using a spray as you go technique. The maximum described dose for topical administration of lidocaine is:",
+                options: ["A. 3 mg/ kg", "B. 4 mg/ kg", "C. 6 mg/ kg", "D. 7 mg/ kg", "E. 9 mg/ kg"],
+                correctAnswer: "E",
+                keyPoints: [
+                    "Lidocaine is the most common local anesthetic for topical airway anesthesia.",
+                    "The maximum described dose for topical administration is 9 mg/kg.",
+                    "High doses should be used with caution, particularly in patients with liver disease."
+                ],
+                explanation: "Lidocaine is the most widely used agent for topical anaesthesia of the airway using a spray as you go technique. It is available in a variety of strengths and in combination with vasoconstrictors such as adrenaline (epinephrine) and phenylephrine. The maximum described dose for topical administration is 9 mg/ kg although doses this high should not be necessary. High doses of local anaesthetics should be used with caution, particularly in patients with liver disease."
+            },
+            {
+                question: "You anaesthetize a patient with bowel cancer for elective laparoscopic bowel resection. During laryngoscopy an unanticipated grade 4 larynx is encountered. Mask ventilation and oxygenation are satisfactory. Intubation fails after a total of four attempts at laryngoscopy. The next most appropriate step is:",
+                options: [
+                    "A. Wake the patient, abandon the procedure",
+                    "B. Wake the patient, perform awake intubation",
+                    "C. Intubate via supraglottic airway device",
+                    "D. Scalpel cricothyroidotomy",
+                    "E. Maintain oxygenation with nasal high- flow oxygen"
+                ],
+                correctAnswer: "C",
+                keyPoints: [
+                    "This scenario describes an unanticipated difficult intubation where oxygenation is maintained.",
+                    "According to Difficult Airway Society (DAS) guidelines, the next step after failed laryngoscopy is to insert a supraglottic airway device (SAD).",
+                    "The SAD can be used as a primary airway or as a conduit for intubation."
+                ],
+                explanation: "The question describes an elective case where the patient can be assumed to be fasted. There is no significant history stated regarding reflux. The Difficult Airway Society (DAS) guidance states that the next step is to insert a supraglottic airway device and this can be used as a conduit for intubation. Use of a video laryngoscope should be included during the maximum of four attempts at laryngoscopy. Further attempts should be avoided due to risk of worsening airway trauma and oedema. Clearly there is an emphasis to maintain oxygenation at all times which is being delivered adequately in this case as described."
+            },
+            {
+                question: "You anaesthetize a 17- year- old female for mandibular advancement surgery. The best choice of opioid for cough/ gag suppression during extubation is:",
+                options: ["A. Alfentanil", "B. Fentanyl", "C. Oxycodone", "D. Morphine", "E. Remifentanil"],
+                correctAnswer: "E",
+                keyPoints: [
+                    "Suppressing coughing and gagging during extubation is crucial in certain surgeries (e.g., maxillofacial, neurosurgery).",
+                    "Remifentanil is an ultrashort-acting opioid, making it ideal for this purpose.",
+                    "Its titratable nature allows for a smooth extubation with a tube-tolerant yet awake patient."
+                ],
+                explanation: "In certain groups of patients (e.g., neurosurgical, maxillofacial, plastics, and those with signiﬁcant cardiac or cerebrovascular disease), coughing, gagging, or straining on the ET tube is highly undesirable. The cough suppressant effects of opioid drugs and their ability to attenuate the cardiovascular changes associated with extubation are well known. Infusion of the ultrashort- acting opioid remifentanil attenuates these undesirable responses and may be used to provide the beneﬁcial combination of a tube- tolerant patient who is fully awake and obeys commands. It is the opioid of choice due to its highly titratable nature."
+            },
+            {
+                question: "You assess a 23- year- old woman requiring tonsillectomy. She has a history of well- controlled epilepsy and has been seizure free on carbamazepine for three years. Which opioid drug is best avoided in this patient?",
+                options: ["A. Morphine", "B. Alfentanil", "C. Fentanyl", "D. Diamorphine", "E. Oxycodone"],
+                correctAnswer: "B",
+                keyPoints: [
+                    "All opioids have some proconvulsant activity, but most are safe in patients with epilepsy.",
+                    "Alfentanil is a particularly potent enhancer of EEG activity.",
+                    "It should be avoided or used with caution in patients with a history of epilepsy."
+                ],
+                explanation: "Opioid analgesics all possess some degree of proconvulsant activity and are used to enhance EEG activity during seizure focus localization in epilepsy surgery. However, most opioids have a long history of safe use in patients with epilepsy. An exception to this is alfentanil, a particularly potent enhancer of EEG activity, which should be avoided or used with caution."
+            },
+            {
+                question: "A patient presents for squint surgery. On examination he has one eye where his gaze is deviated laterally and downward. There is an associated unilateral dilated pupil and ptosis. What is the most likely cause?",
+                options: ["A. Optic nerve palsy", "B. Abducens nerve palsy", "C. Oculomotor nerve palsy", "D. Bell’s palsy", "E. Trochlear nerve palsy"],
+                correctAnswer: "C",
+                keyPoints: [
+                    "The oculomotor nerve (CN III) controls most extraocular muscles, pupillary constriction, and eyelid elevation.",
+                    "A complete palsy results in a 'down and out' gaze due to the unopposed action of the lateral rectus (CN VI) and superior oblique (CN IV) muscles.",
+                    "Associated signs include a dilated pupil (mydriasis) and drooping eyelid (ptosis)."
+                ],
+                explanation: "The optic nerve (CN II) transmits visual information. A complete oculomotor nerve palsy will result in a characteristic down and out position in the affected eye because the superior oblique (trochlear nerve IV) and lateral rectus (abducens nerve VI) maintain muscle tone compared with all the other paralysed muscles supplied by the oculomotor nerve. In addition, the oculomotor nerve also supplies the upper eyelid muscle (levator palpebrae superioris) and the muscles responsible for pupil constriction (sphincter pupillae). Bell’s palsy is a peripheral nerve lesion which affects the facial nerve with an absence of eye signs. Bell’s palsy is a peripheral nerve lesion resulting in weakness to the whole half of the face without forehead sparing. A unilateral facial weakness with forehead sparing is usually from a central lesion such as a stroke."
+            },
+            {
+                question: "A 21- year- old woman with Down’s syndrome presents for elective dental extractions under general anaesthesia. Her lead social worker is present. You confirm the patient does not have capacity. Which is the best description of the consent process required?",
+                options: [
+                    "A. The patient can give consent",
+                    "B. The patient’s next of kin should be sought and asked to give consent on her behalf",
+                    "C. The social worker present should give consent on her behalf",
+                    "D. An Adults With Incapacity (AWI) form/ Consent 4 form should be completed",
+                    "E. The anaesthetist and dentist can proceed without consent as acting within the patient’s best interest"
+                ],
+                correctAnswer: "D",
+                keyPoints: [
+                    "Adults are presumed to have capacity unless proven otherwise.",
+                    "No other adult, including next of kin or social workers, can legally consent on behalf of an adult lacking capacity.",
+                    "For non-emergency procedures in an adult without capacity, a formal legal process (like an AWI form in Scotland or equivalent) must be completed by the senior doctor to authorize treatment in the patient's best interests."
+                ],
+                explanation: "The Mental Capacity Act 2005 (England and Wales) and the Adults With Incapacity (Scotland) Act 2000 state that doctors should assume a patient has capacity to consent to treatment unless proven and documented otherwise. This patient has no such capacity and therefore cannot give informed consent. No adult can give or withhold consent on behalf of another adult. While it is ideal to involve her parents in preoperative discussions, this has little bearing on the legal, ethical, and professional aspects of the consent process. Dental treatment is not an emergency procedure therefore there is no scope for the doctor or dentist to proceed without consent ‘acting in the patient’s best interest’. An AWI form should be completed by the most senior doctor present."
+            },
+            {
+                question: "You anaesthetize a 51- year- old lady for a mastoidectomy. She has well- controlled hypertension and is otherwise well. Her preoperative electrocardiogram (ECG) shows 72 bpm sinus rhythm with a QTc interval of 0.51 seconds. You intend to give her a prophylactic antiemetic. What would be the best choice for this patient?",
+                options: ["A. Dexamethasone", "B. Ondansetron", "C. Droperidol", "D. Aprepitant", "E. Metoclopramide"],
+                correctAnswer: "A",
+                keyPoints: [
+                    "A normal QTc interval is 0.35–0.44 seconds; 0.51 is significantly prolonged.",
+                    "Prolonged QTc increases the risk of ventricular arrhythmias (e.g., Torsades de Pointes).",
+                    "Ondansetron and droperidol are known to prolong the QTc interval and should be avoided.",
+                    "Dexamethasone is an effective antiemetic that does not affect the QTc interval."
+                ],
+                explanation: "The normal range is 0.35– 0.44 seconds. Prolonged QTC interval is associated with ventricular arrhythmias. Dexamethasone is a very effective agent for postoperative nausea and vomiting (PONV) prophylaxis with a relative risk reduction of 25% and does not prolong the QTc interval. Droperidol and ondansetron are associated with QTc interval prolongation and should be avoided in patients who exhibit QTc interval prolongation preoperatively. Metoclopramide is not particularly associated with QTc interval prolongation but is a second line choice for postoperative nausea prophylaxis, especially at the 10- mg dose. Aprepitant is a very effective PONV prophylactic agent and does not prolong the QTc interval. It is not a first line agent due to its high cost but is licensed for chemotherapy- induced nausea and vomiting."
+            },
+            {
+                question: "A 48- year- old lady had a total thyroidectomy 3 hours ago. On return to the ward she reports some difficulty breathing and has slowly developed a high- pitched inspiratory noise. On examination, her neck appears more swollen than before. She is haemodynamically stable. You have administered 100% oxygen and called for help. What is the next appropriate management?",
+                options: ["A. Heliox", "B. Intubate immediately", "C. Nebulized adrenaline (epinephrine)", "D. Remove skin clips", "E. Nebulized steroids"],
+                correctAnswer: "D",
+                keyPoints: [
+                    "Post-thyroidectomy stridor with neck swelling is highly suggestive of a neck haematoma causing airway compression.",
+                    "This is a surgical emergency.",
+                    "The immediate, life-saving step is to decompress the airway by removing the skin clips or sutures at the bedside to release the haematoma."
+                ],
+                explanation: "This clinical scenario illustrates the postoperative complications of bleeding and haematoma in the neck, post thyroidectomy, causing stridor and external compression of the airway. The next step should be to remove the skin clips to try to release the pressure on the airway. The patient may well need intubation but this may be difficult and the anatomy distorted by the haematoma if it is not released and this should be performed first. Nebulized adrenaline (epinephrine) and steroid are more useful in the management of stridor secondary to airway oedema. Heliox may be useful in some cases of stridor but the immediate need here is the evacuation of a haematoma as indicated by neck swelling."
+            },
+            {
+                question: "A 68- year- old man is having laser removal of vocal cord tumour. You use a laser endotracheal (ET) tube to secure his airway. What other measure would best minimize the risk of an airway fire?",
+                options: [
+                    "A. Use total intravenous anaesthesia (TIVA) to maintain anaesthesia",
+                    "B. Use a nitrous oxide and oxygen mixture",
+                    "C. Use the lowest inspired oxygen concentration possible",
+                    "D. Put wet swabs around other tissues in the airway",
+                    "E. Do not inflate the cuff of the ET tube"
+                ],
+                correctAnswer: "C",
+                keyPoints: [
+                    "The fire triad consists of fuel (ET tube), an oxidizer (oxygen), and an ignition source (laser).",
+                    "The most critical modifiable factor to prevent an airway fire is the concentration of the oxidizer.",
+                    "Using the lowest possible inspired oxygen concentration (FiO2), ideally <25-30%, is the best measure to minimize fire risk."
+                ],
+                explanation: "The measures recommended to reduce the risk of airway fires are to use air and oxygen mixtures and use low inspired oxygen concentrations, preferably FiO2 <25% if possible. Wet swabs around the airway tissues can be useful to prevent burns if a fire occurs and the cuff of the ET tube can be filled with saline ± methylene blue to give warning if it has been perforated by the laser."
+            },
+            {
+                question: "A 37- year- old lady had a thyroidectomy for a large multinodular goitre under general anaesthesia with a cervical plexus block for postoperative analgesia. When you review her the next day she is complaining of perioral tingling and muscle twitching. Her ECG show a rate of 91 bpm, sinus rhythm with a prolonged QT interval. What is the most likely diagnosis?",
+                options: ["A. Hypercalcaemia", "B. Hyperkalaemia", "C. Hypomagnesaemia", "D. Hypocalcaemia", "E. Hypokalaemia"],
+                correctAnswer: "D",
+                keyPoints: [
+                    "Hypocalcaemia is a known complication of thyroidectomy due to inadvertent parathyroid gland damage or removal.",
+                    "Classic symptoms include neuromuscular excitability, such as perioral tingling (paresthesia) and muscle twitching (tetany).",
+                    "ECG changes in hypocalcaemia include a prolonged QT interval."
+                ],
+                explanation: "Temporary hypocalcaemia requiring replacement occurs in up to 20% of patients post thyroidectomy. Peri- oral tingling, muscle twitching, and tetanic are symptoms of hypocalcaemia, which may progress to seizures or ventricular arrhythmias if untreated. The other biochemical abnormalities are much less likely and would present differently."
+            },
+            {
+                question: "A 74- year- old man presents for microlaryngoscopy for suspected tumour. He has a history of alcohol excess and chronic obstructive pulmonary disease (COPD). He reports changes to his voice and dysphagia. Which investigation is best for dynamic airway assessment?",
+                options: [
+                    "A. Magnetic resonance imaging of head and neck",
+                    "B. Computed tomography (CT) of head and neck",
+                    "C. Flexible nasendoscopy",
+                    "D. Chest X- ray",
+                    "E. Ultrasound of airway"
+                ],
+                correctAnswer: "C",
+                keyPoints: [
+                    "Dynamic airway assessment evaluates the function and movement of airway structures.",
+                    "Static imaging like CT and MRI provide excellent anatomical detail but do not show movement.",
+                    "Flexible nasendoscopy allows for direct visualization of the larynx and vocal cords during phonation and breathing, making it the gold standard for dynamic assessment."
+                ],
+                explanation: "All of these tests can provide useful information but the gold standard for dynamic airway assessment is the flexible nasendoscopy. If a recent one cannot be found in the notes, or if symptoms have deteriorated, this can be repeated prior to anaesthesia."
+            },
+            {
+                question: "You have a 74- year- old man for diagnostic laryngoscopy on your ENT list. The surgeon has requested a tubeless field. What is the main advantage of a supraglottic airway approach over a subglottic airway approach be?",
+                options: [
+                    "A. End- tidal CO2 monitoring is possible",
+                    "B. Laser can be used safely",
+                    "C. Delivery of a more consistent FiO2",
+                    "D. There is superior access for surgeons",
+                    "E. There is a less rapid increase in airway pressures"
+                ],
+                correctAnswer: "D",
+                keyPoints: [
+                    "Tubeless techniques for laryngoscopy involve ventilation without an endotracheal tube in the glottis.",
+                    "Supraglottic techniques (like jet ventilation via a catheter placed above the glottis) provide an unobstructed view.",
+                    "The primary advantage over subglottic approaches (jet ventilation via cricothyroid membrane) is superior, unimpeded surgical access to the larynx."
+                ],
+                explanation: "The main advantage of a supraglottic airway over a subglottic one is that it gives a completely tubeless field and superior surgical access. Supraglottic airway devices do not allow end tidal CO2 monitoring or delivery of a consistent FiO2. They also have a more rapid increase in airway pressures with subsequent risk of barotrauma."
+            },
+            {
+                question: "A 48- year- old lady requires a total thyroidectomy. She is being treated preoperatively with carbimazole and propranolol. What best describes the mechanism of action of propranolol in the treatment of thyrotoxicosis?",
+                options: [
+                    "A. Inhibition of thyroid hormone synthesis",
+                    "B. Reduces vascularity of thyroid gland",
+                    "C. Reduction in anxiety",
+                    "D. Inhibition of peripheral conversion of T4 to active T3",
+                    "E. Decreasing amount of thyroid hormone released from the thyroid gland"
+                ],
+                correctAnswer: "D",
+                keyPoints: [
+                    "Propranolol is a non-selective beta-blocker used to manage the symptoms of hyperthyroidism (e.g., tachycardia, tremor).",
+                    "In addition to blocking beta-receptors, it has a specific metabolic effect.",
+                    "It inhibits the enzyme (5'-deiodinase) responsible for the peripheral conversion of the less active thyroxine (T4) to the more potent triiodothyronine (T3)."
+                ],
+                explanation: "It is important that the patient is euthyroid before surgery. Propanolol inhibits the peripheral conversion of T4 to T3 and controls the sympathetic effects of hyperthyroidism. Other antithyroid drugs include: carbimazole, which prevents thyroid hormone synthesis; propylthiouracil, which inhibits conversion of T4– T3; iodine (Lugol’s solution), which inhibits thyroid hormone production and reduces the vascularity of the thyroid gland."
+            },
+            {
+                question: "A patient is admitted to the intensive treatment unit after an uncomplicated neck dissection. His past medical history is otherwise unremarkable. He has a surgical tracheostomy. He has been haemodynamically stable for the past 8 hours since surgery, with oxygen saturation 98% on FiO2 0.35 with continuous positive airway pressure 5 cmH2O. You are asked to see him as he is gradually desaturating. Currently his SaO2 91% and he appears anxious and dyspnoeic. You call for help. What is the next most important step?",
+                options: [
+                    "A. Remove the tracheostomy tube and replace with one a size larger",
+                    "B. Deliver high- flow 100% oxygen to both face and tracheostomy",
+                    "C. Look, listen, and feel at the mouth and tracheostomy",
+                    "D. Prepare for oral intubation",
+                    "E. Attempt suction of the tracheostomy tube"
+                ],
+                correctAnswer: "C",
+                keyPoints: [
+                    "This is a potential airway emergency.",
+                    "The first step in any airway algorithm, after calling for help, is to assess the airway.",
+                    "In a patient with a tracheostomy, this means assessing for breathing at both the mouth and the stoma to determine if the airway is patent, partially obstructed, or completely obstructed."
+                ],
+                explanation: "After calling for help, you must next look, listen, and feel for breathing at both the mouth and tracheostomy. This may be aided by waveform capnography if available, or use of a Mapleson C breathing system and reservoir bag. This ascertains the presence or absence of a patent airway at both sites and whether spontaneous breathing is present. When breathing is present, oxygen should be applied to both mouth and tracheostomy. If breathing is absent then a pulse check ± CPR is carried out. Attempting suction of the tracheostomy tube may potentially dislodge any obstructing clot or mucus further down the respiratory tract. Removing the tube from an acutely formed tracheostomy will lead to loss of the tract and potentially the whole airway."
+            },
+            {
+                question: "You anaesthetize a 17- year- old female for surgical extraction of UL8 and LL8 wisdom teeth. She has no significant medical history. The best choice of airway management is:",
+                options: ["A. Reinforced laryngeal mask", "B. Oral ET tube", "C. Nasal mask", "D. Face mask", "E. Nasal ET tube"],
+                correctAnswer: "B",
+                keyPoints: [
+                    "The teeth being extracted (UL8 and LL8) are the upper left and lower left wisdom teeth.",
+                    "Since surgery is unilateral (on one side), an oral endotracheal tube is sufficient.",
+                    "The oral tube can be positioned on the opposite (right) side of the mouth, providing excellent surgical access without the risks associated with a nasal tube."
+                ],
+                explanation: "The airway should be protected from blood and dental foreign bodies by a cuffed ET tube. A nasal tube is best indicated to facilitate surgical access when the dental extractions are bilateral. However, on this occasion both wisdom teeth are on the left side (upper left and lower left) so an oral ET tube can be placed and manoeuvred to the opposite side. This prevents the risk of nasal trauma from a nasal tube yet still facilitates unilateral surgical access."
+            },
+            {
+                question: "A 34- year- old woman presents with goitre requiring elective total thyroidectomy surgery. She has recently been started on inhaled salbutamol for asthma from her GP. Past medical history includes gastritis for which she takes omeprazole. She has been increasingly breathless overnight in bed. She reports difficulty swallowing. Her voice is normal. The most useful investigation preoperatively is:",
+                options: ["A. Pulmonary function tests", "B. Echocardiography", "C. Flexible nasendoscopy", "D. Upper gastrointestinal endoscopy", "E. CT neck and chest"],
+                correctAnswer: "E",
+                keyPoints: [
+                    "The patient has compressive symptoms: breathlessness when lying flat (orthopnea) and difficulty swallowing (dysphagia).",
+                    "These symptoms suggest the goitre is large and extending into the chest (retrosternal), causing compression of the trachea and esophagus.",
+                    "A CT scan of the neck and chest is the gold standard investigation to visualize the extent of the goitre and the degree of airway compression."
+                ],
+                explanation: "A large retrosternal goitre causing tracheal compression symptoms in the mediastinum when lying flat should be excluded. The patient is at risk of tracheomalacia. Further enlargement may also result in dysphagia and recurrent laryngeal nerve palsy. Chest X- ray may show tracheal impression but CT scan is the gold standard and will give more detailed information. Severe heart failure and adult- onset asthma are worth investigating after identifying an absence of thyroid compressive causes. Pulmonary function tests are likely to show obstruction in both asthma and external compression so may not narrow the differential diagnoses. There are no obvious features of severe reflux and the patient is already on proton pump inhibitor therapy."
+            },
+            {
+                question: "A 6- year- old child had an elective tonsillectomy which was uncomplicated. The indication was for sleep disordered breathing. Intraoperative analgesia included 2 μg/ kg fentanyl, 15 mg/ kg paracetamol, and 1 mg/ kg diclofenac. In recovery they are distressed and indicate a sore throat. What is the most appropriate initial management?",
+                options: ["A. Morphine 0.1 mg/ kg intravenous bolus", "B. Codeine 1 mg/ kg orally", "C. Codeine phosphate 1 mg/ kg intramuscularly", "D. Entonox until they calm down", "E. Reassurance from recovery nursing staff"],
+                correctAnswer: "A",
+                keyPoints: [
+                    "Codeine is contraindicated in children post-tonsillectomy due to the risk of life-threatening respiratory depression in 'ultra-rapid metabolizers'.",
+                    "The child is in significant pain, requiring strong analgesia.",
+                    "An intravenous bolus of a strong opioid with a predictable effect, such as morphine (at the correct dose of 0.1-0.2 mg/kg), is the most appropriate choice."
+                ],
+                explanation: "The history of sleep- disordered breathing implies obstructive sleep apnoea, an indication for tonsillectomy. A 6- year- old child should be deemed able to reliably communicate and indicate pain. Simple reassurance alone is therefore inadequate. Codeine is contraindicated due to genetically determined variations in metabolism (different CYP 2D6 phenotypes including ultrarapid metabolizers who are at risk of toxicity, and slow metabolizers in whom codeine has an inadequate effect due to lack of metabolism to morphine, its active form). The child is sore and requires strong analgesia. The pain is likely to persist in the medium term so entonox is not optimal. A strong opioid such as morphine is indicated and has a more predictable dose response. The dose is correct being 0.1– 0.2 mg/ kg IV."
+            },
+            {
+                question: "Regarding complications of regional anaesthesia for ophthalmic surgery. The most common complication is:",
+                options: ["A. Retrobulbar haemorrhage", "B. Globe penetration", "C. Optic nerve injury", "D. Muscle palsy", "E. Chemosis"],
+                correctAnswer: "E",
+                keyPoints: [
+                    "Chemosis is swelling (edema) of the conjunctiva.",
+                    "It is a common, benign, and self-limiting complication of ophthalmic blocks.",
+                    "While more serious complications like retrobulbar hemorrhage and globe perforation can occur, they are much rarer than chemosis."
+                ],
+                explanation: "Chemosis is a swollen conjunctiva which subsides with compression and the passage of time. All the others are much rarer complications. There have been no large randomized studies to compare risks of complications between methods of local anaesthesia. Selection of technique therefore remains largely a matter of personal preference and expertise."
+            },
+            {
+                question: "A 24- year- old man presents with penetrating eye injury requiring urgent surgery. Which anaesthetic induction agent will provide the greatest fall in intraocular pressure?",
+                options: ["A. Midazolam", "B. Etomidate", "C. Ketamine", "D. Propofol", "E. Thiopental"],
+                correctAnswer: "D",
+                keyPoints: [
+                    "Most IV induction agents lower intraocular pressure (IOP); ketamine is the exception and increases it.",
+                    "Propofol, thiopental, and etomidate all cause a fall in IOP.",
+                    "The greatest reduction in IOP is seen with propofol, though this comes at the cost of a greater reduction in blood pressure."
+                ],
+                explanation: "All IV induction agents lower IOP except ketamine. Thiopental, propofol, and etomidate all cause a fall in IOP. The fall is greatest with propofol, but at the cost of a greater reduction in arterial pressure. Induction agents which cause myoclonus, such as etomidate, should not be given in perforating eye injuries. Midazolam has no effect on IOP."
+            },
+            {
+                question: "A 26- year- old woman presents with a five- day history of dental pain due to abscess which the surgeons plan to drain under general anaesthetic. On examination she has mouth opening limited to two finger breadths. Previous anaesthetics as a child were uneventful. She is fasted for more than 6 hours. The best way to anaesthetize this patient is:",
+                options: ["A. Gas induction", "B. IV induction", "C. Rapid sequence induction", "D. Awake fibreoptic intubation", "E. Ask surgeons to operate under local anaesthetic dental block"],
+                correctAnswer: "D",
+                keyPoints: [
+                    "Limited mouth opening (trismus) due to a dental abscess constitutes a predicted difficult airway.",
+                    "Attempting IV or gas induction is risky as securing the airway post-induction could be impossible.",
+                    "Awake fibreoptic intubation is the safest technique as it secures the airway while the patient is still conscious and breathing spontaneously."
+                ],
+                explanation: "The airway is made difficult by the reduced mouth opening. The only method which avoids this problem is awake fibreoptic nasal intubation. After five days this restriction is unlikely to improve preinduction with analgesia and will perhaps improve only slightly after a gas induction. Access via the mouth will remain problematic. This together with the abscess will preclude effective local anaesthetic."
+            },
+            {
+                question: "A 22- year- old man has sustained a penetrating eye injury as a result of assault. He has been drinking alcohol but is not intoxicated. His Glasgow Coma Scale (GCS) is 15. He has undergone a CT of head which excludes any significant head injury. The ophthalmologist is concerned that any significant delay could jeopardize the sight in this gentleman’s eye. What is the most appropriate management plan?",
+                options: [
+                    "A. Perform gas induction with oxygen/ nitrous oxide/ sevoflurane",
+                    "B. Rapid sequence induction (RSI) using thiopentone and suxamethonium 1 mg/ kg",
+                    "C. Perform an awake fibreoptic intubation",
+                    "D. Delay until no longer under the influence of alcohol",
+                    "E. Modified RSI with propofol and alfentanil 20 μg/ kg"
+                ],
+                correctAnswer: "B",
+                keyPoints: [
+                    "This is an emergency surgery in a patient who must be considered to have a 'full stomach' due to recent alcohol intake.",
+                    "A rapid sequence induction (RSI) is required to secure the airway quickly and minimize aspiration risk.",
+                    "While suxamethonium causes a transient rise in intraocular pressure (IOP), the risk of vision loss from aspiration of gastric contents is considered greater. It provides the best intubating conditions quickly."
+                ],
+                explanation: "D is inappropriate given not clinically intoxicated and negative CT head. A is inappropriate due to potentially full stomach and increase in intra- ocular pressure due to nitrous oxide. C is inappropriate due to interaction of alcohol and sedative drugs. Without sedation hypertension is likely which may cause an increase in IOP. E is still a full stomach scenario therefore a muscle relaxant for optimal intubating conditions should be used."
+            },
+            {
+                question: "You have a patient on your list for parotidectomy. He is 56 years old and American Society of Anaesthesiologists score (ASA) 1. The surgeon informs you she will be using a facial nerve stimulator. The best technique to facilitate this is:",
+                options: [
+                    "A. Laryngeal mask airway (LMA), spontaneous ventilation",
+                    "B. LMA, intermittent positive pressure ventilation (IPPV), without muscle relaxant",
+                    "C. Endotracheal tube, IPPV using muscle relaxant at induction only",
+                    "D. Endotracheal tube, IPPV without muscle relaxant",
+                    "E. ETT, IPPV using suxamethonium at induction only"
+                ],
+                correctAnswer: "D",
+                keyPoints: [
+                    "Facial nerve monitoring requires an intact, functioning neuromuscular junction.",
+                    "The use of non-depolarizing muscle relaxants must be avoided after induction, as they will block nerve transmission and lead to false negatives.",
+                    "The safest and most controlled technique is an endotracheal tube with controlled ventilation (IPPV), without the use of further muscle relaxants after an initial intubating dose."
+                ],
+                explanation: "The surgeon’s use of a facial nerve stimulator requires the neuromuscular junction to be intact and functioning normally. Non- depolarizing muscle relaxants should be avoided as these will lead to false negatives on facial nerve testing. Suxamethonium could be used at induction but this assumes the patient is of normal phenotype to ensure the block is not unduly prolonged. An LMA technique is not recommended for this operation as the surgeon requires to move the head, and venous pressure and pCO2 must be controlled. Remifentanil can be used from induction through maintenance to ensure balanced anaesthesia deep enough to permit ventilation without excessive volatile agent concentrations or muscle relaxant."
+            },
+            {
+                question: "A 79- year- old female patient with glaucoma presents for cataract surgery under local anaesthesia. The best local anaesthetic to use is:",
+                options: [
+                    "A. Pilocarpine 1%",
+                    "B. 2- Chloroprocaine 2%",
+                    "C. Lidocaine 2% with 1 in 200,000 adrenaline (epinephrine)",
+                    "D. Lidoocaine 2% plain",
+                    "E. Levo- bupivicaine 0.5%"
+                ],
+                correctAnswer: "D",
+                keyPoints: [
+                    "Cataract surgery is a short procedure with minimal postoperative pain.",
+                    "Plain lidocaine 2% provides a fast onset and adequate duration of action.",
+                    "Adrenaline-containing solutions are avoided in ophthalmic blocks due to vasoconstriction and potential systemic absorption causing tachycardia and hypertension.",
+                    "Pilocarpine is a miotic agent, not a local anesthetic."
+                ],
+                explanation: "Lidocaine 2% plain is a safe, short acting amide local anaesthetic with fast onset making it ideal for cataract surgery. There is little post operative pain so longer acting drugs such as levo- bupivicaine have no additional benefit. Adrenaline (epinephrine) is a sympathomimetic and has a vasoconstricting effect. Adrenaline (epinephrine) containing solutions often contain preservative sodium metabisulphite also, which is potentially toxic to the globe. Adrenaline (epinephrine) can be absorbed systemically producing tachycardia, arrhythmias, and hypertension. As such, these solutions are avoided. Pilocarpine is a parasympathomimetic agent used when miosis is required and has no local anaesthetic activity. 2- Chloroprocaine is a newer ester type local anaesthetic most commonly used in the USA at present."
+            },
+            {
+                question: "You undertake a project examining the time taken in seconds for 30 anaesthetists to perform a fibreoptic intubation on a mannequin. The same anaesthetists then undergo a teaching programme and are timed again. The recorded times indicate an equal mean, mode, and median. The best statistical test to compare the data is:",
+                options: ["A. t- test", "B. Paired t- test", "C. ANOVA", "D. Paired ANOVA", "E. Wilcoxon signed rank"],
+                correctAnswer: "B",
+                keyPoints: [
+                    "The data is quantitative (time in seconds).",
+                    "The data is normally distributed (indicated by equal mean, mode, and median).",
+                    "The two data sets (before and after teaching) are from the same group of individuals, making them 'paired' or 'related' samples.",
+                    "Therefore, a paired t-test is the most appropriate statistical test to compare the means of the two related groups."
+                ],
+                explanation: "The data collected are quantitative not qualitative. The equal mean, mode, and median indicate a normal distribution. There are two groups made up of the same sample repeated, therefore a paired t- test is most appropriate to examine for significant difference between the groups. ANOVA is more appropriate for more than two normally distributed groups. Wilcoxon is more appropriate for non- normally distributed (skewed) data."
+            }
+        ];
+
+        // Quiz state
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        // DOM Elements
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryContainer = document.getElementById('summary-container');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+
+        function startQuiz() {
+            showQuestion();
+        }
+
+        function showQuestion() {
+            // Reset state from previous question
+            feedbackArea.innerHTML = '';
+            nextBtn.classList.add('hidden');
+            
+            // Get current question data
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update UI
+            questionText.textContent = currentQuestion.question;
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            
+            // Clear old options and create new ones
+            optionsContainer.innerHTML = '';
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-slate-300', 'rounded-lg', 'transition-colors', 'duration-200');
+                button.onclick = () => selectAnswer(button, option);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(button, selectedOption) {
+            // Disable all buttons to prevent changing answer
+            const buttons = optionsContainer.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            const correctOptionLetter = currentQuestion.correctAnswer;
+            const selectedOptionLetter = selectedOption.split('.')[0];
+            
+            button.classList.add('selected');
+
+            if (selectedOptionLetter === correctOptionLetter) {
+                // Correct answer
+                score++;
+                button.classList.add('correct');
+                showFeedback(true);
+            } else {
+                // Incorrect answer
+                wrongAnswers.push(currentQuestionIndex);
+                button.classList.add('incorrect');
+                // Highlight the correct answer
+                buttons.forEach(btn => {
+                    if (btn.textContent.startsWith(correctOptionLetter + '.')) {
+                        btn.classList.add('correct');
+                    }
+                });
+                showFeedback(false);
+            }
+            
+            // Update score display and show next button
+            scoreDisplay.textContent = `Score: ${score}`;
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            let feedbackHTML = '';
+
+            if (isCorrect) {
+                feedbackHTML = `
+                    <div class="feedback-card bg-green-50 border border-green-300 p-4 rounded-lg">
+                        <h3 class="text-lg font-semibold text-green-800 mb-2">Correct!</h3>
+                        <p class="text-green-700 font-medium mb-3">Key Exam Points:</p>
+                        <ul class="list-disc list-inside space-y-1 text-green-700">
+                            ${currentQuestion.keyPoints.map(point => `<li>${point}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            } else {
+                feedbackHTML = `
+                    <div class="feedback-card bg-red-50 border border-red-300 p-4 rounded-lg">
+                        <h3 class="text-lg font-semibold text-red-800 mb-2">Incorrect</h3>
+                        <p class="text-red-700 font-medium mb-2">Explanation:</p>
+                        <p class="text-red-700">${currentQuestion.explanation}</p>
+                    </div>
+                `;
+            }
+            feedbackArea.innerHTML = feedbackHTML;
+        }
+
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            
+            // Update progress bar
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        }
+        
+        function showSummary() {
+            quizContainer.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            const finalScoreEl = document.getElementById('final-score');
+            const wrongQuestionsListEl = document.getElementById('wrong-questions-list');
+            const noWrongMsg = document.getElementById('no-wrong-answers-msg');
+
+            const percentage = Math.round((score / quizData.length) * 100);
+            finalScoreEl.textContent = `Your final score is ${score} out of ${quizData.length} (${percentage}%)`;
+            
+            if (wrongAnswers.length === 0) {
+                noWrongMsg.classList.remove('hidden');
+                document.getElementById('wrong-answers-summary').innerHTML = '<h3 class="text-2xl font-semibold border-b pb-2 mb-4 text-green-600">Congratulations! You answered all questions correctly.</h3>';
+            } else {
+                let summaryHTML = `<p class="mb-4 text-slate-600">You answered the following questions incorrectly: ${wrongAnswers.map(i => i + 1).join(', ')}</p>`;
+                wrongAnswers.forEach(index => {
+                    const question = quizData[index];
+                    summaryHTML += `
+                        <div class="p-4 border border-slate-200 rounded-lg bg-slate-50">
+                            <p class="font-semibold text-slate-800 mb-2">Q${index + 1}: ${question.question}</p>
+                            <p class="text-green-600 font-medium mb-2">Correct Answer: ${question.options.find(opt => opt.startsWith(question.correctAnswer + '.'))}</p>
+                            <p class="text-sm text-slate-600"><span class="font-medium">Explanation:</span> ${question.explanation}</p>
+                        </div>
+                    `;
+                });
+                wrongQuestionsListEl.innerHTML = summaryHTML;
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', handleNextQuestion);
+
+        // Start the quiz on page load
+        startQuiz();
+    </script>
+</body>
+</html>

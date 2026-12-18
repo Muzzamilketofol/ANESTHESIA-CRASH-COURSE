@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paediatrics Anaesthesia Quiz</title>
+    <script src="https://cdn.tailwindcss.com">
+
+        function decodeHTMLEntities(str) {
+            if (!str) return '';
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #10B981 !important; /* Emerald-500 */
+            color: white !important;
+            border-color: #059669 !important; /* Emerald-600 */
+        }
+        .incorrect {
+            background-color: #EF4444 !important; /* Red-500 */
+            color: white !important;
+            border-color: #DC2626 !important; /* Red-600 */
+        }
+        .selected-incorrect {
+             background-color: #F87171 !important; /* Red-400 */
+             color: white !important;
+             border-color: #EF4444 !important; /* Red-500 */
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-xl shadow-2xl p-6 md:p-8">
+        <!-- Progress Bar -->
+        <div id="progress-section" class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-medium text-slate-600">Progress</span>
+                <span id="progress-text" class="text-sm font-semibold text-slate-800">Question 1 / 20</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 5%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area" class="mb-6">
+            <h2 id="question-text" class="text-xl md:text-2xl font-semibold text-slate-800 leading-tight"></h2>
+        </div>
+
+        <!-- Options Area -->
+        <div id="options-container" class="grid grid-cols-1 gap-4 mb-6">
+            <!-- Options will be dynamically inserted here -->
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="hidden p-4 rounded-lg mb-6"></div>
+
+        <!-- Navigation -->
+        <div id="navigation-area" class="flex justify-end">
+            <button id="next-btn" class="hidden bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Next</button>
+        </div>
+
+        <!-- Summary Screen -->
+        <div id="summary-screen" class="hidden">
+            <h2 class="text-2xl md:text-3xl font-bold text-slate-800 mb-4 text-center">Quiz Complete!</h2>
+            <p id="score-text" class="text-lg text-slate-600 mb-6 text-center"></p>
+            <div id="wrong-answers-summary">
+                <h3 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-2">Review Your Incorrect Answers</h3>
+                <p id="no-wrong-answers" class="text-slate-500 hidden">Congratulations! You answered all questions correctly.</p>
+                <div id="wrong-questions-list" class="space-y-6">
+                    <!-- Incorrect questions will be listed here -->
+                </div>
+                 <div id="wrong-questions-numbers-container" class="mt-8">
+                    <h3 class="text-lg font-semibold text-slate-700 mb-2">Question numbers answered incorrectly:</h3>
+                    <p id="wrong-questions-numbers" class="text-red-600 font-medium"></p>
+                </div>
+            </div>
+             <div class="flex justify-center mt-8">
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-2 px-8 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "You assess a two- day- old baby requiring surgery for testicular torsion. The baby was born at 39 weeks’ gestation after an uneventful pregnancy and delivery. The baby is of average weight. What is the correct does of intravenous paracetamol?",
+                options: ["3.5 mg", "10 mg", "15 mg", "26 mg", "53 mg"],
+                answer: "26 mg",
+                examPoints: "1. Neonates (<10kg) have a reduced paracetamol dose of 7.5 mg/kg. <br>2. This reduction is due to the risk of toxicity from altered pharmacokinetics in developing organs. <br>3. The calculation for an average 3.5kg neonate is 3.5 kg * 7.5 mg/kg = 26.25 mg.",
+                explanation: "An average neonate weighs approximately 3.5 kg. The paediatric dose of intravenous paracetamol is 15 mg/ kg between 10 and 33 kg. However, according to MHRA guidance and the Safe Anaesthesia Liaison Group regarding neonates and children <10 kg, the dose is reduced to 7.5 mg/ kg (3.5 kg × 7.5 mg/ kg = 26.25 mg). This is because of increased risk of toxicity in the context of altered pharmacokinetics of developing organs."
+            },
+            {
+                question: "You anaesthetize a four- year- old child for exploration of groin. He has no relevant past medical history and has not had a general anaesthetic (GA) before. After IV induction you insert a size 2 LMA and he is spontaneously breathing oxygen/ air/ sevoflurane on an Ayre’s T piece. You give 2 mg of morphine IV. After 30 min into the operation you note a rising FiCO2. All other parameters are within normal range. The most likely cause is:",
+                options: ["Hypoventilation secondary to opioid", "Malignant hyperpyrexia", "Soda lime exhausted", "Fresh gas flow too low", "Fresh gas flow too high"],
+                answer: "Fresh gas flow too low",
+                examPoints: "1. An Ayre’s T-piece is a non-rebreathing circuit. <br>2. To prevent rebreathing of CO2, the fresh gas flow (FGF) must be at least 2-3 times the patient's minute ventilation. <br>3. A rising *inspired* CO2 (FiCO2) in this system points to rebreathing, caused by inadequate FGF.",
+                explanation: "The question asks about rising fractional inspired CO2. Answers A and B would cause a rise in the end tidal CO2 only. The weight of a four- year- old child can be estimated at 17 or 18 kg. The correct dose of morphine is 0.1– 0.2 mg/ kg so in this case an appropriate dose has been given. Soda lime is not used with an Ayre’s T piece. The fresh gas flow (FGF) when using this breathing system must be at least two or three times the minute ventilation of the patient to prevent rebreathing and a rise of inspired CO2. Having a gas flow that is higher than required is safe with no detrimental side effects for the patient but cost/ waste/ air pollution become relevant."
+            },
+            {
+                question: "You anaesthetize a seven- year- old boy for manipulation of forearm fracture. On attaching the electrocardiogram (ECG) you notice multiple round bruises of different ages all over his torso. You are concerned the child may have suffered non- accidental injury. It is 10 pm. The best action you should take is:",
+                options: ["Notify your Consultant", "Phone the on- call social worker", "Phone the police", "Phone the court", "Notify the hospital- designated child protection doctor"],
+                answer: "Notify the hospital- designated child protection doctor",
+                examPoints: "1. Anaesthetists have a duty of care to act on child safety concerns. <br>2. Every hospital has a designated child protection team/doctor (often the on-call Consultant Paediatrician). <br>3. This is the correct initial point of contact to ensure the issue is managed by the appropriate team.",
+                explanation: "The anaesthetist has a duty of care to act upon any concerns they have regarding child safety and should ensure they are familiar with the local child protection policies within their organization. Every organization has designated child protection doctors, nurses, and midwives with whom serious concerns can be raised and discussed either formally or informally. This is commonly the Consultant Paediatrician on call who can ensure the issue is managed by the child protection team if deemed necessary."
+            },
+            {
+                question: "You perform an inguinal nerve block on a seven- year- old child for operative management of undescended testis on the same side. The safest way to avoid inadvertent intravascular injection is:",
+                options: ["Monitor closely with ECG, non- invasive blood pressure (NIBP), and pulse oximetry", "Using local anaesthetic with adrenaline (epinephrine)", "Regular aspiration during injection", "Using a nerve stimulator to guide placement", "Observing the maximum safe dosage as per the child’s weight"],
+                answer: "Regular aspiration during injection",
+                examPoints: "1. The question specifically asks how to *avoid* inadvertent intravascular injection, not just its consequences. <br>2. Regular aspiration is the only action listed that allows for the early *detection* of needle placement within a blood vessel *during* the injection. <br>3. Other options help manage or prevent toxicity from a large dose, but don't prevent the injection itself.",
+                explanation: "Note this is not a question about local anaesthetic toxicity, it is specifically about accidental intravascular injection, which is only one of the causes of local anaesthetic toxicity. Regular aspiration during injection (answer C) is the only one which allows early detection of accidental intravascular injection. Monitoring as in option A would detect it but not avoid it; adrenaline (epinephrine) would increase the safe dosage and show a tachycardia but not protect against IV injection. D and E may prevent toxicity resulting from an excessive dose of local anaesthetic but not specifically due to intravenous injection."
+            },
+            {
+                question: "Lidocaine 2% spray to the vocal cords may reduce the incidence of laryngospasm following tonsillectomy. Which best describes the pharmacodynamics of this?",
+                options: ["It blocks the recurrent laryngeal nerves bilaterally", "It blocks sympathetic efferents", "It blocks parasympathetic afferents", "It paralyses the smooth muscle of the larynx", "It blocks superior recurrent laryngeal nerve"],
+                answer: "It blocks parasympathetic afferents",
+                examPoints: "1. Laryngospasm is a reflex triggered by a peri-glottic stimulus. <br>2. The sensory (afferent) pathway for this reflex is mediated by the vagus nerve (parasympathetic). <br>3. Topical lidocaine blocks this afferent signal, preventing the reflex efferent response (glottic closure).",
+                explanation: "Laryngospasm occurs by contraction of the intrinsic muscles of the larynx, specifically the adductors. It is usually triggered by a peri- glottic stimulus mediated via the vagus nerve. Lidocaine will block the afferent pathway to prevent the reflex efferent response of glottic closure. The larynx is supplied by the superior laryngeal nerve above the vocal cords and the recurrent laryngeal nerve below the vocal cords. Both are branches of the vagal nerve and both would need to be blocked to prevent the efferent arc of the reflex."
+            },
+            {
+                question: "A ten- month- old infant presents for elective herniotomies under GA. He appears well though routine examination reveals a soft systolic murmur; the rest of the examination is normal. The most appropriate action to take is:",
+                options: ["Postpone surgery and obtain an urgent cardiac echocardiogram", "Postpone surgery and refer the child cardiologist for investigation", "Assume this is an innocent murmur and proceed", "Proceed with anaesthesia giving antibiotic cover", "Proceed with surgery under local anaesthesia"],
+                answer: "Postpone surgery and refer the child cardiologist for investigation",
+                examPoints: "1. Although most murmurs are innocent, any new murmur in a child under one year old warrants investigation. <br>2. Presentation of congenital heart disease can be slower or later in infants. <br>3. For elective, non-urgent surgery, the safest course is to postpone and refer for specialist cardiac investigation.",
+                explanation: "The surgery is elective and non- urgent. Most murmurs are innocent murmurs, with less than 1% signifying congenital heart disease and most congenital heart disease is diagnosed before the age of three months. But, any child who is less than one year old should be thoroughly investigated by Paediatric Cardiologists as presentation may be slower and/ or later."
+            },
+            {
+                question: "You are in a restaurant when a mother frantically calls for assistance with her three- year- old daughter who appears to be choking. The child is conscious, and appears to be coughing but no noise is made. What is the most appropriate immediate action?",
+                options: ["Continue to encourage coughing", "Deliver five back blows", "Call for help (999) and deliver five abdominal thrusts", "Perform a finger sweep under direct vision to dislodge the object", "Place the child in the recovery position"],
+                answer: "Deliver five back blows",
+                examPoints: "1. The key sign is an *ineffective cough* (no noise). This indicates severe airway obstruction. <br>2. For a conscious child with an ineffective cough, the immediate action is to deliver five sharp back blows. <br>3. If back blows are unsuccessful, they should be followed by five abdominal thrusts (chest thrusts in an infant).",
+                explanation: "From the 2015 Paediatric BLS choking guidelines, if there is an ineffective cough in a conscious child (no noise, cannot vocalize, cyanosed) then five back blows should be immediately delivered followed by five abdominal thrusts (use chest thrusts in an infant to avoid solid organ damage). If the child were to become unconscious, the airway should be opened and anything visible could be removed, followed by commencing basic life support."
+            },
+            {
+                question: "You anaesthetize a 6- year- old child for adenotonsillectomy. After the Boyle– Davis gag has been positioned, you notice the patient’s abdomen moving excessively. You diagnose partial airway obstruction, confirmed by capnography. What is most likely to be the cause of this?",
+                options: ["The LMA has moved", "The LMA is too small", "The Boyle– Davis gag is too small", "The depth of anaesthesia is insufficient", "The child has aspirated gastric contents"],
+                answer: "The LMA has moved",
+                examPoints: "1. Positioning the Boyle-Davis gag is a common time for airway device displacement. <br>2. An LMA that has moved from its correct position can become partially obstructed when the gag is opened. <br>3. This is a critical moment requiring vigilance to confirm the airway remains patent after gag insertion.",
+                explanation: "The LMA is most likely to have moved: this is common during the move from anaesthetic room to theatre plus transfer of patient onto table. If not in the correct position the LMA will be obstructed when the Boyle– Davis gag is fully opened. Insertion of the gag is a time when vigilance is specifically required to confirm the airway remains patent post insertion. An LMA which is too small should not cause obstruction in this way (although may not establish the best airway) and the Boyle– Davis gag used should the smallest possible to do the job. Depth of anaesthesia can be reduced during transfer but should be confirmed as adequate before giving the surgeon permission to begin. Aspiration is less likely in a fasted child for an elective procedure."
+            },
+            {
+                question: "A nine- year- old boy with mild learning difficulties and an incarcerated inguinal hernia requires surgical repair. He is refusing medication and topical local anaesthetic. The parents are hyper- anxious. Which of the following is the most appropriate action?",
+                options: ["Wait until child is calm before anaesthetizing him", "Restrain with parental consent and attempt gas induction", "Restrain with parental consent, give midazolam 0.5 mg/ kg orally and wait 20 min", "Give IM ketamine 5 mg/ kg and wait 5 min", "Restrain with parental consent and apply topical local anaesthetic cream to hands"],
+                answer: "Give IM ketamine 5 mg/ kg and wait 5 min",
+                examPoints: "1. The situation is urgent (incarcerated hernia) and the child is uncooperative. <br>2. IM ketamine provides rapid, effective sedation (works in ~5 minutes) with a very brief period of restraint for the injection. <br>3. This approach avoids a prolonged and potentially traumatic struggle with gas induction or oral medication, which may be refused.",
+                explanation: "There is risk of surgical sequelae if he refuses to proceed. The child is nine years old and older children will remember an unpleasant experience. This could persist into adulthood and the child may continue to be very anxious. Gas induction could prolong the experience and be difficult especially if regurgitation risk. The dose of midazolam is usually 0.5 mg/ kg and effect peaks at 20– 30 min and then wears off. Timing is crucial. The child will probably spit out medicine and still require restraint and cannula. This ketamine dose is correct for sedation. Duration of restraint is very brief to deliver IM injection and will work within 5 min effectively in 93– 100% of children. Rapid action means the anaesthetist can observe effects and time cannulation for IV induction. Topical LA will probably be peeled off, takes 30 min to work, and still need cooperation for cannula afterwards."
+            },
+            {
+                question: "A three- year- old child has presented with coughing and mild stridor. The child is anaesthetized for investigation of the cause of these symptoms and a STORZ ventilating bronchoscope is inserted. What is the most correct statement regarding the use of a ventilating bronchoscope?",
+                options: ["Oxygenation is usually maintained by jet ventilation", "It can only be used for diagnostic procedures", "Correctly sized scope for the child will allow an audible leak at a 20 cmH2O pressure", "It is a fibreoptic scope", "No ventilation of the contralateral lung will occur if it is inserted endobronchially"],
+                answer: "Correctly sized scope for the child will allow an audible leak at a 20 cmH2O pressure",
+                examPoints: "1. A ventilating bronchoscope is a rigid scope. <br>2. Correct sizing is crucial to avoid barotrauma. An audible leak at 20 cmH2O indicates the scope is not too large for the trachea. <br>3. It has a side port near the tip to allow ventilation of the contralateral lung if it is advanced into a main bronchus.",
+                explanation: "Ventilation occurs by attaching a breathing system, usually the Jackson- Rees T- piece to its distal end. It can be used for diagnostic and therapeutic procedures. It is a rigid scope with an optical telescope sealing the distal end of the scope. Correct sizing allows a leak at a pressure of 20 cmH2O. It has hole in its wall around 5 cm from the tip to allow ventilation of contralateral lung if inserted endobronchially."
+            },
+            {
+                question: "A five- year- old boy of African origin presents for an elective hernia surgery. His full blood count reveals his haemoglobin is 80 g/ L. Which of the following is the best test to diagnose sickle cell disease?",
+                options: ["Coagulation screen", "Sickledex test", "Reticulocyte count", "Haemoglobin electrophoresis", "Serum lactate dehydrogenase"],
+                answer: "Haemoglobin electrophoresis",
+                examPoints: "1. Haemoglobin electrophoresis is the definitive, gold-standard test for diagnosing sickle cell disease. <br>2. It can differentiate between the homozygous state (sickle cell disease, HbSS) and the heterozygous state (sickle cell trait, HbAS). <br>3. The Sickledex test is a rapid screening test but cannot distinguish between trait and disease.",
+                explanation: "Haemoglobin electrophoresis is the definitive test. The Sickledex test can be useful in emergencies as it is a rapid easily performed bedside test. However, it only confirms the presence of HbS, it does not differentiate between the heterozygous (sickle cell trait) and the homozygous state (sickle cell disease)."
+            },
+            {
+                question: "You review a two- year- old boy in the emergency department with difficulty breathing. He has had recent coryzal symptoms. No significant medical history. His breathing is noisy on inspiration with tracheal tug and accessory muscle use. His saturations are 94% on air, RR 40 breaths/ min. His temperature is 37.5°C. The most likely diagnosis is:",
+                options: ["Epiglottitis", "Bacterial tracheitis", "Laryngomalacia", "Croup", "Asthma"],
+                answer: "Croup",
+                examPoints: "1. The key features are inspiratory stridor, recent coryzal illness, and a low-grade fever in a young child. <br>2. This clinical picture is classic for croup (laryngotracheobronchitis), which is typically viral. <br>3. Epiglottitis presents more acutely with high fever, toxicity, and drooling.",
+                explanation: "This child has inspiratory stridor and is systemically fairly well with a mild pyrexia. Croup is a common cause of stridor in children of this age and is viral in origin. A classic sign is a seal-like barking cough. Epiglottitis is less common following Haemophilus Influenza B vaccination programmes and usually results in a child who is toxic/ systemically unwell with prominent drooling and difficulty swallowing. It presents acutely in otherwise healthy children with a fever as high as 40°C. Epiglottic inflammation occurs quickly with the child sitting forward to use the accessory muscles of respiration and pain in the throat. Salivation is prominent with difficulty swallowing. Bacterial tracheitis is rare. Asthma would usually have a longer past history in an older child with expiratory obstruction. Laryngomalacia may also have a more chronic history and is rarer than croup in an otherwise well child."
+            },
+            {
+                question: "In the fetus, blood supplying the brain has a higher oxygen content than blood supplying the trunk and lower limbs. Which of the following statements is the best explanation for this?",
+                options: ["HbF has a higher oxygen affinity than adult haemoglobin", "Metabolic autoregulation of the cerebral circulation", "In the fetal circulation, blood with a higher oxygen content flows across the foramen ovale and into the carotid arteries via the left ventricle", "The ductus arteriosus ensures that blood from the pulmonary artery bypasses the collapsed fetal lungs", "The ductus venosus ensures that most oxygenated blood from the umbilical vein bypasses the portal circulation"],
+                answer: "In the fetal circulation, blood with a higher oxygen content flows across the foramen ovale and into the carotid arteries via the left ventricle",
+                examPoints: "1. Highly oxygenated blood from the placenta returns via the umbilical vein and ductus venosus to the right atrium. <br>2. This oxygen-rich blood is preferentially shunted across the foramen ovale into the left atrium, then to the left ventricle. <br>3. From the left ventricle, this blood is pumped into the aorta proximal to the ductus arteriosus, supplying the coronary arteries and the brain.",
+                explanation: "All the statements are true. However, only C answers the question directly. In D the ductus arteriosus enter the aorta distal to the branching to the carotids."
+            },
+            {
+                question: "You attend the emergency department to review a six- year- old child with sudden onset breathing difficulty. On your arrival the child appears unwell with lip and tongue swelling, expiratory wheeze, and widespread erythematous rash. Saturations are 91% on oxygen. The child has no previous medical history. The most important drug treatment is:",
+                options: ["Chlorphenamine", "Salbutamol", "Hydrocortisone", "Magnesium", "Adrenaline (epinephrine)"],
+                answer: "Adrenaline (epinephrine)",
+                examPoints: "1. The combination of airway compromise (swelling, wheeze), and rash points to life-threatening anaphylaxis. <br>2. Adrenaline is the single most important, life-saving treatment for anaphylaxis. <br>3. It should be administered immediately to reverse vasodilation, reduce edema, and cause bronchodilation.",
+                explanation: "This patient has features of life- threatening anaphylaxis. The rash, swelling, and lack of medical history point away from pure asthma. The trigger is not clear from the history. All the medications can be used to treat anaphylaxis. Antihistamines are second- line drugs and unlikely to influence rapid recovery although their use is logical. Steroids will help shorten episodes and prevent further flares although will not have an immediate action. Magnesium is indicated in asthma— intravenous magnesium is a vasodilator and can cause hot flushes and make hypotension worse. Adrenaline (epinephrine) is the most important drug for the treatment of an anaphylactic reaction and should be given to all patients with life- threatening features. It works quickly to alter the course of the condition. As an alpha-receptor agonist, it reverses peripheral vasodilation and reduces oedema. Its beta- receptor agonist activity dilates the bronchial airways, increases the force of myocardial contraction, and suppresses histamine and leukotriene release. There are also beta- 2 adrenergic receptors on mast cells that inhibit activation. Early adrenaline (epinephrine) reduces the severity of allergic reaction."
+            },
+            {
+                question: "An eight- year- old boy requires circumcision under general anaesthesia. He is of normal weight and height for age. The best first choice of laryngeal mask size is:",
+                options: ["1", "1.5", "2", "2.5", "3"],
+                answer: "2.5",
+                examPoints: "1. LMA size is based on patient weight. <br>2. An estimated weight for an 8-year-old is (Age + 4) x 2 = (8 + 4) x 2 = 24 kg. <br>3. LMA size 2.5 is appropriate for weights up to 25 kg (or 20-30kg range).",
+                explanation: "Average weight may be estimated by Weight = (Age + 4) × 2 (1– 10 years). LMA #1— <6.5 kg, LMA #1.5— <13 kg, LMA #2— <20 kg, LMA #2.5— <25 kg, LMA #3— 20– 30 kg, LMA #4— > 30 kg."
+            },
+            {
+                question: "You review a four- year- old boy in the emergency department with difficulty breathing. He has no significant medical history. His breathing is noisy on inspiration with tracheal tug and accessory muscle use. He is sitting upright and drooling. His saturations are 92% on air, RR 60 breaths/ min. His temperature is 39.3°C. The most appropriate immediate management is:",
+                options: ["Nebulized budesonide", "IM dexamethasone", "Heliox", "Nebulized adrenaline (epinephrine)", "IM antibiotics"],
+                answer: "Nebulized adrenaline (epinephrine)",
+                examPoints: "1. The clinical picture (high fever, drooling, tripod position, respiratory distress) is classic for epiglottitis, a true airway emergency. <br>2. Nebulized adrenaline provides rapid vasoconstriction of the airway mucosa, reducing swelling and relieving obstruction. <br>3. It is a temporizing measure while definitive airway management is prepared.",
+                explanation: "The clinical signs indicate an airway concern with elements of respiratory distress. This is most likely due to swelling in the upper airway probably of infective origin. Nebulized drugs are generally not distressing to a child presenting with an airway emergency. Parenteral administration could precipitate airway obstruction. Adrenaline (epinephrine) nebulized is likely to be effective quickly."
+            },
+            {
+                question: "You perform gas induction of anaesthesia in an uncooperative three-year- old child following failed attempt at IV cannulation. The child develops laryngospasm which does not resolve with simple measures. The fastest route to break laryngospasm in this child is:",
+                options: ["Intravenous (IV) suxamethonium 1.5 mg/ kg", "Intramuscular (IM) suxamethonium 3 mg/ kg", "Intralingual (IL) suxamethonium 2 mg/ kg", "Intramuscular suxamethonium 4 mg/ kg", "Intraosseous (IO) suxamethonium 2 mg/ kg"],
+                answer: "Intralingual (IL) suxamethonium 2 mg/ kg",
+                examPoints: "1. The scenario specifies no IV or IO access is present. <br>2. Intralingual (IL) injection provides the fastest onset of muscle relaxation among the non-vascular routes listed. <br>3. Relaxation occurs in about 75 seconds, which is faster than the 3-4 minutes for full paralysis via the IM route.",
+                explanation: "The patient has no IV or IO access currently, which will require additional time to obtain and an extra pair of skilled hands. IL succinylcholine is essentially an IM injection into the body of the tongue. An IL injection of succinylcholine of 2 mg/ kg has been studied in children. Full relaxation occurs in 75 seconds, and, therefore, relaxation of laryngospasm will be quicker than an IM injection in the skeletal muscles. Practically, IL succinylcholine requires injection directly into/ around the airway which could potentially make an awkward airway even more difficult. While IL is the fastest onset route in this scenario, we suggest that most anaesthetists are likely to choose an IM injection (e.g. in deltoid) first in preference. The IM dose is 4 mg/ kg (suggested maximum dose 200 mg). Although the time taken for full paralysis is 3– 4 min, the time taken to break laryngospasm will be 45 seconds to 1 min. Studies have shown that relaxation of the laryngeal muscles occurs before skeletal muscles and thus IM succinylcholine is a reasonable option."
+            },
+            {
+                question: "A four- year- old child presents for circumcision. He has a runny nose, temperature of 37.2°C, chest is clear on auscultation, and is otherwise well. His father is particularly keen the child gets his operation today. You should:",
+                options: ["Delay the operation two weeks until he is better", "Delay the operation six weeks until respiratory tract returns to normal", "Delay the operation to test for sickle cell anaemia", "Proceed with the operation using GA and caudal analgesia", "Proceed with the operation using GA and penile block analgesia"],
+                answer: "Proceed with the operation using GA and penile block analgesia",
+                examPoints: "1. The child has a simple upper respiratory tract infection (URTI) without systemic signs (apyrexial, clear chest). <br>2. It is generally considered safe to proceed with elective surgery in such cases. <br>3. Providing excellent, effective analgesia (like a penile block for this procedure) is important to minimize respiratory complications.",
+                explanation: "It is common for children to have runny noses and provided they are apyrexial and systemically well it is safe to proceed but it is important to provide excellent analgesia. For this operation the safest effective method would be by penile block with a GA. You would not postpone to test for sickle cell. If there was a high index of suspicion you would carry on as if the child had sickle cell in the appropriate manner. You should keep them warm and well hydrated and avoid hypercarbia and hypoxia and tourniquets."
+            },
+            {
+                question: "A nine- year old child is fasting and requires maintenance fluid. They are of normal weight for age and have no history of significant fluid losses. What rate of maintenance intravenous fluid therapy would you estimate they require?",
+                options: ["66 mL/ hour", "104 mL/ hour", "78 mL/ hour", "260 mL/ hour", "90 mL/ hour"],
+                answer: "66 mL/ hour",
+                examPoints: "1. Use the 4:2:1 rule for maintenance fluids. <br>2. Estimated weight for a 9-year-old: (9+4)x2 = 26 kg. <br>3. Calculation: (4 mL/kg/hr for first 10kg) + (2 mL/kg/hr for next 10kg) + (1 mL/kg/hr for remaining kg) = (4x10) + (2x10) + (1x6) = 40 + 20 + 6 = 66 mL/hour.",
+                explanation: "Estimated weight is (age + 4) × 2 = 26 kg assuming normality. Using the 4:2:1 regimen it works out as 66 mL/ hour."
+            },
+            {
+                question: "An eight- year- old girl requires emergency appendicectomy. She has normal height and weight for age. The best choice uncuffed endotracheal tube is:",
+                options: ["ID 5.0 mm tube, depth 16 cm at lips", "ID 6.0 mm tube, depth 16 cm at lips", "ID 5.5 mm tube, depth 14 cm at lips", "ID 5.0 mm tube, depth 14 cm at lips", "ID 6.0 mm tube, depth 18 cm at lips"],
+                answer: "ID 6.0 mm tube, depth 16 cm at lips",
+                examPoints: "1. ETT size formula: (Age/4) + 4.5 = (8/4) + 4.5 = 2 + 4.5 = 6.5 mm. A 6.0 mm tube is a reasonable choice. <br>2. ETT depth formula: (Age/2) + 12 = (8/2) + 12 = 4 + 12 = 16 cm. <br>3. Combining these gives an ID 6.0 mm tube at a depth of 16 cm at the lips.",
+                explanation: "Formulas based on age and height may fail to reliably predict the proper endotracheal tube (ETT) size in paediatric patients. Various equations are available although the individual patient should be considered in each case. Predicted internal diameter tube size = age/ 4 + 4.5 is generally a better fit than age/ 4 + 4 up to 10 years, although both are often quoted. Therefore a 6.0- mm or 6.5- mm tube could be used in this patient, though only a 6.0 mm answer is offered as an option These formulas are typically applicable to children aged 1– 12 years. Above age 12, typically most adult sizes (6.5– 8.0) can be considered. The Advanced Paediatric Life Support (APLS) guidelines recommend calculating tracheal tube insertion depth for children older than one year according to the formula: insertion depth (cm) for orotracheal intubation = age/ 2 + 12."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackAreaEl = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryScreen = document.getElementById('summary-screen');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryScreen.classList.add('hidden');
+            document.getElementById('progress-section').classList.remove('hidden');
+            document.getElementById('question-area').classList.remove('hidden');
+            optionsContainerEl.classList.remove('hidden');
+            document.getElementById('navigation-area').classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionTextEl.innerText = currentQuestion.question;
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-slate-300', 'rounded-lg', 'hover:bg-slate-100', 'hover:border-blue-500', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400', 'disabled:opacity-70', 'disabled:cursor-not-allowed');
+                button.addEventListener('click', selectAnswer);
+                optionsContainerEl.appendChild(button);
+            });
+
+            updateProgress();
+        }
+
+        function resetState() {
+            feedbackAreaEl.classList.add('hidden');
+            feedbackAreaEl.innerHTML = '';
+            nextBtn.classList.add('hidden');
+            while (optionsContainerEl.firstChild) {
+                optionsContainerEl.removeChild(optionsContainerEl.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const correctAnswer = quizData[currentQuestionIndex].answer;
+
+            Array.from(optionsContainerEl.children).forEach(button => {
+                button.disabled = true;
+                if (decodeHTMLEntities(button.innerText) === decodeHTMLEntities(String(correctAnswer))) {
+                    button.classList.add('correct');
+                }
+            });
+
+            if (decodeHTMLEntities(selectedBtn.innerText) === decodeHTMLEntities(correctAnswer)) {
+                score++;
+                feedbackAreaEl.innerHTML = `<h3 class="font-bold text-lg text-emerald-800 mb-2">Correct!</h3><p class="text-emerald-700">${quizData[currentQuestionIndex].examPoints}</p>`;
+                feedbackAreaEl.className = 'block p-4 rounded-lg mb-6 bg-emerald-100 border border-emerald-200';
+            } else {
+                selectedBtn.classList.add('selected-incorrect');
+                wrongAnswers.push({ ...quizData[currentQuestionIndex], questionNumber: currentQuestionIndex + 1 });
+                feedbackAreaEl.innerHTML = `<h3 class="font-bold text-lg text-red-800 mb-2">Incorrect</h3><p class="text-red-700">${quizData[currentQuestionIndex].explanation}</p>`;
+                feedbackAreaEl.className = 'block p-4 rounded-lg mb-6 bg-red-100 border border-red-200';
+            }
+            
+            nextBtn.classList.remove('hidden');
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.innerText = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+        }
+
+        function showSummary() {
+            document.getElementById('progress-section').classList.add('hidden');
+            document.getElementById('question-area').classList.add('hidden');
+            optionsContainerEl.classList.add('hidden');
+            document.getElementById('navigation-area').classList.add('hidden');
+            feedbackAreaEl.classList.add('hidden');
+            
+            summaryScreen.classList.remove('hidden');
+
+            const scoreTextEl = document.getElementById('score-text');
+            scoreTextEl.innerText = `You scored ${score} out of ${quizData.length}.`;
+
+            const wrongListEl = document.getElementById('wrong-questions-list');
+            const noWrongMsg = document.getElementById('no-wrong-answers');
+            const wrongNumbersEl = document.getElementById('wrong-questions-numbers');
+            const wrongNumbersContainer = document.getElementById('wrong-questions-numbers-container');
+
+            wrongListEl.innerHTML = '';
+            
+            if (wrongAnswers.length === 0) {
+                noWrongMsg.classList.remove('hidden');
+                wrongNumbersContainer.classList.add('hidden');
+            } else {
+                noWrongMsg.classList.add('hidden');
+                wrongNumbersContainer.classList.remove('hidden');
+                const wrongQuestionNumbers = wrongAnswers.map(q => q.questionNumber).join(', ');
+                wrongNumbersEl.innerText = wrongQuestionNumbers;
+
+                wrongAnswers.forEach(item => {
+                    const itemEl = document.createElement('div');
+                    itemEl.classList.add('p-4', 'bg-slate-50', 'rounded-lg', 'border');
+                    itemEl.innerHTML = `
+                        <p class="font-semibold text-slate-700 mb-2">Q${item.questionNumber}: ${item.question}</p>
+                        <p class="text-emerald-600 font-medium mb-2">Correct Answer: ${item.answer}</p>
+                        <p class="text-sm text-slate-600"><span class="font-semibold">Explanation:</span> ${item.explanation}</p>
+                    `;
+                    wrongListEl.appendChild(itemEl);
+                });
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        restartBtn.addEventListener('click', startQuiz);
+
+        startQuiz();
+    </script>
+</body>
+</html>

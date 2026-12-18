@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Medical Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option.selected {
+            background-color: #3b82f6; /*-blue-500*/
+            color: white;
+            border-color: #2563eb; /*-blue-700*/
+        }
+        .quiz-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        /* Modal styles */
+        .modal {
+            transition: opacity 0.25s ease;
+        }
+        .modal-content {
+            transition: transform 0.25s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-10">
+        
+        <!-- Quiz Start Screen -->
+        <div id="start-screen" class="text-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Anesthesia & Pain Management Quiz</h1>
+            <p class="text-gray-600 mb-8">Test your knowledge with this interactive quiz. You'll get immediate feedback and a final summary of incorrect answers.</p>
+            <button id="start-quiz-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors duration-300 text-lg shadow-md">
+                Start Quiz
+            </button>
+        </div>
+
+        <!-- Quiz Main Content (hidden initially) -->
+        <div id="quiz-main" class="hidden">
+            <!-- Progress Bar and Counter -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xl font-bold text-gray-700" id="question-title">Question 1</h2>
+                    <span class="text-sm font-semibold text-gray-500" id="question-counter">1 / 45</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Question and Options -->
+            <div id="question-area">
+                <p class="text-lg md:text-xl font-semibold text-gray-800 mb-6" id="question-text"></p>
+                <div id="image-description-area" class="mb-4 p-4 bg-gray-50 border border-dashed rounded-lg text-gray-600 italic"></div>
+                <div id="options-container" class="space-y-4">
+                    <!-- Options will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="mt-8 flex justify-end">
+                <button id="submit-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed" disabled>
+                    Submit Answer
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Results Screen -->
+        <div id="results-screen" class="hidden">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-4">Quiz Complete!</h2>
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center mb-8">
+                <p class="text-lg text-gray-700">You scored:</p>
+                <p class="text-5xl font-extrabold text-blue-600 my-2" id="score-text">0/0</p>
+                <p class="text-lg text-gray-700" id="score-percentage">(0%)</p>
+            </div>
+            
+            <div id="wrong-answers-summary">
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Review Your Incorrect Answers</h3>
+                <p class="text-gray-600 mb-4">The following questions were answered incorrectly:</p>
+                <p class="font-semibold text-red-600 bg-red-50 p-3 rounded-lg mb-6" id="wrong-question-numbers"></p>
+                <div id="wrong-answers-container" class="space-y-6">
+                    <!-- Incorrect answers will be dynamically inserted here -->
+                </div>
+            </div>
+             <div class="text-center mt-8">
+                <button id="restart-quiz-btn" class="bg-gray-700 text-white font-bold py-3 px-8 rounded-lg hover:bg-gray-800 transition-colors duration-300 text-lg shadow-md">
+                    Restart Quiz
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedback-modal" class="modal fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none">
+        <div class="modal-content bg-white w-full max-w-2xl rounded-2xl shadow-xl p-6 md:p-8 transform scale-95">
+            <h3 id="modal-title" class="text-3xl font-bold mb-4"></h3>
+            <div id="modal-body" class="text-gray-700 space-y-4"></div>
+            <div class="mt-8 text-right">
+                <button id="next-question-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors duration-300">
+                    Next
+                </button>
+            </div>
+        </div>
+    </div>
+
+<script>
+// --- QUIZ DATA ---
+// All questions, options, answers, and explanations are parsed directly from the provided text.
+const quizData = [
+    {
+        questionNumber: 873,
+        question: "Which of the following local anesthetics is inappropriately paired with a clinical application because of its properties or toxicity?",
+        options: {
+            A: "Tetracaine, topical anesthesia",
+            B: "Bupivacaine, intravenous anesthesia",
+            C: "Prilocaine, infiltrative anesthesia",
+            D: "Chloroprocaine, epidural anesthesia"
+        },
+        correctAnswer: "B",
+        explanation: "For topical anesthesia, lidocaine, tetracaine, cocaine, dibucaine, and benzocaine are effective, as well as the combination of lidocaine and prilocaine, or EMLA cream. For intravenous regional anesthesia or Bier blocks, many drugs have been used. Ester local anesthetics are not used for IV regional blocks because they can be broken down in the bloodstream (by plasma ester hydrolysis), which can shorten the drug’s duration of action and can also cause thrombophlebitis of the vein (reported with chloroprocaine). Because cardiovascular collapse has been reported with bupivacaine, it should not be used for intravenous regional anesthesia. Lidocaine and prilocaine are used for Bier blocks because of their relative safety. For infiltrative and epidural anesthesia, almost all local anesthetics can be used (with the exception of cocaine and benzocaine, which are used only topically).",
+        keyPoints: [
+            "Bupivacaine is contraindicated for intravenous regional anesthesia (Bier blocks).",
+            "The primary reason is the high risk of cardiovascular collapse associated with its use in this context.",
+            "Safer alternatives for Bier blocks include lidocaine and prilocaine.",
+            "Ester local anesthetics are also generally avoided for IV regional blocks due to rapid breakdown and potential for thrombophlebitis."
+        ]
+    },
+    {
+        questionNumber: 874,
+        question: "Discharge criteria from the postanesthesia care unit would be reached FASTEST after a 20- to 30-mL volume of which of the following epidurally administered local anesthetics?",
+        options: {
+            A: "3% 2-Chloroprocaine",
+            B: "2% Lidocaine",
+            C: "0.75% Ropivacaine",
+            D: "0.5% Levobupivacaine"
+        },
+        correctAnswer: "A",
+        explanation: "Procaine and 2-chloroprocaine have a short duration of action; lidocaine, mepivacaine, and prilocaine have an intermediate duration of action; and etidocaine, bupivacaine, levobupivacaine, tetracaine, and ropivacaine have a long duration of action. For similar sensory anesthesia, a higher concentration of local anesthetic is needed for the short duration of local anesthetics compared with both the intermediate and long-duration agents, because they are less potent.",
+        keyPoints: [
+            "Local anesthetics are classified by their duration of action: short, intermediate, and long.",
+            "2-Chloroprocaine is a short-acting local anesthetic, leading to the fastest recovery and discharge.",
+            "Lidocaine is intermediate-acting, while ropivacaine and levobupivacaine are long-acting.",
+            "Faster recovery from epidural anesthesia allows for quicker fulfillment of PACU discharge criteria."
+        ]
+    },
+    {
+        questionNumber: 875,
+        question: "A caudal block (performed under sevoflurane general anesthesia) with 0.25% bupivacaine and 1:200,000 epinephrine is planned for postoperative analgesia after bilateral inguinal hernia repair in a 5-month-old patient. Each of the following would be consistent with an intravascular injection EXCEPT",
+        options: {
+            A: "Systolic blood pressure increase by greater than 15 mm Hg",
+            B: "Heart rate decrease by greater than 10 beats/min",
+            C: "Ventricular extrasystoles",
+            D: "Increase in T-wave amplitude >25% over baseline"
+        },
+        correctAnswer: "B",
+        explanation: "Under sevoflurane general anesthesia, an increase in the T-wave amplitude of 25% (usually in lead II), an increase in heart rate of 10 beats/min, or a systolic blood pressure increase greater than 15 mm Hg is considered a positive dose response to an epinephrine-containing local anesthetic solution. Under total intravenous anesthesia, an increase in blood pressure is more sensitive than an increase in T-wave amplitude or an increase in heart rate. As always, slow incremental dosing is safer than a large bolus dose.",
+        keyPoints: [
+            "Intravascular injection of an epinephrine-containing solution under general anesthesia causes specific cardiovascular changes.",
+            "Key signs include: increased systolic BP (>15 mmHg), increased heart rate (>10 bpm), and peaked T-waves (>25% increase).",
+            "A decrease in heart rate (bradycardia) is NOT a sign of intravascular epinephrine injection; rather, tachycardia is expected.",
+            "Ventricular arrhythmias can also occur."
+        ]
+    },
+    {
+        questionNumber: 876,
+        question: "Which is NOT a potential complication of a stellate ganglion block?",
+        options: {
+            A: "Recurrent laryngeal nerve paralysis",
+            B: "Subarachnoid block",
+            C: "Brachial plexus block",
+            D: "Increased heart rate"
+        },
+        correctAnswer: "D",
+        explanation: "All of the choices listed are potential complications of stellate ganglion blockade except an increase in heart rate. The stellate ganglion supplies sympathetic fibers to the upper extremity and head and some to the heart. Loss of the cardiac acceleratory fibers may slow the heart rate, not speed it up. Other potential complications of stellate ganglion blockade include accidental injection of the local anesthetic into a vertebral artery, resulting in seizure, phrenic nerve paralysis, and inadvertent cervical epidural.",
+        keyPoints: [
+            "A stellate ganglion block targets sympathetic fibers.",
+            "Blocking the cardiac accelerator fibers, which run through the ganglion, causes a decrease (not increase) in heart rate.",
+            "Due to anatomical proximity, other structures can be inadvertently blocked, including the recurrent laryngeal nerve, brachial plexus, and phrenic nerve.",
+            "Accidental injection into the vertebral artery or subarachnoid space are also serious potential complications."
+        ]
+    },
+    {
+        questionNumber: 877,
+        question: "An axillary block using the transarterial approach with 0.5% bupivacaine and epinephrine (1:200,000) is performed in a 70-kg patient. A 30-mL quantity is injected posterior to the axillary artery and 30 mL anterior to it. How many milligrams have been injected, and was the maximum recommended dose exceeded?",
+        options: {
+            A: "150 mg bupivacaine, 150 μg epinephrine did not exceed maximum dose",
+            B: "150 mg bupivacaine, 150 μg epinephrine exceeded maximum dose",
+            C: "300 mg bupivacaine, 300 μg epinephrine did not exceed maximum dose",
+            D: "300 mg bupivacaine, 300 μg epinephrine exceeded maximum dose"
+        },
+        correctAnswer: "D",
+        explanation: "A total of 60 mL of 0.5% bupivacaine with epinephrine (1:200,000) was used. A 0.5% solution = 0.5 g in 100 mL of fluid = 500 mg/100 mL = 5 mg/mL. A 1:200,000 solution means 1 g in 200,000 mL = 5 μg/mL. Therefore 60 mL of 0.5% bupivacaine contains 60 mL × 5 mg/mL = 300 mg bupivacaine and 1:200,000 epinephrine 60 mL × 5 μg/mL = 300 μg of epinephrine. For a major nerve block, the maximum recommended dose with epinephrine (1:200,000) is 500 mg for lidocaine and mepivacaine, 600 mg with prilocaine, and 225 mg with bupivacaine.",
+        keyPoints: [
+            "A 0.5% solution contains 5 mg of drug per mL.",
+            "A total volume of 60 mL (30+30) was used, resulting in 60 mL * 5 mg/mL = 300 mg of bupivacaine.",
+            "The maximum recommended dose of bupivacaine with epinephrine for a major nerve block is 225 mg.",
+            "Therefore, the injected dose of 300 mg exceeded the maximum recommended dose."
+        ]
+    },
+    {
+        questionNumber: 878,
+        question: "Three days after knee arthroscopy under spinal anesthesia, a 55-year-old patient complains of double vision and difficulty hearing. The other likely finding would be",
+        options: {
+            A: "Headache",
+            B: "Fever",
+            C: "Weakness in legs",
+            D: "Mental status changes"
+        },
+        correctAnswer: "A",
+        explanation: "Postdural puncture headaches (spinal headaches) usually develop within 12 to 72 hours after a dural puncture but may develop immediately or take months to develop. The most characteristic symptom is a postural component in which the headache occurs in the upright position and is usually completely gone when the patient is in the supine position. The headache is typically frontal and/or occipital in location. Other symptoms include nausea, vomiting, anorexia, visual disturbances (blurred vision, double vision, photophobia), and occasionally hearing loss (routinely found with auditory testing).",
+        keyPoints: [
+            "The patient's symptoms (double vision, hearing difficulty) are classic cranial nerve signs associated with postdural puncture headache (PDPH).",
+            "The hallmark symptom of PDPH is a postural headache, which is severe when upright and relieved when supine.",
+            "PDPH is caused by CSF leakage, leading to reduced intracranial pressure and traction on pain-sensitive structures.",
+            "Fever, leg weakness, and mental status changes are not typical of PDPH and suggest other, more serious pathology."
+        ]
+    },
+    {
+        questionNumber: 879,
+        question: "Which of the following statements is TRUE concerning transversus abdominis plane (TAP) block?",
+        options: {
+            A: "Ultrasound is useful in finding the intercostal nerves",
+            B: "The local anesthetic is injected directly into the transversus abdominis muscle",
+            C: "The subcostal, ilioinguinal, and iliohypogastric nerves are blocked",
+            D: "10 mL of local anesthetic is all that is needed for good spread"
+        },
+        correctAnswer: "C",
+        explanation: "TAP block is used to provide abdominal wall analgesia. The subcostal (T12), ilioinguinal (L1), and iliohypogastric (L1) nerves are the nerves primarily blocked. Ultrasound is often used to locate the proper plane where the local anesthetic is injected, since the nerves are too small to visualize. After visualization of the three abdominal wall muscles, the external oblique, the internal oblique, and the transversus abdominis muscles, the needle is inserted. The local anesthetic is injected into the muscle plane between the internal oblique and the transversus abdominis muscles (which is where these nerves travel) and not the muscle for effective analgesia. Typically 20 to 30 mL of local anesthetic (e.g., 2 mg/kg of bupivacaine) is needed for adequate spread of local anesthetic.",
+        keyPoints: [
+            "A TAP block provides analgesia to the anterolateral abdominal wall.",
+            "It primarily blocks the subcostal (T12), ilioinguinal (L1), and iliohypogastric (L1) nerves.",
+            "The local anesthetic is injected into the fascial plane between the internal oblique and transversus abdominis muscles.",
+            "Ultrasound is used to identify the correct fascial plane, not the nerves themselves, which are too small to see.",
+            "A volume of 20-30 mL is typically required for adequate spread, not 10 mL."
+        ]
+    },
+    {
+        questionNumber: 880,
+        question: "Which of the following nerves can be electrically stimulated at the ankle to produce flexion of the toes?",
+        options: {
+            A: "Posterior tibial nerve",
+            B: "Saphenous nerve",
+            C: "Deep peroneal nerve",
+            D: "Superficial peroneal nerve"
+        },
+        correctAnswer: "A",
+        explanation: "Five nerves are blocked when performing an ankle block. The saphenous, superficial peroneal, and sural nerves are all sensory below the ankle, and electrical stimulation would have no effect. Stimulation of the posterior tibial nerve causes flexion of the toes by stimulating the flexor digitorum brevis muscles and abduction of the first toe by stimulating the abductor hallucis muscles. The posterior tibial nerve also is sensory to most of the plantar part of the foot. Stimulation of the deep peroneal nerve causes extension of the toes by stimulating the extensor digitorum brevis muscles.",
+        keyPoints: [
+            "The posterior tibial nerve provides motor innervation to the muscles responsible for toe flexion (e.g., flexor digitorum brevis).",
+            "Stimulation of the deep peroneal nerve causes toe extension.",
+            "The saphenous, superficial peroneal, and sural nerves are primarily sensory at the ankle level and do not produce a motor response to stimulation.",
+            "Therefore, observing toe flexion upon nerve stimulation at the ankle correctly identifies the posterior tibial nerve."
+        ]
+    },
+    {
+        questionNumber: 881,
+        question: "Which motor response from peripheral nerve stimulation is INCORRECTLY paired with the appropriate nerve?",
+        options: {
+            A: "Musculocutaneous nerve—flexion of the forearm at the elbow",
+            B: "Radial nerve—extension of all digits as well as the wrist and forearm",
+            C: "Ulnar nerve—abduction of the thumb",
+            D: "Median nerve—flexion of the wrist, pronation of the forearm"
+        },
+        correctAnswer: "C",
+        explanation: "Peripheral nerve stimulation is a common technique when performing axillary nerve blocks. The desired motor response from the nerve can be seen with 0.5 mA or less. The musculocutaneous nerve elicits elbow flexion. The radial nerve elicits extension of all the digits, the wrist, and the elbow, as well as supination of the forearm. The ulnar nerve elicits flexion at the wrist, fourth and fifth digits, and adduction (not abduction) of the thumb. The median nerve elicits flexion at the wrist and second and third digits as well as opposition of the thumb and pronation of the forearm.",
+        keyPoints: [
+            "Stimulation of the ulnar nerve causes ADduction of the thumb (pulling it towards the palm), not ABduction.",
+            "This is a key motor response for identifying the ulnar nerve during a block.",
+            "Musculocutaneous nerve stimulation correctly causes elbow flexion (biceps contraction).",
+            "Radial nerve stimulation correctly causes extension of the wrist and digits.",
+            "Median nerve stimulation correctly causes wrist flexion, finger flexion (digits 2-3), and thumb opposition."
+        ]
+    },
+    {
+        questionNumber: 882,
+        question: "During an airway exam, a 53-year-old patient mentions that his right thumb tingles and then becomes numb if he extends his head for more than a few seconds. This symptom MOST likely represents a(n)",
+        options: {
+            A: "Unstable C-spine",
+            B: "Lhermitte’s phenomenon",
+            C: "C6 nerve root irritation",
+            D: "C8 radiculopathy"
+        },
+        correctAnswer: "C",
+        explanation: "Unilateral numbness or paresthesia in the upper extremity during extension of the neck usually represents nerve root impingement at the vertebral foramina. C6 nerve distribution is the thumb. Specifically, unilateral degenerative changes restrict the foramen to such a degree that it compresses and irritates the nerve root traversing the vertebral foramen when the head is extended. Treatment ranges from NSAIDs to steroids and may require surgical intervention if there is muscle weakness. Lhermitte sign, named after Jean Lhermitte, occurs when head flexion causes shooting sensations down the back and into the lower limbs. It is a sign of posterior column disease.",
+        keyPoints: [
+            "The dermatome for the thumb is primarily supplied by the C6 nerve root.",
+            "The patient's symptoms are provoked by neck extension, which narrows the neural foramina and can compress an already irritated nerve root.",
+            "This clinical picture is classic for cervical radiculopathy, specifically involving the C6 level.",
+            "Lhermitte's sign is elicited by neck flexion, not extension, and causes sensations down the spine."
+        ]
+    },
+    {
+        questionNumber: 883,
+        question: "When performing an interscalene block with a peripheral nerve stimulator, you note diaphragmatic movement. You should now",
+        options: {
+            A: "Inject the local anesthetic, as the needle is in an appropriate location",
+            B: "Redirect the needle in an anterior direction",
+            C: "Redirect the needle in a posterior direction",
+            D: "Advance the needle about 0.5 cm more and inject"
+        },
+        correctAnswer: "C",
+        explanation: "Although a successful interscalene block causes ipsilateral phrenic nerve paralysis in almost 100% of patients, identifying the phrenic nerve means that you are anterior to the brachial plexus and that you should reposition your needle. You should redirect the needle in a posterior direction.",
+        keyPoints: [
+            "Diaphragmatic movement (hiccups) indicates stimulation of the phrenic nerve.",
+            "The phrenic nerve lies anterior to the brachial plexus in the interscalene groove.",
+            "To reach the brachial plexus, the needle must be repositioned more posteriorly.",
+            "Injecting at the site of phrenic nerve stimulation will result in a failed block and guaranteed diaphragmatic paralysis without brachial plexus anesthesia."
+        ]
+    },
+    {
+        questionNumber: 884,
+        question: "During placement of an interscalene block, the patient becomes hypotensive, bradycardic, apneic, and cyanotic. The MOST likely cause is",
+        options: {
+            A: "Vertebral artery injection",
+            B: "Phrenic nerve blockade",
+            C: "Total spinal",
+            D: "Stellate ganglion block"
+        },
+        correctAnswer: "C",
+        explanation: "With an intravascular injection, the main symptoms would most likely be CNS toxicity (e.g., seizures), as blood flow is directly to the brain. The Bezold-Jarisch reflex (hypotension and bradycardia) has been reported in awake, sitting patients undergoing shoulder surgery with an interscalene block. This may be related to intracardiac mechanoreceptors being stimulated by the decreased venous return in the sitting position. This leads to decreased sympathetic tone and increased parasympathetic tone. Breathing is still present with this reflex. Block of the stellate ganglion would produce Horner syndrome, which is not associated with breathing abnormalities. Injection into the intrathecal space is uncommon, but possible (especially if the needle is not pointed in the caudal direction), and would lead to a total spinal block with little local anesthetic injected (e.g., hypotension, bradycardia respiratory paralysis that would lead to cyanosis).",
+        keyPoints: [
+            "The combination of profound hypotension, bradycardia, and apnea is the classic triad of a total spinal anesthetic.",
+            "This occurs if local anesthetic is inadvertently injected into the intrathecal space, ascending to block the brainstem.",
+            "Vertebral artery injection would cause rapid seizure, not this triad.",
+            "Phrenic nerve block affects breathing but not hemodynamics so severely.",
+            "Stellate ganglion block causes Horner syndrome and would not cause apnea."
+        ]
+    },
+    {
+        questionNumber: 885,
+        question: "The reason that ropivacaine is marketed as pure S enantiomers is because the S form is associated with",
+        options: {
+            A: "Increased potency",
+            B: "Longer duration",
+            C: "Reduced cardiac toxicity",
+            D: "Reduced incidence of anaphylaxis"
+        },
+        correctAnswer: "C",
+        explanation: "The pipecoloxylidide local anesthetics (mepivacaine, bupivacaine, ropivacaine, and levobupivacaine) are chiral drugs, which means that they have an asymmetric carbon atom (i.e., have a left or S and a right or R hand configuration). Mepivacaine and bupivacaine are produced as racemic mixtures (50% S:50% R). The pure S forms show reduced neurotoxicity and reduced cardiotoxicity (e.g., ropivacaine and levobupivacaine). Clinical studies suggest that the pure S forms have a slight decrease in potency and a shorter duration of action compared with racemic mixtures. Lidocaine is an achiral compound (i.e., has no chiral carbon atom).",
+        keyPoints: [
+            "Bupivacaine is a racemic mixture of S(-) and R(+) enantiomers.",
+            "The R(+) enantiomer is primarily responsible for the significant cardiotoxicity seen with bupivacaine.",
+            "Ropivacaine and levobupivacaine are pure S(-) enantiomers, developed specifically to have a better safety profile.",
+            "This isolation of the S(-) form results in reduced cardiotoxicity and neurotoxicity compared to racemic bupivacaine."
+        ]
+    },
+    {
+        questionNumber: 886,
+        question: "Nerves that originate from the sacral plexus include each of the following EXCEPT",
+        options: {
+            A: "Femoral nerve",
+            B: "Tibial nerve",
+            C: "Sciatic nerve",
+            D: "Common peroneal nerve"
+        },
+        correctAnswer: "A",
+        explanation: "Nerves to the lower extremity emerge from the L1-S4 nerve roots. The upper roots (mainly L1-L4) form the lumbar plexus, which gives rise to the genitofemoral (L1-L2), lateral femoral cutaneous (L2-L3), obturator (L2-L4), and the femoral (L2-L4) nerves. A branch from the lumbar plexus (L4) along with the sacral plexus (L4-S3) gives rise to the sciatic nerve. Branches of the sciatic nerve include the common peroneal (branches to make the superficial and deep) and the tibial, and the sural nerves.",
+        keyPoints: [
+            "The femoral nerve originates from the lumbar plexus (L2-L4).",
+            "The sacral plexus (L4-S3) gives rise to the sciatic nerve.",
+            "The sciatic nerve then bifurcates into the tibial nerve and the common peroneal nerve.",
+            "Therefore, the femoral nerve is the exception, as it arises from the lumbar plexus, not the sacral plexus."
+        ]
+    },
+    {
+        questionNumber: 887,
+        question: "The only technique shown to prevent anesthetic-related nerve injury during placement of peripheral nerve blocks is",
+        options: {
+            A: "Ultrasound-guided regional technique",
+            B: "Transarterial technique",
+            C: "Nerve stimulator",
+            D: "None of the above"
+        },
+        correctAnswer: "D",
+        explanation: "Anesthetic-related nerve injuries to the brachial plexus are rare and poorly understood. The only way to minimize nerve injury is to minimize trauma to neural fibers. Although ultrasound-guided technique is promising, currently there is no clinical evidence for this (Neal: Upper extremity regional anesthesia: Essentials of our current understanding, 2008, Reg Anesth Pain Med 34:134–170, 2009).",
+        keyPoints: [
+            "Despite advances in technology, no single technique has been definitively proven to prevent nerve injury during peripheral nerve blocks.",
+            "Ultrasound guidance helps visualize the nerve and surrounding structures, potentially reducing risk, but does not eliminate it.",
+            "Nerve stimulators help confirm proximity to a motor nerve but cannot prevent intraneural injection.",
+            "The key to minimizing risk is careful technique to minimize trauma to neural fibers, regardless of the localization method used."
+        ]
+    },
+    {
+        questionNumber: 888,
+        question: "An axillary block is performed on a healthy 19-year-old athlete. A 30-mL quantity of 0.75% bupivacaine is injected incrementally. Five minutes after the bupivacaine injection, the patient has a seizure and experiences cardiovascular collapse. Which of the measures below is NOT indicated?",
+        options: {
+            A: "Begin chest compressions at 100 per minute",
+            B: "Ventilate with 100% oxygen",
+            C: "Bolus propofol to bind local anesthetic",
+            D: "Infuse 20% lipid emulsion"
+        },
+        correctAnswer: "C",
+        explanation: "Local anesthetic systemic toxicity (LAST) is a multisystem phenomenon, but the most crucial manifestation involves the heart (atrioventricular conduction block, arrhythmias, myocardial depression, and cardiac arrest). In this case of cardiovascular (CV) collapse, treatment consists of getting help with the initial focus of airway management and CV support (i.e., basic and advanced cardiac life support). BUT AVOID the use of vasopressin, calcium channel blockers, β-blockers, or local anesthetics. Epinephrine doses should be reduced to less than 1 μg/kg. Lipid emulsion therapy should be started; the initial bolus of 20% Intralipid is 1.5 mL/kg (lean body mass) over 1 minute, followed by a continuous infusion of 0.25 mL/kg/min. Repeat the bolus one or two times for persistent CV collapse and double the continuous infusion rate if the blood pressure remains low. Continue the infusion for at least 10 minutes after CV stability is attained. The upper limit of 20% Intralipid is 10 mL/kg over 30 minutes. Failure to respond with the above treatment should prompt consideration for cardiopulmonary bypass. Although propofol is formulated as a lipid emulsion and as such would bind bupivacaine to some degree, the cardiac depressant effects of propofol would far overshadow any therapeutic benefit of binding bupivacaine.",
+        keyPoints: [
+            "This is a classic presentation of Local Anesthetic Systemic Toxicity (LAST) with cardiovascular collapse.",
+            "Propofol is contraindicated in this situation. Despite being a lipid emulsion, its potent cardiodepressant effects would worsen the cardiovascular collapse.",
+            "The cornerstones of LAST management are airway support (100% O2), circulatory support (chest compressions), and administration of 20% lipid emulsion.",
+            "Lipid emulsion therapy acts as a 'lipid sink' to sequester the local anesthetic from its sites of action."
+        ]
+    },
+    {
+        questionNumber: 889,
+        question: "The structure MOST likely to be blocked during placement of an interscalene block in addition to the brachial plexus is the",
+        options: {
+            A: "Phrenic nerve",
+            B: "Vertebral artery",
+            C: "Recurrent laryngeal nerve",
+            D: "Vagus nerve"
+        },
+        correctAnswer: "A",
+        explanation: "When performing an interscalene block, the needle is usually inserted where the line extending lateral to the cricoid cartilage (C6 level) intersects the interscalene groove. The needle is inserted perpendicular to the skin and is slowly advanced in a medial, caudal, and slightly posterior direction. The caudal direction is used to decrease the chance of injecting the local anesthetic into the vertebral artery, or obtaining a spinal or epidural block. Injecting into the vertebral artery may lead to an immediate convulsion since the local anesthetic would go directly to the brain. The phrenic nerve is routinely blocked (100% of the time) and, in healthy patients, rarely leads to symptoms. However, in patients with borderline respiratory insufficiency, respiratory compromise can result. Occasionally the recurrent laryngeal nerve is blocked. Unilateral paralysis rarely is clinically significant, but if contralateral recurrent paralysis existed preoperatively then complete airway obstruction may develop. The vagus nerve can also be blocked but is rarely clinically significant.",
+        keyPoints: [
+            "The phrenic nerve runs directly over the anterior scalene muscle, immediately adjacent to the interscalene groove where the block is performed.",
+            "Due to this close proximity, ipsilateral phrenic nerve blockade is an expected side effect, occurring in virtually 100% of cases.",
+            "This results in temporary paralysis of the hemidiaphragm on the same side as the block.",
+            "While other nerves (recurrent laryngeal, vagus) can be affected, phrenic nerve block is by far the most common and consistent."
+        ]
+    },
+    {
+        questionNumber: 890,
+        question: "All of the following are symptoms of a developing epidural hematoma EXCEPT",
+        options: {
+            A: "Radicular back pain",
+            B: "Bowel and bladder dysfunction",
+            C: "Motor deficits",
+            D: "Fever"
+        },
+        correctAnswer: "D",
+        explanation: "Epidural hematomas are rare complications of spinal anesthesia (1:220,000) and epidural anesthesia (1:150,000). However, in the presence of LMWH, the incidence is much higher: 1:40,000 with spinal anesthesia and 1:3000 with continuous epidural catheter. Clinical symptoms include radicular back pain, bowel and bladder dysfunction, and sensory or motor deficits. An MRI is the diagnostic test of choice, and prompt (<8 hours) decompressive laminectomy is the treatment of choice. Epidural abscesses typically progress slowly compared to epidural hematomas and are also associated with fever.",
+        keyPoints: [
+            "Fever is the classic sign of an infectious process, such as an epidural abscess, not a hematoma.",
+            "An epidural hematoma is a collection of blood that compresses the spinal cord or nerve roots.",
+            "This compression leads to neurological symptoms: severe, progressive radicular back pain, sensory/motor deficits, and late-stage bowel/bladder dysfunction.",
+            "The absence of fever helps distinguish a hematoma from an abscess in the differential diagnosis."
+        ]
+    },
+    {
+        questionNumber: 891,
+        question: "In addition to C nerve fibers, which nerve fibers carry pain impulses?",
+        options: {
+            A: "A-alpha (Aα)",
+            B: "A-beta (Aβ)",
+            C: "A-delta (Aδ)",
+            D: "B"
+        },
+        correctAnswer: "C",
+        explanation: "Peripheral nerves are classified according to the fiber size and physiologic properties... A-delta (Aδ) fibers are 1 to 4 μm in diameter and have conduction velocities of 5 to 25 m/sec and are afferent fibers, which provide sharp localized pain and temperature and touch sensations... C fibers are nonmyelinated, postganglionic sympathetic nerves that are 0.3 to 1.3 μm in diameter and have slow conduction velocities of 0.1 to 2 m/sec. C fibers are afferent sensory nerves involved with nonlocalized pain, temperature, and touch sensations.",
+        keyPoints: [
+            "Pain signals (nociception) are transmitted by two main types of nerve fibers: A-delta and C fibers.",
+            "A-delta (Aδ) fibers are myelinated and transmit fast, sharp, well-localized pain (first pain).",
+            "C fibers are unmyelinated and transmit slow, dull, aching, poorly-localized pain (second pain).",
+            "A-alpha and A-beta fibers transmit motor function, proprioception, and light touch, not pain."
+        ]
+    },
+    {
+        questionNumber: 892,
+        question: "An intradural mass lesion at the tip of a drug infusion catheter is LEAST likely to present as",
+        options: {
+            A: "Increasing pain",
+            B: "Development of numbness in T8 dermatomal pattern",
+            C: "Hypopnea",
+            D: "Perianal numbness"
+        },
+        correctAnswer: "C",
+        explanation: "Overdose of intrathecal opiates would not be a sign of an intradural mass lesion. Granulomas at the tip of intrathecal catheters used with intrathecal drug delivery systems are gaining increased attention... Presenting symptoms may include loss of drug effect, new pain or paresthesias, or neurologic deficits. Patients should be routinely screened for signs and symptoms of granuloma formation at scheduled intrathecal pump refill appointments. In suspicious cases, patients should undergo prompt diagnostic imaging and consideration of neurosurgical consultation.",
+        keyPoints: [
+            "An intradural mass (like a granuloma) at the catheter tip causes symptoms by compressing neural structures.",
+            "This compression leads to neurological deficits such as new or worsening pain, numbness (paresthesias), and motor weakness.",
+            "Hypopnea (shallow breathing) is a sign of respiratory depression, which would be caused by an overdose of the infused drug (e.g., opioids), not by the mass itself.",
+            "Therefore, respiratory depression is the least likely presentation of the mass lesion."
+        ]
+    },
+    {
+        questionNumber: 893,
+        question: "Benzocaine has all of the following properties EXCEPT",
+        options: {
+            A: "It is a weak alkali",
+            B: "It is used only topically",
+            C: "It is metabolized by an esterase in the blood",
+            D: "It can promote formation of methemoglobin"
+        },
+        correctAnswer: "A",
+        explanation: "The pKa of benzocaine is 3.5, which qualifies it as a weak acid and as such exists in uncharged form at physiologic pH. All other local anesthetic pKa’s are higher than 7.4, meaning that some fraction of them exists in the protonated form.",
+        keyPoints: [
+            "Benzocaine is unique among local anesthetics because it is a weak acid, with a pKa of 3.5.",
+            "All other clinically used local anesthetics are weak bases (alkalis) with pKa values above 7.4.",
+            "Because its pKa is so low, benzocaine exists almost entirely in the un-ionized (lipid-soluble) form at physiologic pH, allowing it to work well topically.",
+            "It is an ester, is used topically, and is a known cause of methemoglobinemia."
+        ]
+    },
+    {
+        questionNumber: 894,
+        question: "Which statement concerning local anesthetics is CORRECT?",
+        options: {
+            A: "The un-ionized form of a local anesthetic binds to the nerve membrane to actually block conduction",
+            B: "If one node of Ranvier is blocked, conduction will be reliably interrupted",
+            C: "The presence of myelin enhances the ability of a local anesthetic to block nerve conduction",
+            D: "Local anesthetics block transmission by inhibiting the voltage-gated potassium ion channels"
+        },
+        correctAnswer: "C",
+        explanation: "The un-ionized form of the local anesthetic traverses the nerve membrane, whereas the ionized form actually blocks conduction. About three nodes of Ranvier must be blocked to achieve anesthesia. The presence of myelin enhances the ability of a local anesthetic to block conduction, as does rapid firing. The local anesthetic blocks nerve transmission by inhibiting the voltage-gated sodium ion channels.",
+        keyPoints: [
+            "Myelin sheaths create nodes of Ranvier, which have a very high concentration of sodium channels.",
+            "Local anesthetics block nerve conduction by binding to these sodium channels.",
+            "Because the channels are concentrated at the nodes, myelin allows the block to be achieved by anesthetizing only these small segments, rather than the entire axon length, thus enhancing the efficiency of the block.",
+            "The ionized (not un-ionized) form blocks the channel, at least three nodes must be blocked, and they block sodium (not potassium) channels."
+        ]
+    },
+    {
+        questionNumber: 895,
+        question: "Postdural puncture headaches",
+        options: {
+            A: "Usually occur immediately following dural puncture",
+            B: "Are relieved 8 to 12 hours after an epidural blood patch is performed",
+            C: "Occur more frequently in nonpregnant patients compared with pregnant patients",
+            D: "Can be associated with neurologic deficits"
+        },
+        correctAnswer: "D",
+        explanation: "PDPHs typically appear within 12 to 48 hours of a dural puncture... Postspinal headaches may be associated with neurologic symptoms such as diplopia, tinnitus, and reduced hearing acuity. Very rarely, a subdural hematoma will develop. The etiology of postspinal headaches is believed to be due to a reduction in CSF pressure and resulting tension on meningeal vessels and nerves... Factors associated with an increased incidence of postspinal headaches include pregnancy...",
+        keyPoints: [
+            "PDPH can be associated with neurologic deficits, most commonly cranial nerve palsies (e.g., CN VI causing diplopia) due to traction on the nerves from low CSF pressure.",
+            "Headaches typically appear 12-48 hours after the puncture, not immediately.",
+            "Relief from an epidural blood patch is usually prompt (within minutes to an hour), not 8-12 hours later.",
+            "The incidence of PDPH is higher in the pregnant/parturient population compared to nonpregnant patients."
+        ]
+    },
+    {
+        questionNumber: 896,
+        question: "Which of the following procedures for treatment of chronic pain requires localization of the epidural space with an epidural needle as part of technique?",
+        options: {
+            A: "Intradiscal electrothermal therapy (IDET)",
+            B: "Spinal cord stimulation",
+            C: "Percutaneous disk decompression",
+            D: "Vertebroplasty"
+        },
+        correctAnswer: "B",
+        explanation: "When inserting a spinal cord stimulator, a Touhy epidural needle is advanced into the epidural space. After confirmation of proper needle placement with anteroposterior and lateral fluoroscopic views, the stimulation electrode is passed through the needle and threaded to the desired vertebral level. The needle is then removed and the leads attached to the external programmer. The other procedures (IDET, disk decompression, vertebroplasty) all involve placing needles/probes directly into the intervertebral disk or vertebral body, not the epidural space.",
+        keyPoints: [
+            "Spinal cord stimulation (SCS) involves placing an electrode lead into the epidural space to modulate pain signals.",
+            "A Touhy epidural needle is used to access the epidural space, through which the SCS lead is then threaded.",
+            "IDET, disk decompression, and vertebroplasty are procedures that target the disk or the vertebral body itself, not the epidural space.",
+        ]
+    },
+    {
+        questionNumber: 897,
+        question: "Each of the following drugs has been used to treat neuropathic pain. Selective inhibition of serotonin and norepinephrine reuptake is the mechanism of which drug?",
+        options: {
+            A: "Duloxetine",
+            B: "Mexiletine",
+            C: "Gabapentin",
+            D: "Carbamazepine"
+        },
+        correctAnswer: "A",
+        explanation: "Duloxetine (Cymbalta) is a selective serotonin and norepinephrine reuptake inhibitor (SNRI) that is used for major depressive disorders, generalized anxiety disorders, fibromyalgia, and neuropathic pain. Mexiletine is an orally effective amine analog of lidocaine and may be effective in decreasing neuropathic pain when other drugs have failed. Gabapentin, a structural analog of γ-aminobutyric acid (GABA), works by increasing the synthesis of the inhibitory neurotransmitter GABA. Carbamazepine (Tegretol) is an anticonvulsant with specific analgesic properties for trigeminal neuralgia.",
+        keyPoints: [
+            "Duloxetine is a Serotonin-Norepinephrine Reuptake Inhibitor (SNRI).",
+            "This mechanism of action is effective for treating neuropathic pain by modulating descending inhibitory pain pathways.",
+            "Mexiletine is a sodium channel blocker (like lidocaine).",
+            "Gabapentin is a GABA analog (anticonvulsant).",
+            "Carbamazepine is also an anticonvulsant, primarily used for trigeminal neuralgia."
+        ]
+    },
+    {
+        questionNumber: 898,
+        question: "Match the structure with the letter E in the provided ultrasound image description.",
+        imageDescription: "An ultrasound image of an axillary block is shown. It displays the axillary artery (B), axillary vein (A), and surrounding nerves. The ulnar nerve (C) and median nerve are visible. The musculocutaneous nerve (E) is shown within the coracobrachialis muscle, separate from the main neurovascular bundle. The radial nerve is also present.",
+        options: {
+            A: "Musculocutaneous nerve",
+            B: "Axillary artery",
+            C: "Axillary vein",
+            D: "Ulnar nerve"
+        },
+        correctAnswer: "A",
+        explanation: "The image shows the musculocutaneous nerve (E) located within the coracobrachialis muscle, often slightly separate from the main neurovascular bundle containing the axillary artery (B), axillary vein (A), ulnar nerve (C), and median nerve.",
+        keyPoints: [
+            "In an axillary ultrasound view, the musculocutaneous nerve is typically found embedded between the biceps and coracobrachialis muscles.",
+            "It is often visualized separate from the primary neurovascular bundle that surrounds the axillary artery.",
+            "Targeting this nerve separately is often required for a complete axillary block."
+        ]
+    },
+    {
+        questionNumber: 899,
+        question: "Match the structure with the letter B in the provided ultrasound image description.",
+        imageDescription: "An ultrasound image of an axillary block is shown. It displays the axillary artery (B), axillary vein (A), and surrounding nerves. The ulnar nerve (C) and median nerve are visible. The musculocutaneous nerve (E) is shown within the coracobrachialis muscle, separate from the main neurovascular bundle. The radial nerve is also present.",
+        options: {
+            A: "Musculocutaneous nerve",
+            B: "Axillary artery",
+            C: "Axillary vein",
+            D: "Ulnar nerve"
+        },
+        correctAnswer: "B",
+        explanation: "The image shows the axillary artery (B) as a central, pulsatile, anechoic structure. The nerves of the brachial plexus are typically arranged around it.",
+        keyPoints: [
+            "The axillary artery is the key landmark for an axillary block.",
+            "On ultrasound, it appears as a round, dark (anechoic), and pulsatile structure.",
+            "The median, ulnar, and radial nerves are typically found in close proximity to the artery."
+        ]
+    },
+    {
+        questionNumber: 900,
+        question: "Match the structure with the letter A in the provided ultrasound image description.",
+        imageDescription: "An ultrasound image of an axillary block is shown. It displays the axillary artery (B), axillary vein (A), and surrounding nerves. The ulnar nerve (C) and median nerve are visible. The musculocutaneous nerve (E) is shown within the coracobrachialis muscle, separate from the main neurovascular bundle. The radial nerve is also present.",
+        options: {
+            A: "Musculocutaneous nerve",
+            B: "Axillary artery",
+            C: "Axillary vein",
+            D: "Ulnar nerve"
+        },
+        correctAnswer: "C",
+        explanation: "The image shows the axillary vein (A) located near the axillary artery. It is typically larger, more easily compressible, and non-pulsatile compared to the artery.",
+        keyPoints: [
+            "The axillary vein is a large, anechoic vascular structure located near the axillary artery.",
+            "Unlike the artery, the vein is easily compressible with the ultrasound probe and does not pulsate.",
+            "Identifying the vein is crucial to avoid intravascular injection."
+        ]
+    },
+    {
+        questionNumber: 901,
+        question: "Match the structure with the letter C in the provided ultrasound image description.",
+        imageDescription: "An ultrasound image of an axillary block is shown. It displays the axillary artery (B), axillary vein (A), and surrounding nerves. The ulnar nerve (C) and median nerve are visible. The musculocutaneous nerve (E) is shown within the coracobrachialis muscle, separate from the main neurovascular bundle. The radial nerve is also present.",
+        options: {
+            A: "Musculocutaneous nerve",
+            B: "Axillary artery",
+            C: "Axillary vein",
+            D: "Ulnar nerve"
+        },
+        correctAnswer: "D",
+        explanation: "The image shows the ulnar nerve (C) as a hyperechoic (bright), honeycomb-like structure located adjacent to the axillary artery.",
+        keyPoints: [
+            "Nerves on ultrasound typically appear as hyperechoic (bright) structures with a fascicular or 'honeycomb' pattern.",
+            "The ulnar nerve is one of the major nerves found in the neurovascular bundle surrounding the axillary artery.",
+            "Its specific location relative to the artery can vary but it is consistently found within this bundle."
+        ]
+    },
+    {
+        questionNumber: 902,
+        question: "Match the function/structure with the correct spinal levels: Phrenic nerve",
+        options: {
+            A: "C3-C5",
+            B: "T1-T4",
+            C: "T5-T12",
+            D: "T10-L1",
+            E: "S2-S4"
+        },
+        correctAnswer: "A",
+        explanation: "In the normal adult, breathing and coughing can be done exclusively by the diaphragm, which is innervated by the phrenic nerve (C3-C5).",
+        keyPoints: [
+            "The phrenic nerve provides the sole motor innervation to the diaphragm.",
+            "It originates from the cervical spinal nerve roots C3, C4, and C5.",
+            "A helpful mnemonic is 'C3, 4, 5 keeps the diaphragm alive'."
+        ]
+    },
+    {
+        questionNumber: 903,
+        question: "Match the function/structure with the correct spinal levels: Cardiac accelerator fibers",
+        options: {
+            A: "C3-C5",
+            B: "T1-T4",
+            C: "T5-T12",
+            D: "T10-L1",
+            E: "S2-S4"
+        },
+        correctAnswer: "B",
+        explanation: "The heart rate is dependent upon intrinsic pacemaker activity of the sinoatrial node, which can be affected by the autonomic nervous system’s sympathetic nervous system’s cardiac accelerator fibers (T1-T4) as well as the parasympathetic nervous system’s vagus nerve (cranial nerve X).",
+        keyPoints: [
+            "The cardiac accelerator fibers are sympathetic nerves that increase heart rate and contractility.",
+            "They originate from the T1-T4 spinal cord segments.",
+            "Blockade of these fibers (e.g., with a high thoracic epidural or stellate ganglion block) can cause bradycardia."
+        ]
+    },
+    {
+        questionNumber: 904,
+        question: "Match the function/structure with the correct spinal levels: Pudendal nerve",
+        options: {
+            A: "C3-C5",
+            B: "T1-T4",
+            C: "T5-T12",
+            D: "T10-L1",
+            E: "S2-S4"
+        },
+        correctAnswer: "E",
+        explanation: "The second stage of labor is related to both uterine pain (T10-L1) and birth canal pain, which is conducted by the pudendal nerve (S2-S4).",
+        keyPoints: [
+            "The pudendal nerve provides sensory innervation to the perineum and motor innervation to the external anal and urethral sphincters.",
+            "It originates from the sacral plexus, specifically from nerve roots S2, S3, and S4.",
+            "A pudendal nerve block is used to provide analgesia for the second stage of labor and perineal procedures."
+        ]
+    },
+    {
+        questionNumber: 905,
+        question: "Match the function/structure with the correct spinal levels: Pain fibers to the uterus",
+        options: {
+            A: "C3-C5",
+            B: "T1-T4",
+            C: "T5-T12",
+            D: "T10-L1",
+            E: "S2-S4"
+        },
+        correctAnswer: "D",
+        explanation: "The first stage of labor pain is related to uterine contractions and dilation of the cervix (T10-L1).",
+        keyPoints: [
+            "Visceral pain from the uterus (contractions) and cervix (dilation) during the first stage of labor is transmitted by afferent fibers that travel with the sympathetic nerves.",
+            "These fibers enter the spinal cord at the T10 to L1 levels.",
+            "An effective labor epidural must provide coverage to these dermatomes."
+        ]
+    },
+    {
+        questionNumber: 906,
+        question: "Match the function/structure with the correct spinal levels: Inhibitory presynaptic fibers to the gastrointestinal tract",
+        options: {
+            A: "C3-C5",
+            B: "T1-T4",
+            C: "T5-T12",
+            D: "T10-L1",
+            E: "S2-S4"
+        },
+        correctAnswer: "C",
+        explanation: "The greater splanchnic (T5-T9) and the lesser splanchnic (T10-T12) nerves supply sympathetic fibers to the celiac plexus, which inhibits much of the gastrointestinal tract.",
+        keyPoints: [
+            "The sympathetic nervous system generally inhibits GI motility and secretions.",
+            "This sympathetic outflow to the gut is carried by the splanchnic nerves.",
+            "The splanchnic nerves originate from the T5-T12 spinal cord segments."
+        ]
+    },
+    {
+        questionNumber: 907,
+        question: "Match the function with the correct nerve: Sensory innervation of the mucous membranes of the nose",
+        options: {
+            A: "Trigeminal nerve",
+            B: "Glossopharyngeal nerve",
+            C: "Internal branch of the superior laryngeal nerve",
+            D: "External branch of the superior laryngeal nerve",
+            E: "Recurrent laryngeal nerve"
+        },
+        correctAnswer: "A",
+        explanation: "The sensory nerve supply to the upper airway is predominantly by three cranial nerves: the trigeminal nerve (cranial nerve V), the glossopharyngeal nerve (cranial nerve IX), and the vagus nerve (cranial nerve X). Branches from the trigeminal nerve provide sensory supply to the mucous membranes of the nose as well as the superior and inferior portions of the hard and soft palate.",
+        keyPoints: [
+            "The trigeminal nerve (CN V) is responsible for the majority of sensory innervation to the face, including the nasal cavity.",
+            "Specifically, branches of the ophthalmic (V1) and maxillary (V2) divisions supply the nasal mucosa.",
+            "Topical anesthesia of the nasal passages is required for an awake nasal intubation."
+        ]
+    },
+    {
+        questionNumber: 908,
+        question: "Match the function with the correct nerve: Main sensory innervation to superior and inferior parts of the hard and soft palate",
+        options: {
+            A: "Trigeminal nerve",
+            B: "Glossopharyngeal nerve",
+            C: "Internal branch of the superior laryngeal nerve",
+            D: "External branch of the superior laryngeal nerve",
+            E: "Recurrent laryngeal nerve"
+        },
+        correctAnswer: "A",
+        explanation: "Branches from the trigeminal nerve provide sensory supply to the mucous membranes of the nose as well as the superior and inferior portions of the hard and soft palate.",
+        keyPoints: [
+            "The trigeminal nerve (CN V) provides sensory innervation to the palate.",
+            "The greater and lesser palatine nerves, which are branches of the maxillary division (V2), supply the hard and soft palate, respectively.",
+            "This innervation is relevant for oral surgeries and airway blocks."
+        ]
+    },
+    {
+        questionNumber: 909,
+        question: "Match the function with the correct nerve: Sensory innervation of the larynx above the vocal cords",
+        options: {
+            A: "Trigeminal nerve",
+            B: "Glossopharyngeal nerve",
+            C: "Internal branch of the superior laryngeal nerve",
+            D: "External branch of the superior laryngeal nerve",
+            E: "Recurrent laryngeal nerve"
+        },
+        correctAnswer: "C",
+        explanation: "The vagus nerve gives rise to the internal and external branches of superior laryngeal nerve as well as the recurrent laryngeal nerve. The sensory innervation of the mucosa of the larynx above the vocal cords comes from the internal branch of the superior laryngeal nerve...",
+        keyPoints: [
+            "The larynx is divided into supraglottic and infraglottic regions for sensory innervation.",
+            "The internal branch of the superior laryngeal nerve (a branch of the vagus nerve) provides all sensory innervation to the larynx from the epiglottis down to the vocal cords.",
+            "A superior laryngeal nerve block anesthetizes this area."
+        ]
+    },
+    {
+        questionNumber: 910,
+        question: "Match the function with the correct nerve: Sensory innervation below the vocal cords to the carina",
+        options: {
+            A: "Trigeminal nerve",
+            B: "Glossopharyngeal nerve",
+            C: "Internal branch of the superior laryngeal nerve",
+            D: "External branch of the superior laryngeal nerve",
+            E: "Recurrent laryngeal nerve"
+        },
+        correctAnswer: "E",
+        explanation: "...and the sensory innervation of the mucosa of the larynx below the vocal cords comes from the recurrent laryngeal nerve.",
+        keyPoints: [
+            "The recurrent laryngeal nerve (a branch of the vagus nerve) provides sensory innervation to the infraglottic larynx and the upper trachea.",
+            "This is the area below the vocal cords.",
+            "A transtracheal block is performed to anesthetize this nerve's territory."
+        ]
+    },
+    {
+        questionNumber: 911,
+        question: "Match the function with the correct nerve: Sensory innervation to posterior third of the tongue",
+        options: {
+            A: "Trigeminal nerve",
+            B: "Glossopharyngeal nerve",
+            C: "Internal branch of the superior laryngeal nerve",
+            D: "External branch of the superior laryngeal nerve",
+            E: "Recurrent laryngeal nerve"
+        },
+        correctAnswer: "B",
+        explanation: "The glossopharyngeal nerve provides sensory innervation of the posterior third of the tongue, the vallecula, and the anterior surface of the epiglottis (lingual branch)...",
+        keyPoints: [
+            "The glossopharyngeal nerve (CN IX) is responsible for general sensation and taste to the posterior one-third of the tongue.",
+            "It also innervates the vallecula and parts of the pharynx.",
+            "A glossopharyngeal nerve block is a key component of anesthetizing the airway for awake intubation."
+        ]
+    },
+    {
+        questionNumber: 912,
+        question: "Match the function with the correct nerve: Sensory innervation to the pharyngeal walls and the tonsils",
+        options: {
+            A: "Trigeminal nerve",
+            B: "Glossopharyngeal nerve",
+            C: "Internal branch of the superior laryngeal nerve",
+            D: "External branch of the superior laryngeal nerve",
+            E: "Recurrent laryngeal nerve"
+        },
+        correctAnswer: "B",
+        explanation: "The glossopharyngeal nerve provides sensory innervation of... the pharyngeal walls (pharyngeal branch), and the tonsils (tonsillar branch).",
+        keyPoints: [
+            "The glossopharyngeal nerve (CN IX) provides the primary sensory innervation to the oropharynx.",
+            "This includes the tonsils, the pharyngeal walls, and the soft palate.",
+            "This nerve is responsible for the afferent limb of the gag reflex."
+        ]
+    },
+    {
+        questionNumber: 913,
+        question: "Match the function with the correct nerve: Motor innervation to the intrinsic muscles of the larynx, except cricothyroid muscle",
+        options: {
+            A: "Trigeminal nerve",
+            B: "Glossopharyngeal nerve",
+            C: "Internal branch of the superior laryngeal nerve",
+            D: "External branch of the superior laryngeal nerve",
+            E: "Recurrent laryngeal nerve"
+        },
+        correctAnswer: "E",
+        explanation: "With the exception of the cricothyroid muscle, the recurrent laryngeal nerve provides motor innervation of all the intrinsic muscles of the larynx.",
+        keyPoints: [
+            "The recurrent laryngeal nerve (RLN) is the primary motor nerve of the larynx.",
+            "It innervates all intrinsic laryngeal muscles responsible for phonation and airway protection, except for the cricothyroid.",
+            "Injury to the RLN can cause hoarseness or airway obstruction."
+        ]
+    },
+    {
+        questionNumber: 914,
+        question: "Match the function with the correct nerve: Motor innervation to the cricothyroid muscle",
+        options: {
+            A: "Trigeminal nerve",
+            B: "Glossopharyngeal nerve",
+            C: "Internal branch of the superior laryngeal nerve",
+            D: "External branch of the superior laryngeal nerve",
+            E: "Recurrent laryngeal nerve"
+        },
+        correctAnswer: "D",
+        explanation: "The cricothyroid muscle is supplied by the external branch of the superior laryngeal nerve.",
+        keyPoints: [
+            "The external branch of the superior laryngeal nerve (SLN) provides motor innervation to only one muscle: the cricothyroid.",
+            "The cricothyroid muscle tenses the vocal cords, which is important for changing pitch (phonation).",
+            "This is the only intrinsic laryngeal muscle not innervated by the recurrent laryngeal nerve."
+        ]
+    }
+];
+
+// --- QUIZ LOGIC ---
+document.addEventListener('DOMContentLoaded', () => {
+    // DOM Elements
+    const startScreen = document.getElementById('start-screen');
+    const quizMain = document.getElementById('quiz-main');
+    const resultsScreen = document.getElementById('results-screen');
+    const startBtn = document.getElementById('start-quiz-btn');
+    const restartBtn = document.getElementById('restart-quiz-btn');
+
+    const questionTitle = document.getElementById('question-title');
+    const questionCounter = document.getElementById('question-counter');
+    const progressBar = document.getElementById('progress-bar');
+    const questionText = document.getElementById('question-text');
+    const imageDescriptionArea = document.getElementById('image-description-area');
+    const optionsContainer = document.getElementById('options-container');
+    const submitBtn = document.getElementById('submit-btn');
+
+    const feedbackModal = document.getElementById('feedback-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+    const nextQuestionBtn = document.getElementById('next-question-btn');
+
+    const scoreText = document.getElementById('score-text');
+    const scorePercentage = document.getElementById('score-percentage');
+    const wrongQuestionNumbers = document.getElementById('wrong-question-numbers');
+    const wrongAnswersContainer = document.getElementById('wrong-answers-container');
+
+    // State variables
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedAnswer = null;
+    let wrongAnswers = [];
+
+    // --- Functions ---
+    function startQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        wrongAnswers = [];
+        startScreen.classList.add('hidden');
+        resultsScreen.classList.add('hidden');
+        quizMain.classList.remove('hidden');
+        wrongAnswersContainer.innerHTML = '';
+        loadQuestion();
+    }
+    
+    function loadQuestion() {
+        selectedAnswer = null;
+        submitBtn.disabled = true;
+        
+        const questionData = quizData[currentQuestionIndex];
+        questionTitle.textContent = `Question ${questionData.questionNumber}`;
+        questionCounter.textContent = `${currentQuestionIndex + 1} / ${quizData.length}`;
+        progressBar.style.width = `${((currentQuestionIndex + 1) / quizData.length) * 100}%`;
+        questionText.textContent = questionData.question;
+        
+        // Handle image description
+        if (questionData.imageDescription) {
+            imageDescriptionArea.textContent = questionData.imageDescription;
+            imageDescriptionArea.classList.remove('hidden');
+        } else {
+            imageDescriptionArea.classList.add('hidden');
+        }
+
+        optionsContainer.innerHTML = '';
+        for (const key in questionData.options) {
+            const option = document.createElement('button');
+            option.className = 'quiz-option w-full text-left p-4 border-2 border-gray-300 rounded-lg focus:outline-none';
+            option.dataset.answer = key;
+            option.innerHTML = `<span class="font-bold mr-3">${key}.</span> ${questionData.options[key]}`;
+            option.addEventListener('click', () => selectOption(option));
+            optionsContainer.appendChild(option);
+        }
+    }
+
+    function selectOption(optionElement) {
+        // Remove 'selected' class from all options
+        Array.from(optionsContainer.children).forEach(child => {
+            child.classList.remove('selected');
+        });
+
+        // Add 'selected' class to the clicked option
+        optionElement.classList.add('selected');
+        selectedAnswer = optionElement.dataset.answer;
+        submitBtn.disabled = false;
+    }
+
+    function handleSubmit() {
+        const questionData = quizData[currentQuestionIndex];
+        const isCorrect = selectedAnswer === questionData.correctAnswer;
+
+        if (isCorrect) {
+            score++;
+            showFeedback(true, questionData.keyPoints);
+        } else {
+            wrongAnswers.push(questionData);
+            showFeedback(false, questionData.explanation);
+        }
+    }
+
+    function showFeedback(isCorrect, content) {
+        if (isCorrect) {
+            modalTitle.textContent = "Correct!";
+            modalTitle.className = "text-3xl font-bold mb-4 text-green-600";
+            modalBody.innerHTML = `
+                <p class="text-lg font-semibold mb-3">Key Exam Points:</p>
+                <ul class="list-disc list-inside space-y-2">
+                    ${content.map(point => `<li>${point}</li>`).join('')}
+                </ul>
+            `;
+        } else {
+            modalTitle.textContent = "Incorrect";
+            modalTitle.className = "text-3xl font-bold mb-4 text-red-600";
+            const correctAnswerKey = quizData[currentQuestionIndex].correctAnswer;
+            const correctAnswerText = quizData[currentQuestionIndex].options[correctAnswerKey];
+            modalBody.innerHTML = `
+                <p class="text-lg font-semibold">The correct answer was: <span class="text-blue-600 font-bold">${correctAnswerKey}. ${correctAnswerText}</span></p>
+                <p class="text-lg font-semibold mt-4 mb-2">Explanation:</p>
+                <p class="text-base">${content}</p>
+            `;
+        }
+        
+        if (currentQuestionIndex === quizData.length - 1) {
+            nextQuestionBtn.textContent = "Show Results";
+        } else {
+            nextQuestionBtn.textContent = "Next Question";
+        }
+
+        feedbackModal.classList.remove('opacity-0', 'pointer-events-none');
+        feedbackModal.querySelector('.modal-content').classList.remove('scale-95');
+    }
+    
+    function handleNext() {
+        feedbackModal.classList.add('opacity-0', 'pointer-events-none');
+        feedbackModal.querySelector('.modal-content').classList.add('scale-95');
+
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        quizMain.classList.add('hidden');
+        resultsScreen.classList.remove('hidden');
+
+        const percentage = Math.round((score / quizData.length) * 100);
+        scoreText.textContent = `${score}/${quizData.length}`;
+        scorePercentage.textContent = `(${percentage}%)`;
+
+        if (wrongAnswers.length > 0) {
+            wrongQuestionNumbers.textContent = "Question numbers: " + wrongAnswers.map(q => q.questionNumber).join(', ');
+            wrongAnswersContainer.innerHTML = wrongAnswers.map(q => {
+                const correctAnswerKey = q.correctAnswer;
+                const correctAnswerText = q.options[correctAnswerKey];
+                return `
+                    <div class="bg-gray-50 p-4 rounded-lg border">
+                        <p class="font-bold text-gray-800 mb-2">Q${q.questionNumber}: ${q.question}</p>
+                        <p class="text-green-700 font-semibold mb-2">Correct Answer: ${correctAnswerKey}. ${correctAnswerText}</p>
+                        <p class="text-sm text-gray-600"><span class="font-semibold">Explanation:</span> ${q.explanation}</p>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('wrong-answers-summary').classList.remove('hidden');
+        } else {
+            document.getElementById('wrong-answers-summary').classList.add('hidden');
+            wrongAnswersContainer.innerHTML = '<p class="text-center text-green-600 font-semibold bg-green-50 p-4 rounded-lg">Congratulations! You answered all questions correctly!</p>';
+             document.getElementById('wrong-answers-summary').classList.remove('hidden');
+        }
+    }
+
+    // --- Event Listeners ---
+    startBtn.addEventListener('click', startQuiz);
+    restartBtn.addEventListener('click', startQuiz);
+    submitBtn.addEventListener('click', handleSubmit);
+    nextQuestionBtn.addEventListener('click', handleNext);
+});
+</script>
+
+</body>
+</html>

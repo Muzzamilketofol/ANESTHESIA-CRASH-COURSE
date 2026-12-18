@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Medical Quiz</title>
+    <script src="https://cdn.tailwindcss.com">
+
+        function decodeHTMLEntities(str) {
+            if (!str) return '';
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option {
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .quiz-option:hover {
+            background-color: #f0f9ff; /* light blue */
+            border-color: #3b82f6; /* blue-500 */
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* green-100 */
+            border-color: #22c55e !important; /* green-500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* red-100 */
+            border-color: #ef4444 !important; /* red-500 */
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Medical Knowledge Quiz</h1>
+            <p class="text-slate-600 mb-4">Select the best answer for each question.</p>
+            
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between mb-1">
+                    <span class="text-base font-medium text-blue-700">Progress</span>
+                    <span id="progress-text" class="text-sm font-medium text-blue-700">Question 1 of 30</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 3.33%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-lg font-semibold mb-5 leading-relaxed"></h2>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 hidden">
+            <div id="feedback-content" class="p-4 rounded-lg"></div>
+            <button id="next-btn" class="w-full mt-4 bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors">Next Question</button>
+        </div>
+
+        <!-- Final Score Area -->
+        <div id="score-area" class="hidden text-center">
+            <h2 class="text-2xl font-bold mb-4">Quiz Complete!</h2>
+            <p class="text-lg mb-2">Your Score:</p>
+            <p id="final-score" class="text-5xl font-extrabold text-blue-600 mb-6"></p>
+            <div id="summary-container" class="text-left">
+                <h3 class="text-xl font-bold mb-4 border-b pb-2">Review Incorrect Answers</h3>
+                <p id="no-wrong-answers" class="text-slate-600 hidden">Great job! You answered all questions correctly.</p>
+                <div id="wrong-answers-list" class="space-y-6">
+                    <!-- Incorrect answers summary will be dynamically inserted here -->
+                </div>
+                 <div id="wrong-questions-summary" class="mt-6">
+                    <h4 class="font-bold text-md mb-2">Question numbers answered incorrectly:</h4>
+                    <p id="wrong-question-numbers" class="text-slate-700"></p>
+                </div>
+            </div>
+            <button id="restart-btn" class="w-full mt-8 bg-gray-700 text-white font-bold py-3 px-4 rounded-lg hover:bg-gray-800 transition-colors">Restart Quiz</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Data ---
+        // All questions, options, answers, and explanations are stored here.
+        const quizData = [
+            {
+                question: "1. An asthmatic 40-year-old woman with myasthenia gravis (MG) presents for a multi-level lumbar decompression. She was diagnosed with MG 8 years ago, has difficulty with swallowing solids, and her current medication includes pyridostigmine 720 mg/day and her forced vital capacity (FVC) is 2.9 litres. Which of the following is most likely to predict her requirement for a period of postoperative ventilation?",
+                options: [
+                    "A. Bulbar symptoms",
+                    "B. Pyridostigmine use of 720 mg/day",
+                    "C. FVC of 2.9 litres",
+                    "D. Duration of disease > 6 years",
+                    "E. Concurrent history of asthma"
+                ],
+                answer: "D. Duration of disease > 6 years",
+                correctPoints: [
+                    "There are four recognized risk factors for requiring postoperative ventilation in Myasthenia Gravis.",
+                    "The duration of MG for more than 6 years has the greatest predictive value.",
+                    "Other factors include concurrent respiratory disease, high pyridostigmine dose (>750 mg/day), and low FVC (<2.9 L).",
+                    "This patient meets the criteria for duration of disease, making it the most likely predictor."
+                ],
+                explanation: "There are four recognised risk factors that are associated with an increased likelihood of requiring a period of postoperative ventilation. 1. MG duration of > 6 years – this has the greatest predictive value. 2. Concurrent history of chronic respiratory disease. 3. Pyridostigmine requirements of > 750 mg/day in the preceding 48 hours. 4. Forced vital capacity < 2.9 litres. The factor most likely to predict this patient’s requirement for postoperative ventilation is her duration of MG of > 6 years."
+            },
+            {
+                question: "2. You are anaesthetising a 68-year-old patient for bowel resection for sub-acute obstruction. He had been vomiting intermittently for 3 days. After induction of anaesthesia he became hypotensive so you commenced a noradrenaline infusion which is currently running at 0.2 μg/kg/min. A thoracic epidural has been sited but only a test dose has been given so far. Blood pressure is 110/70 and capillary refill time is 4 seconds. An oesophageal Doppler is in situ. Stroke volume (SV) = 30 mL (60–100 mL), Flow time corrected (FTc) = 250 ms (330–360 ms), Cardiac output (CO) = 3.3 L/min (4–8 L/min), Peak velocity (PV) = 22 cm/s (50–80 cm/s), Heart rate = 115 bpm. Based on the waveform and data shown, what is the appropriate first course of action?",
+                options: [
+                    "A. Increase the noradrenaline infusion",
+                    "B. Commence a dobutamine infusion",
+                    "C. Commence the epidural infusion and leave the noradrenaline",
+                    "D. Commence a GTN infusion and leave the noradrenaline",
+                    "E. Administer 250 mL of Hartmann’s solution and decrease the noradrenaline"
+                ],
+                answer: "E. Administer 250 mL of Hartmann’s solution and decrease the noradrenaline",
+                correctPoints: [
+                    "The Doppler data shows low stroke volume, low cardiac output, and low flow time corrected (FTc), all suggesting hypovolaemia.",
+                    "The low peak velocity (PV) in the context of high afterload (from noradrenaline) also points to an 'empty' heart.",
+                    "The clinical picture is that of significant hypovolaemia being masked by excessive vasoconstriction from noradrenaline.",
+                    "The correct action is to treat the underlying hypovolaemia with a fluid bolus and reduce the vasoconstrictor."
+                ],
+                explanation: "To summarise the data from the patient above, he has a good chance of preoperative hypovolaemia, compounded by surgery and general anaesthesia and has Doppler data suggestive of: low cardiac output, low stroke volume, low peak velocity and low FTc. The most likely clinical explanation for this is that the patient is being over-treated with a vasoconstrictor (in this case noradrenaline) which is in turn masking significant hypovolaemia. The appropriate first step is therefore option E; to give a fluid bolus and assess response; an appropriate Doppler response would be widening of the waveform and an increase in the area under the curve (and so stroke volume). This may allow a reduction in the dose of catecholamine."
+            },
+            {
+                question: "3. A patient in the cardiac intensive care unit suffers a cardiac arrest following three vessel coronary artery bypass grafting. He has epicardial pacing wires with the box set to DDD. The monitor shows pulseless electrical activity with pacing spikes. Cardiopulmonary resuscitation (CPR) is commenced. What is the most appropriate next step?",
+                options: [
+                    "A. 1 mg adrenaline IV",
+                    "B. 300 mg bolus of amiodarone",
+                    "C. Institution of external pacing",
+                    "D. Exclusion of a tension pneumothorax",
+                    "E. Turn off the pacemaker"
+                ],
+                answer: "E. Turn off the pacemaker",
+                correctPoints: [
+                    "In a paced patient with a cardiac arrest, the underlying rhythm is masked by the pacemaker.",
+                    "The most common cause of arrest post-cardiac surgery is a shockable rhythm like Ventricular Fibrillation (VF).",
+                    "The first step is to turn off the pacemaker to reveal the underlying native rhythm.",
+                    "This allows for immediate diagnosis and defibrillation if a shockable rhythm is present, as per the cardiac surgery arrest protocol."
+                ],
+                explanation: "A protocol has been developed and published by the European Association for Cardiothoracic Surgery. In the situation described above, the patient is being paced, so underlying VF would not be immediately obvious. Accordingly, the appropriate first step would be to cease pacing, check the underlying rhythm and defibrillate as indicated. If no dysrhythmia is present, attention should then turn to other reversible causes such as tamponade or tension pneumothorax."
+            },
+            {
+                question: "4. A 70-year-old smoker with limited mouth opening having previously undergone a neck dissection with adjuvant radiotherapy is scheduled for surgery to treat his right middle lobe tumour. A difficult airway is anticipated and it is likely that postoperative ventilatory support will be required. Which of the following is the most appropriate airway management strategy?",
+                options: [
+                    "A. Fibreoptic intubation with a single-lumen tube and a right sided bronchial blocker",
+                    "B. Fibreoptic intubation with a single lumen tube and a left sided bronchial blocker",
+                    "C. Videolaryngoscopy and insertion of a left sided double-lumen tube",
+                    "D. Fibreoptic left sided endobronchial intubation with a single-lumen tube",
+                    "E. Awake tracheostomy and insertion of right sided double-lumen endobronchial tracheostomy tube"
+                ],
+                answer: "A. Fibreoptic intubation with a single-lumen tube and a right sided bronchial blocker",
+                correctPoints: [
+                    "The patient has an anticipated difficult airway (limited mouth opening, radiotherapy), making awake fibreoptic intubation the safest primary approach.",
+                    "Since postoperative ventilation is likely, using a standard single-lumen tube avoids a potentially hazardous tube exchange at the end of surgery.",
+                    "To achieve one-lung ventilation for the right-sided surgery, a bronchial blocker is inserted through the single-lumen tube.",
+                    "For a right-sided tumour, a right-sided bronchial blocker is used to collapse the operative lung."
+                ],
+                explanation: "In the case above, the safest way to establish an appropriate airway is by performing an awake oral or nasal fibreoptic intubation with a single lumen tube followed by insertion of a right sided bronchial blocker to collapse the operative lung. A bronchial blocker is useful in patients with difficult airways when there is a plan to ventilate postoperatively, since a potentially hazardous tube exchange at the end of the operation is avoided. A double-lumen tube would be difficult to site given the limited mouth opening."
+            },
+            {
+                question: "5. A 75-year-old man is to have a cystoscopy and bladder biopsy as a day surgery case. He has a 40 pack year history of smoking. Recent spirometry has shown his FEV1/FVC is 0.6, and echocardiography has shown an ejection fraction of 40%. He has been consented for a spinal anaesthetic. What is the most appropriate solution for the spinal injection?",
+                options: [
+                    "A. Hyperbaric bupivacaine 0.5% 2 mL",
+                    "B. Hyperbaric bupivacaine 0.5% 2 mL with 300 μg diamorphine",
+                    "C. Plain bupivacaine 0.5% 2 mL with 10 μg fentanyl",
+                    "D. Hyperbaric prilocaine 2% 2 mL with 10 μg fentanyl",
+                    "E. Hyperbaric lignocaine 2% 2 mL with 10 μg fentanyl"
+                ],
+                answer: "D. Hyperbaric prilocaine 2% 2 mL with 10 μg fentanyl",
+                correctPoints: [
+                    "For day surgery, the ideal spinal anaesthetic agent has a rapid onset, short duration, and predictable block height to allow for early recovery and ambulation.",
+                    "Hyperbaric prilocaine 2% is now widely accepted as the agent of choice for day surgery spinal anaesthesia in the UK.",
+                    "It provides a rapid, reliable block with a shorter duration of action and greater cardiovascular stability compared to bupivacaine.",
+                    "Adding a small dose of fentanyl enhances the sensory block without significantly delaying recovery or causing respiratory depression."
+                ],
+                explanation: "Hyperbaric prilocaine 2% has been licensed for spinal use in the UK since 2010 and is now widely accepted as the agent of choice for day surgery. It has both a rapid onset and resolution of block and confers a higher degree of cardiovascular stability compared to bupivacaine. Low doses of hyperbaric bupivacaine can be used but are associated with urinary retention. Lignocaine is associated with transient neurological symptoms (TNS). Fentanyl acts synergistically with the local anaesthetic allowing reduced dose and prolonged analgesia."
+            },
+            {
+                question: "6. You are asked to review a confused 72-year-old man in recovery. He has had a transurethral resection of his prostate for benign prostatic hyperplasia (BPH). A brief assessment reveals him to be disorientated in time and place, and restless. Whilst you review his anaesthetic chart he has a short seizure, which resolves spontaneously. After assessing his airway breathing and circulation, which of the following would be the best immediate management:",
+                options: [
+                    "A. Administration 2 mg of intravenous midazolam",
+                    "B. Starting an infusion of magnesium sulphate",
+                    "C. Sending an urgent U&Es, FBC and osmolality, and prepare intravenous lorazepam in case of further seizure",
+                    "D. Administering 20–40 mg of intravenous frusemide",
+                    "E. Infusing 1–2 mL/kg 3% NaCl"
+                ],
+                answer: "C. Sending an urgent U&Es, FBC and osmolality, and prepare intravenous lorazepam in case of further seizure",
+                correctPoints: [
+                    "The clinical presentation of confusion and seizure after TURP is classic for TURP syndrome.",
+                    "This is caused by absorption of hypotonic irrigation fluid, leading to hyponatraemia and a rapid fall in plasma osmolality.",
+                    "The immediate priority is to diagnose the severity of the condition by checking electrolytes (especially sodium) and osmolality.",
+                    "While preparing to treat further seizures with lorazepam is prudent, empirical treatment with hypertonic saline or diuretics without knowing the lab values is dangerous."
+                ],
+                explanation: "While the possibility of a further seizure should be at the forefront of one’s mind, a self-terminating isolated seizure may not require immediate treatment. Instead the focus should be on identifying the severity of the condition and thus determining whether specific treatment is required. Sending urgent bloods for U&Es and osmolality is crucial to confirm TURP syndrome and guide treatment. Empirical treatment without knowing the sodium or osmolarity first may be dangerous, and treatment with frusemide is reserved for heart failure secondary to fluid overload."
+            },
+            {
+                question: "7. An obese 45-year-old woman with progressive conductive hearing loss secondary to chronic suppurative otitis media is due to undergo tympanoplasty. During the preoperative safety check list, the team is informed by the surgeon that intubation and facial nerve monitoring is required. Which of the following would be the most appropriate to use as part of your anaesthetic technique?",
+                options: [
+                    "A. Remifentanil infusion",
+                    "B. Ketamine bolus",
+                    "C. Nitrous oxide",
+                    "D. Clonidine infusion",
+                    "E. Magnesium sulphate infusion"
+                ],
+                answer: "A. Remifentanil infusion",
+                correctPoints: [
+                    "Middle ear surgery requires a bloodless field, akinesia (no movement), and often, avoidance of muscle relaxants to allow for facial nerve monitoring.",
+                    "A remifentanil infusion is ideal as it allows for controlled hypotension (reducing bleeding), provides profound analgesia, and can allow for mechanical ventilation without neuromuscular blockers.",
+                    "It also helps ensure a smooth, cough-free emergence.",
+                    "Nitrous oxide is contraindicated as it diffuses into the middle ear, increasing pressure and potentially displacing the graft."
+                ],
+                explanation: "Remifentanil is the most appropriate drug to use in this scenario since it addresses a number of problems associated with middle ear surgery anaesthesia. To minimise blood loss, remifentanil can be used to rapidly control the blood pressure to deliver safe hypotensive anaesthesia. Remifentanil also allows mechanical ventilation without neuromuscular blocking agents which enables uninterrupted facial nerve monitoring. Remifentanil also attenuates coughing on emergence. Nitrous oxide is contraindicated. Ketamine can increase bleeding. Clonidine and magnesium do not obviate the need for muscle relaxants."
+            },
+            {
+                question: "8. A 63-year-old man with a confirmed inherited pseudocholinesterase deficiency (EuEa) is attending for his first course of electroconvulsive therapy. Which of the following drug combinations is most appropriate for his induction of anaesthesia?",
+                options: [
+                    "A. Propofol and mivacurium",
+                    "B. Propofol and rocuronium",
+                    "C. Propofol and alfentanil",
+                    "D. Thiopentone and rocuronium",
+                    "E. Thiopentone and alfentanil"
+                ],
+                answer: "B. Propofol and rocuronium",
+                correctPoints: [
+                    "Anaesthesia for ECT requires a rapid-acting hypnotic and a short-acting muscle relaxant.",
+                    "Propofol is the most commonly used hypnotic agent.",
+                    "The patient has pseudocholinesterase deficiency, which means muscle relaxants metabolized by this enzyme (suxamethonium and mivacurium) are contraindicated, as they would cause prolonged paralysis.",
+                    "Rocuronium is a suitable alternative, especially with the availability of sugammadex for rapid reversal."
+                ],
+                explanation: "Muscle relaxants are essential in ECT to prevent injury. Suxamethonium and mivacurium are contraindicated in cases of pseudocholinesterase deficiency. Rocuronium or vecuronium are the most appropriate alternatives, in view of the increasing availability of sugammadex. Propofol is the most commonly used hypnotic agent for ECT due to its good cardiovascular stability profile and quick emergence properties. Alfentanil alone does not provide muscle relaxation."
+            },
+            {
+                question: "9. A 70-year old man is scheduled for foot surgery under general anaesthesia and a sciatic nerve block. There are no ultrasound machines available and you decide on a landmark technique to perform the block. Which one of the following described techniques results in the most proximal approach to performing a sciatic nerve block?",
+                options: [
+                    "A. Mansour’s approach",
+                    "B. Raj’s approach",
+                    "C. Labat’s approach",
+                    "D. Beck’s approach",
+                    "E. Guardini’s approach"
+                ],
+                answer: "A. Mansour’s approach",
+                correctPoints: [
+                    "The sciatic nerve is formed from the sacral plexus (L4-S3) and can be blocked at various points along its course.",
+                    "A more proximal block provides wider coverage but can be more technically challenging.",
+                    "Mansour’s parasacral approach targets the entire sacral plexus as it emerges from the sacrum, making it the most proximal of the listed techniques.",
+                    "Other approaches like Labat's (transgluteal) or popliteal blocks target the nerve more distally."
+                ],
+                explanation: "Mansour’s parasacral block, described in 1993, is the most proximal approach to the sciatic nerve and may block the entire sacral plexus. This is advantageous for knee and above-the-knee operations when compared with distal sciatic nerve approaches like Labat's (transgluteal), Raj's (lithotomy), or popliteal blocks. It reliably blocks both components of the sciatic nerve and the posterior femoral cutaneous nerve."
+            },
+            {
+                question: "10. A 68-year old man with emphysema is listed for elbow surgery under regional anaesthesia. Which of the following would be the most appropriate nerve block for this patient?",
+                options: [
+                    "A. Interscalene brachial plexus block",
+                    "B. Supraclavicular brachial plexus block",
+                    "C. Medial infraclavicular brachial plexus block",
+                    "D. Axillary brachial plexus block",
+                    "E. Mid-arm peripheral nerve block"
+                ],
+                answer: "D. Axillary brachial plexus block",
+                correctPoints: [
+                    "In a patient with significant respiratory disease like emphysema, it is critical to avoid blocks that risk respiratory compromise.",
+                    "Interscalene and supraclavicular blocks have a high incidence of phrenic nerve palsy (causing diaphragmatic paralysis) and pneumothorax, and are therefore contraindicated.",
+                    "An axillary block is the safest approach as it is performed far from the neck and chest, with virtually no risk of phrenic nerve palsy or pneumothorax.",
+                    "It provides excellent anaesthesia for the elbow, forearm, and hand."
+                ],
+                explanation: "With no risk of pneumothorax and phrenic nerve block, the axillary block is the most suitable brachial plexus approach for patients with respiratory problems and lung diseases, and is therefore the most appropriate choice of block in this scenario. Interscalene, supraclavicular, and infraclavicular approaches all carry a risk of pneumothorax and/or phrenic nerve palsy, which would be dangerous in a patient with emphysema."
+            },
+            {
+                question: "11. You have been called to assist in the care of a 17-year-old girl who has become increasingly agitated in the emergency department. She has a history of mental illness and has recently been behaving strangely. Now her actions are violent and compromising her safety and that of those around her. You are unable to assess her formally, and she has not had any blood tests, intravenous access or observations. Security officers are present, and the emergency department registrar tells you he would like to perform bloods, a CT head and a lumbar puncture. The plan has been approved by the girl’s mother and the paediatric consultant. How will you proceed?",
+                options: [
+                    "A. Use security staff to hold the patient, insert intravenous access, and give 2 mg midazolam and 2 μg/kg fentanyl in the room",
+                    "B. Use security staff to hold the patient, and give intramuscular 4 mg/kg ketamine, then transfer to the resuscitation bay",
+                    "C. Do nothing, and refuse to get involved with this case",
+                    "D. Encourage her to take 20 mg oral temazepam and review",
+                    "E. Using security staff to hold the patient, transfer to theatre, and perform an inhalational induction with sevoflurane"
+                ],
+                answer: "B. Use security staff to hold the patient, and give intramuscular 4 mg/kg ketamine, then transfer to the resuscitation bay",
+                correctPoints: [
+                    "The situation requires rapid, safe sedation to allow for investigation and ensure safety for the patient and staff.",
+                    "Oral medication is impractical, and prolonged restraint for IV access or transfer to theatre is dangerous.",
+                    "Intramuscular (IM) ketamine is an excellent choice as it provides rapid sedation and analgesia with a single injection, minimizing the duration of restraint.",
+                    "After IM administration, the patient can be moved to a monitored setting (resuscitation bay) for investigations."
+                ],
+                explanation: "The option which minimises holding, involves only one agent, and provides an appropriate duration would be intramuscular ketamine. Holding to achieve intravenous access may be reasonable, but the choice of agents is not ideal. A single dose of midazolam is unlikely to be successful for the duration of the investigations required. Transfer to theatre for inhalational induction is impractical and dangerous. Thought does have to be given to inserting intravenous access and establishing safe monitoring for transfer, which is probably best achieved in a resuscitation area after initial sedation."
+            },
+            {
+                question: "12. A 34-year-old man sustained a traumatic brain injury 3 days ago and is currently intubated and ventilated on the intensive care unit. The nurse informs you during your daily review that the plasma sodium concentration is 121 mmol/L. What other piece information would be most useful in establishing the cause?",
+                options: [
+                    "A. Urine output volume measurement",
+                    "B. Central venous pressure measurement",
+                    "C. Degree of peripheral oedema",
+                    "D. Urinary osmolarity measurement",
+                    "E. Plasma osmolarity measurement"
+                ],
+                answer: "A. Urine output volume measurement",
+                correctPoints: [
+                    "The key differential for hyponatraemia after brain injury is Syndrome of Inappropriate Antidiuretic Hormone (SIADH) versus Cerebral Salt Wasting (CSW).",
+                    "The primary distinguishing feature between the two is the patient's fluid volume status.",
+                    "Urine output is the most useful single piece of information to assess this: low urine output suggests SIADH (water retention), while high urine output suggests CSW (salt and water loss).",
+                    "While osmolarity measurements are important for diagnosis, the urine volume is the most useful initial piece of information to differentiate the cause."
+                ],
+                explanation: "The classic way to differentiate between causes of hyponatraemia is to assess fluid balance. The key clinical feature of CSW is hypovolaemia with a high urine output production. The key clinical feature of SIADH is hypervolaemia (or euvolaemia) and low urinary volume. Therefore, considering the available options in the question above, urine output is the most important piece of information to help differentiate between the two conditions."
+            },
+            {
+                question: "13. A 13-year-old boy presented to the emergency department with acute severe asthma 1 hour ago. His usual peak expiratory flow (PEF) is 68%, and takes long acting β 2 agonist and high dose corticosteroid inhalers with montelukast tablets. You are called for advice as despite 4 x 2.5 mg nebulised salbutamol, 500 μg nebulised ipratropium and 40 mg of soluble prednisolone the patient’s PEF remains 35% predicted, respiratory rate 32 per minute, speaking words, Spo2 93% on 10L/min of warm humidified supplemental oxygen and transcutaneous carbon dioxide level of 5.1 kPa. Which of the following should be the next intervention?",
+                options: [
+                    "A. Rapid sequence induction using thiopentone and suxamethonium following by positive pressure ventilation on an anaesthetic machine using isoflurane to maintain anaesthesia and ease bronchoconstriction",
+                    "B. Commence an intravenous salbutamol infusion at 10 μg/minute",
+                    "C. Give 20 mmol of intravenous magnesium sulphate over 10–20 minutes",
+                    "D. Give a further 5 mg nebulised salbutamol",
+                    "E. Give a loading dose of 5 mg/kg aminophylline followed by an infusion at 500 μg/kg/hour"
+                ],
+                answer: "C. Give 20 mmol of intravenous magnesium sulphate over 10–20 minutes",
+                correctPoints: [
+                    "This child has acute severe asthma that is not responding to first-line therapies (nebulized bronchodilators and systemic steroids).",
+                    "The next step in management, before considering more invasive options like IV bronchodilators or intubation, is intravenous magnesium sulphate.",
+                    "Magnesium acts as a bronchodilator and can be effective in patients with refractory asthma.",
+                    "There is no evidence for further nebulizers, and IV salbutamol or aminophylline would be considered after magnesium."
+                ],
+                explanation: "This child has acute severe asthma and has failed to respond adequately despite optimal first line therapy. The next intervention likely to reverse his current pathophysiology is intravenous (as opposed to nebulised) magnesium sulphate although the optimal regime remains controversial. There is no evidence to support an additional dose of nebulised salbutamol, or the use of intravenous bronchodilators at this stage. Intubation is a last resort and hazardous."
+            },
+            {
+                question: "14. During the high dependency unit ward round you are called to the bedside of a 64-year-old gentleman with a background of hypertension who is awaiting primary angioplasty planned for the following day after being admitted with a non-ST segment elevation myocardial infarction. He is feeling anxious and has has central chest pain. The heart rate has recently increased to 150 beats per minute and the blood pressure is 90/60 mmHg. The ECG shows atrial fibrillation and widespread ST segment depression. What is your immediate course of action?",
+                options: [
+                    "A. Ring the anaesthetist on call and arrange for direct current (DC) cardioversion in theatre",
+                    "B. Ring the anaesthetist on call and arrange for direct current (DC) cardioversion on the HDU",
+                    "C. Administer amiodarone 300 mg intravenously over 30 minutes",
+                    "D. Administer 2 g intravenous magnesium and optimise the serum potassium concentration",
+                    "E. Ring the cardiologist on call and organise an urgent angiography"
+                ],
+                answer: "D. Administer 2 g intravenous magnesium and optimise the serum potassium concentration",
+                correctPoints: [
+                    "The patient has new-onset atrial fibrillation with haemodynamic compromise (hypotension, chest pain) in the context of an acute coronary syndrome.",
+                    "While DC cardioversion is an option for unstable AF, evidence suggests magnesium is more effective than amiodarone for rhythm/rate control in this setting and is safer (less hypotension).",
+                    "Correcting electrolyte abnormalities (magnesium and potassium) is a crucial first step in managing acute AF.",
+                    "This is the most appropriate first-line medical therapy before escalating to cardioversion or amiodarone."
+                ],
+                explanation: "Management of acute compromised AF in the ICU is complex. The available evidence suggests: Magnesium is more effective than amiodarone in restoring sinus rhythm, equally effective as amiodarone at achieving rate control and is safe. The success rate of DC cardioversion in this patient group is low and recurrence is high. Given that magnesium causes less hypotension and is at least as effective as amiodarone at rate and rhythm control, this is the most appropriate first step."
+            },
+            {
+                question: "15. A 72-year-old man on the intensive care unit has an APACHE II score of 48. Which of the following variables is the most heavily weighted in intensive care severity of illness scoring systems?",
+                options: [
+                    "A. Age",
+                    "B. Glasgow coma scale",
+                    "C. Systolic blood pressure / dose of vasopressor",
+                    "D. Pao2:Fio2 (PF ratio)",
+                    "E. Arterial lactate concentration"
+                ],
+                answer: "B. Glasgow coma scale",
+                correctPoints: [
+                    "Severity of illness scoring systems (like APACHE, SAPS) use physiological variables to predict mortality.",
+                    "Multivariant analysis has consistently shown that the Glasgow Coma Scale (GCS) is one of the most highly predictive variables for hospital mortality.",
+                    "The GCS constitutes a large component of the total score in most systems (e.g., 25% of the physiological score in APACHE II).",
+                    "This reflects the critical importance of neurological function in overall patient outcome."
+                ],
+                explanation: "Most scoring systems use the Glasgow coma scale (GCS) or include data from the GCS to assess the degree of neurological system failure. Furthermore, the GCS frequently makes up a large component of the acute physiology score or equivalent. For example, GCS constitutes 25% of the physiological score in Acute Physiology and Chronic Health Evaluation (APACHE) II. The explanation for this is that in multivariant analysis of admission physiological variables, GCS is often the most highly predictive of hospital mortality."
+            },
+            {
+                question: "16. A 34-year-old woman with end-stage liver disease due to auto-immune hepatitis presents with a 2-day history of productive cough and breathlessness and has been commenced on antibiotics for a chest infection. She has stigmata of decompensated liver disease with peripheral oedema and ascites. Her blood pressure is 70/40 mmHg, her heart rate is 130 beats per minute and her temperature 38.9oC. An arterial blood gas analysis returned a lactate concentration 0f 6.8 mmol/L. Which of the following treatment options do you administer first?",
+                options: [
+                    "A. 20 mL/kg Hartmann’s solution",
+                    "B. 20 mL/kg 0.9% sodium chloride",
+                    "C. 10 mL/kg gelofusine",
+                    "D. 10 mL/kg human albumin solution (HAS) 20%",
+                    "E. Commence vasopressor support as soon as possible"
+                ],
+                answer: "B. 20 mL/kg 0.9% sodium chloride",
+                correctPoints: [
+                    "This patient is in septic shock, complicated by end-stage liver disease.",
+                    "Patients with liver failure are often intravascularly volume-depleted despite having total body water overload (ascites, oedema).",
+                    "Immediate, aggressive fluid resuscitation is the priority. Hartmann's solution contains lactate, which is contraindicated as the failing liver cannot metabolize it.",
+                    "Therefore, 0.9% sodium chloride is the most appropriate initial crystalloid choice, despite controversies, as a timely intervention is most important."
+                ],
+                explanation: "This is a case of classic sepsis or septic shock. These patients are often intra vascularly volume depleted associated with total body water overload. The lactate in Hartmann’s solution is usually metabolised in the liver; in this case administering lactate-containing solutions to a septic patient who is hyperlactaemic and is unable to metabolise it is counter-intuitive. In some analysis colloid administration is associated with an increased incidence of renal impairment. Considering the options, the choice remains between 0.9% sodium chloride administration and vasopressor administration. A timely and appropriately aggressive fluid intervention is probably the most important factor in this case."
+            },
+            {
+                question: "17. A 29-year-old woman, with a history of rheumatic fever is undergoing a category 1 Caesarean section under general anaesthesia for cord prolapse. After delivery of the baby and placenta, the estimated blood loss is 1100 mL. The patient receives a total of 10 IU of syntocinon intravenously plus 10 IU/hour intravenous syntocinon infusion, intravenous ergometrine 500 μg, 250 μg intramuscular carboprost, misoprostol 1 mg rectally, four units of packed red blood cells and two units of fresh frozen plasma. As the obstetricians are closing, the patient begins to produce frothy pink sputum up the endotracheal tube. Which of the following is the least likely cause of the pink frothy sputum?",
+                options: [
+                    "A. Syntocinon",
+                    "B. Ergometrine",
+                    "C. Carboprost",
+                    "D. Blood products",
+                    "E. Misoprostol"
+                ],
+                answer: "E. Misoprostol",
+                correctPoints: [
+                    "The patient has developed acute pulmonary oedema, likely exacerbated by underlying cardiac disease (history of rheumatic fever).",
+                    "Several interventions can precipitate this: Syntocinon (vasodilation, fluid retention), Ergometrine (hypertension), Carboprost (pulmonary vasoconstriction), and blood products (Transfusion-Related Acute Lung Injury - TRALI).",
+                    "Misoprostol, a prostaglandin E1 analogue administered rectally, has the lowest likelihood of causing acute pulmonary oedema compared to the other potent intravenous and intramuscular agents.",
+                    "While rare cases are reported, its systemic effects are less pronounced and slower in onset."
+                ],
+                explanation: "Uterotonics are necessary in this situation but can precipitate pulmonary oedema in patients with cardiac disease. Syntocinon can cause vasodilatation, tachycardia and pulmonary oedema. Ergometrine can cause hypertension and increase the risk of myocardial infarction and pulmonary oedema. Carboprost also has the potential to cause pulmonary overload. Transfusion-related acute lung injury (TRALI) can also cause pulmonary oedema. Misoprostol is a prostaglandin E1 analogue and although there are rare reports of pulmonary oedema in the literature, it is unlikely to have caused this fast an onset of pulmonary oedema via rectal administration. It is therefore the least likely cause."
+            },
+            {
+                question: "18. You have been fast bleeped to one of the delivery rooms on labour ward where a 38-year-old multiparous woman who is in the first stage of labour has suddenly become short of breath. Initial observations show oxygen saturations of 87%, a respiratory rate of 35, heart rate of 110 beats per minute and a blood pressure of 85/40 mmHg. What is the least likely cause of her presentation?",
+                options: [
+                    "A. Amniotic fluid embolism",
+                    "B. Pulmonary embolism",
+                    "C. Antepartum haemorrhage",
+                    "D. Anaphylaxis",
+                    "E. Tension pneumothorax"
+                ],
+                answer: "C. Antepartum haemorrhage",
+                correctPoints: [
+                    "The patient has acute cardiorespiratory collapse during labour.",
+                    "The differential includes amniotic fluid embolism (AFE), massive pulmonary embolism (PE), anaphylaxis, and tension pneumothorax, all of which present with sudden hypoxia and hypotension.",
+                    "While an antepartum haemorrhage can cause hypotension and tachycardia, it does not typically present with a sudden onset of profound breathlessness and hypoxia as the primary feature.",
+                    "The respiratory compromise in this scenario points away from simple haemorrhage as the primary event."
+                ],
+                explanation: "The differential diagnosis of this presentation includes all of the above answers. It is clinically difficult to distinguish between amniotic fluid embolism (AFE) and pulmonary embolism. Anaphylaxis and tension pneumothorax can also cause the above symptoms. Although haemorrhage causes hypotension, tachycardia and tachypnoea, it does not usually present with a sudden onset of breathlessness and hypoxia. Therefore, it is the least likely cause of this specific presentation."
+            },
+            {
+                question: "19. A 6-week-old boy presents with a 3-day history of progressive non-bilious vomiting and poor feeding. An ultrasound scan confirms the diagnosis of pyloric stenosis. The capillary blood gas is shown in Table 5.1. The paediatric surgical team wants to perform an urgent pyloromyotomy. The infant last fed 12 hours previously. The immediate anaesthetic management of this infant should be:",
+                options: [
+                    "A. Perform a rapid sequence induction because of delayed gastric emptying",
+                    "B. Insert a nasogastric tube to aspirate any residual gastric content before induction of anaesthesia",
+                    "C. Postpone anaesthesia and surgery until the infant is adequately fluid resuscitated and the acid-base balance corrected",
+                    "D. Perform a caudal block after induction of anaesthesia to minimise analgesic opioid requirement",
+                    "E. Arrange for postoperative intensive care monitoring because of increased risk of apnoea"
+                ],
+                answer: "C. Postpone anaesthesia and surgery until the infant is adequately fluid resuscitated and the acid-base balance corrected",
+                correctPoints: [
+                    "Pyloric stenosis is a medical emergency, not a surgical one.",
+                    "Persistent vomiting of gastric acid leads to a characteristic hypokalaemic, hypochloraemic metabolic alkalosis, along with dehydration.",
+                    "Anaesthetizing a dehydrated, metabolically deranged infant is extremely dangerous.",
+                    "The immediate and most important management step is to postpone surgery and correct the fluid and electrolyte abnormalities with intravenous fluids."
+                ],
+                explanation: "Pyloric stenosis is not a surgical emergency, but is a medical emergency. Gastric outlet obstruction and vomiting of gastric acid cause dehydration, hypovolaemia and a hypokalaemic, hyponatraemic, hypochloraemic metabolic alkalosis. Preoperative rehydration and correction of acid-base and electrolyte abnormalities should be the immediate treatment goal. All other options are considerations for when the child is medically stable for surgery, but they are not the immediate priority."
+            },
+            {
+                question: "20. A healthy 15 kg 3-year-old boy is scheduled for an elective right orchidopexy for cryptorchidism. Intravenous induction was performed with fentanyl, propofol and rocuronium, and facemask ventilation was satisfactory. Direct laryngoscopy showed a grade 3 view. You had two unsuccessful attempts at intubation with direct laryngoscopy. The surgeon wants to proceed with surgery because this patient was previously cancelled for an upper respiratory tract infection. The best course of action now is:",
+                options: [
+                    "A. Insert a supraglottic airway device to ensure airway patency and adequate ventilation. Proceed with surgery with positive pressure ventilation through the supraglottic airway device",
+                    "B. Reverse rocuronium with sugammadex, monitor neuromuscular blockade with a peripheral nerve stimulator. Wake the patient up and postpone surgery",
+                    "C. Insert a supraglottic airway device to ensure airway patency and adequate ventilation. Perform a fibreoptic intubation through the supraglottic airway device and proceed with surgery",
+                    "D. Ensure airway patency and adequate ventilation using facemask. Perform a fibreoptic intubation and proceed with surgery",
+                    "E. Have two further attempts at laryngoscopy. Check head and neck position, laryngoscopy technique, external laryngeal manipulation and adequate paralysis. Consider using a different laryngoscope, a smaller tube, a stylet or a bougie"
+                ],
+                answer: "E. Have two further attempts at laryngoscopy. Check head and neck position, laryngoscopy technique, external laryngeal manipulation and adequate paralysis. Consider using a different laryngoscope, a smaller tube, a stylet or a bougie",
+                correctPoints: [
+                    "This scenario describes an unanticipated difficult intubation where mask ventilation is satisfactory.",
+                    "According to paediatric difficult airway guidelines (DAS/APAGBI), a total of four attempts at laryngoscopy are permitted.",
+                    "After two failed attempts, the correct action is to pause and optimize the conditions for the next attempts.",
+                    "This includes checking patient positioning, ensuring adequate paralysis, using external laryngeal manipulation (e.g., BURP), and considering different equipment like a new laryngoscope blade, a stylet, or a bougie."
+                ],
+                explanation: "The Association of Paediatric Anaesthetists of Great Britain and Ireland (APAGBI) and the Difficult Airway Society (DAS) published joint guidelines on airway management in children. In an unanticipated difficult tracheal intubation during routine induction of anaesthesia, when mask ventilation is satisfactory, no more than four attempts should be made at direct laryngoscopy and intubation. After two attempts, it is appropriate to have two further attempts after optimizing conditions. Only after four failed attempts should the secondary plan (e.g., supraglottic airway, waking the patient) be initiated."
+            },
+            {
+                question: "21. A 30-year-old man with Crohn’s disease has had a right hemicolectomy. You are asked to see him in recovery for uncontrolled abdominal pain. He declined an epidural preoperatively. Intraoperatively he had paracetamol and 20 mg morphine. So far in recovery he has had a total of 25 mg morphine with little effect. He is alert but very distressed with a normal respiratory rate. He does not normally take any strong opiates and has no allergies. What would be the most appropriate next step in the management of his acute pain?",
+                options: [
+                    "A. Further titrate morphine up to a maximum of 20 mg provided there are no overt signs of overdose",
+                    "B. Give 2 mg midazolam",
+                    "C. Give 10 mg ketamine intravenously",
+                    "D. Give 100 mg tramadol intravenously",
+                    "E. Give 50 μg clonidine intravenously"
+                ],
+                answer: "C. Give 10 mg ketamine intravenously",
+                correctPoints: [
+                    "The patient has severe acute postoperative pain that is refractory to large doses of morphine, suggesting a component of hyperalgesia or central sensitization.",
+                    "Giving more morphine is unlikely to be effective and increases the risk of side effects.",
+                    "A small, sub-anaesthetic dose of ketamine acts as an NMDA receptor antagonist.",
+                    "This can reverse hyperalgesia, reduce opioid tolerance, and provide significant analgesia, making it the most appropriate next step in this scenario."
+                ],
+                explanation: "Poorly controlled pain at the time of surgery is now thought to predispose to chronic post surgical pain. This patient has already received a large dose of morphine without much effect so further loading is also likely to be ineffectual. Ketamine is an NMDA antagonist that non-competitively blocks the NMDA receptors resulting in an ‘anti-hyperalgesic’ and ‘anti-tolerance’ effect. Ketamine has been shown to reduce pain intensity and reduce analgesic requirements in the first 48-hours postoperatively. A small IV dose is the most appropriate next step."
+            },
+            {
+                question: "22. A 23-year-old woman had an above knee amputation for a localised osteosarcoma. She has developed unusual sensations at the amputated limb, pain at the stump, and a feeling that the limb is still there. Which of the following features are most likely to suggest true phantom limb pain in this patient?",
+                options: [
+                    "A. Painful sensations at the stump",
+                    "B. Good response to opioid analgesia",
+                    "C. Intermittent pain",
+                    "D. Inadequately working preoperative epidural analgesia",
+                    "E. Sensations that the amputated limb is still present"
+                ],
+                answer: "C. Intermittent pain",
+                correctPoints: [
+                    "It's important to differentiate between stump pain, phantom sensation, and true phantom limb pain.",
+                    "Stump pain is localized to the surgical site. Phantom sensation is the non-painful feeling of the limb still being present.",
+                    "Phantom limb pain is pain felt in the amputated limb. It is notoriously difficult to treat and responds poorly to opioids.",
+                    "A characteristic feature of true phantom limb pain is that it is most commonly intermittent in nature, rather than constant."
+                ],
+                explanation: "There are three different sensations patients may experience: stump pain, phantom sensations, and phantom pain. Phantom pain, occurring in 30–85% of post-amputation patients, is very difficult to treat and tends to respond poorly to opioids. The pain is most commonly intermittent and only rarely does the pain become constant. In this patient therefore, true phantom pain is most likely suggested by pain that is intermittent in nature."
+            },
+            {
+                question: "23. A 62-year-old woman presents for a left lobectomy. She is generally fit and well, and not on any regular medications. Which of the following is the best option for analgesic management:",
+                options: [
+                    "A. Lumbar epidural",
+                    "B. Intrathecal diamorphine",
+                    "C. PCA morphine",
+                    "D. Interpleural block",
+                    "E. Thoracic epidural"
+                ],
+                answer: "E. Thoracic epidural",
+                correctPoints: [
+                    "Thoracotomy is one of the most painful surgical procedures, and effective analgesia is crucial to prevent respiratory complications.",
+                    "A thoracic epidural, sited at the level of the incision, is considered the gold standard for post-thoracotomy pain relief.",
+                    "It provides excellent, targeted segmental analgesia, reduces opioid requirements, and facilitates deep breathing and coughing.",
+                    "Other options like PCA or intrathecal morphine provide less effective analgesia with more systemic side effects."
+                ],
+                explanation: "Thoracotomy ranks amongst the most painful of surgical procedures. A thoracic epidural sited at the level of the midpoint of the scar is considered gold standard. It provides superior analgesia compared to other techniques like paravertebral blocks, intrathecal opioids, or systemic opioids (PCA). A lumbar epidural would not provide adequate coverage for a thoracic incision. In the above clinical scenario therefore, the most appropriate analgesic option would be a thoracic epidural."
+            },
+            {
+                question: "24. A 48-year-old man is referred to the pain clinic with poorly controlled upper abdominal pain. He is known to have pancreatic cancer, which is now palliative. As a result of his medication he is now feeling increasingly tired and is having difficulty concentrating. He is on the following medication: Paracetamol 1g four times daily, Gabapentin 900 mg three times daily, Modified release oxycodone 30 mg twice daily, Immediate release oxycodone 10 mg for breakthrough pain. What would be the most appropriate treatment option?",
+                options: [
+                    "A. Increase modified release oxycodone to 40 mg twice daily and immediate release oxycodone to 15 mg for breakthrough pain",
+                    "B. Add amitriptyline",
+                    "C. Perform a coeliac plexus block",
+                    "D. Perform a lumbar sympathetic block",
+                    "E. Perform a thoracic paravertebral block T10–T12"
+                ],
+                answer: "C. Perform a coeliac plexus block",
+                correctPoints: [
+                    "The patient has intractable upper abdominal pain from pancreatic cancer and is experiencing significant side effects (fatigue, poor concentration) from his high-dose systemic analgesics.",
+                    "Increasing the opioid dose would likely worsen the side effects.",
+                    "A coeliac plexus block is a neurolytic procedure that specifically targets the sympathetic nerves supplying the pancreas and other upper abdominal organs.",
+                    "It is an excellent option for relieving pain from pancreatic cancer, allowing for a reduction in systemic opioid requirements and their associated side effects."
+                ],
+                explanation: "A coeliac plexus block can be used to relieve autonomically mediated pain from non-pelvic abdominal organs. It is most commonly used in intractable malignant pain, such as from pancreatic cancer. This intervention can provide significant pain relief and allow for the reduction of opioid medication, thereby improving the patient's quality of life by reducing side effects. The other blocks listed target different anatomical areas and would not be effective for pancreatic pain."
+            },
+            {
+                question: "25. A 4.2 kg, 26-day-old neonate is admitted for repair of an inguinal hernia. He was born at term by normal vaginal delivery. There are no other known medical problems and no allergies. What would be the most appropriate analgesic plan for post operative pain relief?",
+                options: [
+                    "A. Single shot caudal combined with 15 mg/kg paracetamol intravenously 6-hourly and codeine phosphate 1 mg/kg orally 6-hourly as required",
+                    "B. Single shot caudal combined with 10 mg/kg paracetamol orally 6-hourly and ibuprofen 5 mg/kg orally 8-hourly as required",
+                    "C. Single shot caudal combined with 10 mg/kg paracetamol orally 6-hourly and codeine phosphate 1 mg/kg orally 6-hourly as required",
+                    "D. Local anaesthetic infiltration by surgeon combined with paracetamol 7.5 mg/kg intravenously 6-hourly and codeine phosphate 1 mg/kg orally 6-hourly as required",
+                    "E. Local anaesthetic infiltration by surgeon combined with paracetamol 15 mg/kg orally 6-hourly and morphine sulphate 100 μg/kg orally 4–6-hourly as required"
+                ],
+                answer: "C. Single shot caudal combined with 10 mg/kg paracetamol orally 6-hourly and codeine phosphate 1 mg/kg orally 6-hourly as required",
+                correctPoints: [
+                    "A multimodal approach to analgesia is essential in neonates.",
+                    "A single-shot caudal block is the most popular and effective regional technique for inguinal hernia repair, providing excellent analgesia below T10.",
+                    "This should be combined with regular paracetamol. The correct oral dose for a term neonate is 10-15 mg/kg every 6-8 hours.",
+                    "Codeine can be used for breakthrough pain, as its metabolism to morphine is slow in neonates, making it relatively safe. Ibuprofen is not recommended for neonates."
+                ],
+                explanation: "As with adults, a multimodal approach should be used. Local anaesthetic, whether in the form of surgical wound infiltration, nerve block or regional technique, should be used wherever possible. Caudals remain the most popular central neuroaxial technique used in neonates. Paracetamol is the most commonly used analgesic. The oral dose for a neonate over 32 weeks is 10–15 mg/kg 6–8-hourly. The combination of paracetamol and codeine has been shown to reduce postoperative pain in infants. Ibuprofen is not recommended for neonates. Therefore, option C provides the most appropriate and complete analgesic plan."
+            },
+            {
+                question: "26. A 26-year-old woman was pulled unconscious from a campervan fire and was intubated at the scene. She has 40% burns with moderate inhalational injury, and has been fluid resuscitated according to the Parkland formula. Her heart rate is 96 beats per minute, blood pressure 110/77 mmHg, capillary refill time <2 seconds, temperature 38°C, and urine output is 70 ml/hour. Arterial blood gas analysis on a Fio2 of 50% shows: pH 7.12, Pao2 40 kPa, Paco2 3.3 kPa, Hco3– 16 mmol/L, base excess –4.0, lactate 12.3 mmol/L. What is most likely to account for the lactic acidosis:",
+                options: [
+                    "A. Sepsis",
+                    "B. Volume depletion",
+                    "C. Acute kidney injury from rhabdomyolysis",
+                    "D. Cyanide poisoning",
+                    "E. Ethanol poisoning"
+                ],
+                answer: "D. Cyanide poisoning",
+                correctPoints: [
+                    "The patient is haemodynamically stable with adequate fluid resuscitation (normal HR, BP, UO), making sepsis or volume depletion less likely as the primary cause of the severe acidosis.",
+                    "Cyanide poisoning is a common consequence of smoke inhalation from fires involving synthetic materials.",
+                    "Cyanide inhibits aerobic metabolism, forcing cells into anaerobic glycolysis, which produces large amounts of lactate.",
+                    "An unexplained, severe, and persistent lactic acidosis in a fire victim, despite adequate resuscitation, is highly suspicious for cyanide poisoning."
+                ],
+                explanation: "Cyanide poisoning should be suspected in burns patients with an unexplained and persistent lactic acidosis despite adequate fluid resuscitation. Cyanide toxicity prevents aerobic cell metabolism, causing intracellular hypoxia by reversibly binding to cytochrome oxidase a3. As a result, metabolism shifts to glycolysis through anaerobic metabolism which produces lactate. The patient's vital signs suggest adequate resuscitation, making other causes like volume depletion less likely to cause such a severe acidosis. Sepsis and AKI are possible but less likely to be the primary cause at this early stage."
+            },
+            {
+                question: "27. You are anaesthetising a 72-year-old man for an elective open abdominal aneurysm. He is a known hypertensive and type II diabetic and his medication includes amlodipine 5 mg, ramipril 10 mg and metformin 1 gm b.d. What is the single most important intervention that would limit potential postoperative renal impairment?",
+                options: [
+                    "A. Start dopamine at 2.5 μg/kg/min",
+                    "B. Administer mannitol 20% 0.5 g/kg",
+                    "C. Optimise his circulatory blood volume",
+                    "D. Keep his circulating haemoglobin > 90 g/L",
+                    "E. Administer furosemide 40 mg"
+                ],
+                answer: "C. Optimise his circulatory blood volume",
+                correctPoints: [
+                    "Acute kidney injury (AKI) is a significant complication after major vascular surgery like aortic aneurysm repair.",
+                    "The pathophysiology is multifactorial, but a key component is reduced renal perfusion.",
+                    "Numerous studies have investigated pharmacological interventions (dopamine, mannitol, furosemide) to prevent AKI, but none have shown a consistent benefit.",
+                    "The single most important and proven intervention is the maintenance of adequate renal perfusion by optimizing the patient's circulatory blood volume throughout the perioperative period."
+                ],
+                explanation: "Renal impairment is a significant postoperative complication following elective aortic aneurysm repairs. The pathophysiology involves decreased blood flow across the renal arteries during aortic cross-clamping. Over the last decade several drugs listed as options in the question have been researched in an attempt to find one to prevent the development of acute kidney injury. Except for achieving an optimum intravascular volume by replacing losses and correcting any coagulation abnormalities, all the other strategies have failed to produce a positive result."
+            },
+            {
+                question: "28. A 6-year-old boy is admitted with fulminant hepatic failure, bleeding oesophageal varices, ascites and marked splenomegaly. His liver function tests show an elevated bilirubin, alanine transaminases and aspartate transaminases. He has low albumin, prolonged prothrombin time and examination of his cornea on slit lamp examination demonstrate a brown, dark ring encircling his iris. Which of the following is the most likely diagnosis for this clinical picture?",
+                options: [
+                    "A. Alpha-1 antitrypsin deficiency",
+                    "B. Wilson’s disease",
+                    "C. Primary biliary cirrhosis",
+                    "D. Haemochromatosis",
+                    "E. Sclerosing cholangitis"
+                ],
+                answer: "B. Wilson’s disease",
+                correctPoints: [
+                    "The combination of fulminant hepatic failure in a child with a specific ocular finding points strongly to a specific diagnosis.",
+                    "The brown, dark rings encircling the iris, visible on slit-lamp examination, are Kayser-Fleischer rings.",
+                    "Kayser-Fleischer rings are pathognomonic (a definitive sign) of Wilson's disease.",
+                    "Wilson's disease is an inherited disorder of copper metabolism, leading to toxic accumulation in the liver and brain."
+                ],
+                explanation: "Kayser-Fleischer rings (brown or dark rings encircling the iris) are pathognomonic of Wilson’s disease which is an autosomal recessive inherited disorder characterised by toxic accumulation of copper in the liver and brain. Children usually present with hepatic complications such as hepatitis, cirrhosis or fulminant hepatic failure. The other conditions listed do not cause Kayser-Fleischer rings."
+            },
+            {
+                question: "29. A 92-year-old man is brought to emergency department with a fractured neck of femur following a fall. To be categorised using the fraility phenotype, which of the following characteristics would not be assessed?",
+                options: [
+                    "A. Self-reported exhaustion",
+                    "B. Mental state",
+                    "C. Weight loss",
+                    "D. Grip strength",
+                    "E. Low activity"
+                ],
+                answer: "B. Mental state",
+                correctPoints: [
+                    "The frailty phenotype is a specific clinical tool used to identify older adults at increased risk of adverse outcomes.",
+                    "It is based on five specific physical criteria.",
+                    "These criteria are: unintentional weight loss, self-reported exhaustion, weakness (measured by grip strength), slow walking speed, and low physical activity.",
+                    "Cognitive function or mental state, while often associated with frailty, is not one of the core defining criteria of the Fried frailty phenotype."
+                ],
+                explanation: "Frailty is termed as ‘a condition associated with a decreased physiological reserve across various organ systems'. Fried et al. originally described the frailty phenotype based upon five features: Weight loss (unintentional), Sarcopenia (loss of muscle mass measured by grip strength), Weakness (self-reported exhaustion), Poor endurance (walking time), and Low activity. Mental state is not incorporated in this specific frailty assessment tool."
+            },
+            {
+                question: "30. A new antiemetic drug is being evaluated. The percentage of patients who suffered postoperative nausea and vomiting (PONV) after administration of either the drug or placebo is reported: percentage of patients with PONV after drug A = 20%, percentage of patients with PONV after placebo = 25%. Which of the following is the number needed to treat (NNT)?",
+                options: [
+                    "A. 20",
+                    "B. 25",
+                    "C. 5",
+                    "D. 75",
+                    "E. 1"
+                ],
+                answer: "A. 20",
+                correctPoints: [
+                    "The Number Needed to Treat (NNT) is a measure of the effectiveness of an intervention.",
+                    "First, calculate the Absolute Risk Reduction (ARR): ARR = (Risk in control group) - (Risk in treatment group).",
+                    "In this case, ARR = 25% - 20% = 5%.",
+                    "The NNT is the reciprocal of the ARR: NNT = 1 / ARR. If using percentages, NNT = 100 / ARR%. So, NNT = 100 / 5 = 20."
+                ],
+                explanation: "The number needed to treat (NNT) is the number of patients to whom a clinician would need to administer a particular treatment for one patient to receive benefit from it. The NNT is calculated as 100/absolute risk reduction (ARR) expressed as a percentage. The absolute risk reduction is defined as: Control event rate – experimental event rate; which in the example given above equates to: 25% – 20% = 5%. The NNT is therefore: 100 / 5 = 20."
+            }
+        ];
+
+        // --- DOM Elements ---
+        const quizContainer = document.getElementById('quiz-container');
+        const quizHeader = document.getElementById('quiz-header');
+        const questionArea = document.getElementById('question-area');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const scoreArea = document.getElementById('score-area');
+        const finalScore = document.getElementById('final-score');
+        const summaryContainer = document.getElementById('summary-container');
+        const wrongAnswersList = document.getElementById('wrong-answers-list');
+        const noWrongAnswers = document.getElementById('no-wrong-answers');
+        const wrongQuestionNumbers = document.getElementById('wrong-question-numbers');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+
+        // --- State ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+        let userAnswers = {};
+
+        /**
+         * Starts or restarts the quiz.
+         */
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            userAnswers = {};
+            scoreArea.classList.add('hidden');
+            quizHeader.classList.remove('hidden');
+            questionArea.classList.remove('hidden');
+            feedbackArea.classList.add('hidden');
+            wrongAnswersList.innerHTML = '';
+            loadQuestion();
+        }
+
+        /**
+         * Loads the current question and its options into the DOM.
+         */
+        function loadQuestion() {
+            // Reset feedback and button state
+            feedbackArea.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+
+            // Update progress
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+
+            // Load question data
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.textContent = currentQuestion.question;
+
+            // Create and append option buttons
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.className = 'quiz-option w-full text-left p-4 border-2 border-gray-300 rounded-lg text-slate-700 font-medium';
+                button.onclick = () => selectAnswer(button, option, currentQuestion.answer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        /**
+         * Handles the logic when a user selects an answer.
+         * @param {HTMLElement} selectedButton - The button element that was clicked.
+         * @param {string} selectedOption - The text of the selected option.
+         * @param {string} correctAnswer - The correct answer for the current question.
+         */
+        function selectAnswer(selectedButton, selectedOption, correctAnswer) {
+            // Disable all option buttons
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+            });
+            
+            userAnswers[currentQuestionIndex] = selectedOption;
+            feedbackArea.classList.remove('hidden');
+            
+            if (selectedOption === correctAnswer) {
+                // Correct answer
+                score++;
+                selectedButton.classList.add('correct');
+                const keyPoints = quizData[currentQuestionIndex].correctPoints;
+                let feedbackHTML = `<h3 class="font-bold text-lg text-green-800 mb-2">Correct!</h3><p class="text-green-700 mb-3">Here are the key exam points:</p><ul class="list-disc list-inside space-y-2 text-green-700">`;
+                keyPoints.forEach(point => {
+                    feedbackHTML += `<li>${point}</li>`;
+                });
+                feedbackHTML += `</ul>`;
+                feedbackContent.innerHTML = feedbackHTML;
+                feedbackContent.className = 'p-4 rounded-lg bg-green-50 border border-green-200';
+            } else {
+                // Incorrect answer
+                selectedButton.classList.add('incorrect');
+                wrongAnswers.push(currentQuestionIndex);
+                const explanation = quizData[currentQuestionIndex].explanation;
+                feedbackContent.innerHTML = `<h3 class="font-bold text-lg text-red-800 mb-2">Incorrect</h3><p class="text-red-700">${explanation}</p>`;
+                feedbackContent.className = 'p-4 rounded-lg bg-red-50 border border-red-200';
+
+                // Highlight the correct answer
+                Array.from(optionsContainer.children).forEach(button => {
+                    if (decodeHTMLEntities(button.textContent) === decodeHTMLEntities(String(correctAnswer))) {
+                        button.classList.add('correct');
+                    }
+                });
+            }
+            
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = 'Show Results';
+            } else {
+                nextBtn.textContent = 'Next Question';
+            }
+        }
+
+        /**
+         * Loads the next question or shows the final score.
+         */
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showScore();
+            }
+        }
+
+        /**
+         * Displays the final score and summary of wrong answers.
+         */
+        function showScore() {
+            quizHeader.classList.add('hidden');
+            questionArea.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            scoreArea.classList.remove('hidden');
+
+            const scorePercentage = Math.round((score / quizData.length) * 100);
+            finalScore.textContent = `${scorePercentage}%`;
+
+            if (wrongAnswers.length === 0) {
+                noWrongAnswers.classList.remove('hidden');
+                document.getElementById('wrong-questions-summary').classList.add('hidden');
+            } else {
+                noWrongAnswers.classList.add('hidden');
+                document.getElementById('wrong-questions-summary').classList.remove('hidden');
+                const wrongQuestionNumbersList = [];
+                wrongAnswers.forEach(index => {
+                    const questionData = quizData[index];
+                    const userAnswer = userAnswers[index];
+                    wrongQuestionNumbersList.push(index + 1);
+                    const summaryItem = document.createElement('div');
+                    summaryItem.className = 'p-4 bg-slate-100 rounded-lg';
+                    summaryItem.innerHTML = `
+                        <p class="font-bold mb-2">${questionData.question}</p>
+                        <p class="mb-2"><span class="font-semibold">Your Answer:</span> <span class="text-red-600">${userAnswer}</span></p>
+                        <p class="mb-3"><span class="font-semibold">Correct Answer:</span> <span class="text-green-600">${questionData.answer}</span></p>
+                        <p class="text-sm text-slate-600"><span class="font-semibold">Explanation:</span> ${questionData.explanation}</p>
+                    `;
+                    wrongAnswersList.appendChild(summaryItem);
+                });
+                wrongQuestionNumbers.textContent = wrongQuestionNumbersList.join(', ');
+            }
+        }
+
+        // --- Event Listeners ---
+        nextBtn.addEventListener('click', handleNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // --- Initial Load ---
+        startQuiz();
+    </script>
+</body>
+</html>

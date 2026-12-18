@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesiology Interactive Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .feedback-correct {
+            border-left: 4px solid #22c55e; /* green-500 */
+        }
+        .feedback-incorrect {
+            border-left: 4px solid #ef4444; /* red-500 */
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .correct-answer {
+            background-color: #dcfce7; /* green-100 */
+            border-color: #22c55e; /* green-500 */
+        }
+        .incorrect-selection {
+            background-color: #fee2e2; /* red-100 */
+            border-color: #ef4444; /* red-500 */
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <div id="quiz-header" class="mb-6">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Anesthesiology Quiz</h1>
+            <p class="text-slate-600">Test your knowledge with the following questions.</p>
+            <div class="mt-4">
+                <div class="flex justify-between mb-1">
+                    <span class="text-base font-medium text-blue-700">Progress</span>
+                    <span id="progress-text" class="text-sm font-medium text-blue-700">0 / 43</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="question-area">
+            <!-- Question will be injected here -->
+        </div>
+
+        <div id="feedback-area" class="mt-6 hidden">
+            <!-- Feedback will be injected here -->
+        </div>
+
+        <div class="mt-6 flex justify-end">
+            <button id="next-btn" class="hidden bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Next</button>
+        </div>
+
+        <div id="results-area" class="hidden">
+            <!-- Results will be injected here -->
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                q: "418. A 78-year-old patient with a history of hypertension and adult-onset diabetes for which she takes chlorpropamide (Diabinese) is admitted for elective cholecystectomy. On the day of admission, blood glucose is noted to be 270 mg/dL, and the patient is treated with 15 units of regular insulin subcutaneously (SQ) in addition to her regular dose of chlorpropamide. Twenty-four hours later after overnight fasting, the patient is brought to the operating room (OR) without her daily dose of chlorpropamide and is anesthetized. A serum glucose is measured and found to be 35 mg/dL. The MOST likely explanation for this is",
+                options: ["Insulin", "Chlorpropamide", "Hypovolemia", "Effect of general anesthesia"],
+                answer: 1,
+                keyPoints: [
+                    "Chlorpropamide is a very long-acting sulfonylurea with a duration of up to 72 hours.",
+                    "Its prolonged effect is the most likely cause of delayed hypoglycemia, especially in a fasting patient.",
+                    "Regular insulin has a much shorter duration (6-8 hours) and would not be the cause of hypoglycemia 24 hours later.",
+                    "Always monitor glucose in patients on long-acting oral hypoglycemics during the perioperative period."
+                ],
+                explanation: "Patients with insulin-dependent diabetes and non–insulin-dependent diabetes require special consideration when presenting for surgery. Geriatric age patients come to the OR in the fasting state and without having taken their morning dose of their oral diabetic agent. Chlorpropamide is the longest-acting sulfonylurea and has a duration of action up to 72 hours. Accordingly, it is prudent to measure serum glucose before inducing anesthesia and periodically during the course of the anesthetic and surgery. Regular insulin has a peak effect 2 to 3 hours after SQ administration and a duration of action approximately 6 to 8 hours and would therefore not cause a serum glucose of 35 mg/dL 24 hours after it was administered."
+            },
+            {
+                q: "419. Select the TRUE statement.",
+                options: ["Dibucaine is an ester-type local anesthetic", "A dibucaine number of 20 is normal", "The dibucaine number represents the quantity of normal pseudocholinesterase", "None of the above"],
+                answer: 3,
+                keyPoints: [
+                    "Dibucaine is an amide-type local anesthetic, not an ester.",
+                    "The dibucaine number is a qualitative measure of pseudocholinesterase function, not quantity.",
+                    "A normal dibucaine number is around 80, indicating normal enzyme function.",
+                    "A low number (e.g., 20) signifies atypical pseudocholinesterase, which poorly metabolizes drugs like succinylcholine."
+                ],
+                explanation: "Dibucaine is an amide-type local anesthetic that inhibits normal pseudocholinesterase by approximately 80%. In patients who are heterozygous for atypical pseudocholinesterase, enzyme activity is inhibited by 40% to 60%. In patients who are homozygous for atypical pseudocholinesterase, enzyme activity is inhibited by only 20%. The dibucaine number is a qualitative assessment of pseudocholinesterase. Quantitative as well as qualitative determination of enzyme activity should be carried out in any patient who is suspected of having a pseudocholinesterase abnormality."
+            },
+            {
+                q: "420. A 56-year-old patient with a history of liver disease and osteomyelitis is anesthetized for tibial débridement. After induction and intubation, the wound is inspected and débrided with a total blood loss of 300 mL. The patient is transported intubated to the recovery room, at which time the systolic blood pressure falls to 50 mm Hg. Heart rate is 120 beats/min, arterial blood gases (ABGs) are Pao2 103, Paco2 45, pH 7.3, with 97% O2 saturation with 100% Fio2. Mixed venous blood gases are Pvo2 60 mm Hg, Pvco2 50, and pH 7.25. Which of the following diagnoses is MOST consistent with this clinical picture?",
+                options: ["Hypovolemia", "Congestive heart failure (CHF)", "Cardiac tamponade", "Sepsis with acute respiratory distress syndrome"],
+                answer: 3,
+                keyPoints: [
+                    "The key finding is a high mixed venous oxygen saturation (Pvo2 60 mm Hg; normal is ~40 mm Hg).",
+                    "High Pvo2 in the setting of hypotension and tachycardia suggests a high cardiac output state where tissues fail to extract oxygen effectively.",
+                    "This distributive shock pattern is characteristic of sepsis.",
+                    "Other choices (hypovolemia, CHF, tamponade) are low cardiac output states and would present with low Pvo2."
+                ],
+                explanation: "All hypotension can be broadly broken down into two main categories: decreased cardiac output and decreased systemic vascular resistance. Flow or cardiac output can be further subdivided into problems related to decreased heart rate (i.e., bradycardia versus problems related to decreases in stroke volume). Normal Po2 in mixed venous blood is 40 mm Hg. Increased mixed venous arterial oxygen levels can be due to many conditions including high cardiac output, sepsis, left-to-right cardiac shunts, impaired peripheral uptake (e.g., cyanide), and decreased oxygen consumption (e.g., hypothermia), as well as sampling error. The other choices in this question all represent conditions whereby cardiac output is diminished and consequently would not be consistent with the data given in the question."
+            },
+            {
+                q: "421. Normal tracheal capillary pressure is",
+                options: ["10 to 15 mm Hg", "15 to 20 mm Hg", "25 to 30 mm Hg", "35 to 40 mm Hg"],
+                answer: 2,
+                keyPoints: [
+                    "Normal tracheal capillary arteriolar pressure is 25-35 mm Hg.",
+                    "Endotracheal tube (ETT) cuff pressure should be kept below this level to prevent ischemia.",
+                    "High cuff pressures (>35 mm Hg) can impede capillary blood flow, leading to tissue damage.",
+                    "Potential complications of high cuff pressure include tracheomalacia and tracheal stenosis."
+                ],
+                explanation: "Tracheal capillary arteriolar pressure (25-35 mm Hg) is important to keep in mind in patients who are intubated with cuffed endotracheal tubes. If the endotracheal tube cuff exerts a pressure greater than capillary arteriolar pressure, tissue ischemia may result. Persistent ischemia may lead to destruction of tracheal rings and tracheomalacia. Endotracheal tubes with low-pressure cuffs are recommended in patients who are to be intubated for periods longer than 48 hours because this will minimize the chances for development of tissue ischemia."
+            },
+            {
+                q: "422. How many hours should elapse before performing a single-shot spinal anesthetic in a patient who is receiving 1 mg/kg enoxaparin (Lovenox) twice a day for the treatment of a deep vein thrombosis?",
+                options: ["6 hours", "12 hours", "24 hours", "48 hours"],
+                answer: 2,
+                keyPoints: [
+                    "Enoxaparin is a low-molecular-weight heparin (LMWH).",
+                    "For patients on therapeutic (high-dose) LMWH, such as 1 mg/kg twice daily, neuraxial anesthesia is associated with a risk of spinal hematoma.",
+                    "The recommended waiting period after the last therapeutic dose of LMWH before performing a neuraxial block is 24 hours.",
+                    "This waiting period minimizes the risk of bleeding complications."
+                ],
+                explanation: "Enoxaparin, dalteparin, and ardeparin are low-molecular-weight heparins (LMWHs). Because of the possibility of spinal and epidural hematoma in the anticoagulated patient with neuraxial blockade, caution is advised. The plasma half-life of LMWH is two to four times longer than standard heparin. These drugs are commonly used for prophylaxis for deep vein thrombosis. These drugs are also used at high doses for treatment of deep vein thrombosis and (off label) as “bridge therapy” for patients chronically anticoagulated with warfarin (Coumadin). In these patients who are being prepared for surgery, Coumadin is discontinued and LMWH started. With high-dose enoxaparin administration (1 mg/kg twice daily), it is recommended to wait at least 24 hours before administration of a single-shot spinal anesthetic."
+            },
+            {
+                q: "423. Which of the following peripheral nerves is MOST likely to become injured in patients who are under general anesthesia?",
+                options: ["Ulnar nerve", "Median nerve", "Radial nerve", "Common peroneal nerve"],
+                answer: 0,
+                keyPoints: [
+                    "The ulnar nerve is the most commonly injured peripheral nerve during anesthesia.",
+                    "It is vulnerable to compression or stretching where it passes superficially around the medial epicondyle of the humerus (the 'funny bone').",
+                    "Improper arm positioning on the operating table is a primary cause of this injury.",
+                    "Reduced muscle tone under anesthesia increases the risk."
+                ],
+                explanation: "The principal mechanism of peripheral nerve injury is ischemia caused by stretching or compression of the nerves. Anesthetized patients are at increased risk for peripheral nerve injuries because they are unconscious and unable to complain about uncomfortable positions that an awake patient would not tolerate and because of reduced muscle tone that facilitates placement of patients into awkward positions. The ulnar nerve in particular is vulnerable because it passes around the posterior aspect of the medial epicondyle of the humerus. The ulnar nerve may become compressed between the medial epicondyle and the sharp edge of the operating table, leading to ischemia and possible nerve injury, which may be transient or permanent."
+            },
+            {
+                q: "424. Which of the following is the most plausible explanation for the lack of analgesia with codeine administration?",
+                options: ["Lack of CYP2D6 enzyme", "VKORC1 polymorphism", "CYP3A4 polymorphism", "Lack of μ receptors"],
+                answer: 0,
+                keyPoints: [
+                    "Codeine is a prodrug that must be metabolized into morphine to exert its analgesic effect.",
+                    "This conversion is performed by the cytochrome P450 enzyme CYP2D6.",
+                    "A significant portion of the population (7-10% of Caucasians) has an inactive variant of CYP2D6.",
+                    "These individuals are 'poor metabolizers' and will not get pain relief from codeine."
+                ],
+                explanation: "The orally administered prodrug codeine (methylmorphine) must be metabolized to morphine in order to work. About 7% to 10% of white patients have an inactive variant of the enzyme CYP2D6, which is the enzyme needed to metabolize codeine. In these patients, as well as in patients who have the normal enzyme but the enzyme is inhibited (e.g., coadministration of quinidine), codeine does not produce analgesia but morphine will produce the expected analgesia. The CYP2D6 enzyme is also needed to metabolize oxycodone into oxymorphone and hydrocodone into hydromorphone. In addition, some patients have a polymorphism form of CYP2D6 that results in very rapid metabolism of codeine and can result in morphine toxicity."
+            },
+            {
+                q: "425. A 62-year-old patient with a bare-metal stent in the mid portion of the left anterior descending artery is scheduled for rotator cuff repair under general anesthesia. The stent was placed 6 weeks before surgery and the patient is on dual therapy (aspirin and clopidogrel). Which of the paradigms below would be best for managing his anticoagulation before surgery?",
+                options: ["Continue both up to the day of surgery", "Stop both 7 to 10 days before surgery", "Stop aspirin and continue clopidogrel", "Stop clopidogrel and continue aspirin"],
+                answer: 3,
+                keyPoints: [
+                    "Dual antiplatelet therapy (DAPT) is crucial after stent placement to prevent stent thrombosis.",
+                    "For elective surgery after a bare-metal stent (BMS), a minimum of 6 weeks of DAPT is recommended.",
+                    "If surgery is necessary, the P2Y12 inhibitor (clopidogrel) is typically stopped 5-7 days prior, while aspirin is continued through the perioperative period.",
+                    "This strategy balances the risk of surgical bleeding with the risk of catastrophic stent thrombosis."
+                ],
+                explanation: "Patients who have undergone percutaneous coronary intervention (PCI) with and without stents require dual antiplatelet therapy (usually aspirin and clopidogrel) to prevent restenosis or acute thrombosis at the site of the stent, often for the patient’s lifetime. Cessation of these drugs should be reviewed with the patient’s cardiologist. In general, if the elective surgical procedure may involve bleeding, the elective procedure is delayed for at least 2 weeks after balloon angioplasty without a stent, 6 weeks after a bare-metal stent, and 12 months after a drug-eluting stent has been placed. Then the clopidogrel is stopped and restarted as soon as possible after the surgery (aspirin is usually continued). In an emergency situation and when the patient is taking clopidogrel, platelet transfusion may be needed (effectiveness of platelets depends on the last dose of clopidogrel—platelets are effective after 4 hours but much better 24 hours after the last dose of clopidogrel)."
+            },
+            {
+                q: "426. A patient with which of the following eye diseases would be at greatest risk for retinal damage from hypotension during surgery?",
+                options: ["Strabismus", "Open eye injury", "Glaucoma", "Severe myopia"],
+                answer: 2,
+                keyPoints: [
+                    "Retinal blood flow depends on the pressure gradient between mean arterial pressure (MAP) and intraocular pressure (IOP).",
+                    "Patients with glaucoma have elevated baseline IOP.",
+                    "During hypotension, the fall in MAP drastically reduces the perfusion pressure to the retina.",
+                    "This combination of low MAP and high IOP puts glaucomatous eyes at high risk for retinal artery thrombosis and ischemic damage."
+                ],
+                explanation: "Blood flow to the retina can be decreased by either a decrease in mean arterial pressure or an increase in intraocular pressure. Decreased blood flow and stasis are more likely in patients with glaucoma because of their elevated intraocular pressure. During periods of prolonged hypotension, the incidence of retinal artery thrombosis increases in these patients."
+            },
+            {
+                q: "427. Naltrexone is",
+                options: ["A narcotic with local anesthetic properties", "An opioid agonist-antagonist similar to nalbuphine", "A pure opioid antagonist with a shorter duration of action than naloxone", "An opioid antagonist used for treatment of previously detoxified heroin addicts"],
+                answer: 3,
+                keyPoints: [
+                    "Naltrexone is a pure opioid antagonist, similar to naloxone.",
+                    "It has a long elimination half-life (8-12 hours), making it much longer-acting than naloxone (half-life ~1 hour).",
+                    "It is available as an oral preparation.",
+                    "Its primary use is in medication-assisted treatment for opioid and alcohol use disorders in detoxified patients, as it blocks the euphoric effects."
+                ],
+                explanation: "Naloxone (Narcan) is a competitive inhibitor at all opioid receptors but has the greatest affinity for μ receptors. Its duration of action is relatively short (elimination half-life of about 1 hour). For this reason, one must be vigilant for the possibility of renarcotization when reversing long-acting narcotics. Naltrexone (ReVia) is the N-cyclopropylmethyl derivative of oxymorphone with a long elimination half-life of 8 to 12 hours. It is currently available only as an oral preparation and is used to block the euphoric effects of injected heroin in addicts who have been previously detoxified. Nalmefene (Revex) is another opioid antagonist that can be administered orally or parenterally and has an extremely long duration of action (elimination terminal half-life of 8.5 hours)."
+            },
+            {
+                q: "428. Which of the following mechanisms is most frequently responsible for hypoxia in the recovery room?",
+                options: ["Ventilation/perfusion mismatch", "Hypoventilation", "Hypoxic gas mixture", "Intracardiac shunt"],
+                answer: 0,
+                keyPoints: [
+                    "The most common cause of postoperative hypoxemia is ventilation/perfusion (V/Q) mismatch.",
+                    "This is typically due to atelectasis (small airway collapse), which leads to areas of the lung being perfused but not ventilated (shunt).",
+                    "General anesthesia reduces functional residual capacity (FRC), predisposing patients to atelectasis.",
+                    "Risk factors include obesity, smoking, lung disease, and abdominal/thoracic surgery."
+                ],
+                explanation: "In the recovery room, the most common cause of postoperative hypoxemia is an uneven ventilation/perfusion distribution caused by loss of lung volume resulting from small airway collapse and atelectasis. Risk factors for ventilation/perfusion mismatch in the postoperative period include old age, obstructive lung disease, obesity, increased intra-abdominal pressure, and immobility. Supplemental oxygen should be administered to keep the Pao2 in the 80 to 100 mm Hg range, which is associated with a 95% saturation of hemoglobin. Other measures can be taken to restore lung volume, which include recovering obese patients in the sitting position, coughing, and deep breathing."
+            },
+            {
+                q: "429. Hypoparathyroidism secondary to the inadvertent surgical resection of the parathyroid glands during total thyroidectomy typically results in symptoms of hypocalcemia how many hours postoperatively?",
+                options: ["1 to 2 hours", "3 to 12 hours", "12 to 24 hours", "24 to 72 hours"],
+                answer: 3,
+                keyPoints: [
+                    "Inadvertent removal of the parathyroid glands during thyroidectomy causes hypoparathyroidism and subsequent hypocalcemia.",
+                    "Clinical signs and symptoms of hypocalcemia typically manifest 24 to 72 hours after surgery.",
+                    "Early signs can include perioral numbness, tingling, and muscle cramps.",
+                    "Severe hypocalcemia can lead to laryngospasm and tetany, which is a life-threatening airway emergency."
+                ],
+                explanation: "Airway obstruction after total thyroidectomy may be caused by a postoperative hematoma, compression of the trachea, tracheomalacia, bilateral recurrent laryngeal nerve damage, or hypocalcemia resulting from inadvertent removal of the parathyroid glands. Although the airway symptoms of hypocalcemia can develop as early as 1 to 3 hours after surgery, they typically do not develop until 24 to 72 hours postoperatively. Because the laryngeal muscles are particularly sensitive to hypocalcemia, early symptoms may include inspiratory stridor, labored breathing, and eventual laryngospasm. Therapy consists of IV administration of calcium gluconate or calcium chloride."
+            },
+            {
+                q: "430. Damage to which nerve may lead to wrist drop?",
+                options: ["Radial", "Axillary", "Median", "Ulnar"],
+                answer: 0,
+                keyPoints: [
+                    "Wrist drop is the inability to extend the wrist and fingers.",
+                    "This action is controlled by the radial nerve.",
+                    "The radial nerve is vulnerable to compression injury as it wraps around the spiral groove of the humerus.",
+                    "Improper patient positioning, such as an arm compressed against an ether screen or table edge, can cause this injury."
+                ],
+                explanation: "Damage to the radial nerve is manifested by weakness in abduction of the thumb, inability to extend the metacarpophalangeal joints, wrist drop, and numbness in the webbed space between the thumb and index fingers. The radial nerve passes around the humerus between the middle and lower portions in the spiral groove posteriorly. As it wraps around the bone, the radial nerve can become compressed between it and the OR table, resulting in nerve injury."
+            },
+            {
+                q: "431. The most common cause of bronchiectasis is",
+                options: ["Cigarette smoking", "Air pollution", "α1-Antitrypsin deficiency", "Recurrent bronchial infections"],
+                answer: 3,
+                keyPoints: [
+                    "Bronchiectasis is a chronic condition characterized by permanent, irreversible dilation of the bronchi.",
+                    "The primary cause is severe or recurrent bronchial infections and inflammation.",
+                    "This leads to destruction of the elastic and muscular components of the bronchial walls.",
+                    "Cystic fibrosis is a major cause of bronchiectasis, but recurrent pneumonia from any cause can lead to it."
+                ],
+                explanation: "Bronchiectasis is one of several obstructive lung diseases characterized by a diminished FEV1 when pulmonary function is evaluated. It is characterized by permanently dilated bronchi that frequently contain purulent secretions. The affected bronchi are often highly vascularized, giving rise to the possibility of hemoptysis. Collateral circulation through the intercostal and bronchial arteries is also possible in these patients. If these vessels connect with the pulmonary circulation, pulmonary hypertension and eventual cor pulmonale are possible sequelae. Any patient with chronic bronchial infections may develop bronchiectasis."
+            },
+            {
+                q: "432. A 6-year-old child is transported to the recovery room after a tonsillectomy. The patient was anesthetized with isoflurane, fentanyl, and N2O. Twenty minutes before emergence and tracheal extubation, droperidol was administered. The anesthesiologist is called to the recovery room because the patient is “making strange eye movements.” The patient’s eyes are rolled back into his head, and his neck is twisted and rigid. The most appropriate drug for treatment of these symptoms is",
+                options: ["Dantrolene", "Diazepam", "Glycopyrrolate", "Diphenhydramine"],
+                answer: 3,
+                keyPoints: [
+                    "The patient is exhibiting an acute dystonic reaction, a type of extrapyramidal symptom (EPS).",
+                    "This is a known side effect of dopamine receptor antagonists like droperidol.",
+                    "The treatment is to restore the dopamine-acetylcholine balance in the brain.",
+                    "This is achieved by administering a centrally-acting anticholinergic drug, such as diphenhydramine (Benadryl) or benztropine."
+                ],
+                explanation: "Drugs that block dopamine receptors may cause acute dystonic reactions in some patients. The incidence with droperidol is about 1%. Treatment is the administration of a drug that crosses the blood-brain barrier with anticholinergic properties such as diphenhydramine or benzatropine. Although glycopyrrolate is an anticholinergic drug, it would not be useful in this setting because it does not cross the blood-brain barrier."
+            },
+            {
+                q: "433. A 32-year-old army officer is unable to oppose the left thumb and left little finger after an 8-hour exploratory laparotomy under general anesthesia. He had an IV induction through a peripheral IV and had a second IV placed in the antecubital fossa after he was asleep. Damage to which of the following nerves would MOST likely account for this deficit?",
+                options: ["Radial", "Ulnar", "Median", "Musculocutaneous"],
+                answer: 2,
+                keyPoints: [
+                    "The ability to oppose the thumb (to the other fingers) is a key function of the median nerve.",
+                    "The median nerve is vulnerable to injury in the antecubital fossa.",
+                    "Injury can occur from direct needle trauma during IV placement or from extravasation of toxic drugs.",
+                    "The described deficit (inability to oppose thumb) points directly to a median nerve injury."
+                ],
+                explanation: "The median nerve is most frequently injured at the antecubital fossa by extravasation of IV drugs that are toxic to neural tissue, or by direct injury caused by the needle during attempts to cannulate the medial cubital or basilic veins. The median nerve provides sensory innervation to the palmar surface of the lateral three and one-half fingers and adjacent palm, and motor function to the abductor pollicis brevis, flexor pollicis brevis, and opponens pollicis muscles."
+            },
+            {
+                q: "434. Pheochromocytoma would be MOST likely to coexist with which of the following?",
+                options: ["Insulinoma", "Pituitary adenoma", "Primary hyperaldosteronism (Conn syndrome)", "Medullary carcinoma of the thyroid"],
+                answer: 3,
+                keyPoints: [
+                    "Pheochromocytoma can be part of several genetic syndromes, most notably Multiple Endocrine Neoplasia (MEN) type 2.",
+                    "MEN 2A (Sipple syndrome) consists of pheochromocytoma, medullary thyroid carcinoma, and hyperparathyroidism.",
+                    "MEN 2B consists of pheochromocytoma, medullary thyroid carcinoma, and mucosal neuromas.",
+                    "The strong association between pheochromocytoma and medullary thyroid cancer is a key feature of the MEN 2 syndromes."
+                ],
+                explanation: "Pheochromocytoma is an endocrine tumor (with release of catecholamines) in which 90% of patients are hypertensive, 90% of the tumors originate in one adrenal medulla, and 90% of all pheochromocytomas are benign. This disease is rare (<0.1% of hypertension in adults), but when it occurs, it is often seen with a triad of diaphoresis, tachycardia, and headache in patients with hypertension. Other symptoms include palpitations, tremulousness, weight loss, hyperglycemia, hypovolemia, and in some cases dilated cardiomyopathy and CHF. Death as a result of pheochromocytoma is due to cardiac conditions (e.g., myocardial infarction, CHF) or an intracranial bleed. In about 5% of cases, pheochromocytomas show an autosomal dominant pattern and may coexist with other endocrine diseases such as medullary carcinoma of the thyroid and hyperparathyroidism. This combination is called multiple endocrine neoplasia (MEN) type II or IIA (Sipple syndrome). MEN type IIB consists of pheochromocytoma, medullary carcinoma of the thyroid, and neuromas of the oral mucosa. The von Hippel-Lindau disease consists of hemangiomas of the nervous system (i.e., retina or cerebellum), and 10% to 25% of these patients also have a pheochromocytoma. The average-sized pheochromocytoma contains 100 to 800 mg of norepinephrine."
+            },
+            {
+                q: "435. Which of the following oral antidiabetic drugs is unique in that it does NOT produce hypoglycemia when administered to a fasting patient?",
+                options: ["Glyburide (Micronase)", "Glipizide (Glucotrol)", "Tolbutamide (Orinase)", "Metformin (Glucophage)"],
+                answer: 3,
+                keyPoints: [
+                    "Oral hypoglycemic agents work through different mechanisms.",
+                    "Sulfonylureas (glyburide, glipizide, tolbutamide) stimulate insulin secretion from the pancreas, which can cause hypoglycemia regardless of blood glucose levels.",
+                    "Metformin, a biguanide, primarily works by decreasing hepatic glucose production and increasing peripheral insulin sensitivity.",
+                    "Because metformin does not actively stimulate insulin release, it is considered 'euglycemic' and does not cause hypoglycemia when used as monotherapy."
+                ],
+                explanation: "Oral agents that are used to help control hyperglycemia in type 2 diabetic patients (relative β-cell insufficiency and insulin resistance) include four major drug classes: 1. Drugs that stimulate insulin secretion (hypoglycemia is a risk) a. sulfonylureas... b. meglitinides... 2. Drugs that decrease hepatic gluconeogenesis (hypoglycemia not a risk) a. biguanides (metformin) 3. Drugs that improve insulin sensitivity (hypoglycemia not a risk) a. thiazolidinediones... 4. Drugs that delay carbohydrate absorption (hypoglycemia not a risk) a. α-glucosidase inhibitors... Only drugs that stimulate insulin secretion are a risk for producing hypoglycemia."
+            },
+            {
+                q: "436. The onset of delirium tremens (DTs) after abstinence from alcohol usually occurs in",
+                options: ["8 to 24 hours", "24 to 48 hours", "2 to 4 days", "4 to 7 days"],
+                answer: 2,
+                keyPoints: [
+                    "Alcohol withdrawal symptoms occur on a spectrum.",
+                    "Minor withdrawal symptoms (tremor, anxiety, insomnia) can begin within 6-8 hours.",
+                    "Delirium tremens (DTs) is the most severe manifestation of withdrawal.",
+                    "DTs typically has a delayed onset, occurring 2 to 4 days (48-96 hours) after the last drink."
+                ],
+                explanation: "Although early mild symptoms of alcohol withdrawal can be seen within 6 to 8 hours after a substantial drop in the serum alcohol levels, DTs, which is seen in about 5% of patients, is a life-threatening medical emergency that develops 2 to 4 days after the cessation of alcohol in alcoholics. Symptoms of DTs include hallucinations, combativeness, hyperthermia, tachycardia, hypertension or hypotension, and grand mal seizures. Treatment of severe alcohol withdrawal consists of fluid replacement, electrolyte replacement, and IV vitamin administration with particular attention paid to thiamine. Aggressive administration of benzodiazepines is indicated to prevent seizures (5-10 mg of diazepam every 5 minutes until the patient becomes sedated but not unconscious). β-Blockers are used to suppress overactivity of the sympathetic nervous system, and lidocaine may be effective in the treatment of cardiac dysrhythmias."
+            },
+            {
+                q: "437. A 78-year-old retired coal miner with an intraluminal tracheal tumor is scheduled for tracheal resection. Which of the following is a relative contraindication for tracheal resection?",
+                options: ["Need for postoperative mechanical ventilation for underlying lung disease", "Tumor located at the carina", "Documented liver metastases", "Ischemic heart disease with a history of CHF"],
+                answer: 0,
+                keyPoints: [
+                    "Tracheal resection involves removing a segment of the trachea and creating a primary anastomosis (reconnecting the ends).",
+                    "The integrity of this anastomosis is critical for healing.",
+                    "Positive pressure ventilation postoperatively can put significant strain on the suture line.",
+                    "Therefore, the need for prolonged postoperative mechanical ventilation is a relative contraindication due to the high risk of anastomotic dehiscence (wound breakdown)."
+                ],
+                explanation: "Operations on the trachea may be indicated in patients who have tracheal tumors or patients who had a previous trauma to the trachea resulting in tracheal stenosis or tracheomalacia. Eighty percent of the operations on the trachea involve segmental resection with primary anastomosis, 10% involve resection with prosthetic reconstruction, and another 10% involve insertion of a T-tube stent. These operations frequently are very complicated and require constant communication between the surgeon and the anesthesiologist. Preoperative pulmonary function tests are indicated in all patients who are to undergo elective tracheal resection. Severe lung disease necessitating postoperative mechanical ventilation is a relative contraindication for tracheal resection because positive airway pressure may cause wound dehiscence."
+            },
+            {
+                q: "438. A 78-year-old patient with multiple myeloma is admitted to the intensive care unit (ICU) for treatment of hypercalcemia. The primary risk associated with anesthetizing patients with hypercalcemia (levels of 14-16 mg/dL) is",
+                options: ["Coagulopathy", "Cardiac dysrhythmias", "Hypotension", "Laryngospasm"],
+                answer: 1,
+                keyPoints: [
+                    "Calcium plays a critical role in cardiac muscle contraction and electrical conduction.",
+                    "Hypercalcemia shortens the QT interval on the EKG by shortening the plateau phase (Phase 2) of the cardiac action potential.",
+                    "This shortened repolarization period increases the risk of ventricular arrhythmias.",
+                    "Severe hypercalcemia can also potentiate the effects of digitalis, further increasing arrhythmia risk."
+                ],
+                explanation: "Hypercalcemia is associated with a number of signs and symptoms, including hypertension, dysrhythmias, shortening of QT interval, kidney stones, seizure, nausea and vomiting, weakness, depression, personality changes, psychosis, and even coma. Generally, patients with total serum calcium levels of 12 mg/dL or less do not require any intervention, with the possible exception of rehydration with saline. Higher calcium levels may be associated with clinical symptoms and should be treated before anesthetizing the patient. Caution should be taken with digitalis administration to any patient who is hypercalcemic because some patients may exhibit extreme digitalis sensitivity."
+            },
+            {
+                q: "439. Just before induction of general anesthesia for an 85-year-old demented man with an ischemic bowel, he mentions to you that he forgot to take his green-capped eye drops. He states that not taking it daily will result in blindness. The green-capped eye drops are",
+                options: ["NaCl drops used to prevent his eye from drying out", "Antibiotic drops", "Steroids", "Used to produce miosis"],
+                answer: 3,
+                keyPoints: [
+                    "Eye drop cap colors are standardized to help identify the class of medication.",
+                    "Green caps signify miotic agents (drugs that constrict the pupil).",
+                    "These drugs, like pilocarpine, are used to treat glaucoma.",
+                    "By causing miosis, they help open the trabecular meshwork, improving aqueous humor drainage and lowering intraocular pressure to prevent optic nerve damage (blindness)."
+                ],
+                explanation: "Red-top eye drops cause mydriasis and should be used with caution in patients with closed-angle glaucoma. Green-top eye drops cause miosis, and the pupillary constriction helps keep the drainage route open in patients with glaucoma and helps prevent an acute attack of glaucoma. Clear or white-top eye drops do not change pupillary size."
+            },
+            {
+                q: "440. A normal, healthy 3-year-old child was involved in a motor vehicle accident. He is coming emergently to the OR. Drug doses need to be calculated, but his weight is not known. What value should be used to estimate the 3-year-old child’s weight?",
+                options: ["8 kg", "10 kg", "12 kg", "14 kg"],
+                answer: 3,
+                keyPoints: [
+                    "A common formula for estimating weight (in kg) for children aged 1-10 is: (Age in years x 2) + 8.",
+                    "Another simple rule: a 1-year-old is ~10 kg, and they gain ~2 kg per year until age 5-6.",
+                    "For a 3-year-old: 10 kg (at age 1) + 2 kg (for age 2) + 2 kg (for age 3) = 14 kg.",
+                    "This estimation is crucial for accurate drug dosing in pediatric emergencies."
+                ],
+                explanation: "When reviewing growth curves, the normal 40-week term newborn weighs about 3.5 kg. Infants then double their birth weight by 5 months and triple their weight by 1 year. Therefore, the average 1-year-old weighs 10 kg (22 lb). From the age of 1 to 6 years, children gain about 2 kg per year. Thus, an average 2-year-old weighs 12 kg, 3-year-old weighs 14 kg, 4-year-old weighs 16 kg, 5-year-old weighs 18 kg, and 6-year-old weighs 20 kg. From age 6 to 10 years, children gain about 3 kg per year."
+            },
+            {
+                q: "441. A 62-year-old man undergoes an emergency craniotomy for subdural hematoma. Two years earlier, a VVI pacemaker was placed for third-degree heart block. The patient received vancomycin 1 g IV before arriving in the OR. General anesthesia is induced with propofol 160 mg IV and the lungs are hyperventilated to a Paco2 of 25 mm Hg by mask. Just before tracheal intubation, the patient’s heart rate decreases from 70 to 40 beats/min and the pacemaker spikes that were previously present in lead II of the electrocardiogram disappear. The MOST likely cause of bradycardia in this patient is",
+                options: ["Hypocarbia", "Vancomycin allergy", "A side effect of propofol", "Pacemaker battery failure"],
+                answer: 0,
+                keyPoints: [
+                    "Hyperventilation causes respiratory alkalosis.",
+                    "Alkalosis promotes an intracellular shift of potassium, leading to acute hypokalemia.",
+                    "The pacemaker's ability to 'capture' the ventricle (stimulate a contraction) is dependent on the local electrolyte environment.",
+                    "Acute hypokalemia increases the myocardial stimulation threshold, causing the pacemaker to fail to capture, resulting in bradycardia."
+                ],
+                explanation: "Causes for acute pacemaker malfunction in the OR are numerous and include threshold changes, inhibition, generator failure, and lead or electrode dislodgement or breakage. A VVI pacemaker may be inhibited by myopotentials. In this regard, administration of succinylcholine could actually inhibit a VVI pacemaker. Similarly, electrocautery can inhibit a VVI pacemaker through electromagnetic interference. Should this occur (in most cases, depending on manufacturer), a magnet should be placed over the pacemaker to convert it into a VOO pacemaker, eliminating the possibility of further inhibition. Pacemakers should be evaluated preoperatively to eliminate the possibility of generator failure. Lead breakage or dislodgement is an unlikely cause of pacemaker failure unless the surgeon is working in the vicinity of the electrodes. Acute threshold changes are almost always associated with changes in the serum potassium concentration. In this particular patient, hyperventilation causes a respiratory alkalosis that results in the intracellular shifting of serum potassium. The net result is that the electrical threshold for the pacemaker is raised, preventing ventricular capture."
+            },
+            {
+                q: "442. A 28-year-old obese patient has diminished breath sounds bilaterally at the lung bases 18 hours after an emergency appendectomy under general anesthesia. Which of the following maneuvers would be LEAST effective in preventing postoperative pulmonary complications in this patient?",
+                options: ["Coughing", "Voluntary deep breathing", "Performing a forced vital capacity (FVC)", "Use of incentive spirometry"],
+                answer: 2,
+                keyPoints: [
+                    "Postoperative pulmonary complications are often due to atelectasis (lung collapse) from a reduced functional residual capacity (FRC).",
+                    "Effective maneuvers aim to increase FRC and clear secretions.",
+                    "Coughing, deep breathing, and incentive spirometry all encourage lung expansion.",
+                    "A forced expiratory maneuver (like an FVC test) can cause small airway collapse, which would worsen atelectasis and be counterproductive."
+                ],
+                explanation: "Therapies aimed at increasing functional residual capacity (FRC) of the lungs are useful in reducing the incidence of postoperative pulmonary complications. Forced expiratory maneuvers may lead to airway closure, which would be of no benefit for this patient."
+            },
+            {
+                q: "443. Below what value of cerebral blood flow (CBF) will signs of cerebral ischemia first begin to appear on the electroencephalogram (EEG)?",
+                options: ["6 mL/100 g/min", "15 mL/100 g/min", "22 mL/100 g/min", "31 mL/100 g/min"],
+                answer: 2,
+                keyPoints: [
+                    "Normal cerebral blood flow (CBF) is approximately 50 mL/100g/min.",
+                    "The brain has a significant functional reserve.",
+                    "EEG changes, indicating synaptic failure and ischemia, first appear when CBF drops to about 22 mL/100g/min.",
+                    "Cell death (infarction) occurs at a much lower flow, around 6 mL/100g/min."
+                ],
+                explanation: "The human brain is able to maintain neuronal function in the face of decreasing CBF below the normal level of 50 mL/100 g/min. Because O2 delivery is directly related to CBF, EEG evidence of cerebral ischemia will appear if CBF is diminished sufficiently. The CBF reserve, however, is substantial, and the first signs of cerebral ischemia do not appear on EEG until CBF has fallen to approximately 22 mL/100 g/min. When CBF has fallen to 15 mL/100 g/min, the EEG becomes isoelectric. Irreversible membrane damage and cellular death do not occur, however, until CBF falls to 6 mL/100 g/min. Areas of the brain in which CBF falls in the 6 to 15 mL/100 g/min range are referred to as zones of ischemic penumbra. Several hours may elapse in these areas of the brain before irreversible membrane damage occurs."
+            },
+            {
+                q: "444. A 67-year-old patient is mechanically ventilated in the ICU 2 days after repair of a ruptured abdominal aortic aneurysm. To maintain Pao2 in the 60 to 65 range, 10 cm H2O positive end-expiratory pressure (PEEP) is added to the ventilator cycle. The patient’s blood pressure has averaged 110/65 before addition of PEEP. After addition of PEEP, the blood pressure is noted to slowly fall to an average of approximately 95/50. The best explanation for this decrease in blood pressure is",
+                options: ["Tension pneumothorax", "Decreased venous return to the heart", "Increased afterload on the right side of the heart", "Increased afterload on the left side of the heart"],
+                answer: 1,
+                keyPoints: [
+                    "Positive end-expiratory pressure (PEEP) increases intrathoracic pressure.",
+                    "This increased pressure impedes the flow of venous blood back to the right atrium.",
+                    "The reduction in venous return leads to decreased right ventricular preload.",
+                    "According to the Frank-Starling mechanism, decreased preload results in decreased stroke volume and cardiac output, causing hypotension."
+                ],
+                explanation: "Positive end-expiratory pressure (PEEP) is the maintenance of positive airway pressure during the entire ventilator cycle. The addition of PEEP to the ventilator cycle is often recommended when Pao2 is not maintained above 60 mm Hg, when breathing an Fio2 of 0.50 or greater. Although not completely understood, PEEP is thought to increase arterial oxygenation, pulmonary compliance, and FRC by expanding previously collapsed but perfused alveoli, thereby decreasing shunt and improving ventilation/perfusion matching. An important adverse effect of PEEP is a decrease in arterial blood pressure caused by a decrease in venous return, left ventricular filling and stroke volume, and cardiac output. These effects are exaggerated in patients with decreased intravascular fluid volume. Other potential adverse effects of PEEP include pneumothorax, pneumomediastinum, and subcutaneous emphysema."
+            },
+            {
+                q: "445. The mechanism of action of clopidogrel is",
+                options: ["Adenosine diphosphate (ADP) receptor blockade (P2Y12)", "Platelet glycoprotein IIB/IIIa antagonism", "Cyclooxygenase COX-1 and COX-2 inhibition", "Direct thrombin inhibition"],
+                answer: 0,
+                keyPoints: [
+                    "Clopidogrel is an antiplatelet agent.",
+                    "It is a prodrug that is converted to an active metabolite.",
+                    "The active metabolite irreversibly blocks the P2Y12 subtype of ADP receptor on the surface of platelets.",
+                    "This blockade prevents ADP-mediated platelet activation and aggregation."
+                ],
+                explanation: "Platelets contain two purinergic receptors (P2Y1 and P2Y12). Clopidogrel (Plavix) is a prodrug and an irreversible inhibitor of platelet P2Y12 receptors, which blocks the ADP receptors and inhibits platelet activation, aggregation, and degranulation. There is wide interindividual variability for clopidogrel to inhibit ADP-induced platelet aggregation, and some patients are resistant to its effects. Glycoprotein IIb/IIIa inhibitors block fibrinogen binding to platelet glycoprotein IIb/IIIa receptors, which is the final common pathway of platelet aggregation and includes the intravenous drugs abciximab (ReoPro), eptifibatide (Integrilin), and tirofiban (Aggrastat). Aspirin, naproxen, and ibuprofen inhibit platelet COX-1 and inhibit the release of ADP by platelets and platelet aggregation. Selective COX-2 inhibitors such as celecoxib, parecoxib, and valdecoxib have no effect on platelet function because only COX-1 inhibitors affect platelet function. Direct thrombin inhibitors suppress platelet function and include the parenteral drugs hirudin, argatroban, lepirudin (Refludan), desirudin (Iprivask), bivalirudin (Angiomax), and drotrecogin α (Xigris), as well as the oral drug dabigatran (Pradaxa, Pradax) and ximelagatran."
+            },
+            {
+                q: "446. Which of the following is most closely associated with minimum alveolar concentration (MAC)?",
+                options: ["Blood/gas partition coefficient", "Oil/gas partition coefficient", "Vapor pressure", "Brain/blood partition coefficient"],
+                answer: 1,
+                keyPoints: [
+                    "Minimum Alveolar Concentration (MAC) is a measure of the potency of an inhaled anesthetic.",
+                    "The Meyer-Overton theory states that anesthetic potency is directly proportional to lipid solubility.",
+                    "The oil/gas partition coefficient is a measure of an anesthetic's lipid solubility.",
+                    "Therefore, MAC is inversely related to the oil/gas partition coefficient (high solubility = low MAC = high potency)."
+                ],
+                explanation: "As a rough approximation, if one divides 150 by the MAC for any given volatile anesthetic, the quotient will be approximately equal to the oil/gas partition coefficient. For example, if one were to divide the MAC of halothane (0.75) into 150, the quotient would be 200, which is very close to the actual oil/gas partition coefficient for halothane (224). Similarly, if one were to divide the MAC of enflurane (1.68) into 150, the quotient would be 89, which is very similar to the oil/gas partition coefficient for enflurane (98). The fact that anesthetics with a high oil/gas partition coefficient (i.e., lipid-soluble agents) have lower MACs supports the Meyer-Overton theory (critical volume hypothesis)."
+            },
+            {
+                q: "447. A 15-year-old, 65-kg patient with Cushing disease is to undergo a transsphenoidal hypophysectomy to remove a pituitary adenoma. General anesthesia is induced with propofol IV, and tracheal intubation is facilitated with vecuronium 0.20 mg/kg IV. Anesthesia is maintained with isoflurane, N2O, and O2. Mannitol 1 g/kg is administered IV to reduce intracranial pressure. At the end of the operation, the patient is extubated and taken to the ICU. Over the next 6 hours the patient has a total urine output of 8.3 L. Serum sodium concentration is 154 mEq/L, serum potassium concentration is 4.8 mEq/L, and serum glucose concentration is 160 mg/dL. Urine specific gravity is 1.002 and urine osmolality is 125 mOsm/L. The most likely cause of the large urine output is",
+                options: ["Osmotic diuresis from mannitol", "Excess mineralocorticoid activity", "Hyperglycemia", "Central diabetes insipidus"],
+                answer: 3,
+                keyPoints: [
+                    "The patient presents with polyuria (high urine output), hypernatremia (high serum sodium), and dilute urine (low specific gravity and osmolality).",
+                    "This triad is classic for Diabetes Insipidus (DI).",
+                    "Surgery near the pituitary gland can cause damage, leading to a deficiency of antidiuretic hormone (ADH).",
+                    "Lack of ADH prevents the kidneys from reabsorbing water, resulting in the excretion of large volumes of dilute urine."
+                ],
+                explanation: "Diabetes insipidus is characterized by hypernatremia, serum hyperosmolality, polyuria, and urine hypo-osmolality. Diabetes insipidus may occur after any intracranial procedure, but it is particularly common in surgery involving the pituitary gland. It may develop intraoperatively, but it commonly develops 4 to 12 hours postoperatively. Intravenous half-normal saline and dextrose 5% in water are started as replacement fluids. The pharmacologic treatment for diabetes insipidus is desmopressin acetate (synthetic 1-desamino-8-darginine vasopressin [DDAVP]) commonly started when the urine output is greater than 350 to 400 mL/hr. In a conscious patient, it is not essential to administer DDAVP because the patient may increase his oral intake to compensate for polyuria. In the unconscious patient, however, administration of DDAVP is necessary. Desmopressin (DDAVP) may be administered SQ, IV, or intranasally. Fortunately, diabetes insipidus related to surgery and head trauma usually is transient."
+            },
+            {
+                q: "448. Scopolamine should not be given as a premedication in patients with which of the following neurologic diseases?",
+                options: ["Parkinson disease", "Alzheimer disease", "Multiple sclerosis", "Narcolepsy"],
+                answer: 1,
+                keyPoints: [
+                    "Alzheimer disease is characterized by a deficit of the neurotransmitter acetylcholine in the brain.",
+                    "Scopolamine is a potent anticholinergic drug that crosses the blood-brain barrier.",
+                    "Administering scopolamine would further block cholinergic activity, potentially worsening confusion and cognitive dysfunction in these patients.",
+                    "This is the basis for the 'central anticholinergic syndrome'."
+                ],
+                explanation: "The principal feature of Alzheimer disease is progressive dementia. The onset typically occurs after age 60 years and may affect as many as 20% of patients older than age 80 years. In addition to age, other risk factors include history of serious head trauma (e.g., boxing), Down syndrome, and presence of the disease in a parent or sibling. One biochemical feature of this disease is a decrease in the enzyme choline acetyltransferase in the brain. There is a strong correlation between reduced enzyme activity and decreased cognitive function. Interestingly, administration of the anticholinergic drugs scopolamine or atropine (but not glycopyrrolate, which does not cross the blood-brain barrier) causes confusion similar to that seen in the early stages of Alzheimer disease. Conversely, administration of anticholinesterase drugs capable of penetrating the blood-brain barrier, such as donepezil (Aricept), galantamine, rivastigmine (Exelon), and tacrine are used to treat patients with Alzheimer disease. Physostigmine may have beneficial effects in some patients as well. Scopolamine is therefore a poor choice for premedication in patients with Alzheimer disease."
+            },
+            {
+                q: "449. A 63-year-old man is scheduled to undergo a right hemicolectomy under general anesthesia. Anesthesia is induced with propofol 2 mg/kg IV and fentanyl 100 μg IV. Succinylcholine 1.5 mg/kg IV is administered to facilitate tracheal intubation. Anesthesia is maintained with isoflurane and N2O. After all four twitches of the train-of-four stimulus return to baseline values, vecuronium 10 mg IV is administered. Gentamicin 80 mg and cefazolin 1 g are administered IV as a prophylactic treatment. At the end of surgery, two of four thumb twitches can be elicited to train-of-four stimulation of the ulnar nerve, and neuromuscular blockade is antagonized with neostigmine 0.05 mg/kg IV and atropine 0.015 mg/kg IV. The patient, however, begins to move before the incision is completely closed, and succinylcholine 40 mg IV is given. Fifteen minutes later, all anesthetics are discontinued and the patient is ventilated with 100% O2, but the patient remains apneic. The most likely cause of apnea is",
+                options: ["Fentanyl", "Recurarization", "Succinylcholine", "Gentamicin"],
+                answer: 2,
+                keyPoints: [
+                    "Succinylcholine is metabolized by pseudocholinesterase.",
+                    "Neostigmine, used to reverse the vecuronium, is an acetylcholinesterase inhibitor, but it also potently inhibits pseudocholinesterase.",
+                    "Administering succinylcholine after neostigmine has been given means the succinylcholine cannot be broken down.",
+                    "This results in a profoundly prolonged Phase I depolarizing block, leading to apnea."
+                ],
+                explanation: "At the end of any general anesthetic, spontaneous ventilation must be restored before the patient can be extubated. The differential diagnosis for persistent apnea includes muscle relaxants (inadequate reversal or pseudocholinesterase deficiency), volatile anesthetics, narcotics, hypocarbia, damage to the phrenic nerves bilaterally, and the possibility of a central nervous system (CNS) event. Succinylcholine is hydrolyzed by pseudocholinesterase to succinylmonocholine and choline. This is further hydrolyzed by plasma cholinesterase to succinic acid and choline. All of the anticholinesterase agents used to reverse nondepolarizing neuromuscular blockade also inhibit pseudocholinesterase. Administration of succinylcholine to any patient who has already received an anticholinesterase will result in a prolonged block from the succinylcholine because it can no longer be easily hydrolyzed. In this patient, therefore, succinylcholine would be by far the most likely cause of apnea at the end of the operation."
+            },
+            {
+                q: "450. A 53-year-old woman with endometrial cancer is undergoing an abdominal hysterectomy under general anesthesia with desflurane. During the first hour of anesthesia, urine output is 100 mL. Blood loss is minimal. When the patient is placed in the Trendelenburg position, the urine output declines to virtually zero. The most likely explanation for this sudden decrease in urine output in this patient is",
+                options: ["Pooling of urine in the dome of the bladder", "Increased central venous pressure", "Increased antidiuretic hormone (ADH) production from surgical stimulation", "Hypovolemia"],
+                answer: 0,
+                keyPoints: [
+                    "In the Trendelenburg (head-down) position, the dome of the bladder becomes the most dependent part.",
+                    "The Foley catheter is positioned at the trigone, which is now superior to the dome.",
+                    "Urine produced by the kidneys will collect in the dependent dome of the bladder due to gravity.",
+                    "This pooling prevents the urine from reaching the Foley catheter, giving the false impression of oliguria or anuria."
+                ],
+                explanation: "Complete or almost complete cessation of urine flow suggests a postrenal obstruction. However, at times pooling of the urine in the dome of the bladder should be considered as a possible cause of oliguria in this patient in the absence of significant bleeding."
+            },
+            {
+                q: "451. Which of the following diseases is NOT associated with a decrease in Dlco?",
+                options: ["Emphysema", "Obesity", "Pulmonary emboli", "Anemia"],
+                answer: 1,
+                keyPoints: [
+                    "DLCO measures the diffusing capacity of the lungs for carbon monoxide, reflecting the efficiency of gas exchange.",
+                    "DLCO is decreased in conditions that destroy the alveolar-capillary membrane (emphysema), obstruct pulmonary blood flow (pulmonary embolism), or reduce hemoglobin content (anemia).",
+                    "In obesity, increased pulmonary blood volume and cardiac output actually lead to an increased or normal DLCO.",
+                    "The supine position and exercise also increase DLCO for similar reasons."
+                ],
+                explanation: "DL is defined as the diffusing capacity of the lung. When a nontoxic, low concentration of carbon monoxide is used for the measurement, it is called Dlco. The normal value of Dlco is 20 to 30 mL/min/mm Hg and is influenced by the volume of blood (hemoglobin) within the pulmonary circulation. Thus, diseases associated with a decrease in pulmonary blood volume (i.e., anemia, emphysema, hypovolemia, pulmonary hypertension) will be reflected by a decrease in the Dlco. Dlco is also decreased with oxygen toxicity as well as pulmonary edema. Conditions associated with an increased Dlco include the supine position, exercise, obesity, and left-to-right cardiac shunts."
+            },
+            {
+                q: "452. Each of the following postoperative complications of thyroid surgery can result in upper airway obstruction EXCEPT",
+                options: ["Cervical hematoma", "Tetany", "Bilateral superior laryngeal nerve injury", "Bilateral recurrent laryngeal nerve injury"],
+                answer: 2,
+                keyPoints: [
+                    "Bilateral recurrent laryngeal nerve (RLN) injury causes paralysis of the vocal cord abductors, leading to unopposed adduction and acute airway obstruction.",
+                    "A large cervical hematoma can directly compress the trachea.",
+                    "Tetany from hypocalcemia can cause laryngospasm.",
+                    "The superior laryngeal nerve (SLN) innervates the cricothyroid muscle (tenses cords) and provides sensation above the cords. Bilateral SLN injury causes hoarseness and aspiration risk, but not airway obstruction."
+                ],
+                explanation: "Patients undergoing thyroid surgery are at risk for airway obstruction from a number of causes. Postoperative hemorrhage sufficient to cause a large hematoma could compress the trachea and cause airway obstruction because of the close proximity of the thyroid gland to the trachea. Permanent hypoparathyroidism is a rare complication that may cause hypocalcemia leading to progressive stridor followed by laryngospasm. The most common nerve injury after thyroid surgery is damage to the abductor fibers of the recurrent laryngeal nerve. Unilaterally, this is manifested as hoarseness. Bilateral recurrent laryngeal nerve damage, however, may lead to airway obstruction during inspiration. Selective injury of the adductor fibers of the recurrent laryngeal nerve is a possible complication of thyroid surgery. This injury would leave the vocal cords open because the abductor fibers would be unopposed, placing the patient at great risk for aspiration. The superior laryngeal nerve has an extrinsic branch that innervates the cricothyroid muscle (which tenses the vocal cords) and an internal branch that provides sensory innervation to the pharynx above the vocal cords. Bilateral damage to this nerve would result in hoarseness and would predispose the patient to aspiration but would not lead to airway obstruction per se."
+            },
+            {
+                q: "453. The MOST sensitive early sign of malignant hyperthermia (MH) during general anesthesia is",
+                options: ["Tachycardia", "Hypertension", "Fever", "Increased end-expiratory CO2 tension (Peco2)"],
+                answer: 3,
+                keyPoints: [
+                    "Malignant Hyperthermia (MH) is a hypermetabolic crisis triggered by certain anesthetics.",
+                    "The uncontrolled muscle metabolism leads to a massive production of carbon dioxide (CO2).",
+                    "This rapid increase in CO2 production is detected as a sudden, unexplained rise in the end-tidal CO2 (ETCO2) level.",
+                    "While tachycardia and hypertension also occur early, the rise in ETCO2 is the most sensitive and specific early indicator. Fever is a late sign."
+                ],
+                explanation: "MH is a clinical syndrome that may develop rapidly or take hours to manifest, sometimes not occurring until the patient is in the recovery room. Clinical signs include hypertension, tachycardia, respiratory acidosis, metabolic acidosis, muscle rigidity, myoglobinuria, and fever. The diagnosis of MH is unlikely, however, if only one of these signs is manifested. Because MH is a metabolic disorder, one of the first sensitive signs is an increase in the production of CO2 and concomitant respiratory acidosis. This is the most reliable early sign of the syndrome."
+            },
+            {
+                q: "454. A 78-year-old woman is anesthetized for a right hemicolectomy for 3 hours. At the end of the operation the patient’s blood pressure is 130/85 mm Hg, heart rate is 84 beats/min, core body temperature is 35.4° C, and Peco2 on infrared spectrometer is 38 mm Hg. Which of the following would be the LEAST plausible reason for prolonged apnea in this patient?",
+                options: ["Residual neuromuscular blockade", "Narcotic overdose", "Unrecognized obstructive pulmonary disease and high baseline Paco2", "Persistent intraoperative hyperventilation"],
+                answer: 3,
+                keyPoints: [
+                    "The primary drive to breathe is regulated by PaCO2 levels in the brainstem.",
+                    "Prolonged intraoperative hyperventilation lowers PaCO2 and also causes bicarbonate to be transported out of the CSF.",
+                    "This 'resets' the central chemoreceptors to a lower PaCO2 threshold for initiating a breath.",
+                    "Therefore, after hyperventilation, the patient will remain apneic until their PaCO2 rises above this new, lower setpoint, which is inconsistent with the presented scenario."
+                ],
+                explanation: "Hyperventilation to Paco2 of 20 mm Hg or higher for more than 2 hours will result in active transport of HCO3– out of the CNS. This results in spontaneous breathing at a lower (not higher) Paco2. The other choices should be included in the differential diagnosis of apnea."
+            },
+            {
+                q: "455. A 68-year-old woman with severe rheumatoid arthritis undergoes pulmonary function evaluation before an elective abdominal surgery. Forced expiratory volume in 1 second (FEV1) and FVC are within normal limits; however, the maximum voluntary ventilation (MVV) is only 40% of predicted. The next step in the pulmonary function evaluation of this patient should be to",
+                options: ["Obtain ABGs on room air", "Obtain a flow-volume loop", "Obtain a measurement of peak flow", "Obtain a ventilation/perfusion scan"],
+                answer: 1,
+                keyPoints: [
+                    "Maximum Voluntary Ventilation (MVV) is an effort-dependent test of respiratory muscle endurance.",
+                    "The patient has normal FEV1 and FVC, ruling out significant obstructive or restrictive lung disease.",
+                    "A low MVV with normal spirometry suggests either poor patient effort or an inspiratory problem (like an upper airway obstruction).",
+                    "A flow-volume loop is the best test to differentiate these, as it visualizes both the inspiratory and expiratory limbs of breathing and can reveal patterns characteristic of upper airway obstruction."
+                ],
+                explanation: "Maximum voluntary ventilation (MVV) is a nonspecific pulmonary function test that measures the endurance of the ventilatory muscles and indirectly reflects the compliance of the lung and thorax as well as airway resistance. A decreased MVV may be caused by impairment to inspiration or expiration. In this patient, FEV1 is normal, which strongly suggests that the ventilatory impairment is during inspiration. A flow-volume loop would be a very useful confirmatory test."
+            },
+            {
+                q: "456. Which of the following is NOT a component of the postanesthetic discharge scoring system (PADSS) used to evaluate the suitability of a patient to be discharged from an ambulatory surgical facility?",
+                options: ["Drinking", "Ambulation", "Absence of nausea and vomiting", "Pain control"],
+                answer: 0,
+                keyPoints: [
+                    "The Postanesthetic Discharge Scoring System (PADSS) is an objective tool to assess readiness for discharge home.",
+                    "Key components include stable vital signs, ability to ambulate without dizziness, minimal nausea/vomiting, and adequate pain control.",
+                    "Older criteria often included the ability to drink fluids and void, but these are no longer considered mandatory for safe discharge.",
+                    "These requirements were found to be poor predictors of post-discharge complications and unnecessarily delayed discharge."
+                ],
+                explanation: "Guidelines for safe discharge of patients from ambulatory surgical centers include stable vital signs, ability to walk without dizziness, controlled pain, absence of nausea and vomiting, and minimal surgical bleeding. The PADSS is a tool for objectively assessing a patient’s readiness for discharge from the surgical center and includes these five criteria. Requirements to drink fluids and to void before home discharge are controversial and are not parameters included in the PADSS."
+            },
+            {
+                q: "457. During emergency repair of a mandibular jaw fracture in an otherwise healthy 19-year-old man, the patient’s temperature is noted to rise from 37° C on induction to 38° C after 2 hours of surgery. Which of the following informational items would be LEAST useful in ruling out MH in this patient?",
+                options: ["Normal heart rate and blood pressure", "History of a negative caffeine-halothane contracture test carried out 6 months earlier", "History of an uncomplicated general anesthetic at age 16 years with halothane and succinylcholine", "Normal ABGs drawn when the patient’s temperature reached 38° C"],
+                answer: 2,
+                keyPoints: [
+                    "Malignant Hyperthermia (MH) is a genetic disorder with variable penetrance.",
+                    "An MH-susceptible individual may have one or more uneventful exposures to triggering anesthetics before developing a fulminant crisis.",
+                    "Therefore, a previous 'uncomplicated' anesthetic does not rule out MH susceptibility.",
+                    "In contrast, normal vital signs, normal blood gases, and a negative contracture test (the gold standard) are all strong evidence against an MH diagnosis."
+                ],
+                explanation: "Malignant hyperthermia (MH) is a difficult diagnosis to make on clinical grounds alone. Signs of MH may be fulminant or very subtle. They may occur immediately after induction or may not be manifested until the patient has reached the recovery room or even later. MH is a disorder of metabolism and is associated with hypertension, tachycardia, dysrhythmias, respiratory acidosis, metabolic acidosis, muscular rigidity, rhabdomyolysis, and fever. Contrary to what one might believe based on the name of this disease, fever is typically a late finding. Other diseases that may mimic MH include alcohol withdrawal, acute cocaine toxicity, bacteremia, pheochromocytoma, hyperthyroidism, and neuroleptic malignant syndrome. An elevation in temperature alone with normal blood gases, heart rate, and blood pressure, and no evidence of muscle breakdown would very likely not be due to MH. If a patient had been previously subjected to muscle biopsy and caffeine-halothane contracture testing with negative results, MH would be exceedingly rare, although a false-negative result is possible. A history of a previous anesthetic without MH triggering would be of little reassurance in a patient in whom an MH episode is suspected. It is not uncommon for MH-susceptible individuals to not trigger when a triggering anesthetic is administered initially but develop fulminant MH with a subsequent anesthetic."
+            },
+            {
+                q: "458. Which of the following drugs is useful in the treatment of asthma by specifically interfering with the leukotriene pathway?",
+                options: ["Fluticasone (Flovent)", "Ipratropium bromide (Atrovent)", "Triamcinolone (Azmacort)", "Montelukast (Singulair)"],
+                answer: 3,
+                keyPoints: [
+                    "Asthma involves inflammation mediated by various pathways, including the leukotriene pathway.",
+                    "Leukotrienes are potent bronchoconstrictors and inflammatory mediators.",
+                    "Montelukast is a leukotriene receptor antagonist; it blocks the action of leukotrienes at their receptor.",
+                    "Fluticasone and triamcinolone are corticosteroids (broad anti-inflammatories), and ipratropium is an anticholinergic (bronchodilator)."
+                ],
+                explanation: "Asthma is an inflammatory illness that has bronchial hyperreactivity and bronchospasm as a result. Treatment is first directed at the inflammatory component as the underlying problem, reserving bronchodilators for symptomatic use. Because leukotrienes may function as inflammatory mediators, the leukotriene pathway inhibitors such as zileuton and the leukotriene receptor antagonist montelukast (Singulair) are being used for treatment of asthma. Zileuton and montelukast are available only as oral preparations, whereas the other drugs listed are given by inhalation. Fluticasone and triamcinolone are anti-inflammatory corticosteroids. Ipratropium is a quaternary ammonium compound formed by the introduction of an isopropyl group to the N atom of atropine and produces effects similar to those of atropine. One unexpected finding is a relative lack of effect on mucociliary clearance, which makes it useful in patients with airway disease, especially if parasympathetic tone of the airways is increased. Salmeterol is a β2-selective adrenergic drug."
+            },
+            {
+                q: "459. A 68-year-old, 100-kg patient is undergoing a transurethral resection of the prostate gland under general anesthesia. Upon arrival in the recovery room, the patient appears restless and confused. Serum sodium is checked and found to be 110 mEq/L. How many mEq of sodium are needed to raise the serum [Na+] to 120 mEq/L?",
+                options: ["300 mEq", "400 mEq", "500 mEq", "600 mEq"],
+                answer: 3,
+                keyPoints: [
+                    "The formula to calculate a sodium deficit is: Total Body Water (TBW) x (Desired Na - Current Na).",
+                    "TBW is estimated as 60% (0.6) of body weight in kg for an adult male.",
+                    "TBW = 100 kg * 0.6 = 60 L.",
+                    "Sodium Deficit = 60 L * (120 mEq/L - 110 mEq/L) = 60 * 10 = 600 mEq."
+                ],
+                explanation: "Acute decreases in serum sodium, due to absorption of bladder irrigating fluids, rarely cause symptoms unless the sodium level drops below 120 mEq/L. At this level, tissue edema may develop and clinical neurologic signs (e.g., restlessness, nausea, confusion, seizures, and coma) or ECG changes (e.g., widening of the QRS complex, elevation of the ST segment, ventricular tachycardia, or ventricular fibrillation) may be manifested. Treatment of mild decreases in serum sodium (i.e., 120-135 mEq/L with no neurologic or ECG changes) is by fluid restriction and/or administration of a diuretic such as furosemide. When the sodium level drops below 120 mEq/L and neurologic symptoms or changes in the ECG develop, sodium chloride administration is needed. To calculate the amount needed, one multiplies the patient’s total body water (i.e., 0.6 × body weight = TBW) by the change in sodium desired. In this case, the TBW is 60 L (0.6 × 100 kg) and the change of sodium is 10 mEq (120 mEq/L − 110 mEq/L), thus 60 L × 10 mEq/L = 600 mEq. Caution is advised in administering sodium because too rapid administration may lead to demyelinating CNS lesions. The recommended rate of 3% sodium chloride (513 mEq/L) is 1 to 2 mL/kg/hr. Serum sodium levels should be checked at least every hour until the sodium level increases above 120 mEq/L."
+            },
+            {
+                q: "460. Trismus after administration of succinylcholine IV signals the onset of MH in what percentage of patients?",
+                options: ["Less than 50%", "50%", "75%", "85%"],
+                answer: 0,
+                keyPoints: [
+                    "Trismus, or masseter muscle rigidity (MMR), is a known response to succinylcholine.",
+                    "While it can be an early sign of Malignant Hyperthermia (MH), it often occurs as an isolated, benign event.",
+                    "Previously thought to be associated with MH in up to 50% of cases, more recent evidence suggests the incidence is much lower.",
+                    "However, any instance of MMR requires vigilance for other signs of MH and a switch to a non-triggering anesthetic if the procedure must continue."
+                ],
+                explanation: "Trismus (masseter spasm) is characterized by rigidity of the jaw muscles while the limb muscles remain flaccid after administration of succinylcholine. Trismus may herald the onset of MH in some patients but may be due to a number of other causes and may occur in normal patients. It previously had been believed that 50% of patients who experience trismus after administration of succinylcholine would go on to develop MH. Recent evidence suggests, however, that the incidence is less. If masseter spasm occurs in a patient after administration of succinylcholine, the most conservative course would be to cancel the operation. If cancellation of the operation is not feasible, then a nontriggering anesthetic should be used, and the anesthesiologist should pay close attention for any signs of MH."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let incorrectAnswers = [];
+
+        const questionArea = document.getElementById('question-area');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+        const resultsArea = document.getElementById('results-area');
+        const quizContainer = document.getElementById('quiz-container');
+        const quizHeader = document.getElementById('quiz-header');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+
+        function loadQuestion() {
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionArea.innerHTML = `
+                <h2 class="text-lg sm:text-xl font-semibold mb-4 text-slate-800">${currentQuestion.q}?</h2>
+                <div id="options-container" class="grid grid-cols-1 gap-3">
+                    ${currentQuestion.options.map((option, index) => `
+                        <button class="option-btn w-full text-left p-4 bg-slate-100 rounded-lg border-2 border-transparent hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed" data-index="${index}">
+                            <span class="font-bold mr-2">${String.fromCharCode(65 + index)}.</span> ${option}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            document.querySelectorAll('.option-btn').forEach(button => {
+                button.addEventListener('click', selectAnswer);
+            });
+        }
+
+        function selectAnswer(e) {
+            const selectedButton = e.currentTarget;
+            const selectedIndex = parseInt(selectedButton.dataset.index);
+            const currentQuestion = quizData[currentQuestionIndex];
+
+            // Disable all buttons
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.disabled = true;
+            });
+
+            if (selectedIndex === currentQuestion.answer) {
+                score++;
+                selectedButton.classList.add('correct-answer');
+                feedbackArea.innerHTML = `
+                    <div class="feedback-correct bg-green-50 p-4 rounded-lg">
+                        <h3 class="font-bold text-green-800 text-lg mb-2">Correct!</h3>
+                        <p class="text-green-700 font-semibold mb-2">Key Exam Points:</p>
+                        <ul class="list-disc list-inside text-green-700 space-y-1">
+                            ${currentQuestion.keyPoints.map(point => `<li>${point}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            } else {
+                selectedButton.classList.add('incorrect-selection');
+                document.querySelector(`.option-btn[data-index='${currentQuestion.answer}']`).classList.add('correct-answer');
+                incorrectAnswers.push(currentQuestion);
+                feedbackArea.innerHTML = `
+                    <div class="feedback-incorrect bg-red-50 p-4 rounded-lg">
+                        <h3 class="font-bold text-red-800 text-lg mb-2">Incorrect</h3>
+                        <p class="text-red-700 font-semibold mb-1">The correct answer is <span class="font-bold">${String.fromCharCode(65 + currentQuestion.answer)}. ${currentQuestion.options[currentQuestion.answer]}</span>.</p>
+                        <p class="text-red-700 font-semibold mt-3 mb-1">Explanation:</p>
+                        <p class="text-red-700">${currentQuestion.explanation}</p>
+                    </div>
+                `;
+            }
+
+            feedbackArea.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `${currentQuestionIndex + 1} / ${quizData.length}`;
+        }
+
+        function showResults() {
+            quizHeader.classList.add('hidden');
+            questionArea.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            const percentage = Math.round((score / quizData.length) * 100);
+            let resultMessage = '';
+            if (percentage >= 80) {
+                resultMessage = '<h2 class="text-3xl font-bold text-green-600 mb-2">Excellent Work!</h2>';
+            } else if (percentage >= 60) {
+                resultMessage = '<h2 class="text-3xl font-bold text-yellow-600 mb-2">Good Job!</h2>';
+            } else {
+                resultMessage = '<h2 class="text-3xl font-bold text-red-600 mb-2">Time to Review!</h2>';
+            }
+
+            resultsArea.innerHTML = `
+                <div class="text-center mb-8">
+                    ${resultMessage}
+                    <p class="text-xl text-slate-700">You scored ${score} out of ${quizData.length} (${percentage}%)</p>
+                </div>
+                
+                ${incorrectAnswers.length > 0 ? `
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold mb-4 text-slate-800 border-b pb-2">Summary of Incorrect Answers</h3>
+                    <div class="space-y-6">
+                        ${incorrectAnswers.map(q => `
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                <p class="font-semibold text-slate-800 mb-2">${q.q}?</p>
+                                <p class="text-sm text-slate-600 mb-2">You answered incorrectly.</p>
+                                <p class="font-semibold text-green-700">Correct Answer: ${String.fromCharCode(65 + q.answer)}. ${q.options[q.answer]}</p>
+                                <div class="mt-3 bg-red-50 border-l-4 border-red-400 text-red-700 p-3 rounded-r-lg">
+                                    <p class="font-bold">Explanation:</p>
+                                    <p>${q.explanation}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <h3 class="text-xl font-bold mb-2 text-slate-800">Serial numbers of questions answered wrong:</h3>
+                    <p class="text-slate-700">${incorrectAnswers.map(q => q.q.split('.')[0]).join(', ')}</p>
+                </div>
+                ` : `
+                <div class="text-center p-6 bg-green-50 rounded-lg">
+                    <p class="text-2xl font-bold text-green-700">Congratulations! You answered all questions correctly!</p>
+                </div>
+                `}
+
+                <div class="text-center mt-8">
+                    <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+                </div>
+            `;
+            resultsArea.classList.remove('hidden');
+
+            document.getElementById('restart-btn').addEventListener('click', () => {
+                currentQuestionIndex = 0;
+                score = 0;
+                incorrectAnswers = [];
+                resultsArea.classList.add('hidden');
+                quizHeader.classList.remove('hidden');
+                questionArea.classList.remove('hidden');
+                updateProgress(); // Reset progress bar
+                progressBar.style.width = `0%`;
+                progressText.textContent = `0 / ${quizData.length}`;
+                loadQuestion();
+            });
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        // Initial load
+        loadQuestion();
+    </script>
+</body>
+</html>

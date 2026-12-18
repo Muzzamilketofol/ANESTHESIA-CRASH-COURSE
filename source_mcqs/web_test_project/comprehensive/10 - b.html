@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thoracic Anesthesia Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn.selected {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .option-btn.correct {
+            background-color: #10B981 !important; /* Tailwind green-500 */
+            color: white !important;
+            border-color: #059669 !important;
+        }
+        .option-btn.incorrect {
+            background-color: #EF4444 !important; /* Tailwind red-500 */
+            color: white !important;
+            border-color: #DC2626 !important;
+        }
+        .progress-bar-fill {
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Thoracic Anesthesia Quiz</h1>
+            <p class="text-slate-600 mb-4">Test your knowledge with these board review questions.</p>
+            <div class="flex justify-between items-center mb-2 text-sm font-medium text-slate-600">
+                <span id="question-counter"></span>
+                <span>Progress</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full progress-bar-fill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Body -->
+        <div id="quiz-body">
+            <div id="question-area" class="mb-6">
+                <p id="question-text" class="text-lg leading-relaxed"></p>
+            </div>
+            <div id="options-area" class="grid grid-cols-1 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 p-5 rounded-lg bg-slate-50 border border-slate-200 hidden">
+            <h3 id="feedback-title" class="text-xl font-bold mb-2"></h3>
+            <div id="feedback-content" class="text-slate-700 space-y-2"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div id="navigation-area" class="mt-8 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors hidden">Next Question</button>
+        </div>
+        
+        <!-- Results Screen -->
+        <div id="results-container" class="hidden">
+            <h2 class="text-3xl font-bold text-slate-900 mb-4">Quiz Complete!</h2>
+            <p class="text-lg text-slate-600 mb-6">You answered <span id="score" class="font-bold"></span> out of <span id="total-questions" class="font-bold"></span> questions correctly.</p>
+            
+            <div id="wrong-answers-summary">
+                <h3 class="text-2xl font-bold text-slate-800 border-b pb-2 mb-4">Review Your Incorrect Answers</h3>
+                <p id="no-wrong-answers" class="text-slate-600 hidden">Great job! You answered all questions correctly.</p>
+                <div id="summary-content" class="space-y-8">
+                    <!-- Summary of wrong answers will be inserted here -->
+                </div>
+            </div>
+            
+             <div id="wrong-questions-list-container" class="mt-8">
+                <h3 class="text-xl font-bold text-slate-800 mb-2">Question numbers answered incorrectly:</h3>
+                <p id="wrong-questions-list" class="text-red-600 font-semibold"></p>
+            </div>
+
+            <div class="mt-8 text-center">
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: 34,
+                question: "Following a Nissen fundoplication for severe gastroesophageal reflux disease (GERD), a patient is being monitored in the intensive care unit. On postoperative day 3 the patient is continuing to have an unusually large serosanguineous output from his chest tube. The patient is otherwise stable with no further complaints. Testing of the fluid reveals an exudative effusion with dark staining with Sudan R. Which of the following is the most likely complication?",
+                options: [
+                    { letter: 'A', text: 'Esophageal perforation' },
+                    { letter: 'B', text: 'Septic pericarditis' },
+                    { letter: 'C', text: 'Fluid overload' },
+                    { letter: 'D', text: 'Thoracic duct injury' },
+                    { letter: 'E', text: 'Splenic injury' }
+                ],
+                correctAnswer: 'D',
+                explanation: "The presence of an exudative effusion that stains with Sudan R is indicative of chyle, which points to a thoracic duct injury. This is a known, albeit rare, complication of procedures near the diaphragm and posterior mediastinum like a Nissen fundoplication.",
+                keyPoints: [
+                    "A large serosanguineous output from a chest tube post-Nissen fundoplication is abnormal.",
+                    "Sudan R staining indicates the presence of fat (chyle).",
+                    "Chylous fluid in the chest (chylothorax) is the hallmark of a thoracic duct injury.",
+                    "The thoracic duct is vulnerable during esophageal and diaphragmatic surgery."
+                ]
+            },
+            {
+                id: 35,
+                question: "For an awake intubation, the internal branch of the superior laryngeal nerve is blocked by injection of local anesthetic into a closed space. Which of the following structures does NOT enclose this space?",
+                options: [
+                    { letter: 'A', text: 'Hyoid bone' },
+                    { letter: 'B', text: 'Cricothyroid membrane' },
+                    { letter: 'C', text: 'Thyroid cartilage' },
+                    { letter: 'D', text: 'Thyrohyoid membrane' },
+                    { letter: 'E', text: 'Laryngeal mucosa' }
+                ],
+                correctAnswer: 'B',
+                explanation: "The internal branch of the superior laryngeal nerve is blocked as it passes through the thyrohyoid membrane. This space is superior to the thyroid cartilage and inferior to the hyoid bone. The cricothyroid membrane is located inferiorly, between the cricoid and thyroid cartilages, and does not enclose the space where this block is performed.",
+                keyPoints: [
+                    "The superior laryngeal nerve block targets the internal branch.",
+                    "This nerve pierces the thyrohyoid membrane.",
+                    "The landmarks for the block are the hyoid bone and the thyroid cartilage.",
+                    "The cricothyroid membrane is anatomically distinct and located inferior to this space."
+                ]
+            },
+            {
+                id: 36,
+                question: "By what mechanism does inhaled nitric oxide improve oxygenation in reperfusion injury after lung transplantation?",
+                options: [
+                    { letter: 'A', text: 'Free radical superoxide scavenging' },
+                    { letter: 'B', text: 'Diuresis' },
+                    { letter: 'C', text: 'Immunosuppression' },
+                    { letter: 'D', text: 'Improved V/Q matching' },
+                    { letter: 'E', text: 'Improved pulmonary compliance' }
+                ],
+                correctAnswer: 'D',
+                explanation: "Reperfusion injury, also known as reimplantation injury or primary graft failure, typically occurs in the first 6 hours after transplantation. It is mild in most cases and is usually managed with hemodynamic monitoring, diuresis, and inotropes. In the 15% of cases that are severe, inhaled nitric oxide (iNO), differential lung ventilation, or extracorporeal membrane oxygenation (ECMO) may be necessary. iNO has been shown to improve pulmonary artery pressures and oxygenation in patients with reperfusion injury by delivering nitric oxide to ventilated lung segments only, resulting in selective ventilation and improved V/Q matching.",
+                keyPoints: [
+                    "Reperfusion injury (primary graft failure) occurs in the first 6 hours post-transplantation.",
+                    "Inhaled nitric oxide (iNO) is a treatment for severe reperfusion injury.",
+                    "iNO is delivered only to ventilated lung segments, causing selective pulmonary vasodilation.",
+                    "This selective vasodilation improves blood flow to well-ventilated areas, thus improving V/Q matching and oxygenation."
+                ]
+            },
+            {
+                id: 37,
+                question: "Which of the following modes of ventilation delays liberation from the ventilator?",
+                options: [
+                    { letter: 'A', text: 'ACV' },
+                    { letter: 'B', text: 'SIMV' },
+                    { letter: 'C', text: 'PSV' },
+                    { letter: 'D', text: 'APRV' },
+                    { letter: 'E', text: 'PAV' }
+                ],
+                correctAnswer: 'B',
+                explanation: "Multiple studies consistently demonstrate delayed liberation from the ventilator with the use of synchronized intermittent mandatory ventilation (SIMV) despite its frequent use for this purpose. It is likely that SIMV leads to respiratory muscle fatigue. This may be due to the reduction of airway pressure that is necessary to activate a demand valve and inadequate gas flow, which increases the work of breathing. Possibly, patient effort is increased due to the inability of the respiratory center to rapidly adapt to intermittent support. Of the various options, literature consistently supports PSV with declining amounts of pressure support as the optimal mode for liberation from the ventilator.",
+                keyPoints: [
+                    "Synchronized intermittent mandatory ventilation (SIMV) is associated with delayed ventilator liberation.",
+                    "SIMV may lead to respiratory muscle fatigue and increased work of breathing.",
+                    "The respiratory center may not adapt well to the intermittent support provided by SIMV.",
+                    "Pressure support ventilation (PSV) is considered an optimal mode for ventilator weaning."
+                ]
+            },
+            {
+                id: 38,
+                question: "Which of the following lung disorders result in hypoxemia primarily due to V/Q mismatch?",
+                options: [
+                    { letter: 'A', text: 'Atelectasis' },
+                    { letter: 'B', text: 'Pulmonary edema' },
+                    { letter: 'C', text: 'Acute respiratory distress syndrome' },
+                    { letter: 'D', text: 'Emphysema' },
+                    { letter: 'E', text: 'Pneumonia' }
+                ],
+                correctAnswer: 'D',
+                explanation: "In COPD, some areas of the lung are poorly ventilated due to obstruction, therefore underventilating them in relation to their perfusion. This is ventilation/perfusion (V/Q) mismatch. This forces more air to other areas, over ventilating them compared to their perfusion. This degree of V/Q mismatch leads to the difficulty in removing CO2 that is so often seen in these patients. Shunt is the primary mechanism for hypoxemia seen in atelectasis, pulmonary edema, acute respiratory distress syndrome, and pneumonia. Shunting is not seen in COPD without a coexistent complication, such as atelectasis or pneumonia.",
+                keyPoints: [
+                    "Hypoxemia can be caused by V/Q mismatch or shunt.",
+                    "Emphysema (COPD) causes V/Q mismatch due to areas of poor ventilation with preserved perfusion.",
+                    "Shunt is the primary mechanism of hypoxemia in atelectasis, pulmonary edema, ARDS, and pneumonia.",
+                    "In a shunt, blood passes through non-ventilated alveoli, so it cannot be oxygenated."
+                ]
+            },
+            {
+                id: 39,
+                question: "A patient with emphysema is anesthetized for lung reduction surgery. Tidal volume is 400 mL and end-tidal CO2 is 33 mm Hg. ABG results are as follows: pH 7.35, PaCO2 52 mm Hg, PaO2 277 mm Hg. Calculate the patient’s VD/VT ratio.",
+                options: [
+                    { letter: 'A', text: '14%' },
+                    { letter: 'B', text: '29%' },
+                    { letter: 'C', text: '37%' },
+                    { letter: 'D', text: '58%' },
+                    { letter: 'E', text: '63%' }
+                ],
+                correctAnswer: 'C',
+                explanation: "Dead space (VD) is the part of tidal volume not participating in gas exchange. This is composed of gases in nonrespiratory airways and nonperfused alveoli. VD/VT is normally 33% and is derived by the Bohr equation: VD/VT = (PaCO2 − PeCO2)/PaCO2. PaCO2 is the alveolar CO2 tension approximated by the arterial CO2 tension. PeCO2 is the mixed expired CO2 tension. In this case the calculated VD/VT using a PaCO2 of 52 and a PeCO2 of 33 is 37%.",
+                keyPoints: [
+                    "The Bohr equation is used to calculate the physiologic dead space to tidal volume ratio (VD/VT).",
+                    "Formula: VD/VT = (PaCO2 - PeCO2) / PaCO2.",
+                    "PaCO2 is arterial CO2 (from ABG), and PeCO2 is mixed expired CO2 (approximated by end-tidal CO2).",
+                    "Calculation: (52 - 33) / 52 = 19 / 52 ≈ 0.365 or 37%."
+                ]
+            },
+            {
+                id: 40,
+                question: "Which of the following factors decreases dead space?",
+                options: [
+                    { letter: 'A', text: 'Supine posture' },
+                    { letter: 'B', text: 'Emphysema' },
+                    { letter: 'C', text: 'Anticholinergic drugs' },
+                    { letter: 'D', text: 'Neck extension' },
+                    { letter: 'E', text: 'Hypotension' }
+                ],
+                correctAnswer: 'A',
+                explanation: "Dead space (VD) is the part of tidal volume not participating in gas exchange. This is composed of gases in nonrespiratory airways and nonperfused alveoli. Upright posture results in about 150 mL of anatomic dead space (2 mL/kg). This amount decreases when the patient is positioned supine. Many factors increase the amount of dead space, including neck extension, age, positive-pressure ventilation, anticholinergic drugs, decreases in pulmonary perfusion (e.g., pulmonary emboli or hypotension), and diseases such as emphysema.",
+                keyPoints: [
+                    "Anatomic dead space is about 2 mL/kg and is lower in the supine position compared to upright.",
+                    "Factors that INCREASE dead space include: neck extension, aging, positive pressure ventilation, and anticholinergic drugs.",
+                    "Conditions that INCREASE dead space include: emphysema, pulmonary embolism, and hypotension (decreased pulmonary perfusion)."
+                ]
+            },
+            {
+                id: 41,
+                question: "Which of the following is an advantage of pressure-limited ventilation versus volume-limited ventilation?",
+                options: [
+                    { letter: 'A', text: 'Decreased mortality' },
+                    { letter: 'B', text: 'Improved oxygenation' },
+                    { letter: 'C', text: 'Decreased work of breathing' },
+                    { letter: 'D', text: 'Ensures a minimum minute ventilation' },
+                    { letter: 'E', text: 'Allows less alveolar overdistention' }
+                ],
+                correctAnswer: 'E',
+                explanation: "Barotrauma is lung injury resulting from alveolar distention. Accumulating evidence suggests that this, by way of high-tidal-volume ventilation, is the more likely mechanism of alveolar injury than barotrauma. Pressure-limited/pressure-cycled ventilation provides a constant peak airway pressure (the sum of the inspiratory pressure and the applied PEEP), providing more homogeneous gas distribution with less regional alveolar overdistention, decreasing the risk of ventilator-induced volutrauma and lung injury.",
+                keyPoints: [
+                    "The primary advantage of pressure-limited ventilation is reducing the risk of volutrauma (alveolar overdistention).",
+                    "It delivers a constant peak airway pressure, leading to more homogeneous gas distribution.",
+                    "Volume-limited ventilation guarantees a set tidal volume, but pressures can become dangerously high.",
+                    "Pressure-limited ventilation helps protect against ventilator-induced lung injury (VILI)."
+                ]
+            },
+            {
+                id: 42,
+                question: "Which of the following risk factors is the strongest predictor of postoperative pulmonary dysfunction?",
+                options: [
+                    { letter: 'A', text: 'Dyspnea' },
+                    { letter: 'B', text: 'Smoking' },
+                    { letter: 'C', text: 'Obesity' },
+                    { letter: 'D', text: 'Age greater than 60 years' },
+                    { letter: 'E', text: 'General anesthesia greater than 3 hours' }
+                ],
+                correctAnswer: 'A',
+                explanation: "Six risk factors increase the risk of postoperative pulmonary dysfunction, the most common postoperative complication: 1. Preexisting pulmonary disease 2. Thoracic or abdominal surgery 3. Smoking 4. Obesity 5. Age greater than 60 years 6. General anesthesia. The two strongest risk factors are location of surgery and a previous history of dyspnea, which correlates to the severity of preexisting pulmonary disease.",
+                keyPoints: [
+                    "The two strongest predictors of postoperative pulmonary complications are surgical site (thoracic/upper abdominal) and a history of dyspnea.",
+                    "Dyspnea is a key indicator of the severity of underlying pulmonary disease.",
+                    "Other significant risk factors include smoking, obesity, age > 60, and preexisting lung disease."
+                ]
+            },
+            {
+                id: 43,
+                question: "Which of the following pulmonary function guidelines indicates an increased risk of morbidity and mortality from lung resection?",
+                options: [
+                    { letter: 'A', text: 'PaO2 less than 70 mm Hg' },
+                    { letter: 'B', text: 'RV/TLC more than 50%' },
+                    { letter: 'C', text: 'FEV1 less than 60% predicted' },
+                    { letter: 'D', text: 'MVV more than 50% predicted' },
+                    { letter: 'E', text: 'FVC less than 70% predicted' }
+                ],
+                correctAnswer: 'B',
+                explanation: "Mortality from lung resection is between 2% and 4% due to pulmonary embolism, empyema, bronchopleural fistula, respiratory failure, and pneumonia. An increased risk of complications can be predicted from the following pulmonary function guidelines: • FVC less than 50% predicted • FEV1 less than 50% of FVC or 2 L • MVV less than 50% predicted or 50 L per minute • Diffusion capacity less than 50% predicted • RV/TLC more than 50% • PaCO2 more than 45 mm Hg • PaO2 less than 50 mm Hg",
+                keyPoints: [
+                    "An RV/TLC ratio > 50% indicates significant air trapping and is a predictor of increased risk.",
+                    "Other high-risk PFT values include: FVC < 50%, FEV1 < 50% (or < 2L), and MVV < 50%.",
+                    "High-risk ABG values include PaCO2 > 45 mm Hg and PaO2 < 50 mm Hg."
+                ]
+            },
+            {
+                id: 44,
+                question: "Which of the following is LEAST likely to result in hypoxia during one-lung ventilation?",
+                options: [
+                    { letter: 'A', text: 'Nondependent lung vasodilation due to propofol infusion' },
+                    { letter: 'B', text: 'Core temperature decrease from 40 to 30 degrees C' },
+                    { letter: 'C', text: 'FiO2 decrease from 1.0 to 0.5' },
+                    { letter: 'D', text: 'Positioning devices (rolls, pads, chest supports)' },
+                    { letter: 'E', text: 'Prolonged lateral decubitus position' }
+                ],
+                correctAnswer: 'A',
+                explanation: "Perfusion of the dependent, ventilated lung is largely due to gravitational effects and nondependent lung hypoxic pulmonary vasoconstriction (HPV); however, hypoxic compartments in the dependent lung can develop, decreasing PaO2. In the lateral decubitus position mediastinal compression and positional effects due to rolls, pads, supports, etc., can decrease lung volume, decreasing the V/Q ratio and causing atelectasis. The lateral decubitus position can further worsen oxygenation by causing the transudation of fluid to the dependent lung. Preferential perfusion of the dependent lung can also decrease with dependent lung vasoconstriction due to hypothermia or a decrease in dependent lung FiO2. Nondependent lung vasodilation (loss of HPV) does not occur with intravenous anesthetics such as propofol.",
+                keyPoints: [
+                    "Intravenous anesthetics like propofol do NOT inhibit hypoxic pulmonary vasoconstriction (HPV). Inhaled anesthetics do.",
+                    "Hypothermia can cause vasoconstriction in the dependent (good) lung, worsening shunt.",
+                    "Positioning devices can compress the dependent lung, causing atelectasis and worsening V/Q matching.",
+                    "Decreasing FiO2 in the dependent lung can cause vasoconstriction, diverting blood to the non-ventilated lung."
+                ]
+            },
+            {
+                id: 45,
+                question: "Which of the following bronchodilators has the least beta-2 activity?",
+                options: [
+                    { letter: 'A', text: 'Albuterol' },
+                    { letter: 'B', text: 'Epinephrine' },
+                    { letter: 'C', text: 'Salmeterol' },
+                    { letter: 'D', text: 'Terbutaline' },
+                    { letter: 'E', text: 'Pirbuterol' }
+                ],
+                correctAnswer: 'B',
+                explanation: "Beta-2 sympathomimetic agents are the most useful bronchodilators. Through activation of adenylate cyclase, intracellular cyclic adenosine monophosphate (cAMP) is formed, producing bronchodilation. Beta agonists vary in their receptor selectivity and potency, with the strongest beta-2 agonists being bitolterol, formaterol, pributerol, and salmeterol. Epinephrine and metaproterenol have relatively less beta-2 activity.",
+                keyPoints: [
+                    "Epinephrine is a non-selective adrenergic agonist with alpha-1, beta-1, and beta-2 effects.",
+                    "While it causes bronchodilation, its beta-2 activity is less potent and selective compared to other listed agents.",
+                    "Albuterol, Salmeterol, Terbutaline, and Pirbuterol are all selective beta-2 agonists designed specifically for bronchodilation."
+                ]
+            },
+            {
+                id: 46,
+                question: "Which of the following is the most common complication of mediastinoscopy?",
+                options: [
+                    { letter: 'A', text: 'Pneumothorax' },
+                    { letter: 'B', text: 'Phrenic nerve injury' },
+                    { letter: 'C', text: 'Recurrent nerve injury' },
+                    { letter: 'D', text: 'Hemorrhage' },
+                    { letter: 'E', text: 'Infection' }
+                ],
+                correctAnswer: 'D',
+                explanation: "The mortality rate for mediastinoscopy has been quoted at 0.09% and the morbidity at 1.5%, with the most common complication being hemorrhage. The inferior thyroid venous plexus can complicate mediastinoscopy and produce a significant wound hematoma. In 10% of patients, the right bronchial artery may pass across the trachea and along the anterior aspect of the right bronchus, which makes this artery susceptible to injury from the mediastinoscope. Also at risk are the pulmonary and innominate arteries, aorta, superior vena cava (SVC), and the azygos. If a major vascular structure is perforated, blood loss can be rapid, requiring emergent sternotomy and even cardiopulmonary bypass. Because packing and clamps may be applied to the SVC, lower extremity vascular access may be required.",
+                keyPoints: [
+                    "Hemorrhage is the most common complication of mediastinoscopy.",
+                    "Vascular structures at risk include the innominate artery, aorta, SVC, azygos vein, and pulmonary artery.",
+                    "Bleeding can be rapid and may require emergent sternotomy.",
+                    "Other less common complications include recurrent laryngeal nerve injury, pneumothorax, and tracheal injury."
+                ]
+            },
+            {
+                id: 47,
+                question: "Which of the following is NOT a reason that airway pressure-release ventilation is potentially superior to conventional ventilation?",
+                options: [
+                    { letter: 'A', text: 'Promotes alveolar recruitment' },
+                    { letter: 'B', text: 'Improves the PaO2/FiO2 ratio' },
+                    { letter: 'C', text: 'Decreases mean airway pressures' },
+                    { letter: 'D', text: 'Decreases peak airway pressures' },
+                    { letter: 'E', text: 'Decreases amount of sedation required' }
+                ],
+                correctAnswer: 'C',
+                explanation: "Airway pressure-release ventilation (APRV) is a novel ventilatory mode, and the literature supports its superiority to conventional modes of ventilation due to its ability to reduce peak airway pressure without compromising oxygenation. During APRV, a high continuous positive airway pressure is delivered for a long duration and then falls to a lower pressure for a shorter duration. Alveolar recruitment is increased by the high continuous positive airway pressure. APRV may offer advantages by promoting alveolar recruitment and improving oxygenation at lower peak airway pressures. It allows for a slight elevation in mean airway pressures to overcome closing forces and recruit previously nonaerated, dependent lung units. This mode allows for spontaneous breathing and improves V/Q matching and oxygenation in severe ARDS. It allows for less sedation, improved cardiopulmonary function, and decreased time on ventilatory support. Findings are not universal, however, and mortality has yet to be shown to improve with this mode of ventilation.",
+                keyPoints: [
+                    "APRV uses a high continuous pressure (P-high) for a long time (T-high), which slightly INCREASES mean airway pressure to recruit alveoli.",
+                    "APRV decreases PEAK airway pressures compared to conventional ventilation.",
+                    "Benefits include promoting alveolar recruitment, improving oxygenation, and allowing for spontaneous breathing, which can decrease sedation needs."
+                ]
+            },
+            {
+                id: 48,
+                question: "Which one of the following characteristics differentiates intermittent mandatory ventilation (IMV) from assist control (AC)?",
+                options: [
+                    { letter: 'A', text: 'IMV provides a minimal minute ventilation with a set respiratory rate and tidal volume.' },
+                    { letter: 'B', text: 'IMV does not allow the patient to over-breathe the ventilator.' },
+                    { letter: 'C', text: 'IMV autoregulates the inspiratory time to generate a smaller rise in plateau pressures.' },
+                    { letter: 'D', text: 'IMV increases patient–ventilator synchrony.' },
+                    { letter: 'E', text: 'IMV allows patients to increase minute ventilation by spontaneous breathing, rather than with patient-initiated ventilator breaths.' }
+                ],
+                correctAnswer: 'E',
+                explanation: "With both IMV and AC, the minimal minute ventilation is set by setting the respiratory rate and tidal volume. Both modes allow the patient to increase the minute ventilation. With IMV mode, minute ventilation is increased by spontaneous breathing, rather than through patient-initiated ventilator breaths, as provided in AC. During AC, each patient-initiated breath receives the set tidal volume from the ventilator. SIMV (synchronized intermittent mandatory ventilation), a variation of IMV, synchronizes ventilator breaths to patient inspiratory effort and increases patient–ventilator synchrony. PRVC (pressure-regulated volume control) is a variation of AC that allows the ventilator to autoregulate the inspiratory time and flow so that a smaller rise in plateau pressure is generated.",
+                keyPoints: [
+                    "In Assist Control (AC), every patient-initiated breath triggers a full, machine-delivered tidal volume.",
+                    "In Intermittent Mandatory Ventilation (IMV), the patient receives a set number of mandatory breaths.",
+                    "The key difference is that in IMV, any breaths the patient takes between mandatory breaths are spontaneous and unsupported; their volume depends entirely on patient effort.",
+                    "This means in IMV, patients increase their minute ventilation through their own spontaneous breaths."
+                ]
+            },
+            {
+                id: 49,
+                question: "Which of the following interventions is implemented to increase the work of breathing?",
+                options: [
+                    { letter: 'A', text: 'Use flow triggering.' },
+                    { letter: 'B', text: 'Increase tidal volume.' },
+                    { letter: 'C', text: 'Increase flow rate.' },
+                    { letter: 'D', text: 'Initiate pressure-support ventilation.' },
+                    { letter: 'E', text: 'Decrease pressure-support trigger sensitivity.' }
+                ],
+                correctAnswer: 'E',
+                explanation: "Ventilation with pressure-support ventilation is used for active patients capable of triggering the ventilator. Ventilation is determined by inspiratory pressure, PEEP, patient-determined frequency, patient effort, and patient’s lung mechanics. When the patient triggers a breath, the ventilator attempts to maintain the inspiratory pressure using whatever flow is necessary. Flow decreases at the end of inspiratory effort or at the onset of elastic recoil when lung volume increases. Inspiratory pressure is maintained until flow decreases by a certain amount or decreases below a certain flow rate (depending on the ventilator). At constant minute ventilation, the work of breathing can be increased by decreasing inspiratory pressure, by decreasing the sensitivity of the trigger, or if the patient’s respiratory mechanics change.",
+                keyPoints: [
+                    "Trigger sensitivity determines how much patient effort is required to initiate a ventilator-assisted breath.",
+                    "Decreasing the sensitivity (i.e., making it less sensitive or 'harder' to trigger) forces the patient to generate a greater negative inspiratory force.",
+                    "This directly increases the patient's work of breathing.",
+                    "Using flow triggering and initiating PSV are interventions designed to DECREASE the work of breathing."
+                ]
+            },
+            {
+                id: 50,
+                question: "Performance of needle decompression at the fifth intercostal space in the midaxillary line (MAL) instead of the third intercostal space at the midclavicular line (MCL) increases which of the following risks?",
+                options: [
+                    { letter: 'A', text: 'Treatment failure' },
+                    { letter: 'B', text: 'Life-threatening hemorrhage' },
+                    { letter: 'C', text: 'Pneumonia' },
+                    { letter: 'D', text: 'Lung damage' },
+                    { letter: 'E', text: 'Atelectasis' }
+                ],
+                correctAnswer: 'D',
+                explanation: "Needle decompression performed in the second/third intercostal space, midclavicular line, penetrates pectoral muscles and fat, and in some patients can produce edema and subcutaneous emphysema. This can lead to treatment failure as a typical 14-gauge cannula is only 4.5 cm long and may not be able to penetrate the parietal pleura. The fourth/fifth intercostal space at the midaxillary line has been recommended by ATLS. However, because gas collects at the highest point, and because adhesions are likely in dependent parts of the lung, the site is more prone to lung injury.",
+                keyPoints: [
+                    "The 4th/5th ICS at the MAL is a recommended site for needle decompression (e.g., by ATLS).",
+                    "However, this site carries a higher risk of direct lung injury (parenchymal damage).",
+                    "This is partly because adhesions can be present in more dependent parts of the lung.",
+                    "The 2nd/3rd ICS at the MCL has a higher risk of treatment failure due to greater chest wall thickness."
+                ]
+            },
+            {
+                id: 51,
+                question: "Evidence of which one of the following findings of tension pneumothorax is consistently seen only in ventilated patients and warrants immediate needle decompression?",
+                options: [
+                    { letter: 'A', text: 'Great vessel compression' },
+                    { letter: 'B', text: 'Mediastinal shift' },
+                    { letter: 'C', text: 'Chest pain' },
+                    { letter: 'D', text: 'Tachycardia' },
+                    { letter: 'E', text: 'Contralateral hypermobility' }
+                ],
+                correctAnswer: 'A',
+                explanation: "In awake patients, hypotension and tachycardia can be seen with tension pneumothorax; however, decreased cardiac output is uncommon and if present is often due to other pathology. It is likely not possible to be due to great vessel compression. Great vessel compression is not seen in awake patients due to the inability to achieve that level of intrapleural pressure. This can, however, occur in a ventilated patient. The subsequent decreased cardiac output is consistent and progressive with subsequent hypotension that is preterminal, leading to cardiac arrest.",
+                keyPoints: [
+                    "Positive pressure ventilation can generate extremely high intrapleural pressures not typically seen in spontaneously breathing patients.",
+                    "This high pressure can directly compress the great vessels (SVC, IVC), severely impeding venous return.",
+                    "The resulting profound decrease in cardiac output, hypotension, and cardiac arrest is a hallmark of tension pneumothorax in a ventilated patient.",
+                    "This finding is a critical emergency requiring immediate decompression."
+                ]
+            },
+            {
+                id: 52,
+                question: "Which of the following ventilatory strategies is NOT responsible for worsening shunt during one-lung ventilation?",
+                options: [
+                    { letter: 'A', text: 'Dependent lung PEEP' },
+                    { letter: 'B', text: 'Dependent lung hyperventilation' },
+                    { letter: 'C', text: 'Dependent lung FiO2 of 0.5' },
+                    { letter: 'D', text: 'Dependent lung Vt 6 to 8 cc/kg' },
+                    { letter: 'E', text: 'Nondependent lung CPAP' }
+                ],
+                correctAnswer: 'E',
+                explanation: "Increasing pulmonary vascular resistance in the dependent lung is responsible for the diversion of blood to the nondependent lung that is unable to effectively oxygenate blood. Blood circulating through the nondependent lung returns to the heart, and is sent, deoxygenated, on to the systemic circulation (shunt). Several ventilatory strategies, such as dependent lung PEEP, hyperventilation, hypoventilation, and reduction of the FiO2, all increase pulmonary vascular resistance in the dependent lung. Dependent lung PEEP and hyperventilation increases lung volume and compresses the intra-alveolar vessels in the dependent lung, increasing dependent lung pulmonary vascular resistance, diverting blood to the nondependent lung, and worsening shunt. Resulting hypocapnia can also inhibit HPV in the nondependent lung. Decreasing FiO2 as well as ventilation with low tidal volumes with subsequent atelectasis in the ventilation of the dependent lung causes an increase in the vascular tone in the dependent, normoxic lung, which decreases blood flow from being diverted from the hypoxic to the normoxic lung.",
+                keyPoints: [
+                    "Applying CPAP to the non-dependent (operative) lung is a strategy to IMPROVE oxygenation by recruiting some alveoli in that lung.",
+                    "Strategies that worsen shunt do so by increasing pulmonary vascular resistance (PVR) in the dependent (good) lung, diverting blood to the non-dependent lung.",
+                    "High PEEP or hyperventilation in the dependent lung can increase PVR by overdistending alveoli.",
+                    "Low FiO2 or atelectasis (from very low tidal volumes) in the dependent lung causes hypoxic vasoconstriction, also increasing PVR."
+                ]
+            },
+            {
+                id: 53,
+                question: "Which of the following correctly describes a strategy by which ventilator settings are adjusted during one-lung ventilation?",
+                options: [
+                    { letter: 'A', text: 'Respiratory rate is titrated to maintain physiologic PaCO2 at 40 mm Hg.' },
+                    { letter: 'B', text: 'Tidal volumes are kept lower than 15 mL/kg to prevent nondependent-lung HPV.' },
+                    { letter: 'C', text: 'Ideal tidal volume is 10 to 12 mL/kg to prevent atelectasis and shunt.' },
+                    { letter: 'D', text: 'FiO2 is titrated to the lowest level tolerated to avoid absorption atelectasis and oxygen toxicity.' },
+                    { letter: 'E', text: 'Minute ventilation must be increased with the conversion to one-lung ventilation to maintain normocapnia due to V/Q mismatch.' }
+                ],
+                correctAnswer: 'B',
+                explanation: "Ventilation management during the initiation of one-lung ventilation is based on blood flow distribution during one-lung ventilation as well as the risks of hypoxemia. There is a theoretical risk of absorption atelectasis and oxygen toxicity; however, the benefits of ventilation at 100% exceed these risks. A high FiO2 maintains safe levels of PaO2 and increases dependent lung vasodilatation, allowing for redistribution of blood from the nondependent lung. One-lung ventilation has much less of an effect on the PaCO2 than on the PaO2. The blood flowing through well-ventilated alveoli will release a proportionately greater amount of CO2 than O2. Despite this, blood flowing through relatively underventilated alveoli will retain more than a normal amount of CO2. Tidal volume has been classically taught to be ventilated at 10 to 12 mL/kg. This is because volumes less than 8 mL/kg cause atelectasis and those greater than 15 can increase vascular resistance in the dependent lung and decrease nondependent lung HPV, as well as cause volutrauma in some patients. Tidal volumes of 10 to 12 mL/kg can be inappropriately high and can cause volutrauma. Tidal volume should be initiated at 8 to 10 mL/kg and can then be adjusted to the level that does not cause lung hyperinflation or excessive airway pressure. Respiratory rate has traditionally been adjusted to maintain a PaCO2 of 40 mm Hg; however, this often requires elevated respiratory rates, which can be associated with dynamic air trapping, hyperinflation, and hemodynamic instability. Permissive hypercapnia has now been advocated to prevent pulmonary hyperinflation.",
+                keyPoints: [
+                    "Large tidal volumes (>15 mL/kg) can increase PVR in the dependent lung, which diverts blood to the non-dependent lung, worsening shunt. This is an incorrect statement of mechanism, but the principle of avoiding high tidal volumes is correct.",
+                    "Modern practice uses lower tidal volumes (e.g., 6-8 mL/kg of ideal body weight) to prevent volutrauma.",
+                    "Permissive hypercapnia is often accepted to avoid the high respiratory rates and pressures needed to maintain normocapnia.",
+                    "FiO2 is typically started at 1.0 and then titrated down, rather than starting low."
+                ]
+            },
+            {
+                id: 54,
+                question: "A PEEP setting of 5 cm H2O is a reasonable initial ventilator setting in all but which of the following clinical scenarios?",
+                options: [
+                    { letter: 'A', text: 'Congestive heart failure' },
+                    { letter: 'B', text: 'Acute respiratory distress syndrome' },
+                    { letter: 'C', text: 'Acute-on-chronic respiratory failure' },
+                    { letter: 'D', text: 'Restrictive lung disease' },
+                    { letter: 'E', text: 'Drug overdose' }
+                ],
+                correctAnswer: 'B',
+                explanation: "The goal for patients with acute hypoxic respiratory failure includes the addition of the least amount of PEEP producing SpO2 90% with an adequate circulating hemoglobin on a nontoxic FiO2. PEEP levels of 5 cm H2O are reasonable in most patients. Patients in acute respiratory distress syndrome (ARDS) suffer from extreme hypoxemia, requiring an initial FiO2 of 1.0. PEEP should be instituted immediately beginning with 15 cm H2O and then rapidly titrating PEEP to produce an SpO2 of 88% and an FiO2 of no larger than 0.6, using the smallest amount of PEEP necessary. Another notable exception to an initial PEEP of 5 cm H2O is the scenario of asthma, in which patients have a significant amount of dynamic hyperinflation and auto-PEEP.",
+                keyPoints: [
+                    "ARDS is characterized by severe, diffuse alveolar damage and collapse, requiring high levels of PEEP to recruit alveoli and improve oxygenation.",
+                    "An initial PEEP of 5 cm H2O is insufficient for most ARDS patients; levels of 10-15 cm H2O or higher are often needed.",
+                    "A PEEP of 5 cm H2O is considered 'physiologic' and is a reasonable starting point for most other ventilated patients to prevent atelectasis."
+                ]
+            },
+            {
+                id: 55,
+                question: "Which of the following branches of the intercostal nerve is NOT blocked by an intercostal nerve block, making the use of this method inadequate for certain thoracotomy incisions?",
+                options: [
+                    { letter: 'A', text: 'Posterior cutaneous branch' },
+                    { letter: 'B', text: 'Posterior lateral cutaneous branch' },
+                    { letter: 'C', text: 'Anterior lateral cutaneous branch' },
+                    { letter: 'D', text: 'Anterior cutaneous branch' },
+                    { letter: 'E', text: 'Muscular branches' }
+                ],
+                correctAnswer: 'A',
+                explanation: "It is important to understand the anatomy of the intercostal nerve to choose the correct method of analgesia for a particular thoracic procedure. There are three main sensory divisions of the intercostal nerve—the posterior, lateral (which subdivides into posterior and anterior branches), and anterior cutaneous nerves. The posterior cutaneous nerve cannot be blocked by an intercostal nerve block, which makes this method less useful for a traditional posterolateral thoracotomy incision.",
+                keyPoints: [
+                    "The intercostal nerve gives off a posterior cutaneous branch very close to the spinal column, before the typical location of an intercostal block.",
+                    "A standard intercostal block is performed more laterally, missing this posterior branch.",
+                    "This makes the block inadequate for the posterior aspect of a posterolateral thoracotomy incision.",
+                    "Paravertebral or epidural blocks are needed to cover this dermatome completely."
+                ]
+            },
+            {
+                id: 56,
+                question: "Which of the following methods of thoracotomy pain management is associated with a significant incidence of paresthesias and post thoracotomy pain syndrome?",
+                options: [
+                    { letter: 'A', text: 'Intercostal nerve block' },
+                    { letter: 'B', text: 'Interpleural regional analgesia' },
+                    { letter: 'C', text: 'Transcutaneous electrical nerve stimulation' },
+                    { letter: 'D', text: 'Cryoanalgesia' },
+                    { letter: 'E', text: 'Intrathecal analgesia' }
+                ],
+                correctAnswer: 'D',
+                explanation: "Cryoanalgesia can be an effective and long-lasting method of pain control, providing 4 weeks to 6 months of intercostal nerve block. Two 30-second freeze cycles are applied to each of the affected nerves. Unfortunately, a detailed study has revealed a significant incidence of paresthesia and post thoracotomy pain syndrome.",
+                keyPoints: [
+                    "Cryoanalgesia involves freezing the intercostal nerve to provide long-term analgesia.",
+                    "While it provides prolonged pain relief (weeks to months), it works by causing axonal injury (axonotmesis).",
+                    "This nerve damage is associated with a high incidence of subsequent neuropathic pain, including paresthesias and post-thoracotomy pain syndrome."
+                ]
+            },
+            {
+                id: 57,
+                question: "To improve thoracic epidural analgesia, clonidine is added to a patient’s epidural infusion. Which of the following mechanisms explains the mechanism by which clonidine improves epidural analgesia?",
+                options: [
+                    { letter: 'A', text: 'Opening potassium channels' },
+                    { letter: 'B', text: 'Blocking sodium channels' },
+                    { letter: 'C', text: 'Preventing calcium influx' },
+                    { letter: 'D', text: 'NMDA receptor antagonism' },
+                    { letter: 'E', text: 'Reducing vascular absorption' }
+                ],
+                correctAnswer: 'A',
+                explanation: "Clonidine prolongs the duration of epidural sensory and motor blockade by producing conduction blockade through its action of opening potassium channels, thus attenuating A-δ and C-fiber nociception. It increases acetylcholine and norepinephrine in the cerebrospinal fluid and inhibits substance P release and modulates wide-dynamic-range neurons in the dorsal horn of the spinal cord. The sites of action are the α2-adrenoreceptors on primary afferent, substantia gelatinosa, and brainstem nuclei.",
+                keyPoints: [
+                    "Clonidine is an alpha-2 adrenergic agonist.",
+                    "Its analgesic effect in the spinal cord is mediated by stimulating presynaptic and postsynaptic alpha-2 receptors.",
+                    "This stimulation leads to the opening of potassium channels, which hyperpolarizes the neuron.",
+                    "Hyperpolarization makes the neuron less excitable, thus blocking the transmission of pain signals from A-delta and C-fibers."
+                ]
+            },
+            {
+                id: 58,
+                question: "Which of the following adverse events is the most common following unilateral paravertebral nerve block?",
+                options: [
+                    { letter: 'A', text: 'Failure of the nerve block' },
+                    { letter: 'B', text: 'Pneumothorax' },
+                    { letter: 'C', text: 'Skin hematoma' },
+                    { letter: 'D', text: 'Vascular puncture' },
+                    { letter: 'E', text: 'Pleural puncture' }
+                ],
+                correctAnswer: 'A',
+                explanation: "Although an effective means of post thoracotomy analgesia, paravertebral nerve blocks have a high failure rate (6% to 10%). Vascular puncture, skin hematoma, and pain at the site of injection occur occasionally (3.8%). Pneumothorax (1.1%) and pleural puncture (0.5%) are also occasionally encountered. The pneumothorax incidence is markedly increased, as high as eightfold, when performed bilaterally.",
+                keyPoints: [
+                    "The most common complication of a paravertebral block is simply that it doesn't work effectively (block failure), with rates of 6-10%.",
+                    "This is due to the technical difficulty of reliably placing the needle in the small paravertebral space.",
+                    "More serious complications like vascular puncture (3.8%) and pneumothorax (1.1%) are significantly less common."
+                ]
+            },
+            {
+                id: 59,
+                question: "Which of the following is true regarding respiratory physiology after lung transplantation?",
+                options: [
+                    { letter: 'A', text: 'Airway reactivity is increased.' },
+                    { letter: 'B', text: 'Mucociliary clearance is unchanged.' },
+                    { letter: 'C', text: 'HPV is unaffected.' },
+                    { letter: 'D', text: 'Lymphatic drainage is intact.' },
+                    { letter: 'E', text: 'PA pressures are not immediately normalized in individuals with pulmonary hypertension.' }
+                ],
+                correctAnswer: 'C',
+                explanation: "HPV remains intact in the transplanted lung. In episodes of rejection, blood can be shunted from the transplanted lung. Airway reactivity is not increased in the transplanted lung. Mucociliary clearance is impaired, predisposing the recipient to infections. Lymphatic drainage is impaired, predisposing the individual to pulmonary edema. Following transplantation, pulmonary pressures are immediately normalized.",
+                keyPoints: [
+                    "Hypoxic Pulmonary Vasoconstriction (HPV) is a local mechanism within the pulmonary arterioles and remains intact in the transplanted lung.",
+                    "The transplanted lung is denervated, so centrally-mediated reflexes are lost, but local ones like HPV persist.",
+                    "Mucociliary clearance and lymphatic drainage are both impaired because these structures are transected during surgery.",
+                    "Pulmonary artery pressures typically normalize immediately after transplantation as the high-resistance circuit is replaced."
+                ]
+            },
+            {
+                id: 60,
+                question: "An 18-year-old boy with scoliosis is undergoing preoperative testing in preparation for spinal fusion. Which of the following is most predictive of the need for postoperative ventilation?",
+                options: [
+                    { letter: 'A', text: 'Cobb angle of 40 degrees' },
+                    { letter: 'B', text: 'FEV1 of 2.4 L (60% predicted)' },
+                    { letter: 'C', text: 'Involvement of high anterior thoracic levels requiring one-lung ventilation' },
+                    { letter: 'D', text: 'Vital capacity 40% predicted' },
+                    { letter: 'E', text: 'Anterior spinal fusion' }
+                ],
+                correctAnswer: 'D',
+                explanation: "Thoracic scoliosis results in a narrowed chest cavity with resultant restrictive lung disease with decreased chest wall compliance. Cobb angles greater than 65 degrees usually significantly decrease lung volumes. In these patients, pulmonary function tests must be performed prior to surgery. Vital capacity of less than 40% of normal is predictive of the need for postoperative ventilation. Combined spinal fusion (vs. posterior or anterior spinal fusion) is most predictive of postoperative pulmonary complications.",
+                keyPoints: [
+                    "Scoliosis causes a restrictive lung disease pattern.",
+                    "The vital capacity (VC) is a key measure of restrictive disease severity.",
+                    "A predicted vital capacity of less than 40% indicates severe restriction and a high likelihood of requiring postoperative mechanical ventilation.",
+                    "A Cobb angle > 65 degrees is also a significant indicator of severe disease."
+                ]
+            },
+            {
+                id: 61,
+                question: "Which of the following is the most appropriate next test for the patient with an anterior mediastinal mass, a fixed pattern on flow-volume loops (FVL), and severe tracheal distortion on chest CT?",
+                options: [
+                    { letter: 'A', text: 'Upright and supine spirometry' },
+                    { letter: 'B', text: 'Chest MRI' },
+                    { letter: 'C', text: 'Flexible fiberoptic bronchoscopy' },
+                    { letter: 'D', text: 'Transthoracic echocardiogram' },
+                    { letter: 'E', text: 'Barium contrast esophagram' }
+                ],
+                correctAnswer: 'C',
+                explanation: "Any patient with an anterior mediastinal mass who has a fixed pattern on FVL and severe tracheal distortion or compression on chest CT requires a more extensive evaluation to rule out airway obstruction. This assessment typically includes an awake, fiberoptic bronchoscopy to view areas of distortion or compression. Other testing provides additional information in certain situations. Chest MRI is valuable when CT does not clearly delineate anatomic issues or if additional information about the mass and its relationship to other organs is required. Transthoracic echocardiography is useful to define the extent of cardiac involvement, pericardial effusion, impact of the mass on cardiac filling, and other associated abnormalities. Barium contrast esophagram is often an initial test to determine tracheobronchial tree involvement, but it is not helpful at this point following a CT. Upright and supine spirometry may not be any better at predicting complications than symptoms and chest CT, and it should not be routinely obtained in patients with anterior mediastinal masses.",
+                keyPoints: [
+                    "The combination of symptoms, a fixed obstruction on flow-volume loops, and CT findings indicates a high risk of airway collapse.",
+                    "An awake flexible fiberoptic bronchoscopy is the gold standard for directly visualizing the airway.",
+                    "This allows the anesthesiologist to assess the location, severity, and dynamic nature of the compression and plan for a safe anesthetic.",
+                    "It is crucial to perform this while the patient is awake and spontaneously breathing."
+                ]
+            },
+            {
+                id: 62,
+                question: "During confirmation of appropriate placement of a left-sided endobronchial tube, verification of the right upper lobe bronchus entails visualization of which of the following?",
+                options: [
+                    { letter: 'A', text: 'Apical, anterior, and posterior bronchi' },
+                    { letter: 'B', text: 'Medial and lateral segmental bronchi' },
+                    { letter: 'C', text: 'Superior, medial basal, anterior basal, lateral basal, and posterior basal bronchi' },
+                    { letter: 'D', text: 'Apical posterior, anterior, superior, and inferior bronchi' },
+                    { letter: 'E', text: 'Superior anterior basal, lateral basal, and posterior basal bronchi' }
+                ],
+                correctAnswer: 'A',
+                explanation: "Answers A through E refer to the segmental bronchi of the RUL, RML, RLL, LUL, and LLL. respectively. The RUL bronchus divides into three segments: the apical, anterior, and posterior bronchi. A is the only answer that provides three secondary bronchi choices.",
+                keyPoints: [
+                    "The right mainstem bronchus trifurcates into the Right Upper Lobe (RUL), Right Middle Lobe (RML), and Right Lower Lobe (RLL) bronchi.",
+                    "The RUL bronchus itself further divides into three segmental bronchi.",
+                    "These three segments are the apical, anterior, and posterior segments.",
+                    "Visualizing this 'three-leaf clover' or 'Mercedes-Benz sign' is crucial to confirm the endobronchial tube is not obstructing the RUL takeoff."
+                ]
+            },
+            {
+                id: 63,
+                question: "Which of the following risk factors is the LEAST likely to increase the risk of barotrauma?",
+                options: [
+                    { letter: 'A', text: 'Asthma' },
+                    { letter: 'B', text: 'Chronic interstitial lung disease' },
+                    { letter: 'C', text: 'Previous ARDS' },
+                    { letter: 'D', text: 'Aspiration' },
+                    { letter: 'E', text: 'ARDS developing during mechanical ventilation' }
+                ],
+                correctAnswer: 'D',
+                explanation: "Barotrauma is a form of lung injury related to high peak inflation pressures and underlying lung disease. It is more likely to develop in patients with chronic lung disease or patients with ARDS. Multiple studies have demonstrated that a history of ARDS or interstitial lung disease significantly increases the risk for developing barotrauma.",
+                keyPoints: [
+                    "Barotrauma risk is highest in lungs that are non-compliant or have heterogeneous disease.",
+                    "Asthma (air trapping), interstitial lung disease (fibrosis/stiffness), and ARDS (stiff, edematous lungs) all increase the risk of alveolar rupture.",
+                    "Aspiration is a cause of ARDS, but aspiration itself is not the direct risk factor for barotrauma; the resulting lung injury (ARDS) is.",
+                    "Therefore, of the options, aspiration is the event leading to a risk factor, not the risk factor itself."
+                ]
+            },
+            {
+                id: 64,
+                question: "Intraoperatively, following induction for a patient with COPD, the patient is noted to have elevated peak airway pressures. An elevation in which of the following is most likely to indicate that the patient would benefit from bronchodilator therapy?",
+                options: [
+                    { letter: 'A', text: 'Plateau pressure − total PEEP' },
+                    { letter: 'B', text: 'Peak pressure − plateau pressure' },
+                    { letter: 'C', text: 'Change in lung volume × elastance of the respiratory system' },
+                    { letter: 'D', text: 'Change in lung volume/respiratory system static compliance' },
+                    { letter: 'E', text: 'Peak pressure − elastic pressure − PEEP' }
+                ],
+                correctAnswer: 'B',
+                explanation: "When a patient’s peak pressure is elevated, dividing its components of airway opening pressure (Pao) can narrow the differential diagnosis. Pao consists of three components: the resistive pressure (Pres), the elastic pressure (Pel), and peak end-expiratory pressure (PEEP): Pao = Pres + Pel + Total PEEP. Pres refers to the pressure needed to drive gas across the inspiratory resistance. This can be determined by stopping flow and allowing the pressure to fall from its peak to a plateau pressure to measure the flow-related pressure. The difference between peak pressure and plateau pressure is Pres, which is typically between 4 and 10 cm H2O. Elevation of the resistive pressure should lead the physician to suspect high flow, bronchospasm, COPD, secretions, kinked or obstructed tubing, airway edema, airway tumor/mass, or airway foreign body as the source of the peak airway pressure. Pres = Ppeak − Pplat.",
+                keyPoints: [
+                    "Peak airway pressure (Ppeak) is the sum of resistive pressure and elastic pressure (plateau pressure).",
+                    "The difference between Peak Pressure and Plateau Pressure (Pplat) represents the resistive pressure (Pres).",
+                    "An elevated resistive pressure indicates increased airway resistance, such as from bronchospasm, secretions, or a kinked tube.",
+                    "Bronchodilators specifically treat bronchospasm, thereby reducing airway resistance and the Ppeak-Pplat gradient."
+                ]
+            },
+            {
+                id: 65,
+                question: "Which of the following is LEAST likely to be a potential complication of ventilation using elevated airway pressures?",
+                options: [
+                    { letter: 'A', text: 'Pneumoperitoneum' },
+                    { letter: 'B', text: 'Venous air embolus' },
+                    { letter: 'C', text: 'Abdominal compartment syndrome' },
+                    { letter: 'D', text: 'Periorbital edema' },
+                    { letter: 'E', text: 'Increased physiologic shunt' }
+                ],
+                correctAnswer: 'E',
+                explanation: "Pulmonary barotrauma refers to the rupture of alveoli due to positive-pressure ventilation with elevated transalveolar pressure. Air then enters the pulmonary interstitium, which then tracks along perivascular sheaths, causing pneumoperitoneum, pneumomediastinum, pneumothorax, and subcutaneous emphysema tracking along the upper chest, neck, and face, appearing as crepitus or edema. Although less likely, venous air embolism can develop as well as severe pneumoperitoneum causing abdominal compartment syndrome. Physiologic shunt exists when blood flows through inadequately ventilated lung tissue. This is often due to atelectasis with persistent perfusion. Positive-pressure ventilation increases the mean airway pressure, ensuring alveolar patency and decreasing physiologic shunt.",
+                keyPoints: [
+                    "Positive pressure ventilation, especially with PEEP, is a primary treatment to DECREASE physiologic shunt.",
+                    "It works by recruiting collapsed alveoli, improving V/Q matching, and reducing atelectasis.",
+                    "Barotrauma (alveolar rupture) from high pressures can lead to air tracking into various compartments, causing pneumothorax, pneumomediastinum, pneumoperitoneum, and subcutaneous emphysema.",
+                    "In rare cases, barotrauma can lead to a venous air embolism."
+                ]
+            },
+            {
+                id: 66,
+                question: "During rigid bronchoscopy, ventilation is held. Which of the following is NOT an anticipated physiologic change resulting from the subsequent hypercapnia?",
+                options: [
+                    { letter: 'A', text: 'Decreased myocardial contractility' },
+                    { letter: 'B', text: 'Increased cerebral blood flow' },
+                    { letter: 'C', text: 'Decreased release of oxygen to tissues' },
+                    { letter: 'D', text: 'Depressed diaphragmatic function' },
+                    { letter: 'E', text: 'Increased brain levels of glutamine' }
+                ],
+                correctAnswer: 'C',
+                explanation: "Hypercapnia in an otherwise normal patient results in an increase in cerebral blood flow, depressed myocardial contractility, increased sympathetic stimulation, a propensity toward dysrhythmias, depressed diaphragmatic function, and increased brain glutamine levels, which depress minute ventilation and inspiratory drive. Hypercapnia results in acute respiratory acidosis and a subsequent right shift of the hemoglobin–oxygen dissociation curve, increasing oxygen release to tissues. Severe hypercapnia can also result in hypoxia secondary to oxygen displacement.",
+                keyPoints: [
+                    "Hypercapnia causes respiratory acidosis (decreased pH).",
+                    "According to the Bohr effect, a decrease in pH shifts the oxygen-hemoglobin dissociation curve to the right.",
+                    "A rightward shift means that for any given partial pressure of oxygen, hemoglobin has a lower affinity for O2.",
+                    "This facilitates and INCREASES the release of oxygen to the tissues."
+                ]
+            }
+        ];
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+
+        // DOM element references
+        const quizContainer = document.getElementById('quiz-container');
+        const quizHeader = document.getElementById('quiz-header');
+        const quizBody = document.getElementById('quiz-body');
+        const navigationArea = document.getElementById('navigation-area');
+        const resultsContainer = document.getElementById('results-container');
+        
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsArea = document.getElementById('options-area');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            resultsContainer.classList.add('hidden');
+            quizHeader.classList.remove('hidden');
+            quizBody.classList.remove('hidden');
+            navigationArea.classList.remove('hidden');
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            // Reset feedback area for the new question
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update progress
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            
+            // Display question and options
+            questionText.innerHTML = `<span class="font-bold text-slate-500 mr-2">${currentQuestion.id}.</span>${currentQuestion.question}`;
+            optionsArea.innerHTML = '';
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-slate-300', 'rounded-lg', 'hover:bg-slate-100', 'hover:border-blue-500', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400');
+                button.innerHTML = `<span class="font-bold text-blue-600 mr-3">${option.letter}</span> ${option.text}`;
+                button.onclick = () => selectAnswer(option.letter, button);
+                optionsArea.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedLetter, selectedButton) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedLetter === currentQuestion.correctAnswer;
+
+            // Store user's answer
+            userAnswers.push({
+                questionId: currentQuestion.id,
+                questionText: currentQuestion.question,
+                isCorrect: isCorrect,
+                selectedAnswer: selectedLetter,
+                correctAnswer: currentQuestion.correctAnswer,
+                explanation: currentQuestion.explanation
+            });
+            
+            if (isCorrect) {
+                score++;
+                feedbackTitle.textContent = "Correct!";
+                feedbackTitle.className = "text-xl font-bold mb-2 text-green-600";
+                
+                let pointsHTML = '<p class="font-semibold mb-2">Key Exam Points:</p><ul class="list-disc list-inside space-y-1">';
+                currentQuestion.keyPoints.forEach(point => {
+                    pointsHTML += `<li>${point}</li>`;
+                });
+                pointsHTML += '</ul>';
+                feedbackContent.innerHTML = pointsHTML;
+            } else {
+                feedbackTitle.textContent = "Incorrect";
+                feedbackTitle.className = "text-xl font-bold mb-2 text-red-600";
+                feedbackContent.innerHTML = `<p class="font-semibold">The correct answer is ${currentQuestion.correctAnswer}.</p><p class="mt-2">${currentQuestion.explanation}</p>`;
+            }
+
+            // Visually update buttons
+            Array.from(optionsArea.children).forEach(btn => {
+                btn.disabled = true;
+                const optionLetter = btn.textContent.trim().split(' ')[0];
+                if (optionLetter === currentQuestion.correctAnswer) {
+                    btn.classList.add('correct');
+                } else if (optionLetter === selectedLetter) {
+                    btn.classList.add('incorrect');
+                }
+            });
+            
+            selectedButton.classList.add('selected');
+            feedbackArea.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = 'Show Results';
+            }
+        }
+
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                displayQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            // Update final progress bar
+            progressBar.style.width = '100%';
+
+            // Hide quiz view
+            quizHeader.classList.add('hidden');
+            quizBody.classList.add('hidden');
+            navigationArea.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+
+            // Show results view
+            resultsContainer.classList.remove('hidden');
+            document.getElementById('score').textContent = score;
+            document.getElementById('total-questions').textContent = quizData.length;
+
+            // Populate wrong answers summary
+            const summaryContent = document.getElementById('summary-content');
+            const noWrongAnswersMsg = document.getElementById('no-wrong-answers');
+            const wrongQuestionsList = document.getElementById('wrong-questions-list');
+            const wrongQuestionsListContainer = document.getElementById('wrong-questions-list-container');
+            
+            summaryContent.innerHTML = '';
+            const wrongAnswers = userAnswers.filter(answer => !answer.isCorrect);
+            const wrongQuestionNumbers = wrongAnswers.map(answer => answer.questionId);
+
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersMsg.classList.remove('hidden');
+                document.getElementById('wrong-answers-summary').classList.add('hidden');
+                wrongQuestionsListContainer.classList.add('hidden');
+            } else {
+                noWrongAnswersMsg.classList.add('hidden');
+                document.getElementById('wrong-answers-summary').classList.remove('hidden');
+                wrongQuestionsListContainer.classList.remove('hidden');
+
+                wrongAnswers.forEach(answer => {
+                    const questionData = quizData.find(q => q.id === answer.questionId);
+                    const correctAnswerText = questionData.options.find(o => o.letter === answer.correctAnswer).text;
+                    const selectedAnswerText = questionData.options.find(o => o.letter === answer.selectedAnswer).text;
+
+                    const summaryItem = document.createElement('div');
+                    summaryItem.classList.add('p-4', 'border', 'border-slate-200', 'rounded-lg');
+                    summaryItem.innerHTML = `
+                        <p class="font-bold mb-2"><span class="text-slate-500">${answer.questionId}.</span> ${answer.questionText}</p>
+                        <p class="text-red-600"><span class="font-semibold">Your Answer (${answer.selectedAnswer}):</span> ${selectedAnswerText}</p>
+                        <p class="text-green-600 mb-3"><span class="font-semibold">Correct Answer (${answer.correctAnswer}):</span> ${correctAnswerText}</p>
+                        <div class="text-sm bg-slate-100 p-3 rounded-md">
+                            <p class="font-semibold">Explanation:</p>
+                            <p>${answer.explanation}</p>
+                        </div>
+                    `;
+                    summaryContent.appendChild(summaryItem);
+                });
+                
+                wrongQuestionsList.textContent = wrongQuestionNumbers.join(', ');
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', handleNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial call to start the quiz
+        startQuiz();
+    </script>
+</body>
+</html>

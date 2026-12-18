@@ -1,0 +1,902 @@
+{
+  "bookTitle": "Brian Hall MCQ Review",
+  "chapterTitle": "Chapter 2 Respiratory Physiology and Critical Care Medicine",
+  "questions": [
+    {
+      "question": "1. The driving force of the ventilator (Datex-Ohmeda 7000, 7810, 7100, and 7900) on the anesthesia workstation is accomplished with",
+      "options": [
+        "Compressed oxygen",
+        "Compressed air",
+        "Electricity alone",
+        "Electricity and compressed oxygen"
+      ],
+      "answer": 0,
+      "examPoints": [
+        "Standard anesthesia ventilators (e.g., Ohmeda 7000) use compressed oxygen to compress the bellows.",
+        "Electric power is utilized for the ventilator's timing circuits.",
+        "While some ventilators use a Venturi device (mixing O2 and air) or electric motors, the specified models primarily rely on compressed oxygen for the driving force."
+      ],
+      "explanation": "The control mechanism of standard anesthesia ventilators, such as the Ohmeda 7000, uses compressed oxygen (100%) to compress the ventilator bellows and electric power for the timing circuits. Some ventilators (e.g., North American Dräger AV-E and AV-2+) use a Venturi device, which mixes oxygen and air. Still other ventilators use sophisticated digital controls that allow advanced ventilation modes. These ventilators use an electric stepper motor."
+    },
+    {
+      "question": "2. Select the correct statement regarding color Doppler imaging.",
+      "options": [
+        "It is a form of M-mode echocardiography",
+        "The technology is based on continuous wave Doppler",
+        "By convention, motion toward the Doppler is red and motion away from the Doppler is blue",
+        "Two ultrasound crystals are used: one for transmission of the ultrasound signal and one for reception of the returning wave"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "Color Doppler uses the BART acronym: Blue Away, Red Toward. This is the standard convention for displaying flow direction.",
+        "It is based on pulsed wave Doppler, which allows for sampling blood flow velocities from a specific, localized region.",
+        "Continuous wave Doppler uses two crystals but cannot spatially locate the source of a velocity signal."
+      ],
+      "explanation": "Continuous wave Doppler uses two dedicated ultrasound crystals, one for continuous transmission and a second for continuous reception of ultrasound signals. This permits measurement of very high frequency Doppler shifts or velocities... Pulsed Doppler—In contrast to continuous wave Doppler, which records the signal along the entire length of the ultrasound beam, pulsed wave Doppler permits sampling of blood flow velocities from a specific region... If the velocity of interest exceeds the Nyquist limit, “wraparound” of the signal occurs, first into the reverse channel and then back to the forward channel; this is known as aliasing."
+    },
+    {
+      "question": "3. When the pressure gauge on a size “E” compressed-gas cylinder containing N2O begins to fall from its previous constant pressure of 750 psi, approximately how many liters of gas will remain in the cylinder?",
+      "options": [
+        "200 L",
+        "400 L",
+        "600 L",
+        "Cannot be calculated"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "An N2O cylinder contains both liquid and gas, maintaining a constant pressure of ~750 psi as long as liquid is present.",
+        "The pressure only begins to drop after all the liquid has vaporized and only gas remains.",
+        "This pressure drop occurs when approximately 400 L of gaseous N2O is left in a full 1590 L E-cylinder."
+      ],
+      "explanation": "The pressure gauge on a size “E” compressed-gas cylinder containing liquid N2O shows 750 psi when it is full and will continue to register 750 psi until approximately three fourths of the N2O has left the cylinder (i.e., liquid N2O has all been vaporized). A full cylinder of N2O contains 1590 L. Therefore, when 400 L of gas remain in the cylinder, the pressure within the cylinder will begin to fall."
+    },
+    {
+      "question": "4. What percent desflurane is present in the vaporizing chamber of a desflurane vaporizer (pressurized to 1500 mm Hg and heated to 23° C)?",
+      "options": [
+        "Nearly 100%",
+        "85%",
+        "65%",
+        "45%"
+      ],
+      "answer": 3,
+      "examPoints": [
+        "Desflurane has a very high vapor pressure (664 mm Hg at 20°C), close to atmospheric pressure, requiring a special vaporizer.",
+        "The Tec 6 vaporizer heats desflurane to create a consistent vapor pressure and pressurizes the chamber to 1500 mm Hg.",
+        "The concentration inside the chamber is calculated by dividing the agent's vapor pressure by the chamber pressure: 664 mm Hg / 1500 mm Hg ≈ 44%."
+      ],
+      "explanation": "Desflurane is unique among the current commonly used volatile anesthetics because of its high vapor pressure of 664 mm Hg. Because of the high vapor pressure, the vaporizer is pressurized to 1500 mm Hg and electrically heated to 23° C to give more predicable concentrations: 664/1500 = about 44%. If desflurane were used at 1 atmosphere, the concentration would be about 88%."
+    },
+    {
+      "question": "5. If the internal diameter of an intravenous catheter were doubled, flow through the catheter would be",
+      "options": [
+        "Decreased by a factor of 2",
+        "Decreased by a factor of 4",
+        "Increased by a factor of 8",
+        "Increased by a factor of 16"
+      ],
+      "answer": 3,
+      "examPoints": [
+        "Fluid flow is described by the Hagen-Poiseuille law.",
+        "The law states that for laminar flow, the flow rate is directly proportional to the radius to the fourth power (r⁴).",
+        "If the diameter is doubled, the radius is also doubled. Therefore, the flow increases by a factor of 2⁴, which equals 16."
+      ],
+      "explanation": "Factors that influence the rate of laminar flow of a substance through a tube are described by the Hagen-Poiseuille law of friction. The mathematic expression of the Hagen-Poiseuille law of friction is as follows: V̇ = (ΔP)πr⁴ / 8Lμ. Note that the rate of laminar flow is proportional to the radius of the tube to the fourth power. If the diameter of an intravenous catheter is doubled, flow would increase by a factor of two raised to the fourth power (i.e., a factor of 16)."
+    },
+    {
+      "question": "6. A size “E” compressed-gas cylinder completely filled with N2O contains how many liters?",
+      "options": [
+        "1160 L",
+        "1470 L",
+        "1590 L",
+        "1640 L"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "A full size 'E' cylinder of N2O contains approximately 1590 L of gas.",
+        "N2O is stored as a liquid/gas mixture under pressure.",
+        "The cylinder is color-coded blue in the United States."
+      ],
+      "explanation": "The World Health Organization requires that compressed-gas cylinders containing N2O for medical use be painted blue. Size “E” compressed-gas cylinders completely filled with liquid N2O contain approximately 1590 L of gas."
+    },
+    {
+      "question": "7. Which of the following methods can be used to detect all leaks in the low-pressure circuit of all contemporary anesthesia machines?",
+      "options": [
+        "Negative-pressure leak test",
+        "Common gas outlet occlusion test",
+        "Traditional positive-pressure leak test",
+        "None of the above"
+      ],
+      "answer": 3,
+      "examPoints": [
+        "The low-pressure circuit is a common site for leaks, which can lead to hypoxia or awareness.",
+        "A positive-pressure test may not detect leaks upstream of a check valve, a feature in many modern machines.",
+        "A negative-pressure leak test is effective for many machines but not all. Because machine designs vary, no single test is universally applicable for all contemporary models. Always follow the manufacturer's specific pre-use checklist."
+      ],
+      "explanation": "Because machines continue to be developed and to differ from one another, you should be familiar with each manufacturer’s machine preoperative checklist. For example, the negative-pressure leak test is recommended for Ohmeda... The Dräger Narkomed... require a positive-pressure leak test. The Fabius GS, Narkomed 6000, and Datex-Ohmeda S5/ADU have self-tests."
+    },
+    {
+      "question": "8. Which of the following valves prevents transfilling between compressed-gas cylinders?",
+      "options": [
+        "Fail-safe valve",
+        "Check valve",
+        "Pressure-sensor shutoff valve",
+        "Adjustable pressure-limiting valve"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "Check valves are unidirectional, permitting gas to flow in only one direction.",
+        "They are located at the yoke assembly for cylinders and in the pipeline inlet.",
+        "This one-way function prevents gas from a full cylinder (higher pressure) from flowing into and filling an empty cylinder (lower pressure) on a double yoke."
+      ],
+      "explanation": "Check valves permit only unidirectional flow of gases. These valves prevent retrograde flow of gases from the anesthesia machine or the transfer of gas from a compressed-gas cylinder at high pressure into a container at a lower pressure. Thus, these unidirectional valves will allow an empty compressed-gas cylinder to be exchanged for a full one during operation of the anesthesia machine with minimal loss of gas."
+    },
+    {
+      "question": "9. The expression that for a fixed mass of gas at constant temperature, the product of pressure and volume is constant is known as",
+      "options": [
+        "Graham’s law",
+        "Charles’ law",
+        "Boyle’s law",
+        "Dalton’s law"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "Boyle's law is expressed as P₁V₁ = P₂V₂ (at constant temperature).",
+        "This law is the fundamental principle used to estimate the remaining volume of a compressed gas (like oxygen) in a cylinder based on its pressure.",
+        "Charles' Law relates volume and temperature, while Dalton's Law concerns partial pressures."
+      ],
+      "explanation": "Boyle’s law states that for a fixed mass of gas at a constant temperature, the product of pressure and volume is constant. This concept can be used to estimate the volume of gas remaining in a compressed-gas cylinder by measuring the pressure within the cylinder."
+    },
+    {
+      "question": "10. The pressure gauge on a size “E” compressed-gas cylinder containing O2 reads 1600 psi. How long could O2 be delivered from this cylinder at a rate of 2 L/min?",
+      "options": [
+        "90 minutes",
+        "140 minutes",
+        "250 minutes",
+        "320 minutes"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "A full O2 E-cylinder has a pressure of ~2000 psi and contains ~625 L of gas.",
+        "The remaining volume is proportional to the pressure (Boyle's Law). Remaining volume = (Current Pressure / Full Pressure) × Full Volume.",
+        "Calculation: (1600 psi / 2000 psi) × 625 L = 500 L. Then, 500 L / 2 L/min = 250 minutes."
+      ],
+      "explanation": "A compressed-gas cylinder completely filled with O2 has a pressure of approximately 2000 psi and contains approximately 625 L of gas. According to Boyle’s law, the volume of gas remaining in a closed container can be estimated by measuring the pressure within the container. Therefore, when the pressure gauge on a compressed-gas cylinder containing O2 shows a pressure of 1600 psi, the cylinder contains 500 L of O2. At a gas flow of 2 L/min, O2 could be delivered from the cylinder for approximately 250 minutes."
+    },
+    {
+      "question": "11. During inspection of your anesthesia equipment, you notice that the bobbin in the O2 rotameter is not rotating. This most likely indicates",
+      "options": [
+        "Flow of O2 through the O2 rotameter",
+        "No flow of O2 through the O2 rotameter",
+        "A leak in the O2 rotameter below the bobbin",
+        "A leak in the O2 rotameter above the bobbin"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "Rotameters (flowmeters) use a bobbin or float inside a tapered Thorpe tube.",
+        "Gas flow causes the bobbin to rise and rotate due to fluted edges.",
+        "A rotating bobbin is a visual confirmation of gas flow. A non-rotating bobbin indicates either no flow or that the bobbin is stuck."
+      ],
+      "explanation": "In a normally functioning rotameter, gas flows between the rim of the bobbin and the wall of the Thorpe tube, causing the bobbin to rotate. If the bobbin is rotating, you can be certain that gas is flowing through the rotameter and that the bobbin is not stuck."
+    },
+    {
+      "question": "12. The O2 pressure-sensor shutoff valve requires what O2 pressure to remain open and allow N2O to flow into the N2O rotameter?",
+      "options": [
+        "10 psi",
+        "30 psi",
+        "50 psi",
+        "100 psi"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "The pressure-sensor shutoff valve is also known as the 'fail-safe' valve.",
+        "Its purpose is to prevent delivery of a hypoxic mixture in the event of O2 supply failure.",
+        "It cuts off or proportionally reduces N2O flow when O2 pressure drops below a threshold, typically 25-30 psi."
+      ],
+      "explanation": "Fail-safe valve is a synonym for pressure-sensor shutoff valve. The purpose of the fail-safe valve is to prevent the delivery of hypoxic gas mixtures from the anesthesia machine to the patient resulting from failure of the O2 supply. Most modern anesthesia machines, however, would not allow a hypoxic mixture, because the knob controlling the N2O is linked to the O2 knob. When the O2 pressure within the anesthesia machine decreases below 30 psi, this valve discontinues the flow of N2O or proportionally decreases the flow of all gases."
+    },
+    {
+      "question": "13. A 78-year-old patient is anesthetized for resection of a liver tumor. After induction and tracheal intubation, a 20-gauge arterial line is placed and connected to a transducer that is located 20 cm below the level of the heart. The system is zeroed at the stopcock located at the wrist while the patient’s arm is stretched out on an arm board. How will the arterial line pressure compare with the true blood pressure (BP)?",
+      "options": [
+        "It will be 20 mm Hg higher",
+        "It will be 15 mm Hg higher",
+        "It will be the same",
+        "It will be 15 mm Hg lower"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "The reference point for zeroing a transducer system should be at the level of the patient's heart (phlebostatic axis).",
+        "The system measures the pressure difference between the catheter tip and the transducer, plus any hydrostatic pressure from the fluid column.",
+        "Zeroing at the wrist (at heart level) correctly calibrates the system. As long as the patient's wrist and the transducer's relative positions don't change, the reading remains accurate even if the transducer is physically below the heart."
+      ],
+      "explanation": "It is important to zero the electromechanical transducer system with the reference point at the approximate level of the heart. This will eliminate the effect of the fluid column of the transducer system on the arterial BP reading of the system. In this question, the system was zeroed at the stopcock, which was located at the patient’s wrist (approximate level of the ventricle). The BP expressed by the arterial line will therefore be accurate, provided the stopcock remains at the wrist and the transducer is not moved once zeroed."
+    },
+    {
+      "question": "14. The second-stage O2 pressure regulator delivers a constant O2 pressure to the rotameters of",
+      "options": [
+        "4 psi",
+        "8 psi",
+        "16 psi",
+        "32 psi"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "Anesthesia machines use a two-stage pressure regulation system.",
+        "The first-stage regulator reduces high cylinder or pipeline pressures to an intermediate pressure of about 45 psi.",
+        "The second-stage regulator further reduces the pressure to a constant, lower level (around 14-16 psi) just before the gas enters the flow control valves and flowmeters (rotameters)."
+      ],
+      "explanation": "O2 and N2O enter the anesthesia machine from a central supply source or compressed-gas cylinders at pressures as high as 2200 psi (O2) and 750 psi (N2O). First-stage pressure regulators reduce these pressures to approximately 45 psi. Before entering the rotameters, second-stage O2 pressure regulators further reduce the pressure to approximately 14 to 16 psi."
+    },
+    {
+      "question": "15. The highest trace concentration of N2O allowed in the operating room (OR) atmosphere by the National Institute for Occupational Safety and Health (NIOSH) is",
+      "options": [
+        "1 part per million (ppm)",
+        "5 ppm",
+        "25 ppm",
+        "50 ppm"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "NIOSH sets exposure limits for waste anesthetic gases to protect healthcare workers.",
+        "For N2O used as a sole agent, the time-weighted average limit is 25 ppm.",
+        "For dental facilities, where scavenging may be less efficient, the limit is higher at 50 ppm."
+      ],
+      "explanation": "NIOSH sets guidelines and issues recommendations concerning the control of waste anesthetic gases. NIOSH mandates that the highest trace concentration of N2O contamination of the OR atmosphere should be less than 25 ppm. In dental facilities where N2O is used without volatile anesthetics, NIOSH permits up to 50 ppm."
+    },
+    {
+      "question": "16. A sevoflurane vaporizer will deliver an accurate concentration of an unknown volatile anesthetic if the latter shares which property with sevoflurane?",
+      "options": [
+        "Molecular weight",
+        "Oil/gas partition coefficient",
+        "Vapor pressure",
+        "Blood/gas partition coefficient"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "Modern variable-bypass vaporizers are agent-specific because they are calibrated for a single agent's physical properties.",
+        "The most critical property for this calibration is the saturated vapor pressure at a given temperature.",
+        "An agent with an identical vapor pressure to sevoflurane (160 mmHg at 20°C) could theoretically be used in a sevoflurane vaporizer and be delivered accurately. (Note: Isoflurane and Halothane have similar vapor pressures)."
+      ],
+      "explanation": "Agent-specific vaporizers, such as the Sevotec (sevoflurane) vaporizer, are designed for each volatile anesthetic. However, volatile anesthetics with identical saturated vapor pressures can be used interchangeably, with accurate delivery of the volatile anesthetic. Although halothane is no longer used in the United States, that vaporizer, for example, may still be used in developing countries for administration of isoflurane."
+    },
+    {
+      "question": "17. A 58-year-old patient has severe shortness of breath and “wheezing.” On examination, the patient is found to have inspiratory and expiratory stridor. Further evaluation reveals marked extrinsic compression of the midtrachea by a tumor. The type of airflow at the point of obstruction within the trachea is",
+      "options": [
+        "Laminar flow",
+        "Turbulent flow",
+        "Undulant flow",
+        "Stenotic flow"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "Laminar flow is smooth and orderly, occurring in parallel-sided tubes at low velocities.",
+        "When gas passes through a narrow constriction or orifice, its velocity increases dramatically, causing the flow to become chaotic and disordered. This is turbulent flow.",
+        "Turbulent flow significantly increases the resistance to breathing."
+      ],
+      "explanation": "Turbulent flow occurs when gas flows through a region of severe constriction such as that described in this question. Laminar flow occurs when gas flows down parallel-sided tubes at a rate less than critical velocity. When the gas flow exceeds the critical velocity, it becomes turbulent."
+    },
+    {
+      "question": "18. Concerning the patient in Question 17, administration of 70% helium in O2 instead of 100% O2 will decrease the resistance to airflow through the stenotic region within the trachea because",
+      "options": [
+        "Helium decreases the viscosity of the gas mixture",
+        "Helium decreases the friction coefficient of the gas mixture",
+        "Helium decreases the density of the gas mixture",
+        "Helium increases the Reynolds number of the gas mixture"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "In turbulent flow (as seen in airway obstruction), resistance is primarily dependent on the density of the gas.",
+        "Helium is significantly less dense than nitrogen (the main component of air) and oxygen.",
+        "By replacing nitrogen/oxygen with low-density helium (in a Heliox mixture), the overall density of the inspired gas decreases, reducing the work of breathing and improving flow through the obstruction."
+      ],
+      "explanation": "During turbulent flow, the resistance to gas flow is directly proportional to the density of the gas mixture. Substituting helium for oxygen will decrease the density of the gas mixture, thereby decreasing the resistance to gas flow (as much as threefold) through the region of constriction."
+    },
+    {
+      "question": "19. A 56-year-old patient is brought to the OR for elective replacement of a stenotic aortic valve. An awake 20-gauge arterial catheter is placed into the right radial artery and is then connected to a transducer located at the same level as the patient’s left ventricle. The entire system is zeroed at the transducer. Several seconds later, the patient raises both arms into the air until his right wrist is 20 cm above his heart. As he is doing this the BP on the monitor reads 120/80 mm Hg. What would this patient’s true BP be at this time?",
+      "options": [
+        "140/100 mm Hg",
+        "135/95 mm Hg",
+        "120/80 mm Hg",
+        "105/65 mm Hg"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "The arterial line transducer measures pressure at its own level.",
+        "The system is zeroed at the level of the heart (aortic root), establishing this as the 'zero' reference point.",
+        "As long as the transducer remains at heart level, it will accurately report the central aortic pressure, regardless of the patient's arm position. The hydrostatic effects in the patient's arm are not measured by the stationary transducer."
+      ],
+      "explanation": "Modern electronic BP monitors are designed to interface with electromechanical transducer systems... The system should be zeroed with the reference point of the transducer at the approximate level of the aortic root, eliminating the effect of the fluid column of the system on arterial BP readings."
+    },
+    {
+      "question": "20. An admixture of room air in the waste gas disposal system during an appendectomy in a paralyzed, mechanically ventilated patient under general volatile anesthesia can best be explained by which mechanism of entry?",
+      "options": [
+        "Positive-pressure relief valve",
+        "Negative-pressure relief valve",
+        "Soda lime canister",
+        "Ventilator bellows"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "Active scavenging systems use a vacuum to remove waste gases.",
+        "If the vacuum is too strong, it could potentially apply negative pressure to the patient's breathing circuit.",
+        "To prevent this, a negative-pressure relief valve is included. It opens to the atmosphere, allowing room air to be entrained into the scavenging system if the pressure becomes too negative (e.g., < -0.5 cm H2O)."
+      ],
+      "explanation": "Waste gas disposal systems, also called scavenging systems, are designed to decrease pollution in the OR by anesthetic gases... The negative-pressure relief valve is used in active systems and will entrap room air if the pressure in the system is less than −0.5 cm H2O."
+    },
+    {
+      "question": "21. The relationship between intra-alveolar pressure, surface tension, and the radius of an alveolus is described by",
+      "options": [
+        "Graham’s law",
+        "Beer’s law",
+        "Bernoulli’s law",
+        "Laplace’s law"
+      ],
+      "answer": 3,
+      "examPoints": [
+        "Laplace's Law for a sphere is T = (P × R) / 2, where T is wall tension, P is pressure, and R is radius.",
+        "In the alveoli, this law explains that smaller alveoli would require higher pressure to stay open due to surface tension, leading to a tendency to collapse.",
+        "Pulmonary surfactant reduces this surface tension, stabilizing alveoli of different sizes and preventing atelectasis."
+      ],
+      "explanation": "The relationship between intra-alveolar pressure, surface tension, and the radius of alveoli is described by Laplace’s law for a sphere, which states that the surface tension of the sphere is directly proportional to the radius of the sphere and pressure within the sphere... T = (1/2) PR"
+    },
+    {
+      "question": "22. Currently, the commonly used vaporizers (e.g., GE-Datex-Ohmeda Tec 4, Tec 5, Tec 7; Dräger Vapor 19.n and 2000 series) are described as having all of the following features EXCEPT",
+      "options": [
+        "Agent specificity",
+        "Variable bypass",
+        "Bubble through",
+        "Temperature compensated"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "Modern vaporizers are highly sophisticated to ensure precise delivery of volatile anesthetics.",
+        "They are agent-specific, temperature-compensated, and use a variable-bypass mechanism where fresh gas flows OVER the liquid anesthetic.",
+        "'Bubble through' describes an older, obsolete method (e.g., Copper Kettle) where a carrier gas was bubbled through the liquid agent, which is not a feature of contemporary vaporizers."
+      ],
+      "explanation": "Because volatile anesthetics have different vapor pressures, the vaporizers are agent specific. Vaporizers are described as having variable bypass, which means that some of the total fresh gas flow (usually less than 20%) is diverted into the vaporizing chamber, and the rest bypasses the vaporizer... The gas that enters the vaporizer flows over (does not bubble through) the volatile anesthetic... Because vaporization changes with temperature, modern vaporizers are designed to maintain a constant concentration over clinically used temperatures (20° C-35° C)."
+    },
+    {
+      "question": "23. For any given concentration of volatile anesthetic, the splitting ratio is dependent on which of the following characteristics of that volatile anesthetic?",
+      "options": [
+        "Vapor pressure",
+        "Molecular weight",
+        "Specific heat",
+        "Minimum alveolar concentration (MAC) at 1 atmosphere"
+      ],
+      "answer": 0,
+      "examPoints": [
+        "The 'splitting ratio' in a variable-bypass vaporizer determines the proportion of fresh gas that flows into the vaporizing chamber versus the proportion that bypasses it.",
+        "To deliver a specific output concentration, the vaporizer must know how much vapor the gas will pick up in the chamber.",
+        "This is entirely dependent on the agent's saturated vapor pressure at the current temperature. The vaporizer automatically adjusts the splitting ratio based on this property and the dial setting."
+      ],
+      "explanation": "In variable-bypass vaporizers, the total gas flow is split between a variable bypass and the vaporizer chamber containing the anesthetic agent. The ratio of these two flows is called the splitting ratio. The splitting ratio depends on the anesthetic agent, the temperature, the chosen vapor concentration set to be delivered to the patient, and the saturated vapor pressure of the anesthetic."
+    },
+    {
+      "question": "24. A mechanical ventilator (e.g., Ohmeda 7000) is set to deliver a tidal volume (VT) of 500 mL at a rate of 10 breaths/min and an inspiratory-to-expiratory (I:E) ratio of 1:2. The fresh gas flow into the breathing circuit is 6 L/min. In a patient with normal total pulmonary compliance, the actual VT delivered to the patient would be",
+      "options": [
+        "500 mL",
+        "600 mL",
+        "700 mL",
+        "800 mL"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "In many older ventilators, the fresh gas flow (FGF) from the machine continues to enter the circuit during inspiration, augmenting the set tidal volume.",
+        "Total breath cycle time = 60 sec / 10 breaths = 6 sec. With a 1:2 I:E ratio, inspiration time is 2 seconds.",
+        "FGF adds: (6000 mL/min / 60 sec/min) × 2 sec = 200 mL. The delivered VT is the set VT plus the FGF contribution: 500 mL + 200 mL = 700 mL."
+      ],
+      "explanation": "The contribution of the fresh gas flow from the anesthesia machine to the patient’s VT should be considered when setting the VT of a mechanical ventilator. Because the ventilator pressure-relief valve is closed during inspiration, both the gas from the ventilator bellows and the fresh gas flow will be delivered to the patient’s breathing circuit. In this question, the fresh gas flow is 6 L/min, or 100 mL/sec (6000 mL/60 sec). Each breath lasts 6 seconds (60 sec/10 breaths), with inspiration lasting 2 seconds (I:E ratio = 1:2). Under these conditions, the 500 VT delivered to the patient by the mechanical ventilator will be augmented by approximately 200 mL."
+    },
+    {
+      "question": "25. In reference to Question 24, if the ventilator rate were decreased from 10 to 6 breaths/min, the approximate VT delivered to the patient would be",
+      "options": [
+        "600 mL",
+        "700 mL",
+        "800 mL",
+        "900 mL"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "The principle of fresh gas flow (FGF) coupling still applies.",
+        "New breath cycle time = 60 sec / 6 breaths = 10 sec. With a 1:2 I:E ratio, new inspiration time is 10 sec / 3 ≈ 3.33 sec.",
+        "New FGF contribution: (6000 mL/min / 60 sec/min) × 3.33 sec = 333 mL. The delivered VT is 500 mL + 333 mL = 833 mL. The closest answer is 800 mL."
+      ],
+      "explanation": "The ventilator rate is decreased from 10 to 6 breaths/min. Thus, each breath will last 10 seconds (60 sec/6 breaths), with inspiration lasting approximately 3.3 seconds (I:E ratio = 1:2) (i.e., 3.3 seconds × 100 mL/sec). Under these conditions, the actual VT delivered to the patient by the mechanical ventilator will be 830 mL (500 mL + 330 mL)."
+    },
+    {
+      "question": "26. How far should the suction catheter be inserted into the endotracheal tube for suctioning?",
+      "options": [
+        "To the midlevel of the endotracheal tube",
+        "To the tip of the endotracheal tube",
+        "Just proximal to the carina",
+        "Past the carina"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "Endotracheal suctioning carries risks, including mucosal trauma, hypoxia, and infection.",
+        "Inserting the catheter beyond the tip of the endotracheal tube can cause direct trauma to the tracheal or bronchial mucosa.",
+        "To minimize risk, the safest practice is to advance the suction catheter only to the distal tip of the ETT, not beyond it into the trachea."
+      ],
+      "explanation": "To reduce the possibility of colonization of the distal airway it is prudent to keep the suction catheter within the endotracheal tube during suctioning. Pushing the suctioning catheter beyond the distal limits of the endotracheal tube also may produce suctioning trauma to the tracheal tissue."
+    },
+    {
+      "question": "27. If the anesthesia machine is discovered Monday morning to have run with 5 L/min of oxygen all weekend long, the most reasonable course of action before administering the next anesthetic would be to",
+      "options": [
+        "Administer 100% oxygen for the first hour of the next case",
+        "Place humidifier in line with the expiratory limb",
+        "Avoid use of sevoflurane",
+        "Change the CO2 absorbent"
+      ],
+      "answer": 3,
+      "examPoints": [
+        "Prolonged high fresh gas flow will completely desiccate (dry out) the CO2 absorbent (e.g., soda lime).",
+        "When desiccated absorbent is exposed to volatile anesthetics (especially desflurane), it can produce dangerous levels of carbon monoxide (CO).",
+        "The only safe course of action is to assume the absorbent is desiccated and change it before the next case."
+      ],
+      "explanation": "CO can be generated when volatile anesthetics are exposed to CO2 absorbers that contain NaOH or KOH (e.g., soda lime) and have sometimes produced carboxyhemoglobin levels of 35%... (5) dry soda lime (dry granules produce more CO than do hydrated granules)... Whenever you are uncertain as to the dryness of the CO2 absorber, especially when the fresh gas flow was not turned off the anesthesia machine for an extended or indeterminate period of time, the CO2 absorber should be changed."
+    },
+    {
+      "question": "28. According to NIOSH regulations, the highest concentration of volatile anesthetic contamination allowed in the OR atmosphere when administered in conjunction with N2O is",
+      "options": [
+        "0.5 ppm",
+        "2 ppm",
+        "5 ppm",
+        "25 ppm"
+      ],
+      "answer": 0,
+      "examPoints": [
+        "NIOSH sets separate, stricter limits for waste gas exposure when a volatile agent and N2O are used concurrently.",
+        "The limit for the volatile anesthetic itself is 0.5 ppm.",
+        "The limit for N2O in this scenario remains 25 ppm."
+      ],
+      "explanation": "NIOSH mandates that the highest trace concentration of volatile anesthetic contamination of the OR atmosphere when administered in conjunction with N2O is 0.5 ppm."
+    },
+    {
+      "question": "29. The device on anesthesia machines that most reliably detects delivery of hypoxic gas mixtures is the",
+      "options": [
+        "Fail-safe valve",
+        "O2 analyzer",
+        "Second-stage O2 pressure regulator",
+        "Proportion-limiting control system"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "The O2 analyzer is the ultimate safety monitor for preventing hypoxic gas delivery.",
+        "It directly measures the concentration of oxygen in the inspiratory limb of the breathing circuit, just before it reaches the patient.",
+        "Other safety features like the fail-safe valve or proportioning systems are mechanical and can fail or be bypassed; the O2 analyzer provides a direct measurement."
+      ],
+      "explanation": "The O2 analyzer is the last line of defense against the inadvertent delivery of hypoxic gas mixtures. It should be located in the inspiratory (not expiratory) limb of the patient’s breathing circuit to provide maximum safety."
+    },
+    {
+      "question": "30. A ventilator pressure-relief valve stuck in the closed position can result in",
+      "options": [
+        "Barotrauma",
+        "Hypoventilation",
+        "Hyperventilation",
+        "Low breathing circuit pressure"
+      ],
+      "answer": 0,
+      "examPoints": [
+        "The ventilator pressure-relief valve (spill valve) is designed to open during expiration to vent excess gas from the circuit.",
+        "If it remains stuck in the closed position, gas cannot escape the circuit.",
+        "This leads to a progressive buildup of pressure with each delivered breath, which can rapidly cause dangerously high airway pressures and result in pulmonary barotrauma."
+      ],
+      "explanation": "If the ventilator pressure-relief valve were to stick in the closed position, there would be a rapid buildup of pressure within the circle system that would be readily transmitted to the patient. Barotrauma to the patient’s lungs would result if this situation were to continue unrecognized."
+    },
+    {
+      "question": "143. Methods to decrease the incidence of central venous catheter infections include all of the following EXCEPT",
+      "options": {
+        "A": "Changing the central catheter every 3 to 4 days over a guidewire",
+        "B": "Using minocycline/rifampin impregnated catheters over chlorhexidine/silver sulfadiazine impregnated catheters for suspected long-term use",
+        "C": "Using the subclavian over the internal jugular route for access",
+        "D": "Using a single lumen over a multilumen catheter"
+      },
+      "answer": "A",
+      "explanation": "Bloodstream infectious complications with central venous catheters are the most common late complication seen with central catheters (>5%). Current Centers for Disease Control and Prevention (CDC) guidelines do not recommend replacing central venous catheters. All the other statements are true. In addition, evidence is suggesting that the use of ultrasound may decrease the time needed to place catheters and the number of skin punctures needed for central vein access and may also decrease infections.",
+      "keyPoints": [
+        "Routine replacement of central venous catheters over a guidewire is not a recommended practice for infection control.",
+        "The CDC does not recommend routine replacement of central venous catheters to prevent infection.",
+        "Using ultrasound guidance for placement can decrease infection risk by reducing insertion time and the number of skin punctures."
+      ]
+    },
+    {
+      "question": "144. Signs of Sarin nerve gas poisoning include all of the following EXCEPT",
+      "options": {
+        "A": "Diarrhea",
+        "B": "Urination",
+        "C": "Mydriasis",
+        "D": "Lacrimation"
+      },
+      "answer": "C",
+      "explanation": "Sarin (also called GB), like GA (Tabun), GD (Soman), GF, VR, and VX, is a clear liquid organophosphate that vaporizes at room temperatures. These chemical nerve gases mainly bind with acetylcholinesterase and produce clinical signs of excessive parasympathetic activity. The term DUMBELS—Diarrhea, Urination, Miosis, Bronchorrhea and bronchoconstriction, Emesis, Lacrimation, and Salivation—can help you remember several of the signs. Note the eye signs are pupillary constriction (miosis) and not pupillary dilation (mydriasis). Other signs relate to the cardiovascular system and include bradycardia, prolonged QT interval, and ventricular dysrhythmias. These chemicals also affect the GABA and NMDA receptors and may also cause central nervous system (CNS) excitation (i.e., convulsions).",
+      "keyPoints": [
+        "Sarin is an organophosphate nerve gas that causes excessive parasympathetic stimulation by inhibiting acetylcholinesterase.",
+        "The mnemonic DUMBELS (Diarrhea, Urination, Miosis, Bronchorrhea, Emesis, Lacrimation, Salivation) outlines the key symptoms.",
+        "Sarin causes miosis (pupillary constriction), not mydriasis (pupillary dilation)."
+      ]
+    },
+    {
+      "question": "145. Which of the following conditions would be associated with the LEAST risk of venous air embolism during removal of a central line?",
+      "options": {
+        "A": "Spontaneous breathing, head up",
+        "B": "Spontaneous breathing, flat",
+        "C": "Spontaneous breathing, Trendelenburg",
+        "D": "Mechanical ventilation, Trendelenburg"
+      },
+      "answer": "D",
+      "explanation": "Venous air embolism occurs when air enters the venous system through an incised or cannulated vein. When cannulating or decannulating central veins, it is important to keep a positive venous-to-atmospheric pressure gradient. This is usually accomplished by placing the site below the level of the heart (i.e., Trendelenburg position). In addition, under mechanical ventilation or when the spontaneously breathing patient exhales or performs a Valsalva maneuver, the venous-to-atmospheric pressure is greater than if a spontaneously breathing patient inhales, a time when the venous pressure may be less than atmospheric pressure.",
+      "keyPoints": [
+        "To prevent air embolism during central line removal, a positive venous-to-atmospheric pressure gradient must be maintained.",
+        "The Trendelenburg position lowers the risk by placing the insertion site below the level of the heart.",
+        "Mechanical ventilation provides positive pressure, which is more protective against air entry than spontaneous breathing, even in the Trendelenburg position."
+      ]
+    },
+    {
+      "question": "146. Which of the following adverse effects is NOT attributable to respiratory or metabolic acidosis?",
+      "options": {
+        "A": "Increased intracranial pressure",
+        "B": "Vasoconstriction",
+        "C": "Increased pulmonary vascular resistance",
+        "D": "Increased serum potassium concentration"
+      },
+      "answer": "B",
+      "explanation": "Adverse physiologic effects of respiratory or metabolic acidosis include CNS depression and increased intracranial pressure (ICP), cardiovascular system depression (partially offset by increased secretion of catecholamines and elevated [Ca++]), cardiac dysrhythmias, vasodilation, hypovolemia (which is a result of decreased precapillary and increased postcapillary sphincter tone), pulmonary hypertension, and hyperkalemia.",
+      "keyPoints": [
+        "Acidosis causes systemic vasodilation, not vasoconstriction.",
+        "Acidosis leads to increased intracranial pressure and pulmonary hypertension (increased pulmonary vascular resistance).",
+        "Acidosis can cause hyperkalemia due to the shift of potassium ions out of cells in exchange for hydrogen ions."
+      ]
+    },
+    {
+      "question": "147. Which of the following maneuvers is LEAST likely to raise arterial saturation in a patient in whom the endotracheal tube (ETT) is seated in the right mainstem bronchus? The patient has normal lung function.",
+      "options": {
+        "A": "Inflating the pulmonary artery catheter balloon (in the left pulmonary artery)",
+        "B": "Raising hemoglobin from 8 to 12 mg/dL",
+        "C": "Raising Fio2 from 0.8 to 1.0",
+        "D": "Increasing cardiac output from 2 to 5 L/min"
+      },
+      "answer": "C",
+      "explanation": "Withdrawing the tube into the trachea obviously would improve arterial saturation and is the treatment of choice for inadvertent mainstem intubation... Raising the Fio2 from 80% to 100% will do little if anything to improve arterial saturation because the blood exiting the “working” lung is already fully saturated. The small rise in Pao2 that would result from an increase in Fio2, once multiplied by 0.003 (see the second equation above), would be a very small and insignificant number. In other words, raising Fio2 does not improve arterial saturation in the presence of a shunt.",
+      "keyPoints": [
+        "In a mainstem intubation, the non-ventilated lung creates a large shunt.",
+        "Increasing FiO2 from a high level (e.g., 0.8 to 1.0) is ineffective because the blood in the ventilated lung is already maximally saturated.",
+        "Arterial saturation in a shunt scenario is more dependent on the mixed venous oxygen saturation, which is improved by increasing cardiac output or hemoglobin."
+      ]
+    },
+    {
+      "question": "148. A 100-kg man is 24 hours status post four-vessel coronary artery bypass graft. Which of the following pulmonary parameters would be compatible with successful extubation in this patient?",
+      "options": {
+        "A": "Vital capacity 2.5 L",
+        "B": "Paco2 44 mm Hg",
+        "C": "Maximum inspiratory pressure –38 cm H2O",
+        "D": "All of the above"
+      },
+      "answer": "D",
+      "explanation": "The decision to stop mechanical support of the lungs is based on a variety of factors that can be measured. Guidelines suggesting that cessation of mechanical inflation of the lungs is likely to be successful include a vital capacity greater than 15 mL/kg, arterial Pao2 greater than 60 mm Hg (Fio2 < 0.5), alveolar-arterial (A–a) gradient less than 350 mm Hg (Fio2 = 1.0), arterial pH greater than 7.3, Paco2 less than 50 mm Hg, dead space/tidal volume ratio less than 0.6, and maximum inspiratory pressure of at least −20 cm H2O. In addition to these guidelines, the patient should be hemodynamically stable, conscious, oriented, and in good nutritional status.",
+      "keyPoints": [
+        "Successful extubation depends on meeting several weaning criteria.",
+        "Key parameters include: Vital Capacity > 15 mL/kg (1.5 L for 100kg man), PaCO2 < 50 mm Hg, and Maximum Inspiratory Pressure more negative than -20 cm H2O.",
+        "The values provided (VC 2.5L, PaCO2 44, MIP -38) all meet or exceed the standard criteria for successful extubation."
+      ]
+    },
+    {
+      "question": "149. Which of the following can cause a rightward shift of the oxyhemoglobin dissociation curve?",
+      "options": {
+        "A": "Methemoglobinemia",
+        "B": "Carboxyhemoglobinemia",
+        "C": "Hypothermia",
+        "D": "Pregnancy"
+      },
+      "answer": "D",
+      "explanation": "A shift to the left in the oxyhemoglobin dissociation curve occurs with fetal hemoglobin, alkalosis, hypothermia, carboxyhemoglobin, methemoglobin, and decreased levels of 2,3-DPG. Storage of blood lowers 2,3-DPG levels in acid-citrate-dextrose stored blood, but minimal changes are seen in 2,3-DPG with citrate-dextrose-stored blood. A shift to the right occurs with acidosis, hyperthermia, increased levels of 2,3-DPG, inhaled anesthetics, and pregnancy.",
+      "keyPoints": [
+        "A rightward shift of the oxyhemoglobin curve means hemoglobin has a lower affinity for oxygen, facilitating O2 release to tissues.",
+        "Factors causing a rightward shift include Acidosis, Hyperthermia, increased 2,3-DPG, and Pregnancy.",
+        "Methemoglobinemia, carboxyhemoglobinemia, and hypothermia all cause a leftward shift, increasing hemoglobin's affinity for oxygen."
+      ]
+    },
+    {
+      "question": "150. A 24-year-old man is brought to the operating room 1 hour after a motor vehicle accident. He has C7 spinal cord transection and ruptured spleen. Regarding his neurologic injury, anesthetic concerns include",
+      "options": {
+        "A": "Risk of hyperkalemia with succinylcholine administration",
+        "B": "Risk of autonomic hyper-reflexia with urinary catheter insertion",
+        "C": "Increased risk of hypothermia",
+        "D": "All of the above"
+      },
+      "answer": "C",
+      "explanation": "With acute spinal cord injuries the major anesthetic concerns are airway management and management of hemodynamic perturbations associated with interruption of the sympathetic nervous system below the level of the transection. Hyperkalemia in response to succinylcholine does not occur until at least 24 hours after the injury. Autonomic hyper-reflexia is not a concern in the acute management of patients with spinal cord injuries. There is no evidence that awake intubation (fiberoptic) is superior to direct laryngoscopy as long as in-line traction is held in both cases. These patients are more susceptible to hypothermia compared with patients without spinal cord injuries because they lack thermoregulation below the level of the cord injury.",
+      "keyPoints": [
+        "In the acute phase (first few hours) of spinal cord injury, the primary concerns are hemodynamic instability and impaired thermoregulation.",
+        "The risk of succinylcholine-induced hyperkalemia begins approximately 24 hours after the injury, not immediately.",
+        "Autonomic hyper-reflexia is a complication of chronic spinal cord injury, not the acute phase."
+      ]
+    },
+    {
+      "question": "151. After sustaining traumatic brain injury, a 37-year-old patient in the ICU develops polyuria and a plasma sodium concentration of 159 mEq/L. What pathologic condition is associated with these clinical findings?",
+      "options": {
+        "A": "Syndrome of inappropriate antidiuretic hormone (SIADH)",
+        "B": "Diabetes mellitus",
+        "C": "Diabetes insipidus",
+        "D": "Cerebral salt wasting syndrome"
+      },
+      "answer": "C",
+      "explanation": "Polyuria of neurogenic (rather than nephrogenic) diabetes insipidus is caused by diminished or absent antidiuretic hormone (ADH) synthesis or release following injury to the hypothalamus, pituitary stalk, or posterior pituitary gland. Hemoconcentration resulting in hypernatremia often results. In contrast, SIADH is associated with excessive amounts of ADH, which in turn causes hyponatremia. Cerebral salt wasting syndrome results from release of brain natriuretic peptide in subarachnoid hemorrhage patients. The resulting natriuresis-mediated electrolyte perturbation is hyponatremia. Diabetes mellitus and spinal shock do not cause hypernatremia.",
+      "keyPoints": [
+        "Diabetes Insipidus (DI) is characterized by a deficiency of ADH, leading to an inability to concentrate urine.",
+        "The clinical signs of DI are polyuria (excessive urination) and hypernatremia (high plasma sodium) due to water loss.",
+        "SIADH and Cerebral Salt Wasting are associated with hyponatremia (low sodium), not hypernatremia."
+      ]
+    },
+    {
+      "question": "152. Which of the following drugs is the best choice for treating hypotension in the setting of severe acidemia?",
+      "options": {
+        "A": "Norepinephrine",
+        "B": "Epinephrine",
+        "C": "Phenylephrine",
+        "D": "Vasopressin"
+      },
+      "answer": "D",
+      "explanation": "Vasopressin, also known as antidiuretic hormone, is a naturally occurring peptide synthesized in the hypothalamus and stored in the posterior pituitary. It is used clinically to treat diabetes insipidus, and in the ICU it is used to treat hypotension. Patients with severe sepsis and septic shock have a relative deficiency of vasopressin, and these patients may be sensitive to vasopressin. Vasopressin interacts with a different receptor and, unlike the catecholamines, it is effective even in the presence of acidemia.",
+      "keyPoints": [
+        "Severe acidemia can blunt the effectiveness of catecholamine vasopressors (like norepinephrine, epinephrine, phenylephrine).",
+        "Vasopressin acts on V1 receptors, a non-catecholamine pathway, making it effective for treating hypotension even in an acidic environment.",
+        "Patients in septic shock often have a relative vasopressin deficiency, making them particularly responsive to its administration."
+      ]
+    },
+    {
+      "question": "153. The end-tidal CO2 measured by an infrared spectrometer is 35 mm Hg. An arterial blood gas sample drawn at exactly the same moment is 45 mm Hg. Which of the following is the LEAST plausible explanation for this?",
+      "options": {
+        "A": "Morbid obesity",
+        "B": "Pulmonary embolism",
+        "C": "Intrapulmonary shunt",
+        "D": "Chronic obstructive pulmonary disease (COPD)"
+      },
+      "answer": "C",
+      "explanation": "Confusion may exist between the concepts of shunt versus dead space. Both of these are forms of V/Q mismatch. With shunts, there is a gradient between the alveolar and the arterial oxygen partial pressures. The Paco2 with shunt is compensated and is usually normal even in the presence of a significant V/Q mismatch. Dead space refers to the portion of a breath that does not reach perfused alveoli. In pathologic conditions, such as COPD, morbid obesity, and pulmonary embolism, dead space is increased because air passes into alveoli that are ventilated but not perfused. This air does not participate in gas exchange and simply exits these unperfused alveoli and “dilutes” the carbon dioxide exiting the lungs from the perfused alveoli. Under these circumstances the mixed expired CO2 measured with capnometry will be less than the actual arterial CO2.",
+      "keyPoints": [
+        "The gradient between arterial CO2 (PaCO2) and end-tidal CO2 (ETCO2) is primarily caused by alveolar dead space (ventilated but not perfused areas).",
+        "COPD, pulmonary embolism, and morbid obesity all increase alveolar dead space, thus widening the PaCO2-ETCO2 gradient.",
+        "An intrapulmonary shunt (perfused but not ventilated areas) primarily affects oxygenation (widens A-a O2 gradient) and has a minimal effect on the PaCO2-ETCO2 gradient."
+      ]
+    },
+    {
+      "question": "154. A transfusion-related acute lung injury (TRALI) reaction is suspected in a 48-year-old man in the ICU after a 10-hour operation for scoliosis during which multiple units of blood and factors were administered. Which of the following items is inconsistent with the diagnosis of a TRALI reaction?",
+      "options": {
+        "A": "Fever",
+        "B": "Alveolar-to-arterial (A–a) oxygen gradient of 25 mm Hg",
+        "C": "Acute rise in neutrophil count after onset of symptoms",
+        "D": "Bilateral pulmonary infiltrates"
+      },
+      "answer": "C",
+      "explanation": "TRALI reactions are a serious complication of transfusing any product containing plasma, that is, fresh frozen plasma, whole blood, packed red blood cells, platelets, or factor concretes derived from human blood. The clinical diagnosis is made 1 to 2 hours after transfusion (but may occur up to 6 hours later in the ICU). The key features include wide A–a gradient, noncardiogenic pulmonary edema, and leukopenia (not leukocytosis) secondary to sequestration in the lungs. TRALI reactions are one of the leading causes of transfusion-related mortality.",
+      "keyPoints": [
+        "TRALI is characterized by acute noncardiogenic pulmonary edema following transfusion.",
+        "A key feature of TRALI is leukopenia (a drop in white blood cell count) due to neutrophil sequestration in the pulmonary vasculature.",
+        "An acute rise in neutrophil count (leukocytosis) is inconsistent with a TRALI diagnosis."
+      ]
+    },
+    {
+      "question": "155. If a central line located in the superior vena cava (SVC) is withdrawn such that the tip of the catheter is just proximal to the SVC, it would be located in which vessel?",
+      "options": {
+        "A": "Subclavian vein",
+        "B": "Brachiocephalic vein",
+        "C": "Cephalic vein",
+        "D": "Internal jugular vein"
+      },
+      "answer": "B",
+      "explanation": "The right internal jugular vein and the right subclavian vein form the right brachiocephalic vein; similarly, the left internal jugular vein and the left subclavian vein form the left brachiocephalic vein. These two brachiocephalic veins form the SVC.",
+      "keyPoints": [
+        "The Superior Vena Cava (SVC) is formed by the junction of the right and left brachiocephalic veins.",
+        "Each brachiocephalic vein is formed by the junction of the internal jugular and subclavian veins on that side.",
+        "Therefore, the vessel immediately proximal to the SVC is the brachiocephalic vein (either right or left, depending on catheter origin)."
+      ]
+    },
+    {
+      "question": "156. The time course of anticoagulation therapy is variable after different percutaneous coronary interventions (PCIs). Arrange the interventions in order starting with the one requiring the shortest course of aspirin and clopidogrel (Plavix) therapy to the one requiring the longest course.",
+      "options": {
+        "A": "Bare-metal stent, percutaneous transluminal coronary angioplasty (PTCA), drug-eluting stent",
+        "B": "Drug-eluting stent, bare-metal stent, PTCA",
+        "C": "PTCA, drug-eluting stent, bare-metal stent",
+        "D": "PTCA, bare-metal stent, drug-eluting stent"
+      },
+      "answer": "D",
+      "explanation": "Patients who have undergone a PCI are placed on a course of a thienopyridine (ticlopidine or clopidogrel) and aspirin. The thienopyridine is used for at least 2 weeks after PTCA, 1 month after a bare-metal stent is placed, and 1 year after a drug-eluting stent is placed. Aspirin is continued for a longer period of time. This is to decrease the chance of thrombosis of the treated coronary artery.",
+      "keyPoints": [
+        "Dual antiplatelet therapy (DAPT) duration varies by PCI type to prevent stent thrombosis.",
+        "Shortest duration: PTCA (angioplasty alone) requires at least 2 weeks of clopidogrel.",
+        "Longest duration: Drug-eluting stents (DES) require at least 1 year of clopidogrel due to delayed endothelialization."
+      ]
+    },
+    {
+      "question": "157. Basic Life Support Working Group’s single rescuer cardiac compression-ventilation ratio for infant, child, and adult victims (excluding newborns) is",
+      "options": {
+        "A": "10:1",
+        "B": "15:2",
+        "C": "30:2",
+        "D": "60:2"
+      },
+      "answer": "C",
+      "explanation": "The universal compression-ventilation ratio for infant, child, and adult victims (excluding newborns) is 30 chest compressions to two breath cycles (5 cycles in 2 minutes). Once an advanced airway is in place, two rescuers no longer deliver “cycles,” but rather compressions at a rate of 100/min and ventilation is 8 to 10/min. For newborns the ratio is 3:1 (90 compressions and 30 breaths/min).",
+      "keyPoints": [
+        "The universal compression-to-ventilation ratio for a single rescuer for adults, children, and infants (excluding newborns) is 30:2.",
+        "This ratio changes to 15:2 for children and infants if two rescuers are present.",
+        "For newborns, the ratio is 3:1."
+      ]
+    },
+    {
+      "question": "158. Which of the features below is suggestive of weaponized anthrax exposure as opposed to a common flulike viral illness?",
+      "options": {
+        "A": "Widened mediastinum",
+        "B": "Fever, chills, myalgia",
+        "C": "Severe cough",
+        "D": "Pharyngitis"
+      },
+      "answer": "A",
+      "explanation": "After an incubation period (commonly within 2 weeks), inhalational anthrax symptoms initially look like viral flu (fever, chills, myalgia, and a nonproductive cough). Although leukocytosis is common with anthrax and rare with viral flu, white blood cell (WBC) counts initially may be normal at the time the patient presents. After a short while, the patient suddenly appears critically ill, and without treatment, death can occur within a few days. Substernal chest pain, hypoxemia, cyanosis, dyspnea, abdominal pain, and sepsis syndrome are common with inhaled anthrax but rare with viral flu. After the anthrax spores are inhaled, macrophages phagocytize the spores and transport them to mediastinal lymph nodes where the spores germinate, producing enlarged nodes and a widened mediastinum on the chest x-ray film. A widened mediastinum is not seen with viral flu. Pharyngitis is common with viral flu and occasionally is seen with anthrax.",
+      "keyPoints": [
+        "Inhalational anthrax initially presents with nonspecific flu-like symptoms (fever, myalgia).",
+        "A key distinguishing feature on chest X-ray is a widened mediastinum, caused by hemorrhagic mediastinitis and lymphadenopathy.",
+        "While symptoms like cough and pharyngitis can occur in both, a widened mediastinum is highly specific for anthrax in this context."
+      ]
+    },
+    {
+      "question": "159. Which of the following factors could not explain a Pao2 of 48 mm Hg in a patient breathing a mixture of nitrous oxide and oxygen?",
+      "options": {
+        "A": "Hypoxic gas mixture",
+        "B": "Eisenmenger syndrome",
+        "C": "Profound anemia",
+        "D": "Hypercarbia"
+      },
+      "answer": "C",
+      "explanation": "To answer this question it is helpful to review the alveolar gas equation: PAO2 = FIO2 (Pb − PH2O) − PaCO2/R... Any factor that lowers PAO2 (below 100 mm Hg or so) will also lower Pao2. Hypoxic gas mixture lowers Fio2, hence PAO2. Hypercarbia makes the term Paco2/R larger and, therefore, reduces PAO2. Eisenmenger syndrome results in a larger shunt fraction and lower Pao2 on that basis... In normally functioning lungs, anemia has a minimal impact on Pao2 because physiologic shunt is normally only 2% to 5% of cardiac output.",
+      "keyPoints": [
+        "PaO2 (arterial oxygen partial pressure) is determined by alveolar PO2 and the degree of shunt.",
+        "A hypoxic gas mixture, hypercarbia, and right-to-left shunts (like Eisenmenger syndrome) all directly lower PaO2.",
+        "Anemia reduces the oxygen-carrying capacity (O2 content) of blood but does not significantly affect the PaO2 in a patient with normal lung function."
+      ]
+    },
+    {
+      "question": "160. During a left hepatectomy under general isoflurane anesthesia, arterial blood gases are: O2 138, CO2 39, pH 7.38, saturation 99%. At the same time, CO2 on infrared spectrometer is 26 mm Hg. The most plausible explanation for the difference between CO2 measured with infrared spectrometer versus arterial blood gas gradient is",
+      "options": {
+        "A": "Mainstem intubation",
+        "B": "Atelectasis",
+        "C": "Shunting through thebesian veins",
+        "D": "Hypovolemia"
+      },
+      "answer": "D",
+      "explanation": "The difference between the Paco2 and the CO2 value measured by the infrared spectrometer is a function of the patient’s physiologic dead space. Physiologic dead space is equal to anatomic dead space plus alveolar dead space... Several factors increase dead space, including lung diseases such as COPD, cystic fibrosis, and pulmonary emboli. In addition, decreased alveolar perfusion from low cardiac output or hypovolemia may also contribute to increased dead space... Shunting... results in a normal or nearly normal Paco2 but a larger-than-expected A–a O2 gradient. The only choice in this question that would explain an increase in dead space ventilation is hypovolemia.",
+      "keyPoints": [
+        "A large gradient between arterial PaCO2 (39) and end-tidal ETCO2 (26) indicates increased physiologic dead space.",
+        "Dead space is ventilation without perfusion. Hypovolemia or low cardiac output reduces perfusion to ventilated alveoli, increasing this gradient.",
+        "Shunt (mainstem intubation, atelectasis) affects oxygenation primarily and has less effect on the PaCO2-ETCO2 gradient."
+      ]
+    },
+    {
+      "question": "161. Under which set of circumstances would energy expenditure per day be the greatest?",
+      "options": {
+        "A": "Sepsis with fever",
+        "B": "60% burn",
+        "C": "Multiple fractures",
+        "D": "1 hour status post liver transplantation"
+      },
+      "answer": "B",
+      "explanation": "The normal human’s resting energy expenditure as well as the postoperative state is about 1800 kcal/24 hr... Patients who have sustained multiple fractures (2160 kcal/day or 120% of normal), major sepsis (2520 kcal/day or 140% of normal), and burns have increased energy expenditures. The energy expenditure in a patient with a major burn also depends on the temperature of the room. The highest energy expenditure is at a room temperature of 25° C (3819 kcal/day or 212% of normal)...",
+      "keyPoints": [
+        "Major burns cause the most significant increase in metabolic rate and energy expenditure among the choices.",
+        "The hypermetabolic response to a large burn can be more than double the normal resting energy expenditure.",
+        "While sepsis and trauma also increase metabolic demand, the response to a major burn is typically the most profound."
+      ]
+    },
+    {
+      "question": "162. Select the FALSE statement regarding amiodarone (Cordarone).",
+      "options": {
+        "A": "It is shown to decrease mortality after myocardial infarction",
+        "B": "It is indicated for ventricular tachycardia and fibrillation refractory to electrical defibrillation",
+        "C": "Adverse effects include pulmonary fibrosis and thyroid dysfunction",
+        "D": "It is useful in treatment of torsades de pointes"
+      },
+      "answer": "D",
+      "explanation": "Amiodarone is useful in the treatment of a variety of supraventricular and ventricular cardiac arrhythmias... Similar to β-blockers, amiodarone decreases mortality after myocardial infarctions. About 5% to 15% of treated patients develop pulmonary toxicity... and 2% to 4% develop thyroid dysfunction... Because it prolongs the QTc interval, it may lead to the production of ventricular tachydysrhythmias and thus is not useful in treating torsades de pointes.",
+      "keyPoints": [
+        "Amiodarone is a potent antiarrhythmic with a wide range of uses and side effects.",
+        "Amiodarone prolongs the QT interval, which is the underlying cause of Torsades de Pointes. Therefore, it is contraindicated and not used for its treatment.",
+        "Key adverse effects to remember are pulmonary fibrosis and thyroid dysfunction (both hypo- and hyperthyroidism)."
+      ]
+    },
+    {
+      "question": "163. A 58-year-old woman is awaiting orthotopic liver transplantation for primary biliary cirrhosis in the ICU. An oximetric pulmonary artery catheter is placed and an Svo2 of 90% is measured. Which of the following blood pressure interventions is the LEAST appropriate for treatment of hypotension in this patient?",
+      "options": {
+        "A": "Milrinone",
+        "B": "Norepinephrine",
+        "C": "Vasopressin",
+        "D": "Phenylephrine"
+      },
+      "answer": "A",
+      "explanation": "Patients with cirrhosis have hyperdynamic circulations as noted here with the elevated Svo2 of 90%. The cardiac output is usually increased, peripheral vascular resistance is low, intravascular volume is increased, and arteriovenous shunts are present. Hypotension is common. Milrinone is a positive inotrope with vasodilating properties, something this patient does not need. If a treatment for hypotension is needed, drugs with α-agonist properties may be helpful. In addition, vasopressin is also a good choice because it increases systemic vascular resistance (SVR) but does not increase the already high cardiac output.",
+      "keyPoints": [
+        "End-stage liver disease causes a hyperdynamic circulatory state (high cardiac output, low SVR), reflected by the very high SvO2 of 90%.",
+        "Hypotension in this state is due to profound vasodilation, not poor cardiac function.",
+        "Milrinone is a phosphodiesterase inhibitor that causes vasodilation and is therefore the least appropriate choice as it would worsen the hypotension."
+      ]
+    },
+    {
+      "question": "164. Each of the following measures is part of the Surgical Care Improvement Project (SCIP) with the goal of preventing perioperative infection EXCEPT",
+      "options": {
+        "A": "Normothermia",
+        "B": "Oxygen saturation above 95% in the OR",
+        "C": "Appropriate hair removal preoperatively",
+        "D": "Removal of urinary catheter by postoperative day 2"
+      },
+      "answer": "B",
+      "explanation": "...the SCIP has suggested several additional measures to decrease the incidence of surgical site infections, including appropriate hair removal at the surgical site (e.g., using depilatory cream or hair clippers rather than razors), glycemic control in cardiac surgical patients (e.g., serum glucose <200 mg/dL the morning after surgery), removal of urinary catheters (e.g., removal on postoperative day 1 or 2 and reassessment of the need every day thereafter), and maintenance of perioperative normothermia (e.g., core temperature should be 36° C on arrival in the PACU).",
+      "keyPoints": [
+        "The Surgical Care Improvement Project (SCIP) outlines evidence-based measures to reduce surgical site infections (SSIs).",
+        "Key SCIP measures include maintaining normothermia, appropriate hair removal (clipping, not shaving), timely antibiotic administration, and early urinary catheter removal.",
+        "While maintaining adequate oxygenation is crucial for patient care, a specific target of >95% saturation is not a formal SCIP measure for SSI prevention."
+      ]
+    },
+    {
+      "question": "165. A 55-year-old man with polycystic liver disease undergoes an 8-hour right hepatectomy. The patient receives 5 units of packed red cells, 1000 mL albumin, and 6 L normal saline. The patient is extubated and taken to a postanesthesia care unit (PACU) where ABGs are: Pao2 135, Paco2 44, pH 7.17, base deficit −11, [HCO3−], 12, 97% saturation, [Cl−] 119, [Na+] 145, and [K+] 5.6. The most likely cause for this acidosis is",
+      "options": {
+        "A": "Lactic acid",
+        "B": "Use of normal saline",
+        "C": "Diabetic ketoacidosis",
+        "D": "Polyethylene glycol from bowel prep"
+      },
+      "answer": "B",
+      "explanation": "This patient has a metabolic acidosis. Recall that anion gap = [Na+] − ([Cl−] + [HCO3−]) and is normally 10 to 12 nmol/L. In this case the anion gap = 145 − (119 + 12) = 14, which is slightly above the normal anion gap range. In looking at this case, the acidosis is quite profound and would most likely be related to the rapid infusion of normal saline. Lactic acid, ketoacidosis, and ethylene glycol produce a high anion gap metabolic acidosis. Narcotics may produce respiratory but not metabolic acidosis.",
+      "keyPoints": [
+        "Large volume infusion of normal saline (0.9% NaCl) can cause a hyperchloremic metabolic acidosis.",
+        "This occurs because the high chloride load displaces bicarbonate, leading to a non-anion gap (or normal anion gap) acidosis.",
+        "Calculating the anion gap helps differentiate causes: Anion Gap = 145 - (119 + 12) = 14, which is normal/borderline, pointing away from high-gap causes like lactic acidosis."
+      ]
+    },
+    {
+      "question": "166. Which of the following is the LEAST appropriate use of noninvasive positive-pressure ventilation (NIPPV)?",
+      "options": {
+        "A": "Acute respiratory distress syndrome (ARDS)",
+        "B": "COPD exacerbation",
+        "C": "Obstructive sleep apnea",
+        "D": "Multiple sclerosis exacerbation"
+      },
+      "answer": "A",
+      "explanation": "Noninvasive positive-pressure ventilation (NIPPV) refers to delivering positive-pressure ventilation to patients by way of a nasal mask, or full face mask, without the placement of an endotracheal or tracheostomy tube. This mode of therapy requires conscious and cooperative patients and does not protect the airway. NIPPV has been very useful in COPD patients and in immunosuppressed patients in acute respiratory failure. It most likely will fail (i.e., intubation would be needed) in patients with pneumonia and ARDS.",
+      "keyPoints": [
+        "NIPPV is highly effective for conditions like COPD exacerbations and cardiogenic pulmonary edema.",
+        "It is often used for neuromuscular weakness (like MS exacerbation) and obstructive sleep apnea.",
+        "The use of NIPPV in ARDS is controversial and associated with a high failure rate, often delaying necessary intubation and mechanical ventilation."
+      ]
+    },
+    {
+      "question": "167. A 68-year-old asthmatic drunk driver comes into the ER after being in a motor vehicle accident. After a difficult intubation, you fail to observe end-tidal CO2 on the monitor. Reasons for this include all of the following EXCEPT",
+      "options": {
+        "A": "You intubated the esophagus by mistake",
+        "B": "You forgot to ventilate the patient",
+        "C": "The connection between the circuit and monitor has become disconnected",
+        "D": "The patient also has a pneumothorax, and high airway pressures are needed to adequately ventilate the patient"
+      },
+      "answer": "D",
+      "explanation": "Capnography has been a valuable monitor for the cardiac and pulmonary systems as well as checking the anesthetic equipment. Forgetting to ventilate the patient, intubating the esophagus, and having the sensing tube become disconnected from the monitor quickly will show no CO2 detected. Any significant reduction in lung perfusion (i.e., air embolism, decreased cardiac output, or decreased blood pressure) increases alveolar dead space and leads to a lowering of the detected CO2. A cardiac arrest where there is no blood flow to the lungs and hence no carbon dioxide going to the lungs would also result in no detectable CO2. As CPR is started, detectable CO2 would be a sign of lung perfusion and ventilation. A patient with a pneumothorax and high airway pressures would still give you CO2 readings.",
+      "keyPoints": [
+        "Absence of an end-tidal CO2 waveform is a critical event that requires immediate troubleshooting.",
+        "Common causes for zero ETCO2 include esophageal intubation, circuit disconnection, or lack of ventilation/perfusion (e.g., cardiac arrest).",
+        "A pneumothorax, even if requiring high pressures, would still produce an ETCO2 reading as long as there is some pulmonary blood flow and ventilation."
+      ]
+    },
+    {
+      "question": "168. A 30-year-old woman has undergone a 2-hour abdominal surgical procedure and is sent to the ICU intubated for postoperative monitoring due to suspected sepsis. Three hours later, the ventilator malfunctions and the resident disconnects the patient from the ventilator and hand ventilates the patient with 100% oxygen. The patient has good bilateral breath sounds, the chest rises nicely, and moisture is seen in the ETT. Shortly thereafter, the patient’s heart rate slows to 30 beats/min and the blood pressure is 50 mm Hg systolic. The next intervention that should be done, in addition to chest compressions, is",
+      "options": {
+        "A": "Administer atropine",
+        "B": "Start epinephrine",
+        "C": "Confirm ETT position",
+        "D": "Apply external pacemaker"
+      },
+      "answer": "C",
+      "explanation": "Always confirm an adequate Airway and Breathing before treating a Cardiac rhythm (A, B before C). Having the ETT in proper position for several hours does not ensure that it remains in proper position. In this case, the ETT slipped out of the trachea and went into the esophagus. The only way you know the ETT is in the trachea is to see the tube passing between the vocal cords directly with a conventional laryngoscope or by putting a fiberoptic bronchoscope through the tube and seeing carina. Other forms of confirmation such as bilateral breath sounds, adequate chest rise, and moisture in the tube are helpful but could also be seen with an esophageal intubation. Getting a consistent and adequate end tidal CO2 on a monitor confirms some gas exchange, but in cases where blood does not get to the lungs, as in a cardiac arrest, CO2 cannot be removed from the lungs. The first part in the treatment of bradycardia is adequate ventilation with oxygen. After that the other choices may be indicated.",
+      "keyPoints": [
+        "In any acute decompensation of an intubated patient, the first step is always to re-verify tube placement (Airway).",
+        "Profound hypoxia from a displaced ETT is a common cause of sudden, severe bradycardia and hypotension.",
+        "Treating the cardiac rhythm (e.g., with atropine or epinephrine) will be futile until the underlying cause (hypoxia) is corrected by securing the airway."
+      ]
+    }
+  ]
+}

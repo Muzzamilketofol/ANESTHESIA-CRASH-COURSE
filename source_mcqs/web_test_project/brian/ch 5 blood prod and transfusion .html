@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #D1FAE5 !important; /* green-100 */
+            border-color: #10B981 !important; /* green-500 */
+            color: #065F46; /* green-800 */
+        }
+        .incorrect {
+            background-color: #FEE2E2 !important; /* red-100 */
+            border-color: #EF4444 !important; /* red-500 */
+            color: #991B1B; /* red-800 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-4xl bg-white rounded-2xl shadow-xl p-6 md:p-10">
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-3xl font-bold text-gray-800 text-center mb-2">Blood Products & Fluid Therapy Quiz</h1>
+            <p class="text-center text-gray-500 mb-6">Test your knowledge based on the provided materials.</p>
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 rounded-full h-4 mb-6 overflow-hidden">
+                <div id="progress-bar" class="bg-blue-600 h-4 rounded-full text-xs font-medium text-blue-100 text-center p-0.5 leading-none" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area" class="mb-6">
+            <h2 id="question-number" class="text-xl font-semibold text-blue-700 mb-2"></h2>
+            <p id="question-text" class="text-lg text-gray-700 leading-relaxed"></p>
+        </div>
+
+        <!-- Options Area -->
+        <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <!-- Options will be dynamically inserted here -->
+        </div>
+        
+        <!-- Action Button -->
+        <div class="flex justify-center mt-8">
+            <button id="next-btn" class="w-full md:w-1/2 bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition duration-300 ease-in-out shadow-md">
+                Next Question
+            </button>
+        </div>
+
+        <!-- Feedback Modal -->
+        <div id="feedback-modal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-2xl w-full">
+                <h3 id="feedback-title" class="text-2xl font-bold mb-4"></h3>
+                <div id="feedback-content" class="text-base text-gray-700 space-y-4"></div>
+                <button id="close-feedback-btn" class="mt-6 w-full bg-gray-700 text-white font-bold py-2 px-4 rounded-lg hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-400">
+                    Continue
+                </button>
+            </div>
+        </div>
+        
+        <!-- Final Summary -->
+        <div id="summary-container" class="hidden text-left">
+            <h2 class="text-3xl font-bold text-gray-800 text-center mb-4">Quiz Complete!</h2>
+            <p id="score" class="text-xl text-center text-gray-600 mb-8"></p>
+            
+            <h3 class="text-2xl font-semibold text-gray-800 border-b-2 border-gray-200 pb-2 mb-6">Review Incorrect Answers</h3>
+            <p id="no-wrong-answers" class="text-center text-gray-500 hidden">Congratulations! You answered all questions correctly.</p>
+            <div id="wrong-answers-list" class="space-y-8">
+                <!-- Incorrect answers will be dynamically inserted here -->
+            </div>
+            
+            <div id="wrong-serial-numbers-container" class="mt-10">
+                 <h3 class="text-2xl font-semibold text-gray-800 border-b-2 border-gray-200 pb-2 mb-4">Serial Numbers of Incorrect Questions</h3>
+                 <p id="wrong-serial-numbers" class="text-lg text-gray-700 font-mono bg-gray-100 p-4 rounded-lg"></p>
+            </div>
+
+            <div class="flex justify-center mt-10">
+                <button id="restart-btn" class="w-full md:w-1/2 bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition duration-300 ease-in-out shadow-md">
+                    Restart Quiz
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "382. Each of the following treatments might be useful in restoring a prolonged prothrombin time (PT) to the normal range EXCEPT",
+                options: ["Recombinant factor VIII", "Vitamin K", "Fresh frozen plasma (FFP)", "Cryoprecipitate"],
+                answer: "Recombinant factor VIII",
+                explanation: "PT and aPTT are common tests used to evaluate coagulation factors. The PT primarily tests for factor VII in the extrinsic pathway, as well as factors I, II, V, and X of the common pathway. The aPTT primarily tests for factors VIII and IX of the intrinsic pathway, as well as factors I, II, V, and X of the common pathway. Although the PT is prolonged with deficient function of factors I, II, V, VII, or X, it is more sensitive to deficiencies of factor VII and less so with deficiencies of factor I or II. In fact, the PT is not prolonged until the level of fibrinogen (factor I) is less than 100 mg/dL and may be prolonged for only 2 seconds when the level of factor II (prothrombin) is 10% of normal. Factors II, VII, IX, and X are vitamin K–dependent factors, and their formation is blocked with Coumadin therapy. Administering factor VIII will not help a prolonged PT.",
+                keyPoints: [
+                    "The Prothrombin Time (PT) primarily evaluates the extrinsic (Factor VII) and common (Factors I, II, V, X) coagulation pathways.",
+                    "Recombinant Factor VIII is part of the intrinsic pathway and is evaluated by the aPTT, not the PT.",
+                    "Vitamin K is essential for synthesizing factors II, VII, IX, and X, so its administration can correct a prolonged PT due to deficiency.",
+                    "Fresh Frozen Plasma (FFP) contains all coagulation factors and can correct a prolonged PT from multiple factor deficiencies.",
+                    "Cryoprecipitate is a source of fibrinogen (Factor I), which is part of the common pathway and can help correct PT if fibrinogen is low."
+                ]
+            },
+            {
+                question: "383. Proper processing of platelet concentrates (to avoid future hemolytic transfusion reactions) before administration involves",
+                options: ["Type and crossmatching", "ABO and Rh matching", "Rh matching only", "ABO matching only"],
+                answer: "Rh matching only",
+                explanation: "Platelet concentrates contain a fair amount of plasma and white blood cells (WBCs) but relatively few red blood cells (RBCs). Although ABO-compatible platelet transfusions are preferred (platelets survive better, and crossmatching for subsequent RBCs is easier), in emergencies it has been noted that platelets often give adequate hemostasis without regard to ABO compatibility. Even though there are only small quantities of RBCs in platelets, the RBCs present can cause Rh immunization if Rh-positive platelet concentrates are injected into Rh-negative patients. Thus, until childbirth is no longer possible, Rh-negative women should receive only Rh-negative platelets.",
+                keyPoints: [
+                    "Platelet concentrates contain small but significant amounts of red blood cells (RBCs).",
+                    "These RBCs can cause Rh immunization if an Rh-negative patient receives Rh-positive platelets.",
+                    "To prevent this sensitization, especially in women of childbearing potential, Rh matching is crucial.",
+                    "ABO compatibility is preferred for better platelet survival but is not the primary concern for preventing hemolytic reactions from the platelet product itself."
+                ]
+            },
+            {
+                question: "384. The most common inherited coagulopathy is",
+                options: ["Hemophilia A", "Hemophilia B", "von Willebrand disease (vWD)", "Factor V deficiency"],
+                answer: "von Willebrand disease (vWD)",
+                explanation: "Coagulopathies can be inherited or acquired. Of the inherited coagulopathies, vWD is the most common, affecting 1 in 100 to 500 people. Both hemophilia A (factor VIII) deficiency and hemophilia B (factor IX or Christmas disease) are X-linked recessive disorders. Hemophilia A occurs in 1 to 2 per 10,000 male individuals, and hemophilia B occurs in 1 per 100,000 male individuals. Factor V, factor VII, factor X, and prothrombin (factor II) deficiencies are exceedingly rare autosomal recessive disorders.",
+                keyPoints: [
+                    "Von Willebrand disease (vWD) is the most prevalent inherited bleeding disorder.",
+                    "It affects a significant portion of the population, with a prevalence of 1 in 100 to 500 people.",
+                    "Hemophilia A and B are much less common than vWD.",
+                    "Factor deficiencies like Factor V, VII, X, and prothrombin are extremely rare."
+                ]
+            },
+            {
+                question: "385. In a 70-kg patient, 1 unit of platelet concentrate should increase the platelet count by",
+                options: ["2000 to 5000/mm3", "5000 to 10,000/mm3", "15,000 to 20,000/mm3", "20,000 to 25,000/mm3"],
+                answer: "5000 to 10,000/mm3",
+                explanation: "Platelet count is increased about 5000 to 10,000/mm3 per unit of platelet concentrate in the typical 70-kg patient. Each unit contains greater than 5.5 × 10^10 platelets.",
+                keyPoints: [
+                    "A single unit of platelet concentrate is expected to raise the platelet count in a standard 70-kg adult.",
+                    "The expected increase is approximately 5,000 to 10,000/mm³.",
+                    "This is a standard clinical benchmark for assessing the response to platelet transfusion.",
+                    "Each unit of platelet concentrate contains a minimum of 5.5 x 10¹⁰ platelets."
+                ]
+            },
+            {
+                question: "386. A 68-year-old patient receives a 1-unit transfusion of packed red blood cells (RBCs) in the recovery room after a laparoscopic prostatectomy. As the blood is slowly dripping into his peripheral intravenous line, the patient complains of itching on his chest and arms, but his vital signs remain stable. The antibody most likely responsible for this is directed against",
+                options: ["Rh", "ABO", "MN, P, and Lewis", "None of the above"],
+                answer: "None of the above",
+                explanation: "This is an example of a typical allergic reaction. All of the other choices in this question may be involved in hemolytic reactions. Allergic reactions are a form of nonhemolytic transfusion reactions, which are thought to be caused by foreign proteins in the transfused blood. The reactions occur in about 3% of all transfusions, and they present with urticaria, erythema, pruritus, fever, and sometimes respiratory symptoms. When such a reaction occurs, the transfusion is stopped and supportive therapy, including antihistamines, is administered. If the symptoms resolve and there are no signs of a hemolytic reaction (no free hemoglobin in the plasma or urine) or a severe anaphylactic reaction, the transfusion can be resumed.",
+                keyPoints: [
+                    "The patient's symptoms (itching, stable vital signs) are characteristic of a mild allergic transfusion reaction, not a hemolytic one.",
+                    "Allergic reactions are typically caused by a reaction to foreign proteins in the donor plasma, not by antibodies against RBC antigens like ABO or Rh.",
+                    "These reactions are common, occurring in about 3% of transfusions.",
+                    "Treatment involves stopping the transfusion, administering antihistamines, and resuming if symptoms resolve and hemolysis is ruled out."
+                ]
+            },
+            {
+                question: "387. The likelihood of a clinically significant hemolytic transfusion reaction resulting from administration of type-specific blood is less than",
+                options: ["1 in 250", "1 in 500", "1 in 1000", "1 in 10,000"],
+                answer: "1 in 1000",
+                explanation: "Hemolytic transfusion reactions are often the result of clerical error. Three main blood compatibility tests can be performed to reduce the chance of a hemolytic reaction: ABO Rh typing, antibody screening, and crossmatching. With correct ABO and Rh typing, the possibility of an incompatible transfusion is less than 1 per 1000. If you add a type and screen, the possibility of an incompatible transfusion is less than 1 per 10,000. Optimal safety occurs when crossmatching is performed.",
+                keyPoints: [
+                    "Administering 'type-specific' blood refers to using blood with the correct ABO and Rh typing.",
+                    "Even with correct typing, there's a small risk of a hemolytic reaction, which is less than 1 in 1,000.",
+                    "Adding an antibody screen (type and screen) significantly improves safety, reducing the risk to less than 1 in 10,000.",
+                    "The highest level of safety is achieved with a full crossmatch."
+                ]
+            },
+            {
+                question: "388. Frozen erythrocytes can be stored for",
+                options: ["1 year", "3 years", "5 years", "10 years"],
+                answer: "10 years",
+                explanation: "Blood is most often stored as a liquid at about 4° C but can also be frozen for prolonged storage. Because of the added expense of frozen blood, it is used primarily for rare blood types and for autologous use. Blood that has already been collected has a cryoprotective agent (e.g., glycerol) added and is then frozen and stored at a temperature of −65° C (when 40% glycerol is used) or −120° C (when 20% glycerol is used). Currently, the U.S. Food and Drug Administration (FDA) allows frozen blood to be used up to 10 years from the time of collection.",
+                keyPoints: [
+                    "Freezing red blood cells allows for significantly extended storage compared to liquid storage.",
+                    "A cryoprotective agent like glycerol is required before freezing to prevent cell damage.",
+                    "The FDA permits the storage of frozen erythrocytes for up to 10 years.",
+                    "This method is primarily reserved for autologous units or for individuals with rare blood types due to its cost."
+                ]
+            },
+            {
+                question: "389. Which of the following clotting factors has the shortest half-life?",
+                options: ["Factor II", "Factor V", "Factor VII", "Factor IX"],
+                answer: "Factor VII",
+                explanation: "Factor VII is one of the four vitamin K–dependent clotting factors (factors II, VII, IX, and X). It also has the shortest half-life of all the clotting factors (4-6 hours) and is the first factor to become deficient in patients with severe hepatic failure, warfarin (Coumadin) anticoagulation therapy, and vitamin K deficiency. The PT is most sensitive to decreases in factor VII.",
+                keyPoints: [
+                    "Factor VII has the shortest half-life of all coagulation factors, lasting only 4-6 hours.",
+                    "Because of its short half-life, it is the first factor to be depleted in conditions like liver failure or vitamin K deficiency.",
+                    "The Prothrombin Time (PT) is highly sensitive to Factor VII levels.",
+                    "Factor VII is a vitamin K-dependent factor."
+                ]
+            },
+            {
+                question: "390. Which of the measures below does NOT reduce the incidence of transfusion-related acute lung injury (TRALI)?",
+                options: ["Exclusion of female donors", "Use of autologous blood", "Leukocyte reduction", "Use of blood less than 14 days old"],
+                answer: "Leukocyte reduction",
+                explanation: "TRALI occurs within 6 hours of blood component administration. Patients experience noncardiogenic pulmonary edema with acute bilateral pulmonary infiltrates and hypoxemia (PaO2/Fi O2 ≤300 mm Hg or oxygen saturation ≤90% on room air with no evidence of left atrial hypertension). The pathologic changes associated with TRALI are complex and may involve low-pressure pulmonary edema secondary to neutrophil activation and sequestration in the lungs. Older transfusion products (>14 days), female donors (especially multiparous patients), and pooled platelets compared with apheresis platelets are associated with a higher frequency of this condition. Interestingly, although leukocytes may be part of the activation process, leukocyte reduction does not seem to significantly decrease the incidence of TRALI but does decrease the incidence of febrile reactions and the risk of CMV, and it may decrease leukocyte-induced immunomodulation. Treatment for TRALI reactions is supportive.",
+                keyPoints: [
+                    "TRALI is a serious complication of transfusion characterized by non-cardiogenic pulmonary edema.",
+                    "Strategies to reduce TRALI include using blood from male donors (or females who haven't been pregnant), using fresher blood products, and using autologous blood.",
+                    "While leukocytes are implicated in the pathophysiology of TRALI, studies have shown that leukocyte reduction of blood products does not significantly decrease its incidence.",
+                    "Leukocyte reduction is effective for reducing febrile reactions and CMV transmission risk."
+                ]
+            },
+            {
+                question: "391. A 42-year-old woman is anesthetized for resection of a large (22-kg), highly vascular sarcoma in the abdomen. During the resection, 20 units of RBCs, 6 units of platelets, 10 units of cryoprecipitate, 5 units of FFP, and 1 L of albumin are administered. At the conclusion of the operation, the patient’s vital signs are stable, and she is transported to the intensive care unit. Three and a half hours later, a diagnosis of sepsis is made, and antibiotic therapy is started. Which of the items below would be the most likely cause of sepsis in this patient?",
+                options: ["Packed RBCs", "Cryoprecipitate", "Platelets", "FFP"],
+                answer: "Platelets",
+                explanation: "Of the five blood products listed in this question, platelets are the most likely to cause bacterial sepsis. Platelet-related sepsis is estimated to occur in 1 case per 12,000. The source of bacteria can be donor blood or contamination during the collection, processing, and storage of the blood. If platelets are cooled, then rewarmed, the platelets tend not to function very effectively. Because platelets are stored at room temperature of 20 to 24° C, bacteria tend to survive and multiply. All other listed blood products are cooled. Whole blood and packed RBCs are cooled to 4° C (unless they are frozen, which would be colder). FFP and cryoprecipitate are frozen to below −70° C. Albumin is heat sterilized, making it a sterile preparation that then can be safely stored at room temperatures.",
+                keyPoints: [
+                    "Platelets are stored at room temperature (20-24°C), which creates a favorable environment for bacterial growth.",
+                    "Other blood products like RBCs, FFP, and cryoprecipitate are stored at cold or frozen temperatures, inhibiting bacterial proliferation.",
+                    "Albumin is heat-sterilized, making bacterial contamination highly unlikely.",
+                    "Due to their storage conditions, platelets carry the highest risk of bacterial contamination and subsequent sepsis among transfused products."
+                ]
+            },
+            {
+                question: "392. Blood is routinely screened (serologically) for",
+                options: ["Hepatitis A", "Severe acute respiratory syndrome (SARS)", "West Nile virus", "Bovine spongiform encephalitis (BSE, or mad cow disease)"],
+                answer: "West Nile virus",
+                explanation: "Hepatitis A transmission is very rare and is screened for by history alone (not serologically) because there is no carrier state for the virus and the disease is relatively mild. A decrease in the transmission for various other infectious agents has been attributed to the recent addition of nucleic acid testing (see table). At present, there are no screening tests available for malaria, Chagas, SARS, variant Creutzfeldt-Jakob disease, or BSE.",
+                keyPoints: [
+                    "Donated blood in the U.S. is routinely screened for a panel of infectious agents to ensure safety.",
+                    "This panel includes nucleic acid testing for West Nile Virus.",
+                    "Screening for Hepatitis A is done by donor history, not a serological test.",
+                    "There are currently no available screening tests for SARS or BSE (mad cow disease) in blood donors."
+                ]
+            },
+            {
+                question: "393. The blood volume of a 10-kg, 1-year-old infant is",
+                options: ["600 mL", "800 mL", "1000 mL", "1300 mL"],
+                answer: "800 mL",
+                explanation: "Blood volume decreases with age. A preterm newborn has a blood volume of 100 to 120 mL/kg, a term newborn has a blood volume of about 90 mL/kg, an infant (3-12 months) has a blood volume of 80 mL/kg, a child older than 1 year has a blood volume of 70 mL/kg, and an adult has a blood volume of 65 mL/kg. This 10-kg, 1-year-old infant would have an estimated blood volume (EBV) of 800 mL.",
+                keyPoints: [
+                    "Estimated blood volume (EBV) varies with age and is calculated on a mL/kg basis.",
+                    "For an infant aged 3-12 months, the standard EBV is 80 mL/kg.",
+                    "For a 1-year-old child (who fits in this infant category), the calculation is 10 kg * 80 mL/kg.",
+                    "Therefore, the total estimated blood volume is 800 mL."
+                ]
+            },
+            {
+                question: "394. Which of the infections below is the most common transfusion-related infection?",
+                options: ["Human T-cell lymphotropic virus (HTLV)-II", "Hepatitis B", "Hepatitis C", "Human immunodeficiency virus (HIV)"],
+                answer: "Hepatitis B",
+                explanation: "The risk of transfusion-transmitted infection with a unit of screened blood in the United States varies from study to study, but it is very infrequent with CMV because of leukocyte-reduced blood: 1 in 205,000 for hepatitis B, 1 in 1,935,000 for hepatitis C, 1 in 2,135,000 for HIV, 1 in 2,993,000 for HTLV-II, and 1 in more than 1,100,000 for West Nile virus. Thus, the most common transfusionassociated infection in the United States is now hepatitis B. The infective agent for syphilis does not survive at 4° C, making transmission unlikely for whole blood, packed RBCs, FFP, or cryoprecipitate. It is possible for platelets (stored at room temperature) to transmit syphilis.",
+                keyPoints: [
+                    "Despite rigorous screening, a very small risk of transfusion-transmitted infection remains.",
+                    "Among the listed viruses, Hepatitis B (HBV) has the highest residual risk, at approximately 1 in 205,000 units.",
+                    "The risks for Hepatitis C, HIV, and HTLV are significantly lower, in the range of 1 in 2-3 million.",
+                    "This makes Hepatitis B the most common viral infection transmitted through screened blood in the U.S."
+                ]
+            },
+            {
+                question: "395. A 40-year-old, 78-kg patient with hemophilia A is scheduled for a right total knee arthroplasty. His laboratory test results show a hematocrit of 40, a factor VIII level of 0%, and no inhibitors to factor VIII. How much factor VIII concentrate do you need to give him to bring his factor VIII level to 100%?",
+                options: ["3000 units", "2500 units", "2000 units", "1500 units"],
+                answer: "3000 units",
+                explanation: "The most common type of hemophilia is hemophilia A, an X-linked recessive disease causing a reduction in factor VIII activity. The disease occurs with a frequency of 1 in 5000 male individuals. This disease can be severe (<1% factor VIII), moderate (1%-4% factor VIII), or mild (5%-30% factor VIII). Patients with mild hemophilia rarely have spontaneous bleeding. Laboratory studies show a normal platelet count and normal PT but a prolonged aPTT. The primary goal of preoperative preparation of patients with hemophilia A is to increase plasma factor VIII activity to a level that will ensure adequate hemostasis (i.e., 50%-100%), then maintain a level (>40% factor VIII levels) for 7 to 10 days. One unit of factor VIII is equal to 1 mL of 100% activity of normal plasma. Thus, to calculate the initial dose, first calculate the patient’s blood and then the plasma volume. Then calculate the amount of activity needed to increase the factor VIII level. In this case, the blood volume is 78 kg × 65 mL/kg, or about 5000 mL. Knowing that the RBC volume is 40% (i.e., hematocrit is 40) makes the plasma volume 60%. Thus, the plasma volume is 5000 mL × 0.6, or about 3000 mL. Because the patient is starting at 0% activity and you wish to raise it to 100% activity, you will need 3000 units. (If you wish to raise the activity by 40%, then 3000 mL of plasma × 0.4 for 40% activity = 1200 units.) In addition, because the half-life of factor VIII is about 12 hours, about 1500 units will remain after 12 hours. An infusion of 1500 units in 12 hours, or 125 units per hour, will be a good starting maintenance infusion rate. Factor VIII can be administered as factor VIII concentrate or cryoprecipitate (about 10 units/mL). Patients with factor VIII inhibitors (10%-20% of patients with hemophilia) require more factor VIII. Hematology consultation should be considered for all patients with hemophilia, and routine checking of factor VIII levels should be performed.",
+                keyPoints: [
+                    "The dose of Factor VIII is based on the patient's plasma volume and the desired percentage increase in activity.",
+                    "First, calculate Estimated Blood Volume (EBV): 78 kg * 65 mL/kg ≈ 5000 mL.",
+                    "Next, calculate Plasma Volume (PV): EBV * (1 - Hematocrit) = 5000 mL * (1 - 0.40) = 3000 mL.",
+                    "The required units equal the plasma volume for a 100% increase from 0%: 3000 mL * 1.00 = 3000 units.",
+                    "One unit of factor VIII is defined as the activity in 1 mL of normal plasma."
+                ]
+            },
+            {
+                question: "396. A 38-year-old man is undergoing a total colectomy under general anesthesia. Urine output has been 20 mL/hr for the last 2 hours. Volume replacement has been adequate. The rationale for administering 5 to 10 mg of furosemide to this patient is to",
+                options: ["Offset the effects of increased antidiuretic hormone (ADH)", "Improve renal blood flow", "Convert oliguric renal failure to nonoliguric renal failure", "Offset the effects of increased renin"],
+                answer: "Offset the effects of increased antidiuretic hormone (ADH)",
+                explanation: "Serum ADH levels increase during painful stimulation associated with surgery, as well as during positive-pressure mechanical ventilation. Small doses of furosemide (i.e., 0.1 mg/kg) will counteract this effect during surgery.",
+                keyPoints: [
+                    "Surgery and positive-pressure ventilation are potent stimuli for the release of antidiuretic hormone (ADH).",
+                    "Increased ADH leads to water retention and can cause low urine output (oliguria) despite adequate fluid volume.",
+                    "Furosemide is a loop diuretic that works on the kidneys to increase water and salt excretion.",
+                    "Administering a small dose of furosemide can counteract the water-retaining effect of ADH and increase urine output."
+                ]
+            },
+            {
+                question: "397. A 65-year-old man involved in a motor vehicle accident (MVA) is brought to the emergency room with a blood pressure of 60 mm Hg systolic. He is transfused with 4 units of type O, Rh-negative whole blood and 4 L of normal saline solution. After the patient is brought to the operating room, his blood type is determined to be A positive. Which of the following is the most appropriate blood type for further intraoperative transfusions?",
+                options: ["Type A, Rh-positive whole blood", "Type O, Rh-negative RBCs", "Type A, Rh-positive RBCs", "Type O, Rh-negative whole blood"],
+                answer: "Type O, Rh-negative RBCs",
+                explanation: "Type O, Rh-negative blood is also called universal donor blood because the transfused RBCs lack the antigens needed to be hemolyzed. Because the plasma of O-negative blood contains anti-A and anti-B antibodies, it is preferable to administer packed RBCs (with little plasma) over whole blood (lots of plasma) in an emergency. However, if two or more units of type O-negative, uncrossmatched whole blood are administered to a patient and subsequent blood typing reveals the patient’s blood type to be A, B, or AB, then switching back to the patient’s own blood type could lead to major intravascular hemolysis of the transfused RBCs and, therefore, is not advised. The use of type O-negative universal donor whole blood, or preferably RBCs, is recommended. In the male patient or the older female patient who will not have more children, type O-positive whole blood can be administered if few type O, Rh-negative units are available and massive transfusion is anticipated. Only after it is determined that the patient has low enough levels of transfused anti-A and anti-B antibodies should the correct type of blood be administered.",
+                keyPoints: [
+                    "The patient received O-negative whole blood, which contains anti-A and anti-B antibodies in its plasma.",
+                    "These transfused anti-A antibodies will now circulate in the patient's bloodstream.",
+                    "If type A blood (which has A antigens on its RBCs) is given, the transfused anti-A antibodies will attack and destroy the new type A RBCs, causing a severe hemolytic reaction.",
+                    "To avoid this, it is safest to continue transfusing with O-negative packed red blood cells (RBCs), which lack the A antigen."
+                ]
+            },
+            {
+                question: "398. The criterion used to determine how long blood can be stored before transfusion is",
+                options: ["90% of transfused erythrocytes must remain in circulation for 24 hours", "70% of transfused erythrocytes must remain in circulation for 24 hours", "70% of transfused erythrocytes must remain in circulation for 72 hours", "75% of transfused erythrocytes must remain in circulation for 7 days"],
+                answer: "70% of transfused erythrocytes must remain in circulation for 24 hours",
+                explanation: "The requirement for blood storage states that at least 70% of the erythrocytes must remain in circulation for 24 hours after a transfusion for the transfusion to be successful. Erythrocytes that survive longer than 24 hours after transfusion appear to have a normal life span.",
+                keyPoints: [
+                    "Blood storage duration is limited by the viability of the red blood cells (erythrocytes).",
+                    "The established quality control criterion is based on post-transfusion survival.",
+                    "For a unit of blood to be considered acceptable, at least 70% of its transfused RBCs must survive in the recipient's circulation for at least 24 hours.",
+                    "This standard ensures the therapeutic effectiveness of the transfusion."
+                ]
+            },
+            {
+                question: "399. The rationale for storage of platelets at room temperature (22° C) is",
+                options: ["There is less splenic sequestration", "It optimizes platelet function", "It reduces the chance for infection", "It decreases the incidence of allergic reactions"],
+                answer: "It optimizes platelet function",
+                explanation: "At a pH below 6.0 or in cold temperatures such as 4° C (the temperature used for blood storage), platelets undergo irreversible shape changes. The optimal temperature for platelet storage is 22° C ± 2° C, or room temperature. There are two major problems with platelet storage at this recommended temperature. First, the pH falls because of platelet metabolism. Second, bacterial growth is possible, which could potentially lead to sepsis and death. To minimize these problems, platelet storage is limited to 5 days at 22° C.",
+                keyPoints: [
+                    "Storing platelets in the cold (e.g., 4°C) causes them to undergo irreversible structural changes that render them non-functional.",
+                    "To preserve their hemostatic function, platelets must be stored at room temperature (22°C ± 2°C).",
+                    "This practice optimizes their viability and effectiveness upon transfusion.",
+                    "The trade-off is a higher risk of bacterial growth, which limits storage time to 5 days."
+                ]
+            },
+            {
+                question: "400. An 18-year-old woman involved in an MVA is brought to the emergency room in shock. She is transfused with 10 units of type O, Rh-negative whole blood over 30 minutes. After infusion of the first 5 units, bleeding is controlled, and her blood pressure rises to 85/51 mm Hg. During the next 15 minutes, as the remaining 5 units are infused, her blood pressure slowly falls to 60 mm Hg systolic. The patient remains in sinus tachycardia at 120 beats/min, but the QT interval is noted to increase from 310 to 470 msec, and the central venous pressure increases from 9 to 20 mm Hg. Her breathing is rapid and shallow. The most likely cause of this scenario is",
+                options: ["Citrate toxicity", "Hyperkalemia", "Hemolytic transfusion reaction", "Tension pneumothorax"],
+                answer: "Citrate toxicity",
+                explanation: "Whole blood is rarely used today except in emergency cases when the rapid infusion of blood and volume is needed. Stored blood contains citrate, an anticoagulant that binds ionized calcium. When whole blood is rapidly transfused (i.e., >50 mL/70 kg/min) the citrate binds with calcium, producing transient decreases in ionized calcium. The abrupt decrease in ionized calcium can lead to prolonged QT intervals, an increase in left ventricular end-diastolic pressure, and arterial hypotension. Within 5 minutes of stopping the transfusion, ionized calcium levels return to normal. The volume of an average unit of whole blood is 500 mL. This patient received 10 units of whole blood, or 5000 mL, over 30 minutes, then another 5 units in 15 minutes. This averages to a rate greater than 160 mL/min.",
+                keyPoints: [
+                    "Stored blood contains citrate as an anticoagulant.",
+                    "During massive, rapid transfusion, the liver cannot metabolize the citrate fast enough.",
+                    "Citrate binds to ionized calcium in the blood, causing acute hypocalcemia.",
+                    "Hypocalcemia impairs myocardial contractility, leading to hypotension and increased CVP, and prolongs the QT interval on an EKG."
+                ]
+            },
+            {
+                question: "401. A 20-kg, 5-year-old child with a hematocrit of 40% could lose how much blood and still maintain a hematocrit of 30%?",
+                options: ["140 mL", "250 mL", "350 mL", "450 mL"],
+                answer: "350 mL",
+                explanation: "A 20-kg, 5-year-old child has an EBV of 70 mL/kg = 1400 mL. The acceptable blood loss can be determined by use of the following formula: maximum allowable blood loss (in mL) = EBV × (Hcts − Hct1)/Hcts where EBV is the estimated blood volume (in mL), Hcts is the starting hematocrit, and Hct1 is the lowest acceptable hematocrit. For this patient, the maximal allowable blood loss = 1400 × (40 − 30/40) = 1400 × (10/40) = 350 mL. This assumes that the patient is getting volume expansion with crystalloid (3 mL per mL of blood loss).",
+                keyPoints: [
+                    "First, calculate the Estimated Blood Volume (EBV): 20 kg * 70 mL/kg = 1400 mL.",
+                    "Use the formula for Maximum Allowable Blood Loss (MABL): MABL = EBV * (Starting Hct - Target Hct) / Starting Hct.",
+                    "Plug in the values: MABL = 1400 * (40 - 30) / 40.",
+                    "Calculate the result: MABL = 1400 * (10 / 40) = 1400 * 0.25 = 350 mL."
+                ]
+            },
+            {
+                question: "402. A 100-kg male patient has a measured serum sodium concentration of 105 mEq/L. How much sodium would be needed to bring the serum sodium to 120 mEq/L?",
+                options: ["600 mEq", "900 mEq", "1200 mEq", "1500 mEq"],
+                answer: "900 mEq",
+                explanation: "The normal serum sodium concentration is 135 to 145 mEq/L. Hyponatremia occurs when the serum level is less than 135 mEq/L. Clinical symptoms correspond not only to the level of hyponatremia but also to how rapidly sodium levels are falling. Hyponatremia is most commonly not a deficiency in total body sodium but rather is an excess of total body water (e.g., absorption of irrigating fluids as seen in transurethral resection of the prostate syndrome, and syndrome of inappropriate antidiuretic hormone secretion). It can also be caused by an excessive loss of sodium, as is seen in severe sweating, vomiting, diarrhea, burns, and the use of diuretics. With acute falls in serum sodium, neurologic symptoms (confusion, restlessness, drowsiness, seizures, coma) resulting from cerebral edema can be seen at serum levels below 120 mEq/L. Cardiac symptoms (ventricular tachycardia, ventricular fibrillation) can be seen at levels below 100 mEq/L. Therapy for severe hyponatremia includes water restriction, loop diuretics, and at times the administration of hypertonic saline (3% NaCl). The dose of sodium needed for correction can be calculated by multiplying the total body water (TBW = body weight × 0.6) times the increase in sodium desired; that is, Dose of Na+ = Body weight × 0.6 × (desired Na+ level − current Na+ level in mEq/L). In this patient, the calculated dose of sodium would be 100 (weight in kg) × 0.6 × (120 mEq/L-105 mEq/L) = 900 mEq. Three percent NaCl is infused no faster than 100 mL/hr. Too rapid a correction may lead to central pontine myelinolysis. Once the level reaches 120 mEq/L, further treatment usually consists of water restriction and diuretics.",
+                keyPoints: [
+                    "The formula to calculate the sodium deficit is: Total Body Water (TBW) * (Desired Na+ - Current Na+).",
+                    "TBW is estimated as 60% of body weight for a male: 100 kg * 0.6 = 60 L.",
+                    "The desired increase in sodium is: 120 mEq/L - 105 mEq/L = 15 mEq/L.",
+                    "Calculate the total deficit: 60 L * 15 mEq/L = 900 mEq.",
+                    "Correction should be done slowly to avoid central pontine myelinolysis."
+                ]
+            },
+            {
+                question: "403. Paramedics respond to an MVA site and immediately stabilize the neck, secure the airway, and place an intravenous line into a 19-year-old 70-kg man lying in a pool of blood. Before the infusion is started, 3 milliliters of blood are withdrawn for hemoglobin and drug screening. The first responders estimate that the patient has lost one half of his entire blood volume. Given a starting value of 18 g/dL, the new value would likely be",
+                options: ["9 g/dL", "11 g/dL", "14 g/dL", "17 g/dL"],
+                answer: "17 g/dL",
+                explanation: "The intravascular half-life of crystalloid solution is 20 to 30 minutes, whereas the intravascular halflife of colloid is 3 to 6 hours. To restore intravascular volume, for each mL of blood lost, 3 to 4 mL of crystalloid or 1 mL of colloid is administered. In this case, though, the blood sample is drawn before the infusion is started, so the hemoglobin drawn should be similar to his hemoglobin concentration immediately before the MVA.",
+                keyPoints: [
+                    "The patient is experiencing acute hemorrhage, losing whole blood (RBCs and plasma together).",
+                    "The blood sample is drawn *before* any intravenous fluids are administered.",
+                    "Without fluid resuscitation, there has been no time for hemodilution to occur (i.e., the remaining blood volume has not been diluted with fluid).",
+                    "Therefore, the concentration of hemoglobin in the remaining blood will be nearly unchanged from its initial value."
+                ]
+            },
+            {
+                question: "404. A 23-year-old woman who has been receiving total parenteral nutrition (TPN) (15% dextrose, 5% amino acids, and intralipids) for 3 weeks is scheduled for surgery for severe Crohn disease. Induction of anesthesia and tracheal intubation are uneventful. After peripheral intravenous access is established, the old central line is removed and a new central line is placed at a different site. At the end of the operation, a large volume of fluid is discovered in the chest cavity on chest x-ray film. Arterial blood pressure is 105/70 mm Hg, heart rate is 150 beats/min, and Sao2 is 96% (pulse oximeter). The most appropriate initial step is to",
+                options: ["Place a chest tube", "Change the single-lumen to a double-lumen endotracheal tube", "Start a dopamine infusion", "Check the blood glucose level"],
+                answer: "Check the blood glucose level",
+                explanation: "Abrupt discontinuation of TPN that contains 10% to 20% dextrose may result in profound rebound hypoglycemia. Tachycardia in this patient may signify hypoglycemia. Prompt diagnosis and treatment of severe hypoglycemia are essential if neurologic damage is to be avoided. Whenever a central line is placed for TPN, it should be properly checked before the hypertonic infusion is started.",
+                keyPoints: [
+                    "The patient was on long-term, high-dextrose TPN, which causes the pancreas to produce high levels of insulin.",
+                    "The TPN was stopped when the central line was changed, but the high insulin levels persist.",
+                    "This leads to a rapid drop in blood glucose, causing profound rebound hypoglycemia.",
+                    "Severe tachycardia (150 bpm) is a key sign of hypoglycemia, making a blood glucose check the most critical initial step to prevent neurologic damage."
+                ]
+            },
+            {
+                question: "405. In an emergency when there is a limited supply of type O-negative RBCs, type O-positive RBCs are reasonable for transfusion for each of the following patients EXCEPT",
+                options: ["A 60-year-old woman with diabetes who was involved in an MVA", "A 23-year-old man who sustained a gunshot wound to the upper abdomen", "An 84-year-old man with a ruptured abdominal aortic aneurysm", "A 21-year-old, gravida 2, para 1 woman with placenta previa who is bleeding profusely"],
+                answer: "A 21-year-old, gravida 2, para 1 woman with placenta previa who is bleeding profusely",
+                explanation: "In an emergency when massive amounts of blood are immediately required and the supply of O-negative RBCs in the blood bank is low, it is acceptable to transfuse O-positive RBCs into male patients or into female patients past the age of childbirth before the patient’s blood type is known. This is because delaying blood transfusion for blood typing may be more hazardous to the patient than the risk of a significant transfusion reaction based on Rh type for these patients. However, for the female patient who has the potential for pregnancy, administration of Rh-positive RBCs is not recommended (unless no Rh-negative RBCs are available). This is because an Rh-negative patient who receives Rh-positive RBCs would experience isoimmunization. For these women, future pregnancies with Rh-positive fetuses could be associated with erythroblastosis fetalis. Note: RBCs are preferred over whole blood because Rh-negative whole blood contains a large quantity of anti-A and anti-B antibodies in the plasma.",
+                keyPoints: [
+                    "Giving Rh-positive blood to an Rh-negative person can cause them to develop anti-Rh antibodies (isoimmunization).",
+                    "For a woman of childbearing potential, this is extremely dangerous for future pregnancies.",
+                    "If she becomes pregnant with an Rh-positive fetus, her anti-Rh antibodies can cross the placenta and attack the fetus's red blood cells, causing erythroblastosis fetalis.",
+                    "Therefore, O-positive blood should be avoided in Rh-negative women who may become pregnant. Men and post-menopausal women do not face this risk."
+                ]
+            },
+            {
+                question: "406. Hetastarch exerts an anticoagulative effect through interference with the function of",
+                options: ["Antithrombin III", "Factor VIII", "Fibrinogen", "Prostacyclin"],
+                answer: "Factor VIII",
+                explanation: "Hetastarch (hydroxyethyl starch) and dextran 70 (glucose polymers with mean molecular weights of 70,000) are colloid solutions that are used for intravascular fluid volume expansion. Both hetastarch and dextran have been associated with allergic reactions, can interfere with coagulation, and can cause hypervolemia. Hetastarch, unlike dextran, does not interfere with crossmatching of blood at the recommended maximal daily dose of 20 mL/kg. Neither compound needs to be administered through a filter. Hetastarch also reduces levels of vWF significantly as well as availability of glycoprotein IIb/IIIa, and it can become directly incorporated into the fibrin clot.",
+                keyPoints: [
+                    "Hetastarch is a colloid solution used for volume expansion.",
+                    "It has known anticoagulative side effects.",
+                    "Its primary interference with coagulation is by reducing levels of von Willebrand Factor (vWF) and Factor VIII.",
+                    "It also impairs platelet function by affecting glycoprotein IIb/IIIa and can interfere with fibrin clot formation."
+                ]
+            },
+            {
+                question: "407. All of the following characterize packed RBCs that have been stored for 35 days at 4° C in citrate phosphate dextrose adenine-1 (CPDA-1) anticoagulant preservative EXCEPT",
+                options: ["Serum potassium greater than 70 mEq/L", "pH less than 7.0", "Blood glucose less than 100 mg/dL", "P50 of 28"],
+                answer: "P50 of 28",
+                explanation: "RBCs are cooled to about 4° C to decrease cellular metabolism. CPDA-1 is a preservative anticoagulant solution often added to blood. It contains citrate, phosphate, dextrose, and adenine. The citrate is used to bind calcium and acts as an anticoagulant. Phosphate acts as a buffer. Dextrose is added as an energy source for cellular metabolism on the day of donation to raise the blood sugar to greater than 400 mg/dL. At 35 days, the glucose level drops below 100 mg/dL. Adenine is added as a substrate source so that the cells can produce adenosine triphosphate. Other biochemical changes include a fall in pH to about 6.7 and a rise in plasma potassium from around 4 mEq/L on the day of donation to 76 mEq/L at 35 days. Concentrations of 2,3-diphosphoglycerate fall below 1 μM/mL, which causes a leftward shift in the oxyhemoglobin dissociation curve that allows for an increased oxygen affinity for the hemoglobin. This leftward shift produces a P50 value less (not greater) than the normal 26 mm Hg.",
+                keyPoints: [
+                    "During storage, red blood cells deplete 2,3-diphosphoglycerate (2,3-DPG).",
+                    "Low 2,3-DPG causes a leftward shift in the oxyhemoglobin dissociation curve, meaning hemoglobin holds onto oxygen more tightly.",
+                    "P50 is the partial pressure of oxygen at which hemoglobin is 50% saturated. A normal P50 is ~26-27 mmHg.",
+                    "A leftward shift results in a *decreased* P50, not an increased one like 28. Therefore, a P50 of 28 is incorrect for old blood.",
+                    "Other changes in stored blood include increased potassium, decreased pH, and decreased glucose."
+                ]
+            },
+            {
+                question: "408. What is the storage life of whole blood stored with citrate phosphate dextrose (CPD)?",
+                options: ["14 days", "21 days", "35 days", "42 days"],
+                answer: "21 days",
+                explanation: "Many preservation solutions are used for whole blood and RBCs. Acid citrate dextrose, CPD, and citrate phosphate double dextrose (CP2D) each allows blood to have a shelf life of 21 days. In 1978, the FDA approved the additive adenine to CPD. This extended the shelf life of blood by 2 weeks. CPDA-1 has a shelf life of 35 days. These solutions were used mainly for whole blood. However, when component therapy became more widespread, it was noted that packing the RBCs by removing the plasma also removed a significant amount of adenine and glucose. By use of an additive solution (which contains primarily adenine, glucose, and saline) to the CPD or CP2D whole blood that has the plasma removed, the packed RBCs can now be stored for 42 days. The three different additive solutions currently used in the United States are Adsol (AS-1), Nutricel (AS-3), and Optisol (AS-5).",
+                keyPoints: [
+                    "Different anticoagulant-preservative solutions allow for different storage durations.",
+                    "Citrate Phosphate Dextrose (CPD) is a standard solution that preserves whole blood.",
+                    "The approved shelf life for blood stored in CPD is 21 days.",
+                    "Adding adenine (CPDA-1) extends this to 35 days, and using additive solutions for packed RBCs can extend it to 42 days."
+                ]
+            },
+            {
+                question: "409. In the adult, the liver is the primary organ for",
+                options: ["Hemoglobin synthesis", "Hemoglobin degradation", "Factor VIII synthesis", "Antithrombin III synthesis"],
+                answer: "Antithrombin III synthesis",
+                explanation: "The liver produces most of the coagulation factors except for factor III (tissue thromboplastin), factor IV (calcium), and factor VIII (von Willebrand factor). The liver also produces the coagulation regulatory protein C, protein S, and antithrombin III. Fetal RBCs are produced exclusively by the liver; in the adult, 80% of RBCs are produced by the bone marrow and only 20% are produced in the liver. The degradation of blood is primarily by the reticuloendothelial system.",
+                keyPoints: [
+                    "The liver is a critical site for synthesizing proteins involved in coagulation.",
+                    "It produces most pro-coagulant factors (except III, IV, and VIII).",
+                    "Crucially, it also produces the body's key anticoagulant proteins, including Protein C, Protein S, and Antithrombin III.",
+                    "Hemoglobin synthesis occurs in bone marrow, and its degradation occurs in the reticuloendothelial system."
+                ]
+            },
+            {
+                question: "410. Anticoagulation with low-molecular-weight heparin (LMWH) can be best monitored through which of the following laboratory tests?",
+                options: ["Activated partial thromboplastin time (aPTT)", "Anti-Xa assay", "Thrombin time", "Reptilase test"],
+                answer: "Anti-Xa assay",
+                explanation: "LMWH is produced by the fractionation or cleaving of “unfractionated heparin (UFH)” into shorter fragments. The anticoagulant properties of UFH and LMWH are complex and somewhat different. UFH binds to and activates antithrombin (more effectively than LMWH) and can be monitored easily with the aPTT. At the usual clinical doses of LMWH, aPTT is not prolonged. LMWH, on the other hand, is more effective in inactivating factor Xa and can be monitored by anti-Xa levels (although commonly this is not performed because of the more predictable action of prophylactic dosing of LMWH). At high doses of LMWH, antifactor Xa values are more commonly measured. Thrombin time is a measure of the ability of thrombin to convert fibrinogen to fibrin. It is prolonged with low amounts of fibrinogen, heparin, and fibrin degradation products (FDPs). A reptilase test is done by adding reptilase to plasma and waiting for a clot to form and is prolonged in the presence of lupus anticoagulant, FDPs, fibrinogen deficiency, or abnormal fibrinogen. It is not prolonged in the presence of heparin.",
+                keyPoints: [
+                    "Low-molecular-weight heparin (LMWH) exerts its primary anticoagulant effect by inhibiting Factor Xa.",
+                    "Unlike unfractionated heparin, LMWH has a minimal effect on the aPTT at standard doses.",
+                    "Therefore, the aPTT is not a reliable test for monitoring LMWH activity.",
+                    "The most accurate way to measure the effect of LMWH is with an anti-Factor Xa assay."
+                ]
+            },
+            {
+                question: "411. Heparin resistance is likely in patients with which of the following heritable conditions?",
+                options: ["Factor V Leiden mutation", "Prothrombin G20210A gene mutation", "Protein S deficiency", "Antithrombin or antithrombin III (AT3) deficiency"],
+                answer: "Antithrombin or antithrombin III (AT3) deficiency",
+                explanation: "The four selections to this question are four of the five major hereditary conditions associated with hypercoagulation. They cause an increased likelihood of clot formation by either increasing prothrombotic proteins (e.g., factor V Leiden mutation, prothrombin G20210A gene mutation) or decreasing endogenous antithrombotic proteins (e.g., antithrombin deficiency, protein C deficiency, protein S deficiency). Clot may also develop if heparin resistance occurs (usual doses produce less than the expected prolongation of the partial thromboplastin time or the activated clotting time) and is not recognized, as during cardiopulmonary bypass. It may occur as a result of excessive binding of heparin to plasma proteins or an insufficient amount of antithrombin. Because heparin binds to and potentiates antithrombin’s activity, conditions with low amounts of antithrombin show resistance. Treatment of AT3 deficiency is replacement of AT3 with either specific AT III concentrate (Thrombate III) or FFP. Replacement of antithrombin to 100% activity is recommended before cardiac surgery in patients with congenital AT3 deficiency.",
+                keyPoints: [
+                    "Heparin exerts its anticoagulant effect by binding to and potentiating the activity of Antithrombin (AT3).",
+                    "If a patient has a deficiency of AT3, there is not enough of this cofactor for heparin to act upon.",
+                    "This results in a diminished response to standard doses of heparin, a condition known as heparin resistance.",
+                    "Treatment involves replacing AT3 with concentrate or FFP."
+                ]
+            },
+            {
+                question: "412. Von Willebrand disease (vWD) could be treated by any of the following EXCEPT",
+                options: ["Cryoprecipitate", "Desmopressin (DDAVP)", "FFP", "Recombinant factor VIII"],
+                answer: "Recombinant factor VIII",
+                explanation: "vWD is the most common inherited abnormality affecting platelet function and is caused by a quantitative or qualitative deficiency of a protein called von Willebrand factor (vWF). vWF is produced by endothelial cells and platelets and appears to have two main functions: it acts as an adhesion protein that diverts platelets to sites of vascular injury, and it helps protect factor VIII from inactivation and clearance. Patients with vWD have prolonged bleeding times and a reduced amount of factor VIII. Patients with hemophilia A also have a decrease in factor VIII but normal bleeding times. Type 1 vWD is the most common type (60%-80%) and is associated with a quantitative decrease in circulating plasma vWF caused by a decrease in release of available vWF. Type 2 vWD (20%-30%) has several subtypes and is associated with qualitative deficiency of vWF. Type 3 vWD is the least frequent (1%-5%) and the most severe form, wherein there is almost no vWF and very low factor VIII levels (3%-10% of normal). Treatment of vWD includes DDAVP, which increases the release of available vWF, or blood products that contain vWF and factor III (e.g., cryoprecipitate, FFP, or factor III concentrates). Recombinant factor VIII is not used because it does not contain vWF.",
+                keyPoints: [
+                    "The primary defect in von Willebrand Disease (vWD) is a deficiency or dysfunction of von Willebrand Factor (vWF).",
+                    "vWF has two main roles: platelet adhesion and protecting Factor VIII from degradation.",
+                    "Treatments must provide vWF. Cryoprecipitate and FFP both contain vWF.",
+                    "DDAVP works by stimulating the body to release its own stores of vWF.",
+                    "Recombinant Factor VIII products contain only Factor VIII and *do not* contain the essential vWF, making them ineffective for treating vWD."
+                ]
+            },
+            {
+                question: "413. The significance of immunoglobulin A (IgA) antibodies in transfusion medicine is related to",
+                options: ["Allergic reaction", "Febrile reaction", "Delayed hemolytic reaction (immune extravascular reaction)", "Diagnosis of TRALI reaction"],
+                answer: "Allergic reaction",
+                explanation: "Although allergic reactions after blood transfusions are common (up to 3%), true nonhemolytic anaphylactic reactions are rare. When anaphylactic reactions develop (often with only a few milliliters of blood or plasma transfused), the signs and symptoms may include dyspnea, bronchospasm, laryngeal edema, chest pain, hypotension, and shock. These reactions are caused by the transfusion of “foreign” IgA protein to patients who have hereditary IgA deficiency and have formed anti-IgA as a result of previous transfusions or from earlier pregnancies. Treatment includes stopping the transfusion and administering epinephrine and steroids. If further transfusion is needed, washed RBCs or RBCs from IgA-deficient donors should be used.",
+                keyPoints: [
+                    "Some individuals have a hereditary deficiency of Immunoglobulin A (IgA).",
+                    "These IgA-deficient individuals can develop anti-IgA antibodies after exposure through pregnancy or prior transfusions.",
+                    "If they are then transfused with a blood product containing IgA (most products do), their anti-IgA antibodies can trigger a severe allergic (anaphylactic) reaction.",
+                    "This is a rare but life-threatening cause of transfusion-related allergic reactions."
+                ]
+            },
+            {
+                question: "414. The most common cause of mortality associated with administration of blood is",
+                options: ["TRALI", "Non-ABO hemolytic transfusion reaction", "Microbial infection", "Anaphylactic reaction"],
+                answer: "TRALI",
+                explanation: "For the years 2005 to 2006, 125 confirmed transfusion-related fatalities were listed by the FDA in the United States. The most common cause was TRALI (51%), followed by non-ABO hemolytic transfusion reaction (20%), microbial infection (12%), ABO hemolytic transfusion reaction (7%), death from transfusion-associated circulatory overload (TACO) (7%), and other (2%). Since March 2004, when voluntary bacterial detection testing was implemented for platelet transfusions, there has been a decrease in fatalities associated with transfusion of bacterially contaminated apheresis platelets. Considering about 29 million components are transfused each year (2004 calendar year) in the United States, the reported incidence of death is quite small.",
+                keyPoints: [
+                    "According to FDA fatality data, Transfusion-Related Acute Lung Injury (TRALI) is the leading cause of death from blood transfusion.",
+                    "TRALI accounts for a majority (51% in the cited data) of transfusion-related fatalities.",
+                    "It is more common as a cause of death than hemolytic reactions, infection, or anaphylaxis.",
+                    "This highlights the clinical significance and severity of TRALI as a transfusion complication."
+                ]
+            },
+            {
+                question: "415. Fluid resuscitation during major abdominal surgery with which of the following agents is associated with the BEST survival data?",
+                options: ["5% Albumin", "6% Hydroxyethyl starch", "Dextran 70", "None of the above"],
+                answer: "None of the above",
+                explanation: "There is controversy not only as to which intravenous fluid is the best but also how much to give. Most would suggest that isotonic crystalloids should be the initial resuscitative fluids to any trauma patients, and they are certainly less expensive than 5% albumin, 6% hydroxyethyl starch, and dextran 70. Clear advantages of one fluid over another are hard to find.",
+                keyPoints: [
+                    "There is ongoing debate about the optimal fluid for resuscitation.",
+                    "Large clinical trials have failed to show a clear survival benefit of one type of fluid (colloid vs. crystalloid) over another.",
+                    "Agents like albumin, hetastarch, and dextran have not been proven superior to less expensive isotonic crystalloids (like normal saline or lactated Ringer's).",
+                    "Therefore, no single agent is associated with the 'best' survival data."
+                ]
+            }
+        ];
+
+        // Quiz state
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+        let answerSelected = false;
+
+        // DOM Elements
+        const progressBar = document.getElementById('progress-bar');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryContainer = document.getElementById('summary-container');
+        const feedbackModal = document.getElementById('feedback-modal');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const closeFeedbackBtn = document.getElementById('close-feedback-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            answerSelected = false;
+            summaryContainer.classList.add('hidden');
+            document.getElementById('quiz-header').style.display = 'block';
+            questionArea.style.display = 'block';
+            optionsContainer.style.display = 'grid';
+            nextBtn.style.display = 'flex';
+            nextBtn.disabled = true;
+            nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const question = quizData[currentQuestionIndex];
+            const questionNum = currentQuestionIndex + 1;
+            
+            // Extract serial number from question text
+            const serialNumber = question.question.split('.')[0];
+
+            questionNumberEl.innerText = `Question ${questionNum} / ${quizData.length}`;
+            questionTextEl.innerText = question.question;
+
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-2">${String.fromCharCode(65 + index)}.</span> ${option}`;
+                button.classList.add('option-btn', 'w-full', 'p-4', 'border-2', 'border-gray-300', 'rounded-lg', 'text-left', 'hover:bg-gray-100', 'hover:border-blue-500', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400');
+                button.dataset.option = option;
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            });
+            updateProgressBar();
+        }
+
+        function resetState() {
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+            nextBtn.disabled = true;
+            nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            answerSelected = false;
+        }
+
+        function selectAnswer(e) {
+            if (answerSelected) return;
+            answerSelected = true;
+
+            const selectedBtn = e.currentTarget;
+            const selectedAnswer = selectedBtn.dataset.option;
+            const correctAnswer = quizData[currentQuestionIndex].answer;
+            
+            const isCorrect = selectedAnswer === correctAnswer;
+
+            if (isCorrect) {
+                score++;
+                showFeedback(true);
+            } else {
+                wrongAnswers.push(quizData[currentQuestionIndex]);
+                showFeedback(false);
+            }
+
+            Array.from(optionsContainer.children).forEach(button => {
+                if (button.dataset.option === correctAnswer) {
+                    button.classList.add('correct');
+                }
+                if (button === selectedBtn && !isCorrect) {
+                    button.classList.add('incorrect');
+                }
+                button.disabled = true;
+            });
+            
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        function showFeedback(isCorrect) {
+            const question = quizData[currentQuestionIndex];
+            if (isCorrect) {
+                feedbackTitle.innerText = "✅ Correct!";
+                feedbackTitle.className = "text-2xl font-bold mb-4 text-green-700";
+                const pointsHTML = question.keyPoints.map(point => `<li>${point}</li>`).join('');
+                feedbackContent.innerHTML = `<p class="font-semibold text-lg">Key Exam Points:</p><ul class="list-disc list-inside space-y-2">${pointsHTML}</ul>`;
+            } else {
+                feedbackTitle.innerText = "❌ Incorrect";
+                feedbackTitle.className = "text-2xl font-bold mb-4 text-red-700";
+                feedbackContent.innerHTML = `<p class="font-semibold text-lg">Explanation:</p><p>${question.explanation}</p>`;
+            }
+            feedbackModal.classList.remove('hidden');
+        }
+
+        function handleNextButton() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        }
+        
+        function updateProgressBar() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressBar.innerText = `${Math.round(progressPercentage)}%`;
+        }
+
+        function showSummary() {
+            // Hide quiz elements
+            document.getElementById('quiz-header').style.display = 'none';
+            questionArea.style.display = 'none';
+            optionsContainer.style.display = 'none';
+            nextBtn.style.display = 'none';
+
+            // Show summary
+            summaryContainer.classList.remove('hidden');
+            const scoreEl = document.getElementById('score');
+            scoreEl.innerText = `You scored ${score} out of ${quizData.length}.`;
+
+            const wrongAnswersList = document.getElementById('wrong-answers-list');
+            const noWrongAnswersEl = document.getElementById('no-wrong-answers');
+            const wrongSerialNumbersEl = document.getElementById('wrong-serial-numbers');
+            const wrongSerialContainer = document.getElementById('wrong-serial-numbers-container');
+            
+            wrongAnswersList.innerHTML = '';
+            
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersEl.classList.remove('hidden');
+                wrongSerialContainer.classList.add('hidden');
+            } else {
+                noWrongAnswersEl.classList.add('hidden');
+                wrongSerialContainer.classList.remove('hidden');
+                const serials = [];
+                wrongAnswers.forEach(q => {
+                    const serial = q.question.split('.')[0];
+                    serials.push(serial);
+                    const questionEl = document.createElement('div');
+                    questionEl.classList.add('p-6', 'bg-red-50', 'border-l-4', 'border-red-500', 'rounded-r-lg');
+                    questionEl.innerHTML = `
+                        <p class="font-bold text-lg text-gray-800 mb-2">${q.question}</p>
+                        <p class="text-green-700 font-semibold mb-2">Correct Answer: ${q.answer}</p>
+                        <p class="text-gray-600">${q.explanation}</p>
+                    `;
+                    wrongAnswersList.appendChild(questionEl);
+                });
+                wrongSerialNumbersEl.innerText = serials.join(', ');
+            }
+        }
+        
+        // Event Listeners
+        nextBtn.addEventListener('click', handleNextButton);
+        restartBtn.addEventListener('click', startQuiz);
+        closeFeedbackBtn.addEventListener('click', () => {
+             feedbackModal.classList.add('hidden');
+             // If it's the last question, show summary immediately after closing modal
+             if (currentQuestionIndex === quizData.length - 1) {
+                 handleNextButton();
+             }
+        });
+
+        // Start the quiz on page load
+        startQuiz();
+    </script>
+</body>
+</html>

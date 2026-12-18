@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thoracic Anesthesia Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* Tailwind green-100 */
+            border-color: #22c55e !important; /* Tailwind green-500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Tailwind red-100 */
+            border-color: #ef4444 !important; /* Tailwind red-500 */
+        }
+        .disabled-option {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Progress Bar and Header -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2 text-sm text-slate-600">
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Thoracic Anesthesia Quiz</h1>
+                <span id="question-counter"></span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500 ease-in-out" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question and Options -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-lg font-semibold mb-5 leading-relaxed"></h2>
+            <div id="options-container" class="space-y-3"></div>
+        </div>
+        
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden"></div>
+
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-button" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors hidden">Next Question</button>
+        </div>
+    </div>
+
+    <!-- Summary Screen -->
+    <div id="summary-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg hidden">
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-4 text-center">Quiz Complete!</h1>
+        <p id="summary-score" class="text-center text-lg mb-6"></p>
+        <div class="text-center mb-8">
+            <button onclick="restartQuiz()" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+        </div>
+        
+        <div id="wrong-answers-summary">
+            <h2 class="text-xl font-semibold border-b pb-2 mb-4">Review Your Incorrect Answers</h2>
+            <p id="wrong-questions-list" class="mb-4 text-sm text-slate-600"></p>
+            <div id="wrong-answers-details" class="space-y-6"></div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                question: "A 56-year-old with a 60 pack-year smoking history presents for surgery with the following lab and pulmonary function test (PFT) results: ABG pH 7.39, Pa co2 45 mm Hg, Pa o2 77 mm Hg, FEF 25–75% 1.69 LPS, FEV 1 58% predicted, FRC 141% predicted, DLCO 59%. This is most consistent with which of the following diagnoses?",
+                options: ["Emphysema", "Asthma", "Chronic bronchitis", "Acute pneumonitis", "Asbestosis"],
+                correctAnswer: "A",
+                keyPoints: [
+                    "<strong>Parenchymal Destruction:</strong> Emphysema involves the destruction of lung tissue and loss of alveolar radial traction.",
+                    "<strong>Preserved Blood Gases:</strong> Patients often maintain normal arterial oxygen and carbon dioxide levels until late in the disease.",
+                    "<strong>Low DLCO:</strong> A low diffusing capacity for carbon monoxide (DLCO) in a long-term smoker is a classic sign of emphysema.",
+                    "<strong>Impaired Gas Exchange:</strong> Reduced DLCO indicates impaired gas transfer across the alveolar-capillary membrane."
+                ],
+                explanation: "Emphysema is characterized by destruction of lung parenchyma with loss of alveolar radial traction, decreasing the area of effective gas exchange. These patients tend to preserve arterial oxygen tension and do not retain CO2 until late in the disease course. This absence of significant changes is reflected in the ABG presented. This type of ABG result is in contrast to patients with chronic bronchitis, who tend toward decreased arterial oxygen tension and increased arterial carbon dioxide tensions. In long-term cigarette smokers, a low DLCO is typically due to emphysema. The DLCO decrease usually occurs after FEV1 declines. The DLCO is typically higher than the percentage of predicted FEV1. DLCO reductions imply impaired alveolar–capillary membrane gas transfer and may be due to abnormal V/Q ratios, alveolar–capillary membrane destruction, or short capillary transit times."
+            },
+            {
+                id: 2,
+                question: "In a patient in whom one-lung ventilation is not possible, apneic oxygenation is provided. Following 10 minutes of apnea, the P co2 would be expected to increase by what amount?",
+                options: ["3–12 mm Hg", "23–32 mm Hg", "33–42 mm Hg", "43–52 mm Hg", "53–62 mm Hg"],
+                correctAnswer: "C",
+                keyPoints: [
+                    "<strong>Apneic Oxygenation Limit:</strong> This technique is limited to 10-20 minutes due to progressive respiratory acidosis.",
+                    "<strong>Initial CO2 Rise:</strong> In the first minute of apnea, Pco2 rises by approximately 6 mm Hg.",
+                    "<strong>Subsequent CO2 Rise:</strong> For each subsequent minute, Pco2 increases by 3 to 4 mm Hg.",
+                    "<strong>Calculation:</strong> After 10 minutes: 6 mmHg (1st min) + (9 mins * 3-4 mmHg/min) = 33-42 mmHg total increase."
+                ],
+                explanation: "An alternative to one-lung ventilation is apneic oxygenation. Adequate oxygenation can be maintained, but its use is limited to 10 to 20 minutes due to progressive respiratory acidosis. During apnea, Pco2 rises 6 mm Hg in the first minute followed by a rise of 3 to 4 mm Hg during each subsequent minute."
+            },
+            {
+                id: 3,
+                question: "Which of the following patients with an anterior mediastinal mass cannot safely be given general anesthesia?",
+                options: ["Moderately symptomatic child with a CT tracheobronchial diameter more than 50% of normal", "Mildly symptomatic adult with a CT tracheobronchial diameter less than 50% of normal", "Mildly symptomatic child with a CT tracheobronchial diameter less than 50% of normal", "Asymptomatic child with CT tracheobronchial diameter more than 50% of normal", "PFT result indicative of an exacerbation of a variable intrathoracic obstructive pattern when supine"],
+                correctAnswer: "C",
+                keyPoints: [
+                    "<strong>Pediatric Airway Vulnerability:</strong> Children's airways have more compressible cartilaginous structures, making them more susceptible to collapse.",
+                    "<strong>High-Risk Indicator:</strong> Tracheobronchial compression greater than 50% on a CT scan is a major contraindication for general anesthesia in children.",
+                    "<strong>Associated Risks:</strong> Other high-risk predictors include severe symptoms, lymphoma, superior vena cava syndrome, and major vessel compression.",
+                    "<strong>CT Imaging is Crucial:</strong> All patients with mediastinal masses require a CT of the trachea and chest for risk assessment."
+                ],
+                explanation: "Anesthetic deaths in children with mediastinal masses are often the result of more compressible cartilaginous structures of the airway in children. All patients with mediastinal masses should undergo a CT of the trachea and chest. Children with tracheobronchial compression greater than 50% on a CT scan cannot safely be given general anesthesia. Other high-risk predictors of airway compromise in children with anterior mediastinal masses include severe symptoms, histologic diagnosis of lymphoma, superior vena cava syndrome, radiologic evidence of major vessel compression or displacement, or pericardial or pleural effusion."
+            },
+            {
+                id: 4,
+                question: "Which of the following is consistent with the characteristics of tracheomalacia?",
+                options: ["Normal FEV1", "Flow-volume loop with flattened inspiration, and normal expiration", "Decreased FIV1", "On expiration pleural pressure is greater than airway pressure, resulting in airway collapse and worsening obstruction.", "On inspiration, atmospheric pressure is greater than airway pressure, resulting in airway collapse and worsening obstruction."],
+                correctAnswer: "D",
+                keyPoints: [
+                    "<strong>Intrathoracic Obstruction:</strong> Tracheomalacia causes obstruction within the thorax.",
+                    "<strong>Expiratory Collapse:</strong> During exhalation, pleural pressure exceeds airway pressure, causing the weakened trachea to collapse.",
+                    "<strong>Inspiratory Patency:</strong> During inspiration, airway pressure is higher than pleural pressure, which helps to keep the airway open.",
+                    "<strong>PFT Findings:</strong> This leads to a reduced FEV1, a normal FIV1, and a flow-volume loop with a flattened expiratory curve."
+                ],
+                explanation: "Tracheomalacia results in an intrathoracic obstruction. Intrathoracic obstructions are characterized by an obstruction on exhalation during which pleural pressure exceeds airway pressure and the airway collapses. On inspiration, the airway pressure is greater than pleural pressure, decreasing airway obstruction. Consistent with this, the FIV1 is normal, FEV1 is reduced, and the flow volume loop demonstrates a normal inspiratory loop and a flattened expiratory loop."
+            },
+            {
+                id: 5,
+                question: "Which of the following medications, when administered alone to a patient with an aortic dissection, can increase the risk of propagation of the dissection?",
+                options: ["Esmolol", "Nitroprusside", "Trimethaphan", "Labetalol", "Propranolol"],
+                correctAnswer: "B",
+                keyPoints: [
+                    "<strong>Primary Goal:</strong> Treatment aims to reduce aortic wall shear stress.",
+                    "<strong>Reflex Tachycardia:</strong> Vasodilators like nitroprusside, when used alone, cause a drop in blood pressure that triggers reflex tachycardia and increased heart contractility.",
+                    "<strong>Increased Shear Stress:</strong> This reflex response increases the rate of rise of aortic pressure (dP/dt), worsening shear forces and potentially extending the dissection.",
+                    "<strong>Essential Combination:</strong> Beta-blockade (e.g., esmolol, labetalol) must be established *before* or concurrently with vasodilators to blunt this reflex response."
+                ],
+                explanation: "Treatment of an aortic dissection usually includes nitroprusside and beta blockade (esmolol or labetalol). Beta blockade is necessary to decrease the rate of rise of aortic pressure and decrease shear forces. Use of nitroprusside alone without beta blockade may actually increase the aortic pressure rate of rise and increase the risk of propagation of the dissection."
+            },
+            {
+                id: 6,
+                question: "Which of the following interventions in a patient with a type A aortic dissection with hemopericardium is least likely to be associated with rapid decompensation?",
+                options: ["Esmolol bolus of 10 mg followed by infusion at 25 mcg/kg/min", "Percutaneous pericardiocentesis", "Immediate sternotomy with pericardial opening and relief of cardiac tamponade", "Labetalol IV bolus of 20 mg followed by infusion at 25 mg/min", "Diltiazem 10 mg/hr IV"],
+                correctAnswer: "E",
+                keyPoints: [
+                    "<strong>Cardiac Tamponade Risk:</strong> Hemopericardium in aortic dissection creates a high risk of cardiac tamponade.",
+                    "<strong>Beta-Blocker Caution:</strong> Excessive slowing of heart rate or myocardial depression from beta-blockers (esmolol, labetalol) can cause cardiogenic shock in the setting of tamponade.",
+                    "<strong>Pericardiocentesis Danger:</strong> Draining the pericardium can cause a sudden drop in pericardial pressure, leading to hypertension and aortic rupture.",
+                    "<strong>Diltiazem as an Alternative:</strong> Calcium channel blockers like diltiazem can control heart rate and blood pressure with less risk of severe myocardial depression compared to beta-blockers in this specific critical scenario."
+                ],
+                explanation: "All answer choices are appropriate interventions for a patient with an aortic dissection. Cardiac tamponade complicates management choices A, B, C, & D. Cardiac tamponade with an aortic dissection should be managed with immediate sternotomy with preparations to institute cardiopulmonary bypass with femoral artery cannulation. Pericardial opening, however, can be followed by hypertension, causing aortic rupture. Efforts to drain this percutaneously can be used as a temporizing measure but are associated with a high mortality and are not recommended. Medical management in patients with cardiac tamponade must also be adjusted because excessive slowing of the heart rate or myocardial depression due to beta blockers can result in cardiogenic shock."
+            },
+            {
+                id: 7,
+                question: "Which of the following PFT results are most consistent with an individual with end-stage liver disease and severe ascites?",
+                options: [
+                    "FVC 2.9 L (83%), FEV1 1.8 L (60%), FEV1/FVC 61%, FEF 25–75% 0.9 LPS (23%), TLC 4.9 L (100%), DLCO 122%", 
+                    "FVC 3.5 L (95%), FEV1 2.8 L (95%), FEV1/FVC 80%, FEF 25–75% 2.0 LPS (55%), TLC 6.3 L (99%), DLCO 44%", 
+                    "FVC 1.2 L (31%), FEV1 1.0 L (33%), FEV1/FVC 85%, FEF 25–75% 1.2 LPS (29%), TLC 2.7 L (50%), DLCO 144%", 
+                    "FVC 4.8 L (99%). FEV1 3.8 L (99%), FEV1/FVC 76%, FEF 25–75% 4.8 LPS (99%), TLC 6.4 L (99%), DLCO 100%", 
+                    "FVC 3.1 L (73%), FEV1 0.7 L (23%), FEV1/FVC 25%, FEF 25–75% 0.2 LPS (6%), TLC 9.7L (150%), DLCO 19%"
+                ],
+                correctAnswer: "C",
+                keyPoints: [
+                    "<strong>Restrictive Defect:</strong> Severe ascites causes a restrictive lung pattern by limiting diaphragmatic excursion.",
+                    "<strong>Reduced Volumes:</strong> Both FVC and FEV1 are markedly reduced because the total lung volume is decreased.",
+                    "<strong>Normal/High Ratio:</strong> The FEV1/FVC ratio is normal or elevated because there is no airway obstruction; the air can be expelled quickly from a smaller total volume.",
+                    "<strong>Low TLC:</strong> Total Lung Capacity (TLC) is significantly reduced, which is the hallmark of a restrictive process."
+                ],
+                explanation: "The pulmonary function test (PFT) results in answer C would be consistent with a patient with a restrictive defect. FVC and FEV1 are markedly reduced, but the ratio is normal (85%), so this is not an obstructive process. The TLC is low, making this a restrictive process. DLCO is normal, depicting normal diffusing capacity. An exclusively restrictive process is seen in severe ascites and neuromuscular diseases."
+            },
+            {
+                id: 8,
+                question: "On postoperative day 2 following right lower lobectomy, an intensive care unit patient develops sudden dyspnea and hypotension and expectorates large amounts of serosanguineous sputum. On examination, the patient has markedly decreased breath sounds on the right. After endotracheal intubation, oxygen saturation decreases and it is not possible to maintain adequate tidal volumes. What is the most appropriate next intervention?",
+                options: ["Increase PEEP.", "Insert a chest tube.", "Increase tidal volume.", "Insert double-lumen tube with lung isolation of the source of the sputum.", "Increase the inspiratory time."],
+                correctAnswer: "B",
+                keyPoints: [
+                    "<strong>Diagnosis:</strong> The clinical picture strongly suggests a bronchopleural fistula (BPF) with a tension pneumothorax.",
+                    "<strong>Life-Threatening Complication:</strong> A BPF allows air to leak from the bronchial tree into the pleural space, causing lung collapse and mediastinal shift.",
+                    "<strong>Immediate Priority:</strong> The most critical first step is to relieve the tension pneumothorax by inserting a chest tube.",
+                    "<strong>Ventilation Challenge:</strong> Positive-pressure ventilation worsens the air leak, making it difficult to ventilate the patient and highlighting the urgency of chest tube placement."
+                ],
+                explanation: "This patient has a bronchopleural fistula, which is a feared complication of multiple pulmonary conditions, such as infection, malignancy, or surgery (following pneumonectomy or lobectomy). Presentation is often variable. When acute, a life-threatening tension pneumothorax or asphyxial flooding can develop from pleural effusions entering the bronchial tree. When occurring in the first four postoperative days, it is usually secondary to a mechanical failure of stump closure and requires surgical re-exploration. Acute management requires the immediate insertion of a chest tube to manage the tension pneumothorax. During positive-pressure ventilation, air escapes through the fistula as a low-resistance path, resulting in loss of tidal volume. The goal in promoting healing is to decrease flow by limiting tidal volume, shortening the inspiratory time, limiting PEEP, and decreasing the respiratory rate."
+            },
+            {
+                id: 9,
+                question: "Which of the following is NOT an absolute indication for one-lung ventilation?",
+                options: ["Massive hemorrhage", "VATS", "Bronchopleural fistula", "Right middle lobectomy", "Unilateral lung lavage"],
+                correctAnswer: "D",
+                keyPoints: [
+                    "<strong>Absolute vs. Relative Indications:</strong> It's crucial to distinguish between absolute (life-saving/procedure-enabling) and relative (improves surgical conditions) indications for OLV.",
+                    "<strong>Absolute Indications (Protection/Isolation):</strong> These include massive hemorrhage or infection (to prevent contamination), bronchopleural fistula (to control ventilation), and unilateral lung lavage.",
+                    "<strong>Absolute Indications (Surgical Access):</strong> Video-assisted thoracoscopic surgery (VATS) requires a collapsed lung for visualization.",
+                    "<strong>Relative Indication (Surgical Exposure):</strong> Lobectomies and pneumonectomies are relative indications where OLV greatly improves surgical exposure but is not strictly mandatory."
+                ],
+                explanation: "In practice, a double-lumen tube is commonly used for lobectomy or pneumonectomy. Upper lobectomy and pneumonectomy are relative high-priority indications due to desirability of surgical exposure and a quiet operative field. This, however, is only a relative indication, and middle or lower lobectomies are a relative low-priority indication. Absolute indications for one-lung ventilation (OLV) include the following: massive bleeding and infection require lung isolation for protection of the uninvolved lung from contamination. Bronchopleural and bronchocutaneous fistulas should be isolated because they provide a low-resistance pathway for delivered tidal volumes. Giant unilateral bullae can rupture under positive pressure. Bronchopulmonary lavage requires unilateral lung protection to prevent drowning of the contralateral lung. Video-assisted thoracoscopy requires a collapsed lung for visualization of the surgical field."
+            },
+            {
+                id: 10,
+                question: "A right-sided double-lumen tube (DLT) is placed and both the bronchial and tracheal cuffs are inflated. Ventilation is not possible through the tracheal lumen. What can be done to improve ventilation?",
+                options: ["Advance the tube further into the right mainstem bronchus.", "Reduce the pressure within the bronchial cuff.", "Perform a needle thoracostomy to the right lung.", "Withdraw the tube from the left bronchus and insert into the right bronchus.", "Reposition the bronchial cuff so as not to occlude the right upper lobe bronchus."],
+                correctAnswer: "A",
+                keyPoints: [
+                    "<strong>Incorrect Placement:</strong> The scenario describes a DLT that is not inserted far enough, with the bronchial lumen still in the trachea above the carina.",
+                    "<strong>Mechanism of Obstruction:</strong> When both cuffs are inflated in the trachea, the tracheal lumen (which exits between the two cuffs) is completely obstructed.",
+                    "<strong>Ventilation Failure:</strong> No gas can pass through the tracheal lumen to ventilate the contralateral (left) lung.",
+                    "<strong>Solution:</strong> The tube must be advanced under direct vision (e.g., with a bronchoscope) until the bronchial lumen enters the intended mainstem bronchus."
+                ],
+                explanation: "This scenario describes an endotracheal intubation with the endobronchial lumen of a double lumen tube. When a DLT is not inserted far enough, leaving the bronchial lumen above the carina, bilateral breath sounds can be heard when ventilating through the bronchial lumen. The tracheal lumen lies between the two cuffs and gas flow would be obstructed by the proximal (tracheal) and distal (bronchial) cuffs. Proper management would be performed by deflating the cuffs and advancing the tube into the desired mainstem bronchus (the right mainstem bronchus in this case)."
+            },
+            {
+                id: 11,
+                question: "Following intubation with a left double-lumen tube, placement is verified after cuff inflation. The endobronchial lumen is clamped and breath sounds are heard only on the left. Where is the distal end of the tube located?",
+                options: ["Right mainstem", "Left mainstem", "In too far on right", "In too far on left", "Trachea"],
+                correctAnswer: "A",
+                keyPoints: [
+                    "<strong>Incorrect Placement:</strong> The left-sided DLT has been inadvertently placed into the right mainstem bronchus.",
+                    "<strong>Lumen Function:</strong> The endobronchial (distal) lumen is now ventilating the right lung, and the tracheal (proximal) lumen is directed at the left lung.",
+                    "<strong>Clamping Logic:</strong> When the endobronchial lumen (in the right lung) is clamped, ventilation can only occur through the tracheal lumen.",
+                    "<strong>Resulting Auscultation:</strong> Since the tracheal lumen is correctly positioned to ventilate the left lung, breath sounds are heard only on the left side."
+                ],
+                explanation: "A double-lumen tube may be accidentally passed into the opposite of the desired mainstem bronchus, collapsing the lung opposite to that desired. In this scenario the left tube is placed into the right mainstem bronchus. Upon clamping the endobronchial lumen, which resides in the right lung, ventilation is provided only to the left side via the tracheal lumen, leading to breath sounds heard only on the left."
+            },
+            {
+                id: 12,
+                question: "Left double-lumen tubes are preferable to right double-lumen tubes for both left- and right-sided procedures for which of the following reasons?",
+                options: ["Increased rigidity of the left mainstem bronchus", "The angle of the right mainstem bronchus impairs proper placement.", "The distance from the upper lobe bronchus to the carina is greater on the left than the right.", "The left main bronchus is larger.", "Placement on the right is prone to advancement into the bronchus intermedius."],
+                correctAnswer: "C",
+                keyPoints: [
+                    "<strong>Anatomical Difference:</strong> The key difference is the takeoff of the upper lobe bronchus.",
+                    "<strong>Right-Sided Anatomy:</strong> The right upper lobe (RUL) bronchus originates very close to the carina (1-2.5 cm).",
+                    "<strong>Left-Sided Anatomy:</strong> The left upper lobe (LUL) bronchus originates much further down the mainstem (about 5 cm).",
+                    "<strong>Margin of Safety:</strong> This greater distance on the left provides a larger 'margin of safety' for placing the endobronchial cuff without accidentally occluding the upper lobe orifice."
+                ],
+                explanation: "A major difference between the right and left main bronchi is that the orifice of the right upper lobe bronchus is 1 to 2.5 cm from the carina, versus the left upper lobe, which is about 5 cm distal to the carina. Because of anatomic variations, difficulties can often arise when trying to ventilate with right-sided tubes. Although right-sided tubes are designed for left thoracotomies, left-sided tubes are often used regardless of the operative side."
+            },
+            {
+                id: 13,
+                question: "Which of the following factors is inversely proportional to the degree of turbulent flow?",
+                options: ["Linear velocity", "Diameter", "Gas viscosity", "Gas density", "Reynolds number"],
+                correctAnswer: "C",
+                keyPoints: [
+                    "<strong>Reynolds Number:</strong> Turbulent flow is predicted by a high Reynolds number (>2000).",
+                    "<strong>Direct Proportionality:</strong> The Reynolds number is directly proportional to gas velocity, airway diameter (radius), and gas density. Higher values of these factors promote turbulence.",
+                    "<strong>Inverse Proportionality:</strong> The Reynolds number is inversely proportional to gas viscosity. Higher viscosity resists chaotic movement and promotes laminar flow.",
+                    "<strong>Clinical Relevance:</strong> This is the principle behind using Heliox (low density) to reduce turbulence in airway obstruction."
+                ],
+                explanation: "Turbulent flow is characterized by random movement of gas molecules down air passages and occurs at high gas flows, at branch points or changes in airway diameter. It is predicted by the Reynolds number (high values of more than 2,000 produce turbulent flow). The Reynolds number is derived from the ratio of inertial to viscous forces and is proportional to the radius, velocity, and gas density, and inversely proportional to the gas viscosity."
+            },
+            {
+                id: 14,
+                question: "A child presents to the emergency department with a history of the sudden onset of cough and choking, which has resolved prior to admission. The patient currently complains of an occasional cough, but is in no significant distress. Chest x-ray demonstrates hyperinflation of the right lung and mediastinal shift to the left. Which of the following physical examination findings would be most consistent with this patient’s condition?",
+                options: ["Absent breath sounds on the right", "Absent breath sounds on the left", "Wheezing on the right", "Wheezing on the left", "Stridor"],
+                correctAnswer: "C",
+                keyPoints: [
+                    "<strong>Ball-Valve Effect:</strong> The foreign body is causing a partial obstruction that acts like a ball-valve.",
+                    "<strong>Air Trapping:</strong> Air can be inspired past the object but has difficulty being expired, leading to air trapping and hyperinflation of the affected lung (right lung).",
+                    "<strong>Auscultation Finding:</strong> The turbulent airflow around the partial obstruction during expiration produces a localized wheeze on the affected side (right side).",
+                    "<strong>Complete vs. Partial Obstruction:</strong> Absent breath sounds would suggest a complete obstruction, leading to atelectasis and a mediastinal shift *towards* the affected side, not away from it."
+                ],
+                explanation: "Aspiration of an object resulting in a partial obstruction typically leads to three stages of symptoms: (1) Initial event with violent coughing, choking and gagging; (2) Asymptomatic interval with lodging of the body with reflex fatigue; (3) Complications with obstruction, erosion, or infection. This patient presents with a foreign body in the right bronchus during an asymptomatic interval that is producing a partial obstruction. Air is going into the lung during inspiration but is barely coming out during expiration, producing a right-sided wheeze. Had this been a complete obstruction, creating absent breath sounds on the right, the patient would have a completely collapsed right lung with a mediastinal shift to the right."
+            },
+            {
+                id: 15,
+                question: "Which of the following conditions increases FRC?",
+                options: ["Idiopathic pulmonary fibrosis", "Vasculitis", "Pneumoconiosis", "Chronic obstructive pulmonary disease (COPD)", "Granulomatosis"],
+                correctAnswer: "D",
+                keyPoints: [
+                    "<strong>FRC Definition:</strong> Functional Residual Capacity (FRC) is the volume of air remaining in the lungs after a normal, passive exhalation.",
+                    "<strong>COPD Pathophysiology:</strong> In COPD (especially emphysema), loss of elastic recoil in the lung tissue and chronic air trapping prevent the lungs from fully deflating.",
+                    "<strong>Increased FRC:</strong> This leads to a chronically hyperinflated state and an increased FRC.",
+                    "<strong>Restrictive Diseases:</strong> Conditions like fibrosis, pneumoconiosis, and granulomatosis are restrictive diseases that cause stiff lungs, decreased lung volumes, and a *reduced* FRC."
+                ],
+                explanation: "In patients with COPD, emphysema in particular, the loss of elastic lung tissue makes the lung demonstrate less elastic recoil and makes it more prone to being pulled by the outward force of the chest wall. This, in combination with chronic air trapping, results in an increased FRC. Fibrosing diseases such as idiopathic pulmonary fibrosis, pneumoconiosis, granulomatosis, vasculitis, and pulmonectomy all reduce FRC."
+            },
+            {
+                id: 16,
+                question: "A patient presents with flow-volume loops depicting flattened inspiration and normal expiration. This is consistent with which of the following diagnoses?",
+                options: ["Tracheomalacia", "Vocal cord paralysis", "Tracheal stenosis", "Tracheal tumor", "External compression of a trachea by a mediastinal mass"],
+                correctAnswer: "B",
+                keyPoints: [
+                    "<strong>Extrathoracic Obstruction:</strong> This pattern is characteristic of a variable extrathoracic obstruction (e.g., vocal cord paralysis, croup).",
+                    "<strong>Inspiratory Collapse:</strong> During inspiration, negative pressure within the upper airway causes the floppy/obstructed tissue to be 'sucked in,' limiting inspiratory flow.",
+                    "<strong>Expiratory Patency:</strong> During forced expiration, the positive pressure from the lungs pushes the obstruction open, allowing for normal or near-normal expiratory flow.",
+                    "<strong>Intrathoracic vs. Fixed:</strong> Intrathoracic obstructions (tracheomalacia) affect expiration. Fixed obstructions (stenosis) affect both inspiration and expiration."
+                ],
+                explanation: "The description of a flow-volume loop with flattened inspiration and normal expiration is that of an extrathoracic obstruction such as vocal cord paralysis or croup. Tracheal tumor or tracheomalacia would result in an intrathoracic obstruction with normal inspiration and flattened expiration. Tracheal stenosis or external compression of the trachea by a mediastinal tumor results in a fixed obstruction with both inspiration and expiration flattened."
+            },
+            {
+                id: 17,
+                question: "Drugs that impair hypoxic pulmonary vasoconstriction (HPV) include",
+                options: ["Isoflurane", "Atropine", "Spinal anesthesia", "Aspirin", "Almitrine"],
+                correctAnswer: "A",
+                keyPoints: [
+                    "<strong>HPV Function:</strong> HPV is a protective reflex that diverts blood flow away from poorly ventilated (hypoxic) areas of the lung to better-ventilated areas, improving V/Q matching.",
+                    "<strong>Inhibitors of HPV:</strong> Many vasodilating drugs inhibit HPV, including halogenated volatile anesthetics (like isoflurane), sodium nitroprusside, and calcium channel blockers.",
+                    "<strong>Clinical Implication:</strong> By inhibiting HPV, these drugs can increase blood flow to non-ventilated lung areas (e.g., during one-lung ventilation), worsening shunt and hypoxia.",
+                    "<strong>Enhancers of HPV:</strong> Almitrine, cyclooxygenase inhibitors (aspirin), and regional anesthesia (spinal/epidural) can enhance the HPV response."
+                ],
+                explanation: "Primarily in response to a low alveolar PO2, HPV decreases perfusion to hypoxic areas of the lung. It is inhibited by multiple mediators in the blood and lung parenchyma as well as multiple other factors. Many drugs affect HPV. It is enhanced by epidural and spinal anesthesia, cyclooxygenase inhibition (aspirin, indomethacin), and the respiratory stimulant almitrine. HPV can be inhibited by multiple vasodilating drugs, including sodium nitroprusside, calcium channel blockers, and halogenated anesthetics."
+            },
+            {
+                id: 18,
+                question: "A 22-year-old patient is undergoing one-lung ventilation in the thoracic intensive care unit following left lung resection surgery and begins to desaturate. Which of the following interventions will likely worsen shunt in this patient?",
+                options: ["Hypercapnia", "Hyperthermia", "Right lateral recumbent position", "Increased left atrial pressure", "Acidosis"],
+                correctAnswer: "D",
+                keyPoints: [
+                    "<strong>HPV Inhibition:</strong> The key is to identify factors that inhibit Hypoxic Pulmonary Vasoconstriction (HPV), as this will increase blood flow to the non-ventilated lung, worsening the shunt.",
+                    "<strong>Factors that Inhibit HPV:</strong> Factors that weaken the HPV response include alkalosis, hypocapnia, hypothermia, and increased left atrial pressure.",
+                    "<strong>Mechanism of Increased LAP:</strong> Elevated left atrial pressure (e.g., from fluid overload or LV dysfunction) mechanically opposes vasoconstriction in the pulmonary vessels, overriding the HPV mechanism.",
+                    "<strong>Factors that Enhance HPV:</strong> Acidosis, hypercapnia, and hyperthermia tend to enhance or have a neutral effect on HPV, which would not worsen the shunt."
+                ],
+                explanation: "Hypoxic pulmonary vasoconstriction (HPV) of the pulmonary arteries helps to improve V/Q matching by reducing perfusion of poorly oxygenated lung tissue, decreasing shunt. The poorly oxygenated lung tissue in this patient is the nonventilated lung. HPV is active between a PAO2 of 40 and 100 mm Hg in the adult and proportional to the degree of hypoxia. Multiple physiologic variables have been demonstrated to inhibit HPV, which in our patient would worsen shunt. These include alkalosis, hypocapnia, hypothermia, and increased left atrial pressure. The answer choices of hypercapnia, hypertension, hyperthermia, and acidosis all contribute to HPV."
+            },
+            {
+                id: 19,
+                question: "Which of the following regional anesthetic blocks results in the highest blood level of local anesthetics per volume injected of any block in the body?",
+                options: ["Paravertebral", "Epidural", "Superficial cervical plexus", "Spinal", "Intercostal"],
+                correctAnswer: "E",
+                keyPoints: [
+                    "<strong>Systemic Absorption:</strong> The rate of systemic absorption of local anesthetic depends on the vascularity of the injection site.",
+                    "<strong>Highly Vascular Area:</strong> The intercostal space is extremely vascular due to the presence of the intercostal artery, vein, and nerve.",
+                    "<strong>Rapid Uptake:</strong> This high vascularity leads to rapid absorption of the local anesthetic into the bloodstream, resulting in the highest peak plasma levels for a given dose.",
+                    "<strong>Mnemonic (BICEPS):</strong> A common mnemonic for absorption rates (highest to lowest) is: Intercostal > Caudal > Epidural > Brachial Plexus > Sciatic/Femoral."
+                ],
+                explanation: "Intercostal nerve blocks are commonly used perioperatively to supplement general anesthesia and for postoperative analgesia following thoracic and upper abdominal surgery. They result in the highest blood levels of local anesthetic per volume injected of any block in thebody."
+            },
+            {
+                id: 20,
+                question: "Which of the following assessments of respiratory function are the most indicative of postoperative adverse outcomes following lung resection?",
+                options: ["Predicted postoperative FEV1 less than 40%", "Maximal oxygen consumption (VO2max) less than 15 mL/kg/min", "Preoperative DLCO 18 mL/min per mm Hg", "PaO2 less than 60 mm Hg", "PaCO2 more than 45 mm Hg"],
+                correctAnswer: "B",
+                keyPoints: [
+                    "<strong>Cardiopulmonary Reserve:</strong> VO2max is a global measure of cardiopulmonary reserve, reflecting the body's ability to transport and utilize oxygen during maximal exertion.",
+                    "<strong>Strongest Predictor:</strong> It is considered the single most useful predictor of post-thoracotomy complications and mortality.",
+                    "<strong>High-Risk Threshold:</strong> A preoperative VO2max less than 15 mL/kg/min indicates significantly increased risk.",
+                    "<strong>Functional Correlation:</strong> A VO2max of 15 mL/kg/min roughly correlates to the ability to climb three flights of stairs; inability to do so is a major warning sign."
+                ],
+                explanation: "The VO2max is the most useful predicator of post thoracotomy outcome. Few patients with a VO2max greater than 20 mL/kg/min (which correlates to the ability to climb five flights of stairs) have respiratory complications, while the risk is unacceptably high in those with a preoperative VO2max less than 15 mL/kg/min. The ability to climb two flights of stairs corresponds to a VO2max of 12 mL/kg/min. The patient who cannot climb two flights of stairs is at very high risk of respiratory complications."
+            },
+            {
+                id: 21,
+                question: "Which of the following values, assuming a 44% blood flow to the healthy lung determined by radioisotope scanning, indicates the greatest operative risk?",
+                options: ["FEV1 1.8 L", "FEV1/FVC 50% of predicted", "Maximum breathing capacity 50% of predicted", "Maximum VO2max 12 mL/kg/min", "PaO2 50 mm Hg"],
+                correctAnswer: "A",
+                keyPoints: [
+                    "<strong>Predicted Postoperative FEV1 (ppoFEV1):</strong> This calculation estimates the patient's lung function after the planned resection.",
+                    "<strong>Calculation:</strong> ppoFEV1 = Preoperative FEV1 × (1 - % function of lung to be resected). In this case, the resected lung has 100% - 44% = 56% of function.",
+                    "<strong>Applying the Formula:</strong> ppoFEV1 = 1.8 L * (0.44) = 0.792 L or 792 mL.",
+                    "<strong>High-Risk Threshold:</strong> A predicted postoperative FEV1 of less than 800 mL (or <40% of predicted) is a commonly used criterion indicating very high operative risk."
+                ],
+                explanation: "For pneumonectomy operability, the most commonly used criterion is a predicted postoperative FEV1 greater than 800 mL. The percentage of total pulmonary blood flow to each lung is assumed to be proportional to each lung’s contribution to FEV1 and is calculated by multiplying the percentage of blood flow to remaining lung by the total FEV1."
+            },
+            {
+                id: 22,
+                question: "Noncardiogenic reperfusion pulmonary edema during single-lung transplant is a result of which of the following mechanisms?",
+                options: ["Release of free radicals and inflammatory cytokines", "Transfused biologically active lysophosphatidylcholine that primes neutrophils and degrades cell membranes", "Decreased compliance of the transplanted lung", "Passively transfused antibodies that attach HLA antigens and agglutinins lodge in the pulmonary vasculature", "Preferential perfusion of the transplanted lung"],
+                correctAnswer: "E",
+                keyPoints: [
+                    "<strong>Primary Pulmonary Hypertension:</strong> This scenario is particularly high-risk in patients with pre-existing primary pulmonary hypertension (PPH).",
+                    "<strong>Vascular Resistance Mismatch:</strong> The native, diseased lung has extremely high pulmonary vascular resistance (PVR), while the newly transplanted lung has low PVR.",
+                    "<strong>Preferential Blood Flow:</strong> The entire cardiac output is preferentially shunted through the path of least resistance—the new lung.",
+                    "<strong>Hydrostatic Edema:</strong> This massive, sudden increase in perfusion overwhelms the transplanted lung's capacity, leading to noncardiogenic (hydrostatic) reperfusion pulmonary edema."
+                ],
+                explanation: "Patients with primary pulmonary hypertension who are receiving a single-lung transplant are at an increased risk of noncardiogenic reperfusion pulmonary edema. The transplanted lung has a significantly lower pulmonary vascular resistance than the native lung and is preferentially perfused. This results in unilateral pulmonary edema and respiratory failure."
+            },
+            {
+                id: 23,
+                question: "Which of the following scenarios results in an increase in compliance of the dependent lung when moving from the supine to the lateral decubitus position?",
+                options: ["Positive-pressure ventilation, open pneumothorax, anesthetized", "Spontaneous ventilation, open pneumothorax, anesthetized", "Spontaneous ventilation, closed chest, anesthetized", "Spontaneous ventilation, closed chest, awake state", "Positive-pressure ventilation, closed chest, anesthetized"],
+                correctAnswer: "D",
+                keyPoints: [
+                    "<strong>Awake, Spontaneous Ventilation:</strong> In an awake, spontaneously breathing patient, the diaphragm is active.",
+                    "<strong>Diaphragmatic Position:</strong> In the lateral position, abdominal contents push the dependent hemidiaphragm higher into the chest. This places the diaphragm muscle fibers at a more optimal length for contraction.",
+                    "<strong>Efficient Contraction:</strong> The dependent diaphragm contracts more efficiently, preferentially ventilating the dependent lung.",
+                    "<strong>Compliance Curve:</strong> This moves the dependent lung to a steeper, more favorable part of the compliance curve, increasing its compliance and ventilation relative to the non-dependent lung."
+                ],
+                explanation: "During spontaneous ventilation in the awake state with a closed chest, the dependent lung is on a more favorable, steep part of the compliance curve. When positioned laterally, the dependent hemidiaphragm is pushed higher into the lungs by the abdominal contents. Contraction is more efficient as it assumes a higher position in the chest. During spontaneous ventilation, the diaphragm’s ability to contract is maintained and allows an adequate distribution of tidal volume to the dependent lung. With general anesthesia induction, there is bilateral volume reduction with a decrease in FRC; however, the impact is more pronounced in the dependent lung due to compression from the abdomen and mediastinal structures. Both lungs are moved down the S-shaped compliance curve, with the lower lung in a less compliant position and the upper lung moved to the steeper, more favorable part of the compliance curve. Positive-pressure ventilation therefore favors the upper lung because of its better compliance."
+            },
+            {
+                id: 24,
+                question: "Which of the following is an absolute indication for one-lung ventilation?",
+                options: ["Minimally invasive cardiac surgery", "Upper lobectomy", "Bronchopleural fistula", "Pneumonectomy", "Thoracic artery aneurysm repair"],
+                correctAnswer: "C",
+                keyPoints: [
+                    "<strong>Absolute vs. Relative Indications:</strong> Absolute indications are necessary to prevent life-threatening complications or to make a procedure possible.",
+                    "<strong>Control of Ventilation:</strong> A bronchopleural fistula (BPF) creates a low-resistance leak into the pleural space.",
+                    "<strong>Ineffective Ventilation:</strong> During positive-pressure ventilation, the delivered tidal volume will preferentially exit through the fistula, leading to inadequate ventilation of the patient.",
+                    "<strong>Necessity of Isolation:</strong> Lung isolation is absolutely required to control the distribution of ventilation and ensure adequate gas exchange."
+                ],
+                explanation: "Absolute indications for one-lung ventilation include those that could result in life-threatening complications, such as unilateral lavage, massive bleeding, or infection, which could lead to contamination of the opposite lung. Absolute indications also include pathology requiring control of distribution of ventilation. Examples are bronchopleural fistulas, which offer low-resistance pathways to tidal volume during positive-pressure ventilation; bullae, which could rupture under positive pressure; or major bronchial disruption or trauma. Video-assisted thoracoscopic surgery is also typically an absolute indication."
+            },
+            {
+                id: 25,
+                question: "Which of the following factors is the LEAST likely to predict desaturation during one-lung ventilation?",
+                options: ["Right-sided thoracotomy", "Supine position during one-lung ventilation", "Restrictive lung disease", "Preoperative PFTs indicative of severe COPD", "High percentage of ventilation or perfusion to the operative lung on preoperative V/Q scan"],
+                correctAnswer: "D",
+                keyPoints: [
+                    "<strong>COPD and V/Q Mismatch:</strong> Patients with severe COPD often have pre-existing ventilation/perfusion (V/Q) mismatch.",
+                    "<strong>Protective Autoregulation:</strong> Their pulmonary vasculature has already adapted by constricting blood flow to poorly ventilated, diseased areas of the lung.",
+                    "<strong>Enhanced HPV:</strong> This pre-existing vasoconstriction acts similarly to an enhanced Hypoxic Pulmonary Vasoconstriction (HPV) response.",
+                    "<strong>Reduced Shunt:</strong> When the operative lung is collapsed, there is already reduced blood flow to that lung, resulting in less shunting and a better-than-expected PaO2 during OLV."
+                ],
+                explanation: "The degree of obstructive lung disease correlates inversely with PaO2 during one-lung ventilation. Patients with more severe airflow limitation on their preoperative spirometry will tend to have a better PaO2 during one-lung ventilation than patients with normal spirometry. In patients at high risk of desaturation, the use of continuous positive airway pressure (CPAP) of 2 to 5 cm H2O of oxygen to the nonventilated lung or positive end-expiratory pressure (PEEP) to the dependent lung, or both, is often an effective preventive measure."
+            },
+            {
+                id: 26,
+                question: "Following 10 minutes of single-lung ventilation for a pneumonectomy, the patient’s oxygen saturation begins to decrease from 100% to 79% on a FiO2 of 100%. The most appropriate intervention would be which of the following?",
+                options: ["Change from volatile anesthetic to total intravenous anesthetic.", "Reinflate deflated lung.", "Apply continuous positive airway pressure (CPAP) to the deflated lung.", "Increase positive end-expiratory pressure (PEEP) to nonoperative lung.", "Recruit ventilated lung."],
+                correctAnswer: "B",
+                keyPoints: [
+                    "<strong>Severity of Hypoxemia:</strong> A drop in SpO2 to 79% represents severe, life-threatening hypoxemia.",
+                    "<strong>Immediate Action Required:</strong> This situation requires the most definitive and immediate intervention to restore oxygenation.",
+                    "<strong>Most Effective Maneuver:</strong> Reinflating the collapsed lung immediately eliminates the shunt and is the fastest way to correct severe hypoxemia.",
+                    "<strong>Temporizing Measures:</strong> Other maneuvers like applying CPAP or PEEP are appropriate for less severe desaturation but are not the first choice for a rapid, profound drop in SpO2, as they take time to work and may interfere with surgery."
+                ],
+                explanation: "Severe hypoxemia indicated by a decline in SpO2 to less than 90% should prompt consideration of reinflating the deflated lung. Patients should not have to suffer prolonged hypoxemia, and a reduction to 79% warrants immediate reinflation. For less severe reductions, other methods should be considered because reinflation (or even CPAP to the deflated lung) will impair surgical access to the lung, particularly during thoracoscopic procedures."
+            },
+            {
+                id: 27,
+                question: "Which of the following maneuvers is the most effective means of increasing PaO2 during one-lung ventilation?",
+                options: ["Increasing the inspiratory flow rate", "Applying positive end-expiratory pressure (PEEP) to the dependent lung", "Increasing the ventilatory rate", "Increasing the tidal volume", "Applying continuous positive airway pressure (CPAP) to the nondependent lung"],
+                correctAnswer: "E",
+                keyPoints: [
+                    "<strong>Addressing the Shunt:</strong> The primary cause of hypoxemia during OLV is the shunt of deoxygenated blood through the non-ventilated, non-dependent lung.",
+                    "<strong>CPAP Mechanism:</strong> Applying low levels of continuous positive airway pressure (CPAP, 5-10 cm H2O) with oxygen to the non-dependent lung allows some oxygenation to occur in that lung.",
+                    "<strong>Most Effective Single Maneuver:</strong> This directly addresses the source of the shunt and is consistently shown to be the single most effective method for improving PaO2.",
+                    "<strong>PEEP to Dependent Lung:</strong> Applying PEEP to the dependent (ventilated) lung is also helpful, as it prevents atelectasis and improves V/Q matching in that lung, but CPAP to the operative lung is generally more effective."
+                ],
+                explanation: "The single most effective maneuver to increase PaO2 during one-lung ventilation is the application of CPAP to the nondependent lung. Applying CPAP of 5 to 10 cm H2O after delivering a tidal volume to the nondependent lung allows oxygen uptake to occur by maintaining patency of alveoli. Application of larger amounts of CPAP (15 cm H2O) is not beneficial and results in overdistention with hemodynamic effects. Application of PEEP to the dependent lung may be preferable in certain thoracic procedures, such as thoracoscopic procedures, in which application of CPAP to the nondependent lung is not acceptable. This also provides benefit by increasing FRC and improving the V/Q relationship in the dependent lung."
+            },
+            {
+                id: 28,
+                question: "Which of the following criteria is the most predictive of successful weaning from the ventilator?",
+                options: ["Respiratory compliance = 33 mL/cm H2O", "F/Vt less than 100 breaths/min/L", "PaO2/PaO2 = 0.35", "Maximal inspiratory pressure of −30 cm H2O", "Minute ventilation more than 10 LPM"],
+                correctAnswer: "B",
+                keyPoints: [
+                    "<strong>Rapid Shallow Breathing Index (RSBI):</strong> The ratio of respiratory frequency (f) to tidal volume (Vt) is known as the RSBI.",
+                    "<strong>Predictive Value:</strong> It is a simple, quick, and widely validated predictor of weaning success.",
+                    "<strong>Mechanism:</strong> A low value indicates that the patient is taking relatively deep, slow breaths, suggesting adequate respiratory muscle strength and endurance. A high value indicates rapid, shallow breathing, a sign of respiratory distress and impending failure.",
+                    "<strong>Threshold for Success:</strong> An RSBI value of less than 100-105 breaths/min/L is highly predictive of successful extubation."
+                ],
+                explanation: "Multiple objective parameters have been studied to predict weaning outcome in order to accurately identify patients ready to wean. Of the parameters of respiratory compliance, frequency/tidal volume ratio, arterial/alveolar oxygen tension ratio, maximal inspiratory pressure, and minute ventilation, the frequency/tidal volume ratio (also known as RSBI) has the most support. It is simple, quick, and safe and has been prospectively studied in multiple studies with a sensitivity as high as more than 90% in some studies."
+            },
+            {
+                id: 29,
+                question: "Prior to thoracotomy surgery, a patient’s PFT results reveal a decreased RV, a decreased VC, and an increased FEV1/FVC. These results are most consistent with which of the following diagnoses?",
+                options: ["Cystic fibrosis", "Sarcoidosis", "Bronchiolitis", "Bronchiectasis", "Asthma"],
+                correctAnswer: "B",
+                keyPoints: [
+                    "<strong>Hallmark of Restrictive Disease:</strong> This pattern is classic for restrictive lung disease.",
+                    "<strong>Decreased Lung Volumes:</strong> The primary feature is a global reduction in lung volumes, including Residual Volume (RV) and Vital Capacity (VC).",
+                    "<strong>Increased FEV1/FVC Ratio:</strong> Because lung volumes are small and elastic recoil can be increased, the patient can expel a large proportion of their vital capacity very quickly, leading to a normal or supranormal (increased) FEV1/FVC ratio.",
+                    "<strong>Sarcoidosis as an Example:</strong> Sarcoidosis is an interstitial lung disease that causes pulmonary fibrosis and a classic restrictive pattern on PFTs."
+                ],
+                explanation: "The hallmark of restrictive lung disease, as seen in patients with sarcoidosis, idiopathic pulmonary fibrosis, pneumoconiosis, or interstitial lung disease, is a decrease in lung volumes such as RV and VC. These disorders can further be subdivided into parenchymal, like the examples listed above, versus extraparenchymal, seen in neuromuscular weakness and chest wall deformity. In pulmonary parenchymal disease RV is decreased, whereas in extraparenchymal disease the RV can be variable. Forced expiratory flow rates are also preserved in restrictive parenchymal disease and tend to be supranormal when compared to the FVC, resulting in an increased FEV1/FVC ratio."
+            },
+            {
+                id: 30,
+                question: "Which of the following PFT results is most consistent with an individual with severe sarcoidosis?",
+                options: [
+                    "FVC 2.9 L (83%), FEV1 1.8 L (60%), FEV1/FVC (61%), FEF 25–75% 0.9 LPS (23%), TLC 4.9 L (100%), DLCO 122%", 
+                    "FVC 4.4 L (78%), FEV1 4.9 L (72%), FEV1/FVC (94%), FEF 25–75% 4.5 LPS (95%), TLC 5.3 L (79%), DLCO 44%", 
+                    "FVC 1.2 L (31%), FEV1 1.0 L (33%), FEV1/FVC (85%), FEF 25–75% 1.2 LPS (29%), TLC 2.7 L (50%), DLCO 144%", 
+                    "FVC 4.8 L (99%). FEV1 3.8 L (99%), FEV1/FVC (76%), FEF 25–75% 4.8 LPS (99%), TLC 6.4 L (99%), DLCO 100%", 
+                    "FVC 3.1 L (73%), FEV1 0.7 L (23%), FEV1/FVC (25%), FEF 25–75% 0.2 LPS (6%), TLC 9.7L (150%), DLCO 19%"
+                ],
+                correctAnswer: "B",
+                keyPoints: [
+                    "<strong>Restrictive Pattern:</strong> Sarcoidosis causes restrictive lung disease, characterized by reduced lung volumes.",
+                    "<strong>Reduced FVC and TLC:</strong> Both the Forced Vital Capacity (FVC) and Total Lung Capacity (TLC) are reduced (78% and 79% predicted, respectively).",
+                    "<strong>Preserved/High FEV1/FVC Ratio:</strong> The FEV1/FVC ratio is high (94%), confirming the absence of an obstructive component.",
+                    "<strong>Impaired Diffusion:</strong> The DLCO is significantly reduced (44%), reflecting the interstitial inflammation and fibrosis that impairs gas exchange across the alveolar-capillary membrane."
+                ],
+                explanation: "The PFTs in answer B show a restrictive pattern consistent with severe sarcoidosis. The FVC and TLC are reduced, while the FEV1/FVC ratio is preserved or elevated. The DLCO is reduced, which is common in interstitial lung diseases like sarcoidosis due to fibrosis and inflammation affecting the alveolar-capillary membrane."
+            },
+            {
+                id: 31,
+                question: "Anterior spinal artery syndrome following thoracic aneurysm surgery is characterized by which of the following deficits?",
+                options: ["Loss of vibration sense and proprioception", "Muscle flaccidity, hyporeflexia, gait ataxia, and paresthesias", "Loss of tendon reflex, and loss of pain and temperature sensation in one or two dermatome levels", "Loss of motor function and pinprick sensation with urinary incontinence", "Sphincter dysfunction with flaccid paralysis of the bladder and rectum, impotence, and saddle anesthesia"],
+                correctAnswer: "D",
+                keyPoints: [
+                    "<strong>Vascular Supply:</strong> The anterior spinal artery supplies the anterior two-thirds of the spinal cord.",
+                    "<strong>Affected Tracts:</strong> This area contains the corticospinal tracts (motor function) and the spinothalamic tracts (pain and temperature sensation).",
+                    "<strong>Spared Tracts:</strong> The posterior columns, which carry vibration and proprioception signals, are supplied by the posterior spinal arteries and are typically spared.",
+                    "<strong>Clinical Presentation:</strong> The classic presentation is bilateral loss of motor function (paraplegia) and loss of pain/temperature sensation below the level of the infarct, with preserved vibration and position sense. Bladder/bowel dysfunction is also common."
+                ],
+                explanation: "Anterior spinal artery syndrome results from ischemia to the anterior two-thirds of the spinal cord. This affects the corticospinal tracts, leading to motor deficits (flaccid paralysis followed by spasticity), and the spinothalamic tracts, causing loss of pain and temperature sensation. The posterior columns, which carry proprioception and vibration sense, are typically spared. Urinary and fecal incontinence are common due to disruption of autonomic pathways."
+            },
+            {
+                id: 32,
+                question: "In the management of subglottic stenosis, helium–oxygen mixtures (heliox) reduce airway resistance due to which of the following characteristics?",
+                options: ["Low viscosity", "High density", "Low viscosity/density", "Low density/viscosity", "High density/viscosity"],
+                correctAnswer: "D",
+                keyPoints: [
+                    "<strong>Turbulent Flow:</strong> Airflow through a stenosis (a narrowed area) is typically turbulent, not laminar.",
+                    "<strong>Density Dependence:</strong> The primary determinant of resistance in turbulent flow is gas density.",
+                    "<strong>Heliox Properties:</strong> Helium is much less dense than nitrogen (the main component of air). A helium-oxygen mixture (heliox) therefore has a significantly lower density than air.",
+                    "<strong>Reduced Resistance:</strong> By reducing gas density, heliox converts turbulent flow back towards laminar flow, decreasing the work of breathing and airway resistance."
+                ],
+                explanation: "Airflow through a narrowed airway, such as in subglottic stenosis, becomes turbulent. The resistance to turbulent flow is primarily dependent on the density of the gas. Helium is significantly less dense than nitrogen. By replacing nitrogen with helium, a heliox mixture has a much lower overall density than air. This promotes more laminar flow and reduces the airway resistance and work of breathing. While viscosity is a factor in laminar flow, density is the key property for overcoming resistance in turbulent flow."
+            },
+            {
+                id: 33,
+                question: "The artery of Adamkiewicz most frequently originates between which of the following levels?",
+                options: ["T1–T4", "T5–T8", "T9–T12", "L1–L2", "L3–L5"],
+                correctAnswer: "C",
+                keyPoints: [
+                    "<strong>Major Blood Supply:</strong> The Artery of Adamkiewicz (also known as the great anterior radiculomedullary artery) is the dominant arterial supply to the lower two-thirds of the spinal cord.",
+                    "<strong>Anatomical Location:</strong> It most commonly arises from an intercostal or lumbar artery on the left side of the aorta.",
+                    "<strong>Typical Origin:</strong> In the majority of individuals (about 75%), it originates between the T9 and T12 vertebral levels.",
+                    "<strong>Surgical Significance:</strong> Its location is critically important during thoracic and thoracoabdominal aortic surgery, as interruption of its blood flow can lead to anterior spinal artery syndrome and paraplegia."
+                ],
+                explanation: "The artery of Adamkiewicz is the largest anterior segmental medullary artery and provides the major blood supply to the lumbosacral spinal cord. It typically arises from a left-sided posterior intercostal artery. While its origin can be variable, it most frequently originates between the T9 and T12 spinal levels."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryContainer = document.getElementById('summary-container');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextButton = document.getElementById('next-button');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            nextButton.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            feedbackArea.classList.add('hidden');
+            nextButton.classList.add('hidden');
+            
+            const currentQuestion = questions[currentQuestionIndex];
+            questionText.textContent = `${currentQuestion.id}. ${currentQuestion.question}`;
+            optionsContainer.innerHTML = '';
+
+            currentQuestion.options.forEach((option, index) => {
+                const optionLetter = String.fromCharCode(65 + index);
+                const button = document.createElement('button');
+                button.className = 'quiz-option w-full text-left p-4 border-2 border-slate-200 rounded-lg hover:bg-slate-100 hover:border-blue-500';
+                button.innerHTML = `<span class="font-bold mr-3">${optionLetter}.</span> ${option}`;
+                button.onclick = () => checkAnswer(optionLetter, button);
+                optionsContainer.appendChild(button);
+            });
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+            const progressPercentage = ((currentQuestionIndex) / questions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+        
+        function checkAnswer(selectedOption, selectedButton) {
+            const currentQuestion = questions[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.correctAnswer;
+
+            // Disable all options
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.classList.add('disabled-option');
+            });
+
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct');
+                feedbackArea.innerHTML = `
+                    <h3 class="font-bold text-green-700 text-lg mb-2">Correct!</h3>
+                    <p class="font-semibold mb-2">Key Exam Points:</p>
+                    <ul class="list-disc list-inside space-y-1 text-slate-700">
+                        ${currentQuestion.keyPoints.map(p => `<li>${p}</li>`).join('')}
+                    </ul>
+                `;
+                feedbackArea.className = 'mt-6 p-4 rounded-lg bg-green-50 border border-green-200';
+            } else {
+                selectedButton.classList.add('incorrect');
+                wrongAnswers.push(currentQuestion);
+                
+                // Highlight the correct answer
+                const correctButtonIndex = currentQuestion.correctAnswer.charCodeAt(0) - 65;
+                optionsContainer.children[correctButtonIndex].classList.add('correct');
+
+                feedbackArea.innerHTML = `
+                    <h3 class="font-bold text-red-700 text-lg mb-2">Incorrect</h3>
+                    <p class="font-semibold mb-2">Correct Answer: ${currentQuestion.correctAnswer}</p>
+                    <p class="text-slate-700">${currentQuestion.explanation}</p>
+                `;
+                feedbackArea.className = 'mt-6 p-4 rounded-lg bg-red-50 border border-red-200';
+            }
+
+            feedbackArea.classList.remove('hidden');
+            nextButton.classList.remove('hidden');
+            if (currentQuestionIndex === questions.length - 1) {
+                nextButton.textContent = 'Show Summary';
+            }
+        }
+
+        nextButton.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                renderQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        function showSummary() {
+            quizContainer.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            const summaryScore = document.getElementById('summary-score');
+            summaryScore.textContent = `You scored ${score} out of ${questions.length} (${Math.round((score/questions.length)*100)}%).`;
+            
+            const wrongAnswersDetails = document.getElementById('wrong-answers-details');
+            const wrongQuestionsList = document.getElementById('wrong-questions-list');
+            wrongAnswersDetails.innerHTML = '';
+
+            if (wrongAnswers.length > 0) {
+                document.getElementById('wrong-answers-summary').classList.remove('hidden');
+                const wrongIds = wrongAnswers.map(q => q.id).join(', ');
+                wrongQuestionsList.textContent = `Questions answered incorrectly: ${wrongIds}`;
+
+                wrongAnswers.forEach(q => {
+                    const div = document.createElement('div');
+                    div.className = 'p-4 border rounded-lg bg-slate-50';
+                    div.innerHTML = `
+                        <p class="font-semibold mb-2">${q.id}. ${q.question}</p>
+                        <p class="text-sm text-green-700 font-medium mb-2"><strong>Correct Answer: ${q.correctAnswer}</strong></p>
+                        <p class="text-sm text-slate-600">${q.explanation}</p>
+                    `;
+                    wrongAnswersDetails.appendChild(div);
+                });
+            } else {
+                document.getElementById('wrong-answers-summary').classList.add('hidden');
+                const div = document.createElement('div');
+                div.className = 'p-4 border rounded-lg bg-green-100 text-green-800 text-center';
+                div.innerHTML = `<p class="font-semibold">Congratulations! You answered all questions correctly.</p>`;
+                wrongAnswersDetails.appendChild(div);
+            }
+        }
+        
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        // Initial call to start the quiz
+        startQuiz();
+    </script>
+</body>
+</html>

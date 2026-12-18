@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obstetrics Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #D1FAE5 !important; /* green-100 */
+            border-color: #10B981 !important; /* green-500 */
+            color: #065F46; /* green-800 */
+        }
+        .incorrect {
+            background-color: #FEE2E2 !important; /* red-100 */
+            border-color: #EF4444 !important; /* red-500 */
+            color: #991B1B; /* red-800 */
+        }
+        .selected {
+             background-color: #DBEAFE; /* blue-200 */
+             border-color: #3B82F6; /* blue-500 */
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        
+        <!-- Progress Bar and Header -->
+        <div id="quiz-header" class="mb-6">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Obstetrics Anaesthesia Quiz</h1>
+            <p id="progress-text" class="text-md text-slate-600">Question 1 of 20</p>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 mt-2">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 5%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <p id="question-text" class="text-lg font-medium leading-relaxed mb-6"></p>
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+        
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="hidden mt-6 p-5 rounded-lg">
+             <h3 id="feedback-title" class="text-xl font-bold mb-2"></h3>
+             <div id="feedback-content" class="text-base"></div>
+        </div>
+
+        <!-- Controls -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="hidden bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 transition-colors">Next Question</button>
+        </div>
+
+        <!-- Final Score Screen -->
+        <div id="score-screen" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-slate-900 mb-4">Quiz Complete!</h2>
+            <p class="text-xl text-slate-700 mb-2">Your Score:</p>
+            <p id="final-score" class="text-5xl font-extrabold text-blue-600 mb-8"></p>
+            
+            <div id="wrong-answers-summary" class="text-left">
+                <h3 class="text-2xl font-bold text-slate-800 border-b pb-2 mb-4">Review Your Incorrect Answers</h3>
+                <p id="wrong-answers-list-title" class="mb-4 text-slate-600"></p>
+                <div id="wrong-answers-container"></div>
+            </div>
+
+            <button id="restart-btn" class="mt-8 bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 transition-colors">Restart Quiz</button>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "1. While performing a lumbar epidural using a loss of resistance to saline (LORS) technique, you disconnect the syringe from the Tuohy needle to find there is clear fluid very obviously dripping from the needle. What is the best way to confirm whether this fluid is cerebrospinal fluid (CSF)?",
+                options: [
+                    "A. Observe rate and duration of fluid dripping",
+                    "B. Assess temperature of fluid with back of gloved hand",
+                    "C. Dipstick fluid to determine specific gravity",
+                    "D. Send for beta 2 transferrin assay",
+                    "E. Dipstick fluid to test for glucose"
+                ],
+                correctAnswer: "E",
+                keyPoints: [
+                    "<b>Quick Bedside Diagnosis:</b> The goal is a rapid, reliable test at the bedside to inform immediate management.",
+                    "<b>CSF Properties:</b> Cerebrospinal fluid (CSF) is distinct from saline because it is warm, has a physiological pH (~7.3), and contains glucose and protein.",
+                    "<b>Best Test:</b> Dipsticking the fluid for glucose is the most reliable and objective quick test. Saline is glucose-free.",
+                    "<b>Other Tests:</b> Assessing temperature is subjective. Beta 2 transferrin is the 'gold standard' test but results take days, making it unsuitable for this acute scenario."
+                ],
+                explanation: "The danger of accidental dural puncture is such that the anaesthetists must be able to diagnose whether it has occurred or not, when suspected by fluid dripping out of the needle. Further, the diagnosis needs to be made quickly at the bedside to inform ongoing management of the patient and to decide whether a spinal catheter is indicated. In this scenario the fluid will either be cerebrospinal fluid or saline 0.9% used in the loss of resistance syringe. It is possible to distinguish the two substances by comparison of temperature (subjectively reported using a gloved hand), protein, or glucose estimation on dipstick testing, and by measuring pH value. Cerebrospinal fluid typically will be warm, contain glucose and protein, and have a pH greater around 7.4. ‘Normal’ saline is relatively acidotic with pH 7.0. Rarely saline may test positive for protein or glucose if it has been contaminated by blood. Assessing temperature of the fluid may be a reliable way to distinguish the two liquids but is subject to variables such as ambient, patient, and operator temperature, etc. An objective test is more reliable than this subjective one. Therefore the best answer in this scenario is dipsticking to test for glucose. Estimation of free flow rate alone has been shown to be unreliable as a means of distinguishing the two fluids. Beta 2 transferrin assay is the gold standard test for CSF. This specialized test is carried out in only a few centres in the UK and results may take up to one week to be reported. Thus it is not useful in the clinical scenario described above given the delays in reporting."
+            },
+            {
+                question: "2. You review a 28- year- old woman two days post normal vaginal delivery. She received epidural analgesia in labour. She complains of severe postural headache and double vision. On examination she in unable to abduct her left eye. The most likely cause of her symptoms is:",
+                options: [
+                    "A. Cerebral venous thrombosis",
+                    "B. Subdural haemorrhage",
+                    "C. Migraine",
+                    "D. Multiple sclerosis",
+                    "E. Dural puncture headache"
+                ],
+                correctAnswer: "E",
+                keyPoints: [
+                    "<b>Classic Triad:</b> The combination of a postural headache, diplopia (double vision), and a recent epidural strongly suggests a post-dural puncture headache (PDPH).",
+                    "<b>Cranial Nerve Palsy:</b> The inability to abduct the eye indicates a 6th cranial nerve (abducens) palsy, the most common cranial nerve palsy associated with PDPH.",
+                    "<b>Mechanism:</b> Intracranial hypotension (low CSF pressure) from a dural leak causes downward traction on the brain, stretching cranial nerves.",
+                    "<b>Next Steps:</b> While PDPH is most likely, the presence of new neurological signs warrants a low threshold for imaging to rule out rarer, more serious causes before performing an epidural blood patch."
+                ],
+                explanation: "The patient has a sixth nerve (abducens) palsy causing failure of lateral eye movement causing diplopia. This is the most common cranial nerve palsy after dural puncture associated with intracranial hypotension. The patient also complains of postural headache and had an epidural in labour. No further information is offered regarding complications during insertion of the epidural. However, this does not exclude a subsequent headache and in fact is a not an infrequent finding. The other causes are rare; however, a pragmatic lower threshold for imaging prior to considering epidural blood patch is recommended due to the presence of new coexisting neurology."
+            },
+            {
+                question: "3. The most common cause of pregnancy- related death worldwide is:",
+                options: [
+                    "A. Sepsis",
+                    "B. Suicide",
+                    "C. Haemorrhage",
+                    "D. Embolism",
+                    "E. Hypertensive disorders"
+                ],
+                correctAnswer: "C",
+                keyPoints: [
+                    "<b>Global Impact:</b> According to the WHO, haemorrhage is the leading cause of maternal death worldwide, accounting for over a quarter of all deaths (27.1%).",
+                    "<b>Preventable Deaths:</b> The vast majority of these deaths occur in low-resource settings and are preventable.",
+                    "<b>Other Major Causes:</b> Other significant global causes include hypertensive disorders (14.0%) and sepsis (10.7%).",
+                    "<b>Regional Variation:</b> Causes of maternal death vary significantly by region. For example, in the UK, haemorrhage is the sixth most common direct cause."
+                ],
+                explanation: "About 830 women die from pregnancy or childbirth- related complications around the world every day. It was estimated that in 2015, approximately 303,000 women died during and following pregnancy and childbirth. Almost all of these deaths occurred in low- resource settings, and most could have been prevented. According to the WHO, haemorrhage accounted for 27.1%, hypertensive disorders 14.0%, and sepsis 10.7% of maternal deaths. The remainder of deaths were due to abortion 7.9%, embolism 3.2%, and all other direct causes of death 9.6%. Regional estimates vary substantially. Haemorrhage is the sixth most common direct cause of maternal death in the UK."
+            },
+            {
+                question: "4. A Jehovah’s witness is receiving a transfusion of 200 mL of salvaged blood following an uneventful elective caesarean section. Blood loss during surgery was 400 mL. She suddenly reports feeling unwell. Heart rate is 120 bpm and BP 60/ 30. The most likely complication of transfusion is:",
+                options: [
+                    "A. ABO incompatibility",
+                    "B. Transfusion via leucodepletion filter",
+                    "C. Amniotic fluid contamination",
+                    "D. Sepsis",
+                    "E. Contamination with fetal red cells"
+                ],
+                correctAnswer: "B",
+                keyPoints: [
+                    "<b>Leukodepletion Filters and Hypotension:</b> There are reports of severe, acute hypotension when re-infusing salvaged blood through a leukocyte depletion filter.",
+                    "<b>Mechanism:</b> The likely mechanism is the release of bradykinin, a potent vasodilator.",
+                    "<b>Management:</b> The immediate management is to stop the transfusion, remove the filter, and then continue transfusing without the filter if necessary.",
+                    "<b>Other Causes are Less Likely:</b> ABO incompatibility is impossible with autologous blood. Sepsis would not be this rapid. Amniotic fluid and fetal cell contamination are reduced by washing and filtration, and present differently."
+                ],
+                explanation: "Leukodepletion filters are recommended in obstetrics by AAGBI guidance. There have been recent reports of severe hypotension with re- infusion of salvaged blood using leukocyte depletion filters. The mechanism is likely to be bradykinin release and management includes stopping transfusion, removing the filter, and transfusing without the filter. ABO incompatibility is unlikely as the patient is receiving their own blood back and being a Jehovah’s witness the extracorporeal circuit would be set up in continuous connection with the patient. Salvaged blood would be unlikely to have become contaminated to cause sepsis during an uncomplicated caesarean and the time frame is one of immediate re- transfusion. Amniotic fluid is reduced by washing and a two- suction set up. Fetal red cell contamination is reduced by filtration with maternal sensitization for subsequent pregnancies a greater concern."
+            },
+            {
+                question: "5. Regarding inadvertent dural puncture during labour epidural administration, which of the following has the largest impact on reducing the appearance of headache?",
+                options: [
+                    "A. Higher gauge Tuohy needle",
+                    "B. Restriction of pushing",
+                    "C. Intrathecal saline administration",
+                    "D. Prophylactic epidural blood patch",
+                    "E. Supra- normal fluid intake"
+                ],
+                correctAnswer: "A",
+                keyPoints: [
+                    "<b>Needle Size Matters:</b> There is substantial evidence that the size of the dural tear is the primary determinant of headache risk.",
+                    "<b>Higher Gauge = Smaller Needle:</b> Using a smaller epidural needle (e.g., an 18-gauge instead of a 16-gauge) creates a smaller hole in the dura, which leaks less CSF.",
+                    "<b>Impact:</b> This single factor has the largest impact on reducing both the incidence and severity of a post-dural puncture headache.",
+                    "<b>Other Options:</b> There is a lack of sufficient evidence to support the other interventions as effective preventative measures."
+                ],
+                explanation: "There is substantial evidence that using a smaller epidural needle (higher gauge, e.g. 18G instead of 16G) reduces the risk and severity of headache. There is a lack of sufficient evidence in support of the other options in the questions."
+            },
+            {
+                question: "6. You are asked to review a 22- year- old woman in early labour. She has a history of hydrocephalus from childhood and a functioning ventriculo-peritoneal shunt in situ. She has no neurological symptoms. The most correct advice is:",
+                options: [
+                    "A. Epidural analgesia or spinal anaesthesia can be offered as needed",
+                    "B. Epidural analgesia can be offered but spinal anaesthesia should be avoided",
+                    "C. Epidural analgesia should be avoided but spinal anaesthesia can be offered",
+                    "D. Neuraxial techniques are absolutely contraindicated",
+                    "E. Discuss caesarean section at the earliest opportunity under general anaesthetic"
+                ],
+                correctAnswer: "A",
+                keyPoints: [
+                    "<b>Key Factor: Shunt Function:</b> The critical determinant is whether the VP shunt is functioning correctly.",
+                    "<b>Functioning Shunt:</b> If the shunt is functioning normally and the patient is asymptomatic, both epidural and spinal techniques are considered safe and can be offered.",
+                    "<b>Non-Functioning Shunt:</b> If the shunt were failing (indicated by symptoms of raised intracranial pressure), neuraxial techniques would be contraindicated due to the risk of brain herniation.",
+                    "<b>Delivery Route:</b> Vaginal delivery is the preferred route for women with a functioning shunt."
+                ],
+                explanation: "If the shunt is functioning normally as suggested by an absence of symptoms of hydrocephalus, then both neuraxial techniques have been used and can be offered. Vaginal delivery is the preferred route in women with a functioning shunt. However, neuraxial techniques in women with shunt failure are generally considered to be contraindicated and could increase the risk of brain herniation. Caesarean section is indicated with shunt failure and raised ICP. Caesarean delivery may also potentially damage the peritoneal part of the shunt."
+            },
+            {
+                question: "7. A 28- year- old primigravida requires lumbar epidural analgesia in labour. During insertion of the epidural a recognized dural puncture occurs with an 18G Tuohy needle. The best way of reducing the incidence of headache now is:",
+                options: [
+                    "A. Injection of intrathecal saline",
+                    "B. Insertion of intrathecal catheter and leave in place for 24 hours",
+                    "C. Establish epidural analgesia",
+                    "D. Intrathecal opioid administration",
+                    "E. Prophylactic epidural blood patch"
+                ],
+                correctAnswer: "B",
+                keyPoints: [
+                    "<b>Managing the Dural Tap:</b> After an accidental dural puncture (ADP), the goal is to prevent a subsequent headache.",
+                    "<b>Intrathecal Catheter Placement:</b> The most widely practiced and evidence-supported technique is to thread the epidural catheter into the intrathecal space.",
+                    "<b>Mechanism & Duration:</b> Leaving the catheter in situ for 24 hours is thought to promote healing and reduce CSF leak, significantly reducing the incidence of PDPH and the need for a later epidural blood patch (EBP).",
+                    "<b>Safety:</b> This must be done with strict safety protocols in place to manage the spinal catheter correctly."
+                ],
+                explanation: "Various strategies to prevent the onset of headache have been used such as prophylactic epidural blood patch (EBP) or intrathecal saline injection. The most widely practiced is that of inserting an intrathecal catheter at the time of dural puncture. Study results are conflicting but suggest that most benefit occurs when the catheter is left in place for 24 hours. A recent meta- analysis demonstrated a significant reduction in the incidence of post dural puncture headache (PDPH) from 66% to 51% and requirement for EBP from 59% to 33% after intrathecal catheter placement. However, the monitoring and procedures in place to ensure safety of this practice in an individual unit is of paramount importance and should also be considered."
+            },
+            {
+                question: "8. The most common cause of major obstetric haemorrhage is:",
+                options: [
+                    "A. Uterine rupture",
+                    "B. Uterine atony",
+                    "C. Placental abruption",
+                    "D. Placenta praevia",
+                    "E. Placenta accreta"
+                ],
+                correctAnswer: "B",
+                keyPoints: [
+                    "<b>Primary Cause:</b> Uterine atony, the failure of the uterus to contract effectively after delivery, is the most common cause of major obstetric haemorrhage.",
+                    "<b>Mechanism:</b> Without adequate contraction, the spiral arteries at the placental site continue to bleed freely.",
+                    "<b>Post-Partum Focus:</b> The majority of major bleeds are post-partum and are caused by atony.",
+                    "<b>Risk Factors:</b> Many other causes of haemorrhage (like prolonged labour, large baby, or multiple pregnancy) are also risk factors for uterine atony."
+                ],
+                explanation: "Although blood loss may be concealed or difficult to measure, fetal distress, loss of uterine tone, and rising abdominal girth may indicate ongoing blood loss. The majority of bleeds are post- partum and caused by uterine atony. Many of the other causes of haemorrhage are also a risk factor for uterine atony."
+            },
+            {
+                question: "9. A 45- year- old para 4 patient has just delivered a 4.0 kg baby by forceps in theatre. Her epidural has been topped up to provide analgesia. She is having a post- partum haemorrhage. The blood loss is currently 1 L and is ongoing. So far, you have given oxytocin 5 units IV, a further 5 units of oxytocin IV, ergometrine 500 μg IV, one dose of carboprost 250 μg IM. An oxytocin infusion has been commenced. The next best step in the pharmacological management of haemorrhage is:",
+                options: [
+                    "A. Give vitamin K 10 mg IV",
+                    "B. Give oral misoprostol 600 μg",
+                    "C. Give tranexamic acid 1 g IV",
+                    "D. Give recombinant factor VIIa",
+                    "E. Give calcium carbonate 10 mmol/ L IV"
+                ],
+                correctAnswer: "C",
+                keyPoints: [
+                    "<b>Escalation of Care:</b> The patient has PPH due to uterine atony that is refractory to first-line uterotonics.",
+                    "<b>Role of Tranexamic Acid (TXA):</b> The WOMAN trial showed that early administration of TXA (an antifibrinolytic) reduces death due to bleeding in PPH.",
+                    "<b>Next Pharmacological Step:</b> After uterotonics, giving 1g of IV tranexamic acid is the next appropriate pharmacological step.",
+                    "<b>Timing is Critical:</b> To be effective, TXA must be given as soon as possible after the haemorrhage is diagnosed.",
+                    "<b>Other Options:</b> Misoprostol is another uterotonic (less useful here), Vitamin K is for warfarin reversal, and Factor VIIa is a last resort."
+                ],
+                explanation: "The post- partum haemorrhage is most likely due to uterine atony as she is multiparous and has delivered a large baby. In addition, there may be trauma to the birth canal following delivery. Tranexamic acid has been shown to be beneficial in the management of post- partum haemorrhage. Although it is not yet clear if this finding will be transferable to a UK cohort it remains the best answer as all others can be excluded as being less useful. To be of benefit, it must be given as soon as possible after the haemorrhage is diagnosed: 1 g is given initially with a further 1 g given 30 min later. Oral or PR misoprostol can be given in the absence of intravenous access or if there are no supplies of the IV drug preparations. Recombinant factor VIIa is used in the prevention and treatment of bleeding due to haemophilia. Vitamin K is indicated to reverse warfarin therapy Calcium replacement may be required during subsequent blood transfusion."
+            },
+            {
+                question: "10. You are asked to review a mother two days post partum complaining of unilateral leg weakness when crossing her legs. She had an epidural sited during first stage of labour before delivery of a 3.3kg baby by mid- cavity forceps. What is the most likely cause of her postpartum neurological deficit?",
+                options: [
+                    "A. Lithotomy position for delivery",
+                    "B. Epidural injury",
+                    "C. Forceps delivery",
+                    "D. Stroke",
+                    "E. Descent of fetal head"
+                ],
+                correctAnswer: "C",
+                keyPoints: [
+                    "<b>Obstetric vs. Anaesthetic Palsy:</b> Post-partum nerve injuries are far more likely to be obstetric in origin (from labour/delivery) than a complication of epidural anaesthesia.",
+                    "<b>Specific Symptom:</b> Weakness of leg adduction (difficulty crossing the legs) is the classic sign of an obturator nerve palsy.",
+                    "<b>Likely Cause:</b> The obturator nerve can be compressed during a mid-cavity forceps delivery, making this the most likely cause.",
+                    "<b>Other Causes:</b> Lithotomy position typically causes common peroneal nerve injury (foot drop). Fetal head descent typically compresses the lumbosacral trunk (foot drop, weak hip flexion)."
+                ],
+                explanation: "She has an obturator nerve palsy. Obstetric causes most likely. The classic feature is weakness of leg adduction (difficulty crossing legs) with a patch of numbness on the inner aspect of thigh if examined. Women presenting with neurological dysfunction in the post- partum period may have symptoms secondary to either complications of regional anaesthesia or obstetric nerve injury. The overall incidence of major complications resulting in permanent harm following central neuraxial blockade (spinal and/ or epidural block) in the obstetric population is 1 in 80,000 to 1 in 320,000. Clinically important transient neurological dysfunction from an obstetric cause is estimated to be 1 in 500, i.e. much more common. Lithotomy position can lead to foot drop due to compression of common peroneal nerve by the stirrups. Stroke is rare and likely to produce a central nerve lesion deficit, e.g. hemiparesis. A common cause of problems is the fetal head compressing the lumbosacral trunk where it crosses the posterior pelvic brim before descending in front of the sacral ala. Usually, however, this causes femoral nerve symptoms with limited quadriceps strength and also reduced hip flexion. Foot drop can be a notable consequence of these mechanics too."
+            },
+            {
+                question: "11. A 24- year- old primigravida is having a category 4 caesarean section for placenta praevia. She is rhesus negative; 600 mL of blood has been salvaged. What is the most appropriate management regarding infusion of salvaged blood?",
+                options: [
+                    "A. No leukodepletion filter, perform re- crossmatch post transfusion",
+                    "B. Use leukodepletion filter, perform Kleihauer test post transfusion",
+                    "C. Use leukodepletion filter, perform re- crossmatch post transfusion",
+                    "D. Use leukodepletion filter, perform Coomb’s test post transfusion",
+                    "E. No leukodepletion filter, perform Kleihauer test post transfusion"
+                ],
+                correctAnswer: "B",
+                keyPoints: [
+                    "<b>Cell Salvage in Obstetrics:</b> Cell salvage is used to reduce allogeneic transfusion, but carries risks of amniotic fluid embolism and feto-maternal haemorrhage (FMH).",
+                    "<b>Leukodepletion Filter:</b> A leukodepletion filter must be used to reduce the amount of fetal debris and squamous cells re-infused into the mother.",
+                    "<b>Rhesus (Rh) Negative Mother:</b> The cell saver cannot distinguish fetal Rh-positive red cells from maternal Rh-negative cells. There is a high risk of sensitizing the mother.",
+                    "<b>Kleihauer Test:</b> A Kleihauer test must be performed after the transfusion to quantify the volume of the FMH. This allows for the correct dose of Anti-D immunoglobulin to be calculated and administered to prevent sensitization."
+                ],
+                explanation: "Concerns about amniotic ﬂuid embolism, rhesus sensitization, and fetal debris contamination previously limited the use of cell salvage in obstetric practice. However, to date, there have been no proven cases of amniotic ﬂuid embolism caused by reinfusion of salvaged blood in the literature. The utilization of leucodepletion ﬁlters during transfusion of salvaged blood can reduce the fetal squamous cell contamination to a level comparable with maternal blood contamination. However, it is not recommended that salvaged blood be pressurized through these ﬁlters as it may cause hypotension from the release of vasoactive substances such as bradykinin. The cell saver cannot distinguish fetal from maternal red cells. If the mother is rhesus negative (and the fetus RhD positive) the extent of maternal exposure should be determined by Kleihauer testing as soon as possible and a suitable dose of anti- D immunoglobulin given (usually 125 IU/ mL of fetal blood)."
+            },
+            {
+                question: "12. A primigravida with severe pre- eclampsia on labour ward is 4 cm dilated and requesting an epidural. On admission earlier today her blood pressure was 160/ 110 mmHg and is currently 140/ 90 mmHg after oral labetolol. She has significant proteinuria. Her platelet count at her midwife appointment two days ago was 206 × 109/ L and on admission earlier today was 141 × 109/ L with normal coagulation. What is the best advice for her labour analgesia?",
+                options: [
+                    "A. Proceed with epidural",
+                    "B. Commence Entonox N2O/ O2. Review need for epidural subsequently",
+                    "C. Commence 15 mg of IM diamorphine intermittently as required",
+                    "D. Commence remifentanil PCA",
+                    "E. Commence morphine patient controlled"
+                ],
+                correctAnswer: "A",
+                keyPoints: [
+                    "<b>Benefits of Epidural in Pre-eclampsia:</b> Epidural analgesia is the preferred method. It provides excellent pain relief, which helps to control blood pressure surges during contractions and improves placental blood flow.",
+                    "<b>Anaesthesia for Delivery:</b> A working epidural can be easily 'topped up' for an instrumental delivery or caesarean section, avoiding the risks of general anaesthesia in this high-risk patient.",
+                    "<b>Platelet Count:</b> While the platelet count is falling, it is still well above the commonly accepted threshold (typically >75-80 x 10^9/L) for neuraxial blockade, especially with normal coagulation.",
+                    "<b>Conclusion:</b> Given the benefits and acceptable platelet count, proceeding with an epidural is the best advice."
+                ],
+                explanation: "An epidural technique will help control blood pressure and improve placental blood flow. It will also allow conversion to epidural anaesthesia if assisted or operative delivery required. This is superior to IM opioid and preferable to remifentanil in this case. PCA morphine is not suitable for labour pain due to its kinetics and Entonox will provide only low grade analgesia leaving blood pressure susceptible to surges with contraction pain. Her platelet count has had a modest fall over a period of days which is not obviously precipitous. It is still at a level where epidural can be reasonably considered."
+            },
+            {
+                question: "13. You are treating a 26- year- old primigravida who is at 37 weeks’ gestation. She has severe pre- eclampsia and is receiving both intravenous magnesium sulphate infusion and labetalol infusion. She now complains of double vision. On examination you note she has a respiratory rate of 12 bpm, BP of 150/ 90, O2 saturations of 95% on air, and has lost her patellar reflexes. What would be the next step in the pharmacological management of this patient?",
+                options: [
+                    "A. Bolus of labetalol",
+                    "B. Bolus of hydralazine",
+                    "C. Bolus of lorazepam",
+                    "D. Bolus of magnesium sulphate",
+                    "E. Bolus of calcium gluconate 10%"
+                ],
+                correctAnswer: "E",
+                keyPoints: [
+                    "<b>Recognizing Magnesium Toxicity:</b> The patient is showing classic signs of hypermagnesaemia (magnesium toxicity).",
+                    "<b>Key Signs:</b> These include loss of deep tendon reflexes (patellar reflex is first to go), respiratory depression, muscle weakness, and visual changes.",
+                    "<b>Immediate Management:</b> The first step is to stop the magnesium infusion immediately.",
+                    "<b>Antidote:</b> The specific antidote for magnesium toxicity is intravenous calcium. Give a bolus of 10% calcium gluconate (10ml).",
+                ],
+                explanation: "This patient is exhibiting signs of hypermagnesaemia and the management would be to stop magnesium infusion and give calcium. The other options are treatments for pre- eclampsia/ eclampsia."
+            },
+            {
+                question: "14. A 25- year old primigravida presents for antenatal anaesthetic assessment at 32 weeks’ gestation. She has a history of benign intracranial hypertension which has been asymptomatic. She is otherwise well and has a normal BMI. She is keen for a normal vaginal delivery and wants to discuss her options. You recommend:",
+                options: [
+                    "A. Treat as normal",
+                    "B. Allow labour but avoid all neuraxial blocks for labour and delivery",
+                    "C. Early labour epidural",
+                    "D. Elective caesarean section under spinal",
+                    "E. Elective caesarean section under general anaesthetic"
+                ],
+                correctAnswer: "C",
+                keyPoints: [
+                    "<b>Pathophysiology:</b> Benign Intracranial Hypertension (BIH) involves raised intracranial pressure (ICP) without a structural cause. Labour (contractions and pushing) can cause dangerous surges in ICP.",
+                    "<b>Goal of Analgesia:</b> The aim is to provide effective pain relief to blunt the ICP surges associated with labour.",
+                    "<b>Recommended Technique:</b> An early labour epidural is the ideal choice. It obtunds the pain of contractions and allows for an assisted (instrumental) second stage to avoid active pushing.",
+                    "<b>Asymptomatic Status:</b> Because she is asymptomatic, the risks are lower, but the principle of avoiding ICP surges remains paramount."
+                ],
+                explanation: "Benign intracranial hypertension is a diagnosis of exclusion described as raised intracranial pressure (ICP) in the absence of an intracranial lesion, hydrocephalus or infection, and normal cerebrospinal fluid (CSF) composition. Patients usually present with headache characteristic of raised ICP, visual disturbance, and nausea. The condition is more common in obese women while symptoms often worsen during pregnancy and improve after delivery. Symptomatic patients are at risk of further compromise if allowed to labour due to an increase in CSF and epidural pressures during uterine contractions and the second stage of labour. Asymptomatic patients should be offered effective regional analgesia and an elective instrumental will reduce surges in ICP."
+            },
+            {
+                question: "15. You review a 31- year- old para 1+0 patient in recovery after an isolated BP reading of 75/ 40 mmHg. She had a category 2 caesarean section under spinal anaesthesia with intrathecal diamorphine, 4 hours earlier, during which she lost 1,500 mL of blood. She complains of mild abdominal discomfort on moving and right shoulder tip pain. Heart rate is 102, respiratory rate 22, and capillary refill time 3 seconds. She is apyrexial and has passed 20 mL of urine postoperatively. What is the most likely cause of her symptoms?",
+                options: [
+                    "A. Sepsis",
+                    "B. Pulmonary embolism",
+                    "C. Overdose opioid",
+                    "D. Hypovolaemia",
+                    "E. Blocked catheter"
+                ],
+                correctAnswer: "D",
+                keyPoints: [
+                    "<b>Clinical Picture:</b> The patient has significant post-operative blood loss and is now showing signs of shock.",
+                    "<b>Signs of Hypovolaemia:</b> The combination of hypotension (low BP), tachycardia (fast HR), tachypnoea (fast breathing), prolonged capillary refill, and oliguria (low urine output) are classic signs of hypovolaemic shock.",
+                    "<b>Shoulder Tip Pain:</b> Right shoulder tip pain can be referred pain from diaphragmatic irritation due to intra-abdominal blood (haemoperitoneum).",
+                    "<b>High Index of Suspicion:</b> In any post-operative obstetric patient with hypotension, ongoing or concealed haemorrhage must be the primary suspicion until proven otherwise."
+                ],
+                explanation: "This is a common clinical picture in recovery in obstetrics and ongoing bleeding must be suspected. Blood pressure is well maintained in otherwise fit adults until compensation is no longer possible. At this stage 30– 40% of circulating blood volume has been lost. Any episode of hypotension should be taken seriously. The patient’s signs are consistent with hypovolaemia. (tachycardia, hypotension, increased respiratory rate, and prolonged capillary refill time). A full blood count will help differentiate between a lack of fluid intake and occult intra- abdominal bleeding. Sepsis should be considered post caesarean section but would usually be accompanied by pyrexia or hypothermia. Her low urine output is worrying and serum urea and electrolytes should be checked and the catheter flushed to exclude obstruction. However, catheter obstruction and bladder distension would cause a raised blood pressure and constant discomfort. Her respiratory rate is raised making opioid overdose unlikely."
+            },
+            {
+                question: "16. A mother is requesting epidural analgesia during the second stage of labour. She had 10 mg of diamorphine 30 min ago. Her husband is against an epidural as she has written in her birthing plan that she does not want an epidural under any circumstances. What should you do?",
+                options: [
+                    "A. Proceed with the epidural",
+                    "B. Not proceed with the epidural and comply with her wishes in her birthing plan",
+                    "C. Suggest remifentanil patient- controlled analgesia (PCA) instead",
+                    "D. Advise epidural not likely to be effective in time for delivery",
+                    "E. Ask the midwife to re- examine the patient"
+                ],
+                correctAnswer: "E",
+                keyPoints: [
+                    "<b>Patient Autonomy:</b> A competent adult patient can change their mind at any time. Her current verbal request for an epidural overrides her previous written birth plan.",
+                    "<b>Role of Partner:</b> The husband cannot give or withhold consent on her behalf.",
+                    "<b>Clinical Judgement:</b> While she has the right to request it, the clinical appropriateness and timing are key. Siting an epidural takes time, and if delivery is imminent, she may not receive any benefit.",
+                    "<b>Best First Step:</b> The most prudent action is to gather more clinical information. Asking the midwife to perform a vaginal examination will clarify how far advanced the second stage is, which will help guide the discussion with the patient about whether an epidural is a sensible and beneficial option at this point."
+                ],
+                explanation: "It does not matter what is written in the birthing plan, the patient can change her mind. No partner, or other adult without power of attorney, can give or withhold consent on behalf of another adult. Remifentanil PCA is relatively contraindicated so soon after pethidine. Second stage of labour begins when the cervix is fully dilated. As it can last for a variable length of time an epidural may or may not prove helpful to an individual patient and may even assist in relaxing the pelvic floor or assisted delivery. It’s appropriate to request more information in the form of an examination to help direct judgements regarding appropriateness of epidural intervention. A or E are acceptable but it would be better to check she is not actually about to imminently deliver before siting epidural so there is some benefit present to balance the accepted risks of the procedure."
+            },
+            {
+                question: "17. A primiparous 26- year- old lady with BMI 46, presents in spontaneous labour carrying a twin pregnancy. She requests epidural analgesia. On siting this you cause an inadvertent dural tap. The best management of this situation is:",
+                options: [
+                    "A. Abandon procedure, explain to patient, and ask a colleague to resite epidural",
+                    "B. Abandon procedure and offer PCA remifentanil",
+                    "C. Move needle and site epidural in another space",
+                    "D. Give a mini spinal dose of local anaesthetic and discuss options with the patient",
+                    "E. Insert the catheter intrathecally and use as a spinal catheter"
+                ],
+                correctAnswer: "E",
+                keyPoints: [
+                    "<b>High-Risk Patient:</b> This patient has multiple risk factors (obesity, twins, primiparous) for requiring an instrumental or operative delivery.",
+                    "<b>Need for Reliable Anaesthesia:</b> It is crucial to secure a reliable method of providing anaesthesia for a potential caesarean section to avoid general anaesthesia.",
+                    "<b>Managing the Dural Tap:</b> After an accidental dural puncture (ADP), the best option in this high-risk scenario is to convert the procedure to a continuous spinal anaesthetic.",
+                    "<b>Action:</b> Thread the epidural catheter into the intrathecal space. This provides excellent, reliable analgesia that can be easily and quickly topped up to surgical anaesthesia if needed. It also reduces the risk of post-dural puncture headache."
+                ],
+                explanation: "This parturient requires effective analgesia that can be adapted for assisted delivery and caesarean section if necessary. No particular acute management of a dural tap reduces the incidence of headache, and having accepted the risks of the procedure it is preferable to deliver the proposed benefit, of good pain relief, to the woman also. This can be provided by a spinal catheter, clearly labelled as such, and only to be topped up by the duty anaesthetist."
+            },
+            {
+                question: "18. A 32- year- old primigravida is having an elective caesarean section for breech presentation. On walking in to theatre she develops a regular tachycardia of 210 bpm, the QRS duration is 0.1 seconds. She is fully conscious, aware of unpleasant palpitations, and BP is 90/ 50. She has a past medical history of supraventricular tachycardia and asthma. Vagal manoeuvres make no difference. The next appropriate management is:",
+                options: [
+                    "A. Amiodarone 300 mg",
+                    "B. Adenosine 6 mg",
+                    "C. Bisoprolol 2.5 mg",
+                    "D. Verapamil 2.5 mg",
+                    "E. Digoxin 500 μg"
+                ],
+                correctAnswer: "D",
+                keyPoints: [
+                    "<b>Diagnosis:</b> The patient has a regular, narrow-complex tachycardia, consistent with her history of supraventricular tachycardia (SVT). She is stable (conscious, BP borderline).",
+                    "<b>First-Line Treatment:</b> Vagal manoeuvres are always first. The first-line drug is Adenosine.",
+                    "<b>Contraindication to Adenosine:</b> Adenosine is relatively contraindicated in patients with asthma as it can cause bronchospasm.",
+                    "<b>Second-Line Treatment:</b> When adenosine is contraindicated, a calcium-channel blocker like Verapamil (2.5-5mg IV) is an appropriate alternative to terminate the SVT.",
+                    "<b>Other options:</b> Beta-blockers (Bisoprolol) are also relatively contraindicated in asthma. Amiodarone is not first-line for stable SVT."
+                ],
+                explanation: "There are no significant adverse features warranting immediate synchronized DC cardioversion. If there were adverse features present it may still be appropriate to attempt vagal manoeuvres or immediate drug treatment to terminate an SVT. Amiodarone is a recognized treatment but not first line, and although described in pregnancy there are concerns regarding side effect profile and crossing the placenta. Adenosine is relatively contraindicated by asthma. Bisoprolol may be used prophylactically to reduce the frequency/ severity of palpitations but is again relatively contraindicated by asthma. Verapamil 2.5– 5 mg can be used intravenously acutely to terminate SVT when adenosine is contraindicated. Digoxin has a relatively slower onset and is more appropriate in an irregular narrow complex tachycardia, e.g. atrial fibrillation."
+            },
+            {
+                question: "19. You see an obese primigravida in the obstetric high- risk antenatal clinic. She has a BMI of 44 at present and is 32 weeks’ gestation. The best advice to give her for labour and delivery is:",
+                options: [
+                    "A. Recommend elective caesarean section",
+                    "B. Recommend PCA remifentanil in labour",
+                    "C. Recommend early epidural in labour",
+                    "D. Counsel about benefits of losing weight between now and delivery",
+                    "E. Counsel about risks of difficult epidural, difficult spinal, failed intubation"
+                ],
+                correctAnswer: "C",
+                keyPoints: [
+                    "<b>High-Risk Scenario:</b> Patients with a high BMI are at increased risk of labour complications, operative delivery, and anaesthetic difficulties (difficult airway, difficult neuraxial placement).",
+                    "<b>Goal:</b> The primary goal is to avoid the need for an emergency general anaesthetic.",
+                    "<b>Best Advice:</b> Recommending an early epidural in labour is the most sensible and practical advice.",
+                    "<b>Rationale:</b> Siting the epidural early, when the patient is more comfortable and labour is not advanced, increases the chance of success. A working epidural can then be used for labour analgesia and topped up for a caesarean section if needed, providing a safe and controlled environment."
+                ],
+                explanation: "C is the most sensible and practical advice to give. An epidural will be easier to site than waiting until labour is advanced. It can be assessed for top- up potential should operative delivery be required and confirmation that it is working well reduces the likelihood of general anaesthesia being required. Weight loss is unlikely to be achieved nor make a significant difference to anaesthetic interventions and dieting during the third trimester should not be recommended by the anaesthetist. Opting for elective caesarean section is a decision for obstetricians. Nonetheless, it is not an easy option. The risks for the mother are slightly higher and it is more likely she will have repeat caesarean sections with subsequent pregnancies complicated by post- partum haemorrhage."
+            },
+            {
+                question: "20. You are called to anaesthetize a woman who does not speak English, for a category 2 caesarean section. What is the best way to take a history from and provide information to this patient?",
+                options: [
+                    "A. Professional telephone translation service",
+                    "B. The Obstetric Registrar who has some understanding of the patient’s language",
+                    "C. The patient’s husband who has a limited command of English",
+                    "D. The patient’s 11- year- old daughter, who is bilingual",
+                    "E. Written translated materials"
+                ],
+                correctAnswer: "A",
+                keyPoints: [
+                    "<b>Informed Consent:</b> Obtaining informed consent requires accurate, two-way communication. The patient must understand the risks, benefits, and alternatives.",
+                    "<b>Gold Standard:</b> A professional, independent translator is the gold standard. In an urgent situation like a category 2 section, a professional telephone translation service is the next best and most appropriate option.",
+                    "<b>Inappropriate Translators:</b> Using family members (especially a minor) or colleagues with a limited grasp of the language is unsafe and inappropriate. They may not know medical terminology, may filter information, or may be under duress.",
+                    "<b>Written Materials:</b> While helpful, written materials do not allow for a two-way conversation to take a history or clarify questions."
+                ],
+                explanation: "While delivery is expedited, there is time to take an adequate history for a category 2 caesarean section as there is deemed no immediate threat to life of mother or baby. Medical information should be sought and given to a patient by an independent party. If time allows a professional translator should be requested to attend to allow a two- way conversation but if the situation is urgent a telephone translation service is the next best option (answer A). Accurate translation is important as the patient must be fully informed in order to give or withhold consent. This onerous role should not be entrusted to a minor or anyone with less than fluent grasp of the patient’s first language including medical terminology. Written material can be given in the patient’s native language. However, these do not help us establish the patient’s past medical history or allow question and answer clarification with the clinician."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const quizHeader = document.getElementById('quiz-header');
+        const questionArea = document.getElementById('question-area');
+        const scoreScreen = document.getElementById('score-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+        const finalScore = document.getElementById('final-score');
+        const wrongAnswersContainer = document.getElementById('wrong-answers-container');
+        const wrongAnswersListTitle = document.getElementById('wrong-answers-list-title');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            scoreScreen.classList.add('hidden');
+            quizHeader.classList.remove('hidden');
+            questionArea.classList.remove('hidden');
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.innerText = currentQuestion.question;
+            
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-slate-300', 'rounded-lg', 'hover:bg-slate-100', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400', 'disabled:opacity-70', 'disabled:cursor-not-allowed');
+                button.dataset.answer = option.charAt(0);
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            });
+
+            // Update progress
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        function resetState() {
+            nextBtn.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            feedbackArea.className = 'hidden mt-6 p-5 rounded-lg';
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const selectedAnswer = selectedBtn.dataset.answer;
+            const correctAnswer = quizData[currentQuestionIndex].correctAnswer;
+
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                if (button.dataset.answer === correctAnswer) {
+                    button.classList.add('correct');
+                }
+                if (button.dataset.answer === selectedAnswer && selectedAnswer !== correctAnswer) {
+                    button.classList.add('incorrect');
+                }
+            });
+
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                showFeedback(true);
+            } else {
+                wrongAnswers.push(quizData[currentQuestionIndex]);
+                showFeedback(false);
+            }
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect) {
+            feedbackArea.classList.remove('hidden');
+            const currentQuestion = quizData[currentQuestionIndex];
+            if (isCorrect) {
+                feedbackArea.classList.add('bg-green-50', 'border', 'border-green-200');
+                feedbackTitle.innerText = "✅ Correct!";
+                feedbackTitle.className = 'text-xl font-bold mb-2 text-green-800';
+                feedbackContent.innerHTML = `<ul class="list-disc list-inside space-y-2 text-green-700">${currentQuestion.keyPoints.map(p => `<li>${p}</li>`).join('')}</ul>`;
+            } else {
+                feedbackArea.classList.add('bg-red-50', 'border', 'border-red-200');
+                feedbackTitle.innerText = "❌ Incorrect";
+                feedbackTitle.className = 'text-xl font-bold mb-2 text-red-800';
+                feedbackContent.innerHTML = `<p class="text-red-700">${currentQuestion.explanation}</p>`;
+            }
+        }
+
+        function showScore() {
+            resetState();
+            quizHeader.classList.add('hidden');
+            questionArea.classList.add('hidden');
+            scoreScreen.classList.remove('hidden');
+            finalScore.innerText = `${score} / ${quizData.length}`;
+
+            wrongAnswersContainer.innerHTML = '';
+            if (wrongAnswers.length > 0) {
+                const wrongQuestionNumbers = wrongAnswers.map(q => q.question.split('.')[0]).join(', ');
+                wrongAnswersListTitle.innerText = `You answered the following questions incorrectly: ${wrongQuestionNumbers}.`;
+
+                wrongAnswers.forEach(q => {
+                    const div = document.createElement('div');
+                    div.classList.add('p-4', 'mb-4', 'bg-slate-100', 'rounded-lg', 'border', 'border-slate-200');
+                    div.innerHTML = `
+                        <p class="font-bold text-slate-800 mb-2">${q.question}</p>
+                        <p class="text-green-700 font-semibold mb-2">Correct Answer: ${q.options.find(opt => opt.startsWith(q.correctAnswer))}</p>
+                        <p class="text-sm text-slate-600">${q.explanation}</p>
+                    `;
+                    wrongAnswersContainer.appendChild(div);
+                });
+            } else {
+                wrongAnswersListTitle.innerText = 'Congratulations! You answered all questions correctly.';
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showScore();
+            }
+        });
+
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial call
+        startQuiz();
+    </script>
+</body>
+</html>

@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardiovascular Anesthesia Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .correct {
+            background-color: #10B981 !important; /* Emerald-500 */
+            color: white !important;
+            border-color: #059669 !important;
+        }
+        .incorrect {
+            background-color: #EF4444 !important; /* Red-500 */
+            color: white !important;
+            border-color: #DC2626 !important;
+        }
+        .feedback-card {
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-xl">
+        
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 text-center mb-2">Cardiovascular Anesthesia Quiz</h1>
+            <p class="text-center text-gray-500 mb-6">Test your knowledge with these board-style questions.</p>
+        </div>
+
+        <!-- Quiz Content -->
+        <div id="quiz-content">
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between mb-1">
+                    <span id="progress-text" class="text-base font-medium text-blue-700">Question 1 of X</span>
+                    <span id="score-text" class="text-base font-medium text-blue-700">Score: 0</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Question and Options -->
+            <div>
+                <p id="question-text" class="text-lg sm:text-xl font-semibold text-gray-700 mb-6 min-h-[6rem]"></p>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Options will be injected here by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Feedback Section -->
+            <div id="feedback-container" class="mt-6 hidden">
+                 <div id="feedback-card" class="border p-4 rounded-lg">
+                    <h3 id="feedback-title" class="text-xl font-bold mb-2"></h3>
+                    <div id="feedback-content" class="text-gray-700 space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="mt-8 flex justify-end">
+                <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors duration-200 hidden">Next Question</button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Quiz Complete!</h2>
+            <p class="text-xl text-gray-600 mb-6">Your final score is <span id="final-score" class="font-bold"></span>.</p>
+            
+            <div id="wrong-answers-summary" class="mt-8 text-left">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">Review Your Incorrect Answers</h3>
+                <p id="wrong-answers-list" class="mb-6 text-lg text-red-600 font-semibold"></p>
+                <div id="wrong-answers-details" class="space-y-6">
+                    <!-- Detailed explanations for wrong answers will be injected here -->
+                </div>
+            </div>
+             <div class="mt-8">
+                <button onclick="location.reload()" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors duration-200">Try Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        // All questions, options, answers, and explanations are sourced directly from the provided text.
+        const questions = [
+            {
+                q: "959. Allergic reactions to protamine can occur with each of the following EXCEPT",
+                options: ["Diabetes treated with NPH insulin", "Diabetes treated with regular insulin", "Diabetes treated with PZI insulin", "Previous vasectomy"],
+                correct: 1,
+                keyPoints: [
+                    "<b>Risk Factors for Protamine Allergy:</b> Prior exposure to protamine is a key risk factor.",
+                    "<b>Protamine in Insulin:</b> NPH and PZI insulins contain protamine as a protein modifier, increasing risk. Regular insulin does not contain protamine.",
+                    "<b>Other Risk Factors:</b> Men with a previous vasectomy may develop anti-spermatozoa antibodies, and patients with seafood allergies are also at risk since protamine is derived from salmon sperm."
+                ],
+                explanation: "Anaphylactic and anaphylactoid reactions to protamine occur in less than 5% of all allergic reactions during anesthesia... These reactions can occur in patients who have been exposed to protamine (e.g., diabetics taking NPH or PZI insulin, both of which contain protamine as a protein modifier; regular insulin does not contain protamine). Since protamine is derived from salmon sperm, patients with seafood allergies as well as men who have had a vasectomy (who may develop circulating antibodies to spermatozoa) may also develop a reaction."
+            },
+            {
+                q: "960. A 66-year-old patient is undergoing a three-vessel coronary artery bypass operation. Anticoagulation is achieved with 20,000 units of heparin. How much protamine should be administered to this patient to completely reverse the heparin after cardiopulmonary bypass?",
+                options: ["150 mg", "250 mg", "350 mg", "450 mg"],
+                correct: 1,
+                keyPoints: [
+                    "<b>Heparin to Milligram Conversion:</b> 20,000 units of heparin is equivalent to 200 mg (based on 100 units/mg).",
+                    "<b>Protamine Reversal Ratio:</b> A common neutralization dose is 1.3 mg of protamine for each 1 mg of heparin.",
+                    "<b>Calculation:</b> 200 mg of heparin × 1.3 = 260 mg of protamine.",
+                    "<b>Closest Answer:</b> 250 mg is the most appropriate choice among the options provided."
+                ],
+                explanation: "Twenty thousand units of heparin are equal to 200 mg. Heparin is commonly neutralized by administration of 1.3 mg of protamine for each milligram of heparin. Protamine is a basic protein that combines to the acidic heparin molecule to produce an inactive complex that has no anticoagulant properties. The half-life of heparin is 1.5 hours at 37° C. At 25° C, metabolism of heparin is minimal."
+            },
+            {
+                q: "961. The graph below represents",
+                options: ["Diastolic time (as percentage of cardiac cycle) as a function of heart rate", "Stroke volume as a function of end-diastolic pressure", "Cardiac index as a function of end-diastolic pressure", "Cardiac output as a function of ventricular end-diastolic volume"],
+                correct: 0,
+                keyPoints: [
+                    "<b>Coronary Perfusion:</b> The left ventricular myocardium is perfused almost entirely during diastole.",
+                    "<b>Heart Rate and Diastole:</b> As heart rate increases, the diastolic period shortens significantly relative to the total cardiac cycle time.",
+                    "<b>Clinical Implication:</b> Tachycardia reduces the time available for left ventricular coronary perfusion, which can lead to ischemia.",
+                    "<b>Graph Interpretation:</b> The graph visually demonstrates that as heart rate increases, the percentage of the cardiac cycle dedicated to diastole decreases."
+                ],
+                explanation: "Unlike most organs of the body where perfusion is continuous, coronary perfusion is somewhat intermittent. It is determined by the difference between aortic diastolic pressure and left and right ventricular end-diastolic pressures... Thus, perfusion of the left ventricular myocardium occurs almost entirely during diastole, resulting in a decrease in left ventricular coronary perfusion as heart rate increases... An increase in heart rate results in a relatively shorter diastolic period."
+            },
+            {
+                q: "962. A 72-year-old woman is undergoing cardiopulmonary bypass... A thromboelastogram is obtained... What is the MOST likely cause of profuse bleeding in this patient?",
+                options: ["Fibrinolysis", "Excess heparin", "Thrombocytopenia", "Factor VIII deficiency"],
+                correct: 0,
+                keyPoints: [
+                    "<b>Thromboelastogram (TEG):</b> A TEG measures the viscoelastic properties of blood during clot formation and breakdown.",
+                    "<b>Fibrinolysis on TEG:</b> The A60 value (amplitude 60 minutes after Maximum Amplitude) indicates the rate of clot destruction.",
+                    "<b>Interpreting the TEG:</b> A rapid decrease in amplitude after the MA is reached, as depicted in the figure, is characteristic of hyperfibrinolysis.",
+                    "<b>Clinical Diagnosis:</b> In a post-bypass patient with diffuse oozing, this TEG finding strongly suggests fibrinolysis is the cause of the bleeding."
+                ],
+                explanation: "The thromboelastograph is a viscoelastometer that measures the viscoelastic properties of blood during clot formation... The coagulation variables measured from a thromboelastogram are (1) the R value... (2) MA (maximum amplitude... (3) A60 (amplitude 60 minutes after the MA; normal value MA—5 mm), which represents the rate of clot destruction (i.e., fibrinolysis). The thromboelastogram depicted in the figure of this question is consistent with fibrinolysis."
+            },
+            {
+                q: "963. A 69-year-old man with an axial flow left ventricular assist device is anesthetized... blood pressure falls precipitously... In addition to a fluid bolus, each of the other interventions would be useful EXCEPT",
+                options: ["Increase pump speed from 7800 to 8500 rpm", "Ephedrine", "Phenylephrine", "Trendelenburg position"],
+                correct: 0,
+                keyPoints: [
+                    "<b>LVAD Preload Dependency:</b> LVADs require adequate preload (ventricular filling) to function effectively.",
+                    "<b>Hypotension Management:</b> In a 'dry' patient, interventions should focus on increasing preload (fluid bolus, Trendelenburg) and systemic vascular resistance (phenylephrine, ephedrine).",
+                    "<b>'Suck-Down' Phenomenon:</b> Increasing pump speed in a low-preload state can cause the ventricle to collapse around the inflow cannula, which obstructs flow and worsens hemodynamics.",
+                    "<b>Contraindicated Action:</b> Increasing pump speed is contraindicated when an LVAD has inadequate preload."
+                ],
+                explanation: "LVADs require adequate preload to function properly... An LVAD with inadequate preload will not perform better by increasing the rpm. Such an increase could simply make the device “suck down” and may actually worsen performance. The suck-down effect results in a completely empty left ventricle with myocardium being drawn over the inflow cannula. This greatly impairs preload to the LVAD and can result in hemodynamic collapse."
+            },
+             {
+                q: "964. The dose of adenosine necessary to convert paroxysmal supraventricular tachycardia to normal sinus rhythm should be initially reduced",
+                options: ["In patients receiving theophylline for chronic asthma", "In patients with a history of arterial thrombotic disease taking dipyridamole", "In patients with a history of chronic renal failure", "In chronic alcoholics"],
+                correct: 1,
+                keyPoints: [
+                    "<b>Adenosine Metabolism:</b> Adenosine is rapidly metabolized and its effects are not influenced by liver or renal dysfunction.",
+                    "<b>Drug Interaction with Dipyridamole:</b> Dipyridamole interferes with nucleotide metabolism and markedly enhances adenosine's effects, potentially causing asystole.",
+                    "<b>Dose Reduction:</b> The initial dose of adenosine should be reduced (e.g., to 3 mg) in patients taking dipyridamole or if administered via a central line.",
+                    "<b>Antagonism by Methylxanthines:</b> Theophylline and caffeine are competitive antagonists, and adenosine doses may need to be increased in patients taking these drugs."
+                ],
+                explanation: "The drug is rapidly metabolized such that it is not influenced by liver or renal dysfunction. Its effects, however, can be markedly enhanced by drugs that interfere with nucleotide metabolism such as dipyridamole. Administration of the usual dose of adenosine to a patient receiving dipyridamole may result in asystole. If adenosine is used in patients receiving dipyridamole, or the patient has a central line, the initial dose is 3 mg. Methylxanthines, such as caffeine, theophylline, and amrinone, are competitive antagonists of this drug, and doses may need to be adjusted accordingly."
+            },
+            {
+                q: "965. A 56-year-old male patient is anesthetized for elective coronary revascularization... The reason for measuring the temperature of both the bladder and the blood in the pulmonary vasculature is",
+                options: ["Both are necessary for determining cardiac output by the thermodilution technique", "Bladder temperature is more accurate prebypass; PA catheter temperature is more accurate postbypass", "PA catheter temperature is more accurate prebypass; bladder temperature is more accurate postbypass", "It is helpful in determining the likelihood of recooling after discontinuation of cardiopulmonary bypass"],
+                correct: 3,
+                keyPoints: [
+                    "<b>Core Temperature Sites:</b> The pulmonary artery (PA), distal esophagus, and nasopharynx provide accurate core temperature readings, even during rapid thermal changes like cardiopulmonary bypass (CPB).",
+                    "<b>Peripheral Temperature Sites:</b> Rectal and urinary bladder temperatures are less reliable during extreme thermal shifts.",
+                    "<b>Rewarming Assessment:</b> After CPB, the body re-distributes heat. A significant gradient between the core (PA) temperature and a more peripheral site (bladder) suggests the patient is not fully rewarmed.",
+                    "<b>Preventing Recooling:</b> Comparing PA and bladder temperatures helps assess the adequacy of rewarming and predicts the likelihood of postoperative hypothermia (recooling)."
+                ],
+                explanation: "Temperature of the thermal compartment can be measured accurately in the PA, distal esophagus, tympanic membrane, or nasopharynx... Other temperature sites, such as oral, axillary, rectal, and urinary bladder, will estimate core temperature reasonably accurately except during extreme thermal perturbations... The adequacy of rewarming after coronary artery bypass is thus best evaluated by considering both the core and urinary bladder temperatures."
+            },
+            {
+                q: "966. Which of the following would be the best intraoperative transesophageal echocardiograph (TEE) view to monitor for myocardial ischemia?",
+                options: ["Mid-esophageal four chamber view", "Transgastric mid-papillary left ventricular short axis view", "Mid-esophageal long axis view", "Mid-esophageal two chamber view"],
+                correct: 1,
+                keyPoints: [
+                    "<b>Goal of Ischemia Monitoring:</b> To visualize the myocardial territories supplied by all three major coronary arteries.",
+                    "<b>Optimal TEE View:</b> The transgastric mid-papillary short axis view is the preferred view for global ischemia monitoring.",
+                    "<b>Coronary Territories Visualized:</b> This view displays segments of the myocardium supplied by the Left Anterior Descending (LAD), Left Circumflex (CX), and Right Coronary (RCA) arteries.",
+                    "<b>Other Views:</b> Other views, like the four-chamber or long-axis, only show walls supplied by two of the three major arteries."
+                ],
+                explanation: "The transgastric mid-papillary short axis view images the myocardium supplied by all three major coronary arteries: left anterior descending (LAD), left circumflex (CX), and right coronary (RCA) arteries. Thus, this view is preferred for the purpose of ischemia monitoring. The mid-esophageal four chamber view displays the anterolateral (LAD or CX) and inferoseptal (LAD or RCA) walls only, while the long axis view displays the anterior septal (LAD) and inferolateral (CX or RCA) walls. Two chamber views display the anterior (LAD) and inferior (RCA) walls."
+            },
+            {
+                q: "967. Select the TRUE statement regarding cardiopulmonary resuscitation (CPR) and defibrillation by a health care provider in patients experiencing sudden cardiac arrest.",
+                options: ["Defibrillation times one should always precede CPR", "CPR should always be carried out for 2 minutes prior to defibrillation", "Two minutes of chest compressions alone (no ventilation) should be carried out prior to first shock", "If arrest less than 1 minute (witnessed), deliver one biphasic shock then five cycles of CPR"],
+                correct: 3,
+                keyPoints: [
+                    "<b>Initial Rhythm in SCA:</b> The most frequent initial rhythm in witnessed sudden cardiac arrest (SCA) is ventricular fibrillation (VF).",
+                    "<b>Immediate Defibrillation:</b> For a witnessed arrest where an AED is immediately available, a single shock should be delivered promptly.",
+                    "<b>CPR After Shock:</b> High-quality CPR should be resumed immediately for 2 minutes (5 cycles) after the shock, without pausing to check for a pulse.",
+                    "<b>Unwitnessed Arrest:</b> For an unwitnessed out-of-hospital arrest, 2 minutes of CPR is recommended before the first shock, as it may improve the chances of successful defibrillation."
+                ],
+                explanation: "The most frequent initial rhythm in a witnessed sudden cardiac arrest (SCA) is ventricular fibrillation (VF)... Current recommendations for health care providers in any facility with an automated external defibrillator (AED) readily available is AED use within moments of the cardiac arrest... After the shock, continue CPR for five cycles, then check for a pulse. If VF persists, repeat one shock and add epinephrine or vasopressin... With out-of-hospital unwitnessed cardiac arrest by emergency medical service (EMS) personnel, five cycles of CPR (about 2 minutes) should be performed before checking the ECG and attempting defibrillation."
+            },
+            {
+                q: "968. Which of the following medications blocks angiotensin at the receptor?",
+                options: ["Losartan (Cozaar)", "Terazosin (Hytrin)", "Lisinopril (Prinivil, Zestril)", "Spironolactone (Aldactone)"],
+                correct: 0,
+                keyPoints: [
+                    "<b>Mechanism of Action:</b> Losartan is an Angiotensin II Receptor Blocker (ARB). It works by directly blocking the action of angiotensin II at its receptor site.",
+                    "<b>Drug Name Suffix:</b> ARBs commonly have the generic name suffix '-sartan'.",
+                    "<b>Other Drug Classes:</b> Lisinopril is an ACE inhibitor (suffix '-pril'), Terazosin is an alpha-1 blocker (suffix '-osin'), and Spironolactone is an aldosterone antagonist.",
+                    "<b>Anesthetic Implication:</b> Patients on ARBs or ACE inhibitors are prone to hypotension during anesthesia and these drugs are often held preoperatively."
+                ],
+                explanation: "Losartan is an angiotensin receptor blocker (ARB) and is commonly used to treat hypertension... Patients taking ARBs, as well as patients who are on ACE inhibitors, are more prone to develop hypotension during anesthesia... Terazosin is an α1 blocker, lisinopril is an ACE inhibitor, spironolactone is a competitive antagonist to aldosterone... Note: The endings of many generic drug names indicate the drug class (e.g., ARBs end in -sartan, α1 blockers end in -osin, ACE inhibitors end in -pril...)"
+            },
+            {
+                q: "969. Untoward effects associated with administration of sodium bicarbonate during massive blood transfusion include each of the following EXCEPT",
+                options: ["Hyperkalemia", "Paradoxical cerebrospinal fluid acidosis", "Hypercarbia", "Hypernatremia"],
+                correct: 0,
+                keyPoints: [
+                    "<b>Effect on Potassium:</b> Sodium bicarbonate administration causes an intracellular shift of potassium, leading to HYPOkalemia, not hyperkalemia.",
+                    "<b>CO2 Production:</b> Bicarbonate is converted to CO2, which can cause hypercarbia if ventilation is inadequate.",
+                    "<b>CSF Acidosis:</b> CO2 readily crosses the blood-brain barrier, while bicarbonate does not. This can lead to a paradoxical acidosis in the cerebrospinal fluid (CSF).",
+                    "<b>Other Effects:</b> Bicarbonate administration can also cause hypernatremia and plasma hyperosmolality."
+                ],
+                explanation: "Adverse effects associated with administration of sodium bicarbonate are well documented and include severe plasma hyperosmolality, paradoxic cerebrospinal fluid acidosis, hypernatremia, and hypercarbia, particularly in patients who are not adequately ventilated. Bicarbonate lowers potassium by lowering the extracellular hydrogen ion concentration, which results in lowering, not raising, the potassium concentration."
+            },
+            {
+                q: "970. Useful therapy for hypercyanotic “tet spells” in patients with tetralogy of Fallot might include any of the following EXCEPT",
+                options: ["Esmolol", "Morphine", "Phenylephrine", "Isoproterenol"],
+                correct: 3,
+                keyPoints: [
+                    "<b>Pathophysiology of 'Tet Spells':</b> Spells are caused by spasm of the right ventricular outflow tract (infundibulum) or a decrease in systemic vascular resistance (SVR), both of which increase the right-to-left shunt.",
+                    "<b>Treatment Goals:</b> Increase SVR and/or relieve the infundibular spasm.",
+                    "<b>Effective Therapies:</b> Phenylephrine (increases SVR), Esmolol (relieves spasm), and Morphine (sedation) are useful treatments.",
+                    "<b>Contraindicated Drug:</b> Isoproterenol is a beta-agonist that decreases SVR and can worsen infundibular spasm, thereby exacerbating the right-to-left shunt and cyanosis."
+                ],
+                explanation: "It is believed... that hypercyanotic attacks occur as a result of spasm of the infundibular cardiac muscle or a decrease in systemic vascular resistance; both will exacerbate the right-to-left intracardiac shunt. Phenylephrine, an α-adrenergic receptor agonist, is the drug of choice... Esmolol is also effective, presumably because it reduces spasm of the infundibular cardiac muscle. Isoproterenol with its β-mimetic effects reduces afterload and therefore increases right-to-left shunting and may exacerbate infundibular spasm."
+            },
+            {
+                q: "971. Sildenafil (Viagra) belongs to the same class of drugs as which of the following?",
+                options: ["Yohimbine", "Hydralazine", "Enalapril", "Milrinone"],
+                correct: 3,
+                keyPoints: [
+                    "<b>Drug Class:</b> Sildenafil and Milrinone are both phosphodiesterase (PDE) inhibitors.",
+                    "<b>Mechanism of Action:</b> They work by inhibiting the breakdown of cyclic nucleotides (cGMP for sildenafil, cAMP for milrinone).",
+                    "<b>Specific PDE Types:</b> Sildenafil is a selective inhibitor of PDE type 5 (PDE5), which is prevalent in the corpus cavernosum.",
+                    "<b>Milrinone's Action:</b> Milrinone is an inhibitor of PDE type 3 (PDE3), which is found in cardiac and smooth muscle, leading to inotropic and vasodilatory effects."
+                ],
+                explanation: "Sildenafil has no direct effects but inhibits phosphodiesterase type 5 (PDE5), which breaks down cGMP... Milrinone is an inhibitor of phosphodiesterase type 3 (PDE3)."
+            },
+            {
+                q: "972. What is the minimal time after angioplasty and placement of a drug-eluting stent that dual antiplatelet therapy should be continued before considering stopping it for elective surgery?",
+                options: ["3 months", "6 months", "1 year", "18 months"],
+                correct: 2,
+                keyPoints: [
+                    "<b>Drug-Eluting Stents (DES):</b> DES require a longer period of dual antiplatelet therapy (DAPT) compared to bare-metal stents to prevent stent thrombosis.",
+                    "<b>Risk of Stent Thrombosis:</b> Premature cessation of DAPT is a major risk factor for stent thrombosis, which can be catastrophic.",
+                    "<b>Current Recommendation:</b> A minimum of 1 year of DAPT (aspirin + a P2Y12 inhibitor like clopidogrel) is recommended after DES placement before elective non-cardiac surgery.",
+                    "<b>Surgical Planning:</b> If elective surgery is anticipated within a year, placement of a bare-metal stent (which requires only 1 month of DAPT) should be considered."
+                ],
+                explanation: "Because stent thrombosis may develop months after a DES is placed, a minimum of 1 year of dual antiplatelet therapy is recommended before stopping the drugs prior to elective surgery. With newer generation (drug-eluting) stents with better pharmacologic platforms like everolimus, the ACC/AHA guidelines for DAPT (dual antiplatelet therapy) may be revised in the near future. If surgery is planned within 1 year of angioplasty and stent placement, consideration for using a bare-metal stent is recommended (where a minimum of 1 month of antiplatelet therapy is recommended)."
+            },
+            {
+                q: "973. Bivalirudin is used as an anticoagulant for cardiopulmonary bypass primarily in patients with",
+                options: ["Heparin resistance", "Protamine allergy", "HIT type I", "HIT type II"],
+                correct: 3,
+                keyPoints: [
+                    "<b>Heparin-Induced Thrombocytopenia (HIT):</b> Type II HIT is a serious, immune-mediated condition where antibodies form against the heparin-platelet factor 4 complex, leading to thrombosis and thrombocytopenia.",
+                    "<b>Anticoagulation in HIT:</b> Heparin is absolutely contraindicated in patients with a history of HIT type II.",
+                    "<b>Alternative Anticoagulants:</b> Direct thrombin inhibitors, such as bivalirudin, argatroban, or lepirudin, must be used for anticoagulation in these patients.",
+                    "<b>Bivalirudin's Role:</b> Bivalirudin is a primary choice for anticoagulation during procedures like CABG in patients with HIT type II."
+                ],
+                explanation: "HIT type II can be a serious condition in which antibodies are formed... to a complex of heparin and a platelet protein factor 4. This heparin-platelet factor 4 antibody complex binds to endothelial cells, which then stimulates thrombin production with a net result of both thrombocytopenia... and venous and/or arterial thrombosis... In patients with HIT, heparin should be avoided. In the setting of a thrombotic event or a patient with HIT needing anticoagulation (e.g., coronary artery bypass graft [CABG]) a direct thrombin inhibitor such as... bivalirudin... should be used."
+            },
+            {
+                q: "974. Which of the following anatomic sites is associated with the LEAST incidence of central line infection?",
+                options: ["Internal jugular vein", "External jugular vein", "Subclavian vein", "Femoral vein"],
+                correct: 2,
+                keyPoints: [
+                    "<b>Risk Factors for CRBSI:</b> Catheter-related bloodstream infection (CRBSI) risk is influenced by the density of skin flora and the propensity for thrombosis at the insertion site.",
+                    "<b>Site Comparison:</b> The femoral site generally has the highest risk of infection, followed by the internal jugular vein.",
+                    "<b>Lowest Risk Site:</b> The subclavian vein is associated with the lowest incidence of CRBSI.",
+                    "<b>CDC Recommendation:</b> Due to the lower infection risk, the CDC recommends using the subclavian approach for central venous access when clinically possible."
+                ],
+                explanation: "Density of bacterial skin contamination and propensity to develop thrombosis in a cannulated vein are risk factors for the development of catheter-related bloodstream infections (CRBSIs). These risk factors are likely highest for femoral lines. In mostly observational studies, the risk of CRBSI was found to be lowest for subclavian central venous access. The Centers for Disease Control and Prevention recommends use of subclavian central lines when clinically possible."
+            },
+            {
+                q: "975. The effects of clopidogrel (Plavix) can be reversed with",
+                options: ["Fresh frozen plasma", "Factor VIII concentrate", "Aprotinin", "None of the above"],
+                correct: 3,
+                keyPoints: [
+                    "<b>Mechanism of Action:</b> Clopidogrel is a thienopyridine that irreversibly inhibits the P2Y12 adenosine diphosphate (ADP) receptor on platelets.",
+                    "<b>Irreversible Inhibition:</b> Because the inhibition is noncompetitive and permanent for the life of the platelet, there is no pharmacologic reversal agent.",
+                    "<b>Duration of Effect:</b> The antiplatelet effect of clopidogrel lasts for the entire lifespan of the affected platelets (approximately 7-10 days).",
+                    "<b>Restoring Hemostasis:</b> The only way to restore normal platelet function in a patient on clopidogrel is to transfuse new, unaffected platelets."
+                ],
+                explanation: "Clopidogrel exerts its antithrombotic action by noncompetitively and irreversibly inhibiting the specific platelet adenosine diphosphate (ADP) receptor named P2Y12. Because the P2Y12 receptor is permanently affected, the duration of action of clopidogrel is for the life of the platelets. No drug reverses these effects, and only platelet transfusion can reverse the effects of clopidogrel."
+            },
+            {
+                q: "976. A disadvantage of port access coronary artery bypass surgery utilizing the da Vinci robot versus “standard” coronary artery revascularization with cardiopulmonary bypass is",
+                options: ["Need for hypothermic cardiac arrest", "Greater incidence of intraoperative hypoxia", "Greater incidence of trauma to sternum", "Increased transfusion requirements"],
+                correct: 1,
+                keyPoints: [
+                    "<b>Surgical Access:</b> Robotic port access surgery avoids a median sternotomy, instead using a small left-sided minithoracotomy.",
+                    "<b>One-Lung Ventilation (OLV):</b> This approach requires collapsing the left lung to provide surgical access to the heart, necessitating one-lung ventilation.",
+                    "<b>Primary Disadvantage:</b> OLV creates a significant V/Q mismatch and shunt, which can lead to a greater incidence of intraoperative hypoxia compared to standard CABG where both lungs are ventilated.",
+                    "<b>Other Factors:</b> Robotic surgery does not require hypothermic arrest, avoids sternal trauma, and is generally associated with fewer transfusions."
+                ],
+                explanation: "Port access robotic surgery is a less invasive technique for coronary artery revascularization... Access is gained to the heart through a left-sided minithoracotomy. This obviates the need for a sternotomy but does require one-lung ventilation and may result in hypoxia prior to initiation of cardiopulmonary bypass and after cessation. Hypothermic cardiac arrest is not required for robotic surgery."
+            },
+            {
+                q: "977. A right-sided double-lumen tube will be used... After insertion... CO2 is seen... and the scope is passed into the right branch, and the structure in the picture below is visualized. The scope is located in the",
+                options: ["Right mainstem bronchus", "Left mainstem bronchus", "Lingular segment", "Right upper lobe"],
+                correct: 3,
+                keyPoints: [
+                    "<b>Bronchial Anatomy (Right):</b> The right mainstem bronchus gives off the right upper lobe (RUL) bronchus first, which itself has three segmental bronchi.",
+                    "<b>Bronchial Anatomy (Left):</b> The left mainstem bronchus bifurcates into the left upper and left lower lobe bronchi.",
+                    "<b>Interpreting the View:</b> The image shows a trifurcation (three openings). After entering the right mainstem, the first major branch point is the takeoff of the RUL.",
+                    "<b>Scope Location:</b> Visualizing a three-lumen structure after entering the right bronchus indicates the scope has been advanced into the orifice of the right upper lobe bronchus."
+                ],
+                explanation: "On the left, the branches lead to the left upper lobe and left lower lobe. On the right, the branches lead to the right upper lobe and the right middle lobe. If the three lumens are seen after branching right from the “carina,” the “carina” in question is not the true carina but is, in fact, the branching point for the right upper and right middle lobes (see figure)."
+            },
+            {
+                q: "978. Which of the following maneuvers (after assuring proper tube placement) is LEAST likely to raise the Pao2 during one-lung ventilation with a double-lumen endotracheal tube?",
+                options: ["Continuous positive airway pressure (CPAP) to the nondependent lung", "PEEP to the dependent lung", "Continuous infusion of epoprostenol (Flolan) via central line", "Raising mean arterial pressure from 60 to 85 mm Hg"],
+                correct: 2,
+                keyPoints: [
+                    "<b>Hypoxic Pulmonary Vasoconstriction (HPV):</b> HPV is a crucial reflex that diverts blood flow away from the non-ventilated (nondependent) lung, reducing shunt and improving oxygenation during OLV.",
+                    "<b>Improving Oxygenation:</b> Applying CPAP to the nondependent lung recruits some alveoli, and applying PEEP to the dependent lung can prevent atelectasis and improve V/Q matching.",
+                    "<b>Inhibiting HPV:</b> Systemic vasodilators like epoprostenol (Flolan) or nitroglycerin inhibit HPV.",
+                    "<b>Negative Effect:</b> By inhibiting HPV, epoprostenol increases blood flow to the non-ventilated lung, worsening the shunt and decreasing PaO2."
+                ],
+                explanation: "During one-lung ventilation, V/Q abnormalities increase. After a few minutes of one-lung ventilation, hypoxic pulmonary vasoconstriction (HPV) develops, which helps decrease blood flow to the nondependent lung... Epoprostenol and nitric oxide (NO) would inhibit HPV and might lead to an increase in shunt and a decrease in Pao2."
+            },
+            {
+                q: "979. Which of the following drugs or interventions will cause the LEAST increase in heart rate in the transplanted denervated heart?",
+                options: ["Glucagon", "Atropine", "Isoproterenol", "Norepinephrine"],
+                correct: 1,
+                keyPoints: [
+                    "<b>Denervated Heart:</b> A transplanted heart lacks autonomic innervation (both sympathetic and parasympathetic).",
+                    "<b>Atropine's Mechanism:</b> Atropine increases heart rate by blocking the parasympathetic (vagal) input to the SA node. Since there is no vagal input to a transplanted heart, atropine has no effect.",
+                    "<b>Direct-Acting Agents:</b> Drugs that act directly on cardiac receptors, such as isoproterenol (beta-agonist), norepinephrine, and glucagon, will still effectively increase the heart rate.",
+                    "<b>Clinical Implication:</b> For bradycardia in a heart transplant recipient, a direct-acting chronotrope like isoproterenol or epinephrine is required."
+                ],
+                explanation: "The transplanted heart is essentially denervated... If bradycardia does develop, drugs that exert their effect by blocking the parasympathetic branches of the autonomic nervous system (e.g., atropine) will have no effect. Direct-acting drugs such as glucagon, isoproterenol, epinephrine, and norepinephrine will still be effective."
+            },
+            {
+                q: "980. A patient with known Wolff-Parkinson-White (WPW) syndrome develops a wide complex tachycardia... Which of the following drugs is MOST likely to be successful in controlling heart rate in this patient?",
+                options: ["Verapamil", "Esmolol", "Adenosine", "Procainamide"],
+                correct: 3,
+                keyPoints: [
+                    "<b>WPW and Tachycardia:</b> Patients with WPW can have atrial fibrillation with rapid conduction down the accessory pathway, resulting in a wide, irregular, fast tachycardia.",
+                    "<b>Danger of AV Nodal Blockers:</b> Drugs that block the AV node (verapamil, esmolol, adenosine, digoxin) are DANGEROUS in this situation. They prevent conduction down the normal pathway, forcing all atrial impulses down the fast accessory pathway, which can accelerate the ventricular rate and lead to ventricular fibrillation.",
+                    "<b>Appropriate Treatment:</b> The treatment of choice is a drug that slows conduction in the accessory pathway, such as procainamide or amiodarone.",
+                    "<b>Alternative:</b> If the patient is unstable, immediate electrical cardioversion is indicated."
+                ],
+                explanation: "AVNRTs that travel through the accessory pathway (<10% of AVNRTs) are manifested as wide complex tachycardias (antidromic conduction) and are not amenable to treatment with β-blockers, calcium channel blockers, adenosine, or digoxin, and can, in fact, be made worse with these drugs. Intravenous procainamide, a class Ia antidysrhythmic agent, is the only useful pharmacologic agent among the drugs listed in the question. If pharmacologic therapy fails, electrical cardioversion is indicated to control rate."
+            },
+            {
+                q: "981. A 63-year-old patient with a DDD-R pacemaker is scheduled for right hemicolectomy. The pacemaker has been reprogrammed to the asynchronous (DOO) mode... After induction, the patient’s native heart rate rises to 85 beats/min... Which of the following actions would be MOST appropriate?",
+                options: ["Turn off pacemaker for duration of case", "Administer lidocaine", "Administer esmolol", "Observe"],
+                correct: 2,
+                keyPoints: [
+                    "<b>Asynchronous Pacing (DOO):</b> In this mode, the pacemaker delivers stimuli at a fixed rate (70 bpm) regardless of the patient's intrinsic rhythm. It does not sense the patient's own heartbeats.",
+                    "<b>Competitive Pacing:</b> When the patient's native rate (85 bpm) is faster than the pacing rate (70 bpm), the pacemaker's electrical stimuli compete with the native rhythm.",
+                    "<b>Risk of R-on-T:</b> This competition creates a risk of the pacemaker firing on the T-wave of a native beat, which can induce ventricular tachycardia or fibrillation.",
+                    "<b>Appropriate Action:</b> The safest action is to slow the patient's native heart rate to below the fixed pacemaker rate. Esmolol, a short-acting beta-blocker, is an ideal choice to achieve this."
+                ],
+                explanation: "With the VOO or DOO modes, the possibility of an R-on-T phenomenon exists if the native heart rate exceeds the programmed rate... Administration of esmolol would slow the heart rate down below 70 so that the pacemaker could again “lead”."
+            },
+            {
+                q: "982. The main advantage of milrinone is that it lacks which side effect, compared with amrinone, for long-term use?",
+                options: ["Tachycardia", "Hypothyroidism", "Thrombocytopenia", "Hyperglycemia"],
+                correct: 2,
+                keyPoints: [
+                    "<b>Drug Class:</b> Milrinone and amrinone (now called inamrinone) are both phosphodiesterase type 3 (PDE3) inhibitors.",
+                    "<b>Shared Effects:</b> Both drugs produce positive inotropic and vasodilatory effects.",
+                    "<b>Amrinone's Side Effect:</b> A significant and limiting side effect of amrinone, especially with prolonged use, is dose-dependent thrombocytopenia (low platelet count).",
+                    "<b>Milrinone's Advantage:</b> Milrinone does not cause significant thrombocytopenia, making it a more favorable choice for long-term or repeated infusions."
+                ],
+                explanation: "Milrinone and amrinone (inamrinone) are phosphodiesterase type 3 (PDE3) inhibitors that increase cyclic adenosine monophosphate (cAMP) levels in cardiac and smooth muscle cells. They both produce positive inotropic effects and vasodilation (arterial and venous). Unlike milrinone, amrinone rapidly produces clinically significant thrombocytopenia especially after prolonged use."
+            },
+            {
+                q: "983. Systemic inflammatory response syndrome (SIRS) differs from sepsis in that patients with SIRS have",
+                options: ["A normal temperature", "A heart rate less than 90 beats/min", "A normal white blood cell count", "No documented infection"],
+                correct: 3,
+                keyPoints: [
+                    "<b>SIRS Criteria:</b> SIRS is a clinical state of generalized inflammation, diagnosed by having at least two of the following: abnormal temperature, tachycardia (>90 bpm), tachypnea (>20 breaths/min), or abnormal white blood cell count.",
+                    "<b>Definition of Sepsis:</b> Sepsis is defined as SIRS that is caused by a documented or suspected infection.",
+                    "<b>Key Distinction:</b> The defining difference is the presence of an infectious source. SIRS can be caused by non-infectious insults like trauma, pancreatitis, or cardiopulmonary bypass.",
+                    "<b>Conclusion:</b> A patient with SIRS has the inflammatory response without a confirmed infection, whereas a patient with sepsis has both."
+                ],
+                explanation: "The diagnosis of SIRS requires the presence of two or more of the following four conditions: temperature greater than 38° C or less than 36° C; heart rate greater than 90 beats/min; respiratory rate more than 20 breaths/min or a Paco2 of less than 32 mm Hg; a leukocyte count greater than 12,000 or less than 4000/mm3 or greater than 10% immature (band) forms. Sepsis is SIRS plus a documented infection."
+            },
+            {
+                q: "984. Arrange the percutaneous insertion sites from nearest to farthest for placement of a PA catheter.",
+                options: ["Left internal jugular, right internal jugular, antecubital, femoral", "Right internal jugular, left internal jugular, antecubital, femoral", "Right internal jugular, left internal jugular, femoral, antecubital", "Left internal jugular, right internal jugular, femoral, antecubital"],
+                correct: 2,
+                keyPoints: [
+                    "<b>Shortest Path:</b> The right internal jugular (RIJ) vein provides the most direct path to the right atrium.",
+                    "<b>Slightly Longer Paths:</b> The left internal jugular (LIJ) and external jugular veins require navigating a more tortuous angle to enter the superior vena cava, adding 5-10 cm.",
+                    "<b>Longer Path:</b> The femoral vein approach requires the catheter to travel up the inferior vena cava, adding about 15 cm compared to the RIJ.",
+                    "<b>Longest Path:</b> The antecubital (arm) veins provide the longest and most difficult path, adding 30-35 cm."
+                ],
+                explanation: "When a PA catheter is placed from the right internal jugular vein, the right atrium typically is reached at 20 to 25 cm... Add about 5 to 10 cm from the left internal jugular vein and the left and right external jugular veins, 15 cm from the femoral veins, and 30 to 35 cm from the antecubital veins."
+            },
+            {
+                q: "985. A pulmonary artery catheter capable of continuously monitoring SvO2 is placed... Just before instituting cardiopulmonary bypass, the SvO2 falls from 85% to 71%. Which of the following could account for this change in SvO2?",
+                options: ["Cooling the patient to 27° C", "Transfusion of two units packed red blood cells", "Epinephrine, 25 μg IV", "Myocardial ischemia"],
+                correct: 3,
+                keyPoints: [
+                    "<b>SvO2 Definition:</b> Mixed venous oxygen saturation (SvO2) reflects the balance between oxygen delivery (DO2) and oxygen consumption (VO2).",
+                    "<b>Fick Equation:</b> SvO2 is determined by cardiac output (CO), hemoglobin (Hgb), arterial saturation (SaO2), and oxygen consumption (VO2).",
+                    "<b>Causes of Decreased SvO2:</b> SvO2 falls when oxygen consumption increases or oxygen delivery decreases.",
+                    "<b>Myocardial Ischemia:</b> Ischemia impairs cardiac contractility, leading to a decrease in cardiac output. This reduction in oxygen delivery causes the tissues to extract more oxygen from the blood, resulting in a lower SvO2."
+                ],
+                explanation: "The SvO2 reflects the overall ability of cardiac output to adequately meet metabolic needs... So2 can be reduced by a decrease in Sao2, CO, and hemoglobin, and an increase in O2 [consumption]... These factors must be accounted for when interpreting So2 measurements."
+            },
+            {
+                q: "986. Which of the following terms refers to myocardial relaxation or diastole?",
+                options: ["Inotropy", "Chronotropy", "Dromotropy", "Lusitropy"],
+                correct: 3,
+                keyPoints: [
+                    "<b>Lusitropy:</b> Refers to the rate and completeness of myocardial relaxation (diastolic function).",
+                    "<b>Inotropy:</b> Refers to myocardial contractility or the force of contraction.",
+                    "<b>Chronotropy:</b> Refers to heart rate.",
+                    "<b>Dromotropy:</b> Refers to the conduction velocity of the electrical impulse through the heart's conductive tissue."
+                ],
+                explanation: "Inotropy refers to the force and velocity of ventricular contractions... Chronotropy refers to the heart rate. Dromotropy refers to the conduction of impulses along conductive tissue... Lusitropy refers to myocardial relaxation or diastole. A decrease in lusitropy is seen with the aging myocardium."
+            },
+            {
+                q: "987. A 31-year-old female with primary pulmonary hypertension is scheduled for a mastectomy. Pharmacologic agents that might be useful in reducing pulmonary vascular resistance include each of the following EXCEPT",
+                options: ["Prostaglandin I2 (epoprostenol)", "Oxygen", "Nitrous oxide", "Milrinone"],
+                correct: 2,
+                keyPoints: [
+                    "<b>Goal in PHTN:</b> The primary goal is to reduce pulmonary vascular resistance (PVR) without causing significant systemic hypotension.",
+                    "<b>Useful Agents:</b> Oxygen (reverses hypoxic vasoconstriction), epoprostenol (potent vasodilator), and milrinone (PDE inhibitor with pulmonary vasodilating effects) are all effective in reducing PVR.",
+                    "<b>Contraindicated Agent:</b> Nitrous oxide can increase PVR, especially in patients with pre-existing pulmonary hypertension.",
+                    "<b>Anesthetic Management:</b> Anesthetics for patients with PHTN should avoid agents that increase PVR, such as nitrous oxide and potentially ketamine."
+                ],
+                explanation: "Epoprostenol... produce[s] both pulmonary and systemic vasodilation... Because hypoxia produces pulmonary vasoconstriction, oxygen therapy is often administered... Milrinone is a phosphodiesterase inhibitor that reduces pulmonary vascular resistance... On the other hand, N2O tends to increase pulmonary vascular resistance and is not recommended to be used in patients with pulmonary hypertension."
+            },
+            {
+                q: "988. Pulmonary vascular resistance as a function of lung volume is the LEAST at which volume?",
+                options: ["Total lung volume", "Residual volume", "Functional residual capacity (FRC)", "Expiratory reserve volume"],
+                correct: 2,
+                keyPoints: [
+                    "<b>PVR and Lung Volume:</b> Pulmonary vascular resistance (PVR) has a U-shaped relationship with lung volume.",
+                    "<b>Low Lung Volumes:</b> At low volumes (like Residual Volume), PVR is high because the large, extra-alveolar vessels become tortuous and kinked, increasing their resistance.",
+                    "<b>High Lung Volumes:</b> At high volumes (like Total Lung Capacity), PVR is also high because the stretched alveoli compress the small, intra-alveolar capillaries, increasing their resistance.",
+                    "<b>Lowest PVR:</b> The point of minimum PVR occurs at Functional Residual Capacity (FRC), where the forces acting on both vessel types are balanced."
+                ],
+                explanation: "Pulmonary vascular resistance (PVR) is the sum of the resistance of small and large blood vessels and is least at the FRC. When the lung volume increases above FRC, PVR increases due to alveolar compression of the small intra-alveolar blood vessels. When the lung volume decreases below FRC, PVR increases due to the mechanical tortuosity or kinking of the large extra-alveolar blood vessels."
+            },
+            {
+                q: "989. A 45-year-old patient with hypertrophic cardiomyopathy is anesthetized... his heart rate rises and his systolic blood pressure falls... Which of the following interventions is LEAST likely to improve this patient’s hemodynamics?",
+                options: ["Administration of esmolol", "Fluid bolus", "Dobutamine infusion", "Administration of sufentanil"],
+                correct: 2,
+                keyPoints: [
+                    "<b>HOCM Pathophysiology:</b> Hypertrophic cardiomyopathy (HOCM) involves a dynamic left ventricular outflow tract (LVOT) obstruction that worsens with increased contractility, decreased preload, or decreased afterload.",
+                    "<b>Anesthetic Goals:</b> Maintain preload, maintain afterload, and decrease contractility. Avoid tachycardia.",
+                    "<b>Helpful Interventions:</b> Esmolol (slows heart rate, decreases contractility), a fluid bolus (increases preload), and sufentanil (blunts sympathetic response) are all beneficial.",
+                    "<b>Harmful Intervention:</b> Dobutamine is a beta-agonist that increases heart rate and contractility, which will worsen the LVOT obstruction and exacerbate hypotension."
+                ],
+                explanation: "Events that increase outflow obstruction include increased myocardial contractility (e.g., β stimulation), decreased ventricular preload... and decreased afterload... Hypotension often responds by increasing preload (fluid administration) and/or increasing afterload (α-adrenergic stimulation with phenylephrine). β-Blockade (e.g., esmolol) can help slow a fast heart rate... Drugs with β-adrenergic activity such as... dobutamine are contraindicated, because they increase myocardial contractility and heart rate, which causes more LVOT obstruction."
+            },
+            {
+                q: "990. A 59-year-old patient is scheduled for right knee replacement. The patient has a long history of congestive heart failure (CHF) with 87% oxygen saturation... Rales are audible... The MOST appropriate plan would be",
+                options: ["Arterial line and spinal with isobaric bupivacaine", "Arterial line, etomidate induction, sevoflurane, intraoperative TEE", "Arterial line, central venous pressure line (CVP), ketamine induction, N2O narcotic anesthetic, furosemide, milrinone", "Cancel the case"],
+                correct: 3,
+                keyPoints: [
+                    "<b>Assessing Perioperative Risk:</b> The patient presents with signs of acutely decompensated congestive heart failure (CHF).",
+                    "<b>Signs of Decompensation:</b> Hypoxia (SpO2 87%), and pulmonary edema (rales throughout both lung fields) are clear indicators that the patient is not medically optimized.",
+                    "<b>Major Risk Factor:</b> CHF is a major cardiac risk factor for non-cardiac surgery.",
+                    "<b>Appropriate Action:</b> Proceeding with an elective surgery in a patient with acutely decompensated heart failure poses an unacceptably high risk of morbidity and mortality. The case must be canceled and the patient's CHF must be medically managed and optimized before reconsidering surgery."
+                ],
+                explanation: "CHF is one of the six major risk factors for patients undergoing elective major noncardiac surgery... As this is an elective case, patients with CHF need to be optimally managed prior to surgery. This patient does not appear to be optimally managed, and surgery should be canceled."
+            },
+            {
+                q: "991. Which of the following drugs is LEAST likely to cause unfavorable hemodynamic changes in patients with severe mitral stenosis?",
+                options: ["Ketamine", "Remifentanil", "Pancuronium", "Desflurane"],
+                correct: 1,
+                keyPoints: [
+                    "<b>Hemodynamic Goals in Mitral Stenosis:</b> The primary goal is to avoid tachycardia, which reduces diastolic filling time across the stenotic valve, leading to decreased cardiac output and pulmonary congestion.",
+                    "<b>Drugs Causing Tachycardia:</b> Ketamine (sympathomimetic), pancuronium (vagolytic), and a rapid increase in desflurane concentration can all cause significant tachycardia.",
+                    "<b>Hemodynamically Stable Opioid:</b> Remifentanil (like fentanyl and sufentanil) provides potent analgesia while maintaining a stable heart rate, making it a favorable choice.",
+                    "<b>Management Strategy:</b> Anesthetic management should focus on preventing tachycardia, avoiding sudden drops in SVR, and preventing increases in pulmonary vascular resistance."
+                ],
+                explanation: "Goals in management revolve around four main areas: preventing tachycardia... Ketamine, pancuronium, and a rapid increase in the concentration of desflurane may all cause tachycardia, which results in a decrease in cardiac output... Remifentanil as well as fentanyl and sufentanil give good analgesia without increasing heart rate (HR)."
+            },
+            {
+                q: "992. You made an infusion of dopamine by mixing 200 mg of dopamine in 250 mL... What is the infusion pump rate when infusing dopamine at a rate of 5 μg/kg/min for this 70-kg patient?",
+                options: ["10 mL/hr", "16 mL/hr", "20 mL/hr", "26 mL/hr"],
+                correct: 3,
+                keyPoints: [
+                    "<b>Step 1: Calculate Concentration:</b> 200 mg in 250 mL = 200,000 μg / 250 mL = 800 μg/mL.",
+                    "<b>Step 2: Calculate Total Dose per Minute:</b> 5 μg/kg/min * 70 kg = 350 μg/min.",
+                    "<b>Step 3: Calculate Total Dose per Hour:</b> 350 μg/min * 60 min/hr = 21,000 μg/hr.",
+                    "<b>Step 4: Calculate Infusion Rate:</b> (21,000 μg/hr) / (800 μg/mL) = 26.25 mL/hr. The closest answer is 26 mL/hr."
+                ],
+                explanation: "A mixture of 200 mg of dopamine in 250 mL of D5W would yield a concentration of 800 μg/mL (200 mg/250 mL = 0.8 mg/mL = 800 μg/mL). At an infusion rate of 5 μg/70 kg/60 min, one would need 5 μg × 70 kg × 60 min = 21,000 μg/hr. 21,000 μg/hr ÷ 800 μg/mL = 26 mL/hr."
+            },
+            {
+                q: "993. A 79-year-old patient returns to the operating room with cardiac tamponade... which of the following permutation in hemodynamics would be MOST beneficial in this scenario?",
+                options: ["Increased preload, slow heart rate, increased afterload", "Normal preload, slow heart rate, decreased afterload", "Normal preload, fast heart rate, decreased afterload", "Increased preload, fast heart rate, increased afterload"],
+                correct: 3,
+                keyPoints: [
+                    "<b>Cardiac Tamponade Pathophysiology:</b> The pericardial pressure restricts diastolic filling, leading to a fixed and reduced stroke volume.",
+                    "<b>Preload:</b> Cardiac output is highly dependent on venous return. High filling pressures (increased preload) are necessary to overcome the external compression.",
+                    "<b>Heart Rate:</b> Since stroke volume is fixed, cardiac output becomes directly dependent on heart rate (CO = SV x HR). A fast heart rate is crucial to maintain cardiac output.",
+                    "<b>Afterload:</b> Systemic vascular resistance (afterload) must be maintained or increased to support blood pressure in the face of a low, fixed cardiac output."
+                ],
+                explanation: "Patients with cardiac tamponade have a fixed ejection fraction that is very dependent upon high filling pressures, and the cardiac output is very much dependent upon the heart rate. A high SVR helps to maintain blood pressure in the face of the decreased cardiac output."
+            },
+            {
+                q: "994. Which of the following treatments would be the LEAST useful in treatment of the rhythm shown below?",
+                options: ["Procainamide", "Magnesium", "Overdrive pacing", "Unsynchronized cardioversion"],
+                correct: 0,
+                keyPoints: [
+                    "<b>Rhythm Identification:</b> The ECG shows Torsades de Pointes, a polymorphic ventricular tachycardia characterized by a 'twisting of the points' around the isoelectric line, often associated with a long QT interval.",
+                    "<b>Treatment of Torsades:</b> The primary goal is to shorten the QT interval. This is achieved with magnesium sulfate (first-line), overdrive pacing, or isoproterenol (rarely used now).",
+                    "<b>Unstable Patient:</b> If the patient is hemodynamically unstable, immediate unsynchronized cardioversion (defibrillation) is required.",
+                    "<b>Contraindicated Drugs:</b> Class Ia (procainamide, quinidine) and Class III antiarrhythmics, which prolong the QT interval, are contraindicated as they can worsen Torsades."
+                ],
+                explanation: "The figure shows torsades de pointes... This condition can be induced by drugs (e.g., quinidine, procainamide...)... If a prolonged QT interval is present, the shortening of the QT interval is performed... overdrive atrial or ventricular pacing is the more definitive treatment. Magnesium sulfate has also been used and is recommended by many as the first-line emergency drug. If the patient becomes hemodynamically unstable, unsynchronized shocks (defibrillation doses) should be delivered."
+            },
+            {
+                q: "995. P wave flattening, widening of the QRS complex, peaked T wave",
+                options: ["Hypokalemia", "Hyperkalemia", "Hyponatremia", "Hypercalcemia"],
+                correct: 1,
+                keyPoints: [
+                    "<b>ECG in Hyperkalemia:</b> The earliest sign is tall, peaked T waves.",
+                    "<b>Progression:</b> As potassium levels rise further, the PR interval prolongs, P waves flatten and disappear, and the QRS complex widens.",
+                    "<b>Severe Hyperkalemia:</b> A 'sine wave' pattern can develop as the widened QRS merges with the T wave, which is a pre-terminal rhythm.",
+                    "<b>Terminal Events:</b> Untreated severe hyperkalemia leads to ventricular fibrillation or asystole."
+                ],
+                explanation: "With hyperkalemia, the earliest changes are narrowing and peaking of the T wave (7-9 mEq/L). More severe degrees of hyperkalemia (>7 mEq/L) produce widening of the QRS complex that can merge with the T wave producing a sine wave pattern, decrease in P-wave amplitude, and an increase in the PR interval."
+            },
+            {
+                q: "996. Depressed ST segments, flat T wave, U wave present",
+                options: ["Hypokalemia", "Hyperkalemia", "Hyponatremia", "Hypercalcemia"],
+                correct: 0,
+                keyPoints: [
+                    "<b>ECG in Hypokalemia:</b> The classic signs include ST segment depression, flattening of the T wave, and the appearance of a prominent U wave (a small wave following the T wave).",
+                    "<b>Severe Hypokalemia:</b> With more severe potassium depletion, the PR interval can become prolonged and the QRS complex may widen.",
+                    "<b>Arrhythmia Risk:</b> Hypokalemia increases the risk of both atrial and ventricular arrhythmias."
+                ],
+                explanation: "The earliest changes with hypokalemia include T-wave flattening or inversion, appearance of U waves, and ST segment depression. With severe hypokalemia, the PR interval may become prolonged and the QRS complex may widen, then arrhythmias develop."
+            },
+            {
+                q: "997. Normal or increased PR interval, short QT interval",
+                options: ["Hypokalemia", "Hyperkalemia", "Hyponatremia", "Hypercalcemia"],
+                correct: 3,
+                keyPoints: [
+                    "<b>Calcium and the QT Interval:</b> The QT interval is inversely related to the serum calcium level.",
+                    "<b>ECG in Hypercalcemia:</b> High calcium levels shorten the plateau phase (ST segment) of the cardiac action potential, resulting in a shortened QT interval.",
+                    "<b>ECG in Hypocalcemia:</b> Low calcium levels prolong the ST segment, resulting in a prolonged QT interval.",
+                    "<b>Sodium's Effect:</b> Hyponatremia and hypernatremia do not produce characteristic, reliable changes on the ECG."
+                ],
+                explanation: "Hypocalcemia prolongs the QT interval (ST portion), whereas hypercalcemia shortens the QT interval. Hypernatremia and hyponatremia do not produce characteristic changes in the ECG."
+            },
+            {
+                q: "998. How long does the antiplatelet effect of Clopidogrel last?",
+                options: ["3 days", "7 days", "21 days", "Life of platelet"],
+                correct: 1,
+                keyPoints: [
+                    "<b>Drug Class:</b> Clopidogrel is a thienopyridine derivative.",
+                    "<b>Mechanism:</b> It irreversibly inhibits the P2Y12 ADP receptor on platelets.",
+                    "<b>Duration of Action:</b> While the inhibition is irreversible for the life of the platelet, clinically significant platelet function begins to recover earlier. The stated duration of action is 7 days.",
+                    "<b>Comparison:</b> Its effect is shorter than ticlopidine (14-21 days) but longer than reversible inhibitors like ibuprofen."
+                ],
+                explanation: "Thienopyridine derivatives, which include clopidogrel (Plavex) and ticlopidine (Ticlid), inhibit platelet aggregation by interference with fibrinogen binding... clopidogrel’s duration of action is shorter (7 days)."
+            },
+            {
+                q: "999. How long does the antiplatelet effect of Ticlopidine last?",
+                options: ["3 days", "7 days", "21 days", "Life of platelet"],
+                correct: 2,
+                keyPoints: [
+                    "<b>Drug Class:</b> Ticlopidine is a thienopyridine derivative, similar to clopidogrel.",
+                    "<b>Mechanism:</b> It irreversibly inhibits the P2Y12 ADP receptor on platelets.",
+                    "<b>Duration of Action:</b> Ticlopidine has a prolonged duration of action, with antiplatelet effects lasting for 14 to 21 days after the drug is stopped.",
+                    "<b>Clinical Use:</b> It is less commonly used now than clopidogrel due to a less favorable side effect profile (e.g., neutropenia)."
+                ],
+                explanation: "Thienopyridine derivatives, which include clopidogrel (Plavex) and ticlopidine (Ticlid), inhibit platelet aggregation by interference with fibrinogen binding. The antiplatelet effects from Ticlopidine therapy last 14 to 21 days..."
+            },
+            {
+                q: "1000. How long does the antiplatelet effect of ASA last?",
+                options: ["3 days", "7 days", "21 days", "Life of platelet"],
+                correct: 3,
+                keyPoints: [
+                    "<b>Drug Class:</b> Aspirin (ASA) is a non-steroidal anti-inflammatory drug (NSAID).",
+                    "<b>Mechanism:</b> Aspirin irreversibly acetylates and inhibits the cyclooxygenase (COX-1) enzyme in platelets.",
+                    "<b>Effect:</b> This prevents the synthesis of thromboxane A2, a potent promoter of platelet aggregation.",
+                    "<b>Duration of Action:</b> Because platelets lack a nucleus and cannot synthesize new enzymes, the effect of a single dose of aspirin lasts for the entire lifespan of the platelet, which is approximately 7 to 10 days."
+                ],
+                explanation: "Aspirin antiplatelet effects last for the life of the platelet (7-10 days)."
+            },
+            {
+                q: "1001. How long does the antiplatelet effect of Ibuprofen last?",
+                options: ["3 days", "7 days", "21 days", "Life of platelet"],
+                correct: 0,
+                keyPoints: [
+                    "<b>Drug Class:</b> Ibuprofen is a non-steroidal anti-inflammatory drug (NSAID).",
+                    "<b>Mechanism:</b> Unlike aspirin, ibuprofen REVERSIBLY inhibits the cyclooxygenase (COX) enzyme.",
+                    "<b>Duration of Action:</b> The antiplatelet effect is temporary and only lasts while the drug is present in the circulation. Normal platelet function returns as the drug is cleared from the body, typically within 24-72 hours (3 days being a safe estimate).",
+                    "<b>Key Difference:</b> The reversibility of inhibition is the key difference between ibuprofen and aspirin's antiplatelet effects."
+                ],
+                explanation: "Nonsteroidal anti-inflammatory drugs such as ibuprofen reversibly inhibit cyclooxygenase and prevent the synthesis of thromboxane A2... the former effects predominate clinically."
+            }
+        ];
+
+        // --- STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        // --- DOM ELEMENTS ---
+        const quizContent = document.getElementById('quiz-content');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const scoreText = document.getElementById('score-text');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+
+        // --- FUNCTIONS ---
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            showQuestion(questions[currentQuestionIndex]);
+            updateProgress();
+        }
+
+        function showQuestion(question) {
+            questionText.innerHTML = question.q;
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'p-4', 'text-left', 'bg-gray-50', 'border', 'border-gray-300', 'rounded-lg', 'hover:bg-blue-100', 'hover:border-blue-400');
+                button.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+            feedbackContainer.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+        }
+
+        function selectAnswer(selectedIndex) {
+            const question = questions[currentQuestionIndex];
+            const isCorrect = selectedIndex === question.correct;
+            
+            // Disable all option buttons after an answer is selected
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                button.classList.remove('hover:bg-blue-100', 'hover:border-blue-400');
+            });
+
+            if (isCorrect) {
+                score++;
+                optionsContainer.children[selectedIndex].classList.add('correct');
+                showFeedback(true, question.keyPoints);
+            } else {
+                optionsContainer.children[selectedIndex].classList.add('incorrect');
+                optionsContainer.children[question.correct].classList.add('correct');
+                wrongAnswers.push({ ...question, questionNumber: question.q.split('.')[0] });
+                showFeedback(false, question.explanation);
+            }
+            
+            updateProgress();
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, content) {
+            feedbackContainer.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackTitle.textContent = 'Correct!';
+                feedbackTitle.className = 'text-xl font-bold mb-2 text-green-600';
+                feedbackContent.innerHTML = `<ul class="list-disc list-inside space-y-2">${content.map(p => `<li>${p}</li>`).join('')}</ul>`;
+            } else {
+                feedbackTitle.textContent = 'Incorrect';
+                feedbackTitle.className = 'text-xl font-bold mb-2 text-red-600';
+                feedbackContent.innerHTML = `<p class="font-bold mb-2">Explanation:</p><p>${content}</p>`;
+            }
+        }
+        
+        function updateProgress() {
+            // Progress Bar
+            const progressPercentage = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            // Progress Text
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+            
+            // Score Text
+            scoreText.textContent = `Score: ${score}`;
+        }
+        
+        function showResults() {
+            quizContent.classList.add('hidden');
+            document.getElementById('quiz-header').classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+
+            const finalScoreEl = document.getElementById('final-score');
+            finalScoreEl.textContent = `${score} / ${questions.length} (${Math.round((score/questions.length)*100)}%)`;
+
+            const wrongAnswersList = document.getElementById('wrong-answers-list');
+            const wrongAnswersDetails = document.getElementById('wrong-answers-details');
+
+            if (wrongAnswers.length === 0) {
+                wrongAnswersDetails.innerHTML = '<p class="text-lg text-green-600 font-semibold">Congratulations! You answered all questions correctly.</p>';
+                wrongAnswersList.classList.add('hidden');
+            } else {
+                wrongAnswersList.textContent = `Incorrect Questions: ${wrongAnswers.map(q => q.questionNumber).join(', ')}`;
+                wrongAnswers.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'p-4 border border-gray-200 rounded-lg bg-gray-50';
+                    div.innerHTML = `
+                        <p class="font-bold text-gray-800 mb-2">${item.q}</p>
+                        <p class="mb-2"><span class="font-semibold text-green-600">Correct Answer:</span> ${item.options[item.correct]}</p>
+                        <p class="text-gray-600"><span class="font-semibold">Explanation:</span> ${item.explanation}</p>
+                    `;
+                    wrongAnswersDetails.appendChild(div);
+                });
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion(questions[currentQuestionIndex]);
+                updateProgress();
+            } else {
+                showResults();
+            }
+        });
+
+        // --- INITIALIZATION ---
+        startQuiz();
+    </script>
+</body>
+</html>

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neurosurgery Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .answer-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .answer-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #10B981 !important; /* Emerald-500 */
+            color: white !important;
+            border-color: #059669 !important;
+        }
+        .incorrect {
+            background-color: #EF4444 !important; /* Red-500 */
+            color: white !important;
+            border-color: #DC2626 !important;
+        }
+        .feedback-card {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-xl shadow-2xl p-6 md:p-8">
+        <!-- Progress Bar and Score -->
+        <div id="progress-section" class="mb-6">
+            <div class="flex justify-between items-center mb-2 text-slate-600">
+                <p id="question-counter" class="text-sm font-medium">Question 1/20</p>
+                <p id="score-display" class="text-sm font-medium">Score: 0</p>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 5%"></div>
+            </div>
+        </div>
+
+        <!-- Question and Answers -->
+        <div id="qa-section">
+            <h2 id="question-text" class="text-xl md:text-2xl font-semibold text-slate-800 mb-6">Loading question...</h2>
+            <div id="answer-buttons" class="grid grid-cols-1 gap-4">
+                <!-- Answer buttons will be dynamically inserted here -->
+            </div>
+        </div>
+        
+        <!-- Feedback Section -->
+        <div id="feedback-section" class="mt-6 hidden"></div>
+
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors duration-300 hidden">Next</button>
+        </div>
+
+        <!-- Final Summary -->
+        <div id="summary-section" class="hidden">
+            <h2 class="text-3xl font-bold text-slate-800 text-center">Quiz Complete!</h2>
+            <p id="final-score" class="text-center text-xl text-slate-600 mt-2"></p>
+            <div id="summary-details" class="mt-8">
+                <h3 class="text-2xl font-semibold text-slate-700 mb-4">Review Your Incorrect Answers:</h3>
+                <p id="no-wrong-answers" class="text-slate-500 hidden">Congratulations! You answered all questions correctly.</p>
+                <div id="wrong-answers-list" class="space-y-6"></div>
+                 <div id="wrong-questions-serials" class="mt-8">
+                    <h3 class="text-xl font-semibold text-slate-700 mb-2">Incorrect Question Numbers:</h3>
+                    <p id="serial-numbers" class="text-slate-600"></p>
+                </div>
+            </div>
+             <div class="mt-8 text-center">
+                <button onclick="location.reload()" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors duration-300">Try Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        const quizData = [
+            {
+                question: "1. A patient requires posterior fossa surgery for excision of brain tumour in the sitting position. The best choice of monitor for detection of an intraoperative venous air embolism is:",
+                options: ["Transoesophageal echocardiography", "Transoesophageal Doppler", "End- tidal CO2", "Precordial stethoscope", "Precordial Doppler"],
+                answer: "Precordial Doppler",
+                examPoints: [
+                    "<strong>Most Sensitive Non-Invasive Monitor:</strong> Precordial Doppler is the most sensitive non-invasive monitor for detecting venous air embolism.",
+                    "<strong>High Detection Rate:</strong> It is simple and able to detect as little as 0.015 mL/kg/min of intracardiac air.",
+                    "<strong>Comparison:</strong> Transoesophageal monitors are more sensitive but are invasive and carry risks like oesophageal injury."
+                ],
+                explanation: "Precordial Doppler is the most sensitive non- invasive monitor, simple and able to detect as little as 0.015 mL/ kg/ min of intracardiac air. Precordial stethoscope requires a large amount of air to be entrained before detection of the classic millwheel murmur. End- tidal CO2 is not specific to air embolism. Transoesophageal monitors are more sensitive than precordial Doppler but are invasive, expensive, and can be associated with complications such as oesophageal injury."
+            },
+            {
+                question: "2. A 23- year- old man with complete transection of his spinal cord at T1 following an accident five months ago presents for a cystoscopy and urethral dilatation. He is known to have muscle spasms and has had one previous episode of autonomic dysreflexia. His body mass index (BMI) is 38. Which of the following would be the most appropriate anaesthetic technique?",
+                options: ["No anaesthesia is required", "Lumbar epidural", "Low- dose spinal", "General anaesthesia with LMA", "Sedation with midazolam"],
+                answer: "Low- dose spinal",
+                examPoints: [
+                    "<strong>Effective for Spasms & ADR:</strong> Spinal anaesthesia is a safe and effective method to abolish both muscle spasms and autonomic dysreflexia (ADR).",
+                    "<strong>Reliability:</strong> Epidurals may be unreliable for general or urological procedures in this patient population.",
+                    "<strong>GA Considerations:</strong> While general anaesthesia is an option, intubation is preferred over an LMA due to the high thoracic lesion (T1), which causes paralysis of intercostal/abdominal muscles, reduced lung compliance, and a higher aspiration risk from high BMI and slower gastric emptying."
+                ],
+                explanation: "If site of surgery is below the level of the lesion and is complete no anaesthesia may be required unless the patient suffers from muscle spasms or autonomic dysreflexia (ADR). That is therefore not appropriate in this case.\nSpinal anaesthesia is safe and is an effective way to abolish muscle spasms and ADR.\nEpidurals may be unreliable for general or urological procedures.\nSedation does not reliably abolish muscle spasms or ADR.\nA general anaesthetic would be an acceptable technique but intubation would be preferable as this patient has a high thoracic lesion and would have paralysis of his intercostal and abdominal wall muscles. He would be prone to hypoventilation and have reduced lung compliance. He would also be more at risk of aspiration as he has a high BMI and slower gastric emptying."
+            },
+            {
+                question: "3. A 24- year- old man presents to the emergency department following a fall with a head injury. There are no obvious extracranial injuries. His Glasgow Coma Scale (GCS) is 6/15. You intubate him with manual in- line stabilization of his cervical spine. What is the most important management step to prevent secondary injury?",
+                options: ["Maintain a mean arterial pressure (MAP) >80– 90 mmHg", "Maintain a PaCO2 of 4.0– 4.5 kPA", "Aim for a blood glucose of 6– 10 mmol", "Actively cool the patient to 35°C", "Maintain a PaO2 >20 kPA"],
+                answer: "Maintain a mean arterial pressure (MAP) >80– 90 mmHg",
+                examPoints: [
+                    "<strong>Preventing Secondary Injury:</strong> The primary goals are to avoid hypotension and hypoxia.",
+                    "<strong>Blood Pressure Target:</strong> Maintaining a Mean Arterial Pressure (MAP) >80–90 mmHg is crucial, as episodes of hypotension are associated with poorer outcomes.",
+                    "<strong>Other Key Targets:</strong> Other goals include intubating anyone with GCS < 8, maintaining PaO2 > 13 kPa, PaCO2 between 4.5–5 kPa, and ensuring normoglycaemia."
+                ],
+                explanation: "The main targets to avoid secondary brain injury are intubation and ventilation of anyone with a GCS <8. Then aim for PaO2 >13 kPa, PaCO2 4.5– 5 kPa, a MAP >80– 90 mmHg, and normoglycaemia. Hyperthermia should also be avoided.\nThe most important of these are blood pressure control and maintaining oxygenation. Episodes of hypotension or hypoxia are associated with a poorer outcome."
+            },
+            {
+                question: "4. A 26- year- old female presents with subarachnoid haemorrhage (SAH). She has no significant past medical history. On your arrival her eyes are open spontaneously, speech is confused, and she is localizing to pain on the right side only. Pupils are equal and reactive. What is the most appropriate clinical severity grade attributed?",
+                options: ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5"],
+                answer: "Grade 3",
+                examPoints: [
+                    "<strong>WFNS Scale:</strong> The World Federation of Neurosurgeons Scale (WFNS) is commonly used to grade SAH severity based on GCS and motor deficit.",
+                    "<strong>Calculating GCS:</strong> The patient's GCS is E4 (eyes open spontaneously), V4 (confused speech), M5 (localizing to pain), totaling 13/15.",
+                    "<strong>Determining Grade:</strong> A GCS of 13–14 with a motor deficit (hemiparesis) corresponds to WFNS Grade 3."
+                ],
+                explanation: "There are more than 40 grading systems that can be used to describe the severity of SAH. A frequently used scale based on clinical signs is the World Federation of Neurosurgeons Scale (WFNS) and is graded 1– 5 based on GCS and motor deficit. It is related to prognosis. This patient has a GCS of E4, M5, V4 (total 13/ 15) with a hemiparetic motor deficit evident.\nClinically based scales are subject to interprofessional variability on assessment but do provide a means of summarized communication between team members and the regional neurological centre."
+            },
+            {
+                question: "5. You are anaesthetizing a patient who is receiving posterior fossa surgery in the prone position. Their head is in a three- pin clamp. There is a sudden cardiovascular collapse proceeding immediately to cardiac arrest. The correct sequence of actions is:",
+                options: ["Remain prone, clamp remains, commence posterior compressions", "Remain prone, commence posterior compressions, release head from clamp", "Remain prone, release head from clamp, commence posterior compressions", "Release head clamp, leave pins in situ, turn supine and commence compressions", "Remove all pins, turn patient supine, commence compressions"],
+                answer: "Remain prone, commence posterior compressions, release head from clamp",
+                examPoints: [
+                    "<strong>Do Not Delay CPR:</strong> Cardiopulmonary resuscitation (CPR) should not be delayed by turning the patient supine.",
+                    "<strong>Prone CPR First:</strong> Commence compressions immediately with the patient in the prone position.",
+                    "<strong>Head Management:</strong> The head can be released from the clamp on the table (rather than removing pins from the head) to reduce injury risk, while the surgeon supports the head during CPR."
+                ],
+                explanation: "Cardiopulmonary resuscitation (CPR) should not be delayed and there is no immediate need to turn the patient to the supine position; CPR should be started with the patient in the prone position. The head can be released from the clamp on the operating table rather than trying to release the head from the pins. This reduces the risk of injuring the scalp, leaving a bleeding pinhole, or the operator being injured by the pins. The surgeon can support the patient’s head while CPR is administered."
+            },
+            {
+                question: "6. You are taking a 64- year- old man with learning difficulties for magnetic resonance imaging (MRI) of the brain under anaesthesia. The presence of which of the following would be a contraindication to this procedure?",
+                options: ["Prosthetic hip replacement", "Sternotomy wires for previous coronary artery bypass graft (CABG)", "Cochlear implant", "Plate in wrist from previous open reduction and internal fixation (ORIF)", "Metal heart valve"],
+                answer: "Cochlear implant",
+                examPoints: [
+                    "<strong>Absolute Contraindications:</strong> Absolute contraindications to MRI include cochlear implants, intra-ocular foreign bodies, and ferromagnetic neurovascular clips.",
+                    "<strong>Other High-Risk Devices:</strong> Cardiac pacemakers and implantable defibrillators are also contraindicated as they can malfunction.",
+                    "<strong>Generally Safe Implants:</strong> Most modern prostheses are non-ferromagnetic. Sternal wires, general surgical clips, and artificial heart valves are usually safe as they are fixed by fibrous tissue."
+                ],
+                explanation: "Absolute contraindications to MRI include cochlear implants, intra- ocular foreign bodies, and ferromagnetic neurovascular clips. Cardiac pacemakers and implantable defibrillators would also be contraindicated as these may malfunction within the 5 Gauss line.\nMost modern prosthesis are non- ferromagnetic. General surgical clips, artificial heart valves, and sternal wires are usually deemed safe as they are fixed in place by fibrous tissue."
+            },
+            {
+                question: "7. A 28- year- old man has complete transection of this spinal cord at T4 following a road traffic accident 18 months ago. He is coming to theatre for insertion of a Baclofen pump. In theatre reception he complains of headache and flushing and his blood pressure is 194/ 98 mmHg. What would be the most appropriate initial step?",
+                options: ["Re- check blood pressure", "Perform an ECG", "Exclude bladder obstruction", "Give diazepam pre- medication", "Take blood cultures"],
+                answer: "Exclude bladder obstruction",
+                examPoints: [
+                    "<strong>Recognize Autonomic Dysreflexia:</strong> The patient's symptoms (headache, flushing, hypertension) are classic signs of autonomic dysreflexia.",
+                    "<strong>Identify the Trigger:</strong> The most common trigger for this reflex is a noxious stimulus below the level of the spinal cord injury.",
+                    "<strong>First Step is Non-Pharmacological:</strong> Before administering drugs, the most important initial step is to find and remove the stimulus, with urinary (bladder) or bowel obstruction being the most frequent causes."
+                ],
+                explanation: "This is describing autonomic dysreflexia and the most important first step is to exclude urinary obstruction before administration of drugs."
+            },
+            {
+                question: "8. A 37- year- old woman suffered a SAH four days ago. She is a smoker with no past medical history of note. The aneurysm was secured with coiling. Her GCS is currently 15 and there is no neurological deficit. The most common cause of a delayed neurological deficit now is:",
+                options: ["Delayed cerebral ischaemia", "Hydrocephalus", "Seizure", "Re- bleeding", "Cerebral oedema"],
+                answer: "Delayed cerebral ischaemia",
+                examPoints: [
+                    "<strong>Timing is Key:</strong> The greatest risk for delayed cerebral ischaemia (DCI) is between days 4 and 10 post-SAH.",
+                    "<strong>High Incidence:</strong> DCI occurs in over 60% of patients and can happen even without vasospasm.",
+                    "<strong>Risk Factors:</strong> This patient is at high risk, being a smoker and at day 4 post-bleed, which is the peak time for this complication."
+                ],
+                explanation: "Those with poor clinical grade SAH and/ or large amounts of subarachnoid and intraventricular blood are at particularly high risk of complications.\nThe risk of re- bleeding is greatest immediately after the initial haemorrhage, with rates of 5– 10% within the first three days. Twenty to 30% of patients develop hydrocephalus, usually within the first three days but it may also be delayed. Clinical seizures are uncommon, occurring in only 1– 7% of patients. In patients with an unsecured aneurysm, they are often a sign of a re- bleed. Although seizures should be treated aggressively, the use of prophylactic anticonvulsants is associated with a worse outcome after SAH and is not recommended.\nDelayed cerebral ischaemia occurs in >60% with the greatest risk between days 4 and 10 and may even occur in the absence of vasospasm. Smokers are particularly at risk for vasospasm. This patient is a smoker starting at day 4 post bleed."
+            },
+            {
+                question: "9. A 42- year- old man presents for transphenoidal excision of pituitary adenoma. He originally presented with refractory hypertension, diabetes, and central obesity. The most likely endocrine abnormality is:",
+                options: ["Hyperprolactinaemia", "Antidiuretic hormone (ADH) hyposecretion", "Thyroid stimulating hormone (TSH) hypersecretion", "Adrenocorticotropic hormone (ACTH) hypersecretion", "Growth hormone hypersecretion"],
+                answer: "Adrenocorticotropic hormone (ACTH) hypersecretion",
+                examPoints: [
+                    "<strong>Recognize Cushing's Disease:</strong> The patient's presentation (hypertension, diabetes, central obesity, moon face, thin extremities) is characteristic of Cushing's disease.",
+                    "<strong>Pathophysiology:</strong> Cushing's disease is caused by an excess of glucocorticoids due to hypersecretion of ACTH from a pituitary adenoma.",
+                    "<strong>Metabolic Impact:</strong> Glucose intolerance is very common, seen in nearly two-thirds of patients, with half developing frank diabetes."
+                ],
+                explanation: "This patient presents with features of Cushing’s disease. This is an excess of glucocorticoid due to hypersecretion of ACTH from a pituitary corticotrophin adenoma, the term Cushing’s syndrome being applied to a non- specific state of chronic glucocorticoid excess regardless of cause. Surgical excision is the definitive management, but medical treatment may reverse much of the effects of excess glucocorticoid and considerably reduces perioperative risk. The typical habitus of Cushing’s syndrome is one of truncal obesity, moon face and thin extremities. Glucose intolerance is seen in almost two- thirds of patients with Cushing’s disease, half of whom will have frank diabetes."
+            },
+            {
+                question: "10. You assess a 46- year- old woman for percutaneous endoscopic gastrostomy (PEG) tube insertion. She has a six- month progressive neurological condition with chorea, dystonia, and pyramidal signs. She is suspected to have variant Creutzfeldt– Jakob disease. The most appropriate advice is:",
+                options: ["No risk from routine contact, no isolation, disposable airway equipment, disposable surgical endoscope", "No risk from routine contact, no isolation, disposable airway equipment, reusable surgical endoscope", "Barrier nursing, isolation, disposable airway equipment, disposable surgical endoscope", "Barrier nursing, isolation, disposable airway equipment, reusable surgical endoscope", "No risk from routine contact, no isolation, reusable airway equipment, reusable surgical endoscope"],
+                answer: "No risk from routine contact, no isolation, disposable airway equipment, disposable surgical endoscope",
+                examPoints: [
+                    "<strong>No Special Isolation Needed:</strong> For suspected CJD, routine contact poses no infection risk, and no special barrier nursing or isolation is required.",
+                    "<strong>Airway Equipment:</strong> All airway equipment (e.g., laryngoscope blades, LMAs) should be single-use and disposable.",
+                    "<strong>Surgical Equipment Risk:</strong> Prion proteins are not removed by conventional sterilization. Since gastrointestinal lymphoid tissue is a medium-risk tissue for infectivity, the surgical endoscope must also be disposable and incinerated after use."
+                ],
+                explanation: "Abnormal prion protein is not completely removed by conventional sterilization methods, including autoclaving. This poses problems for transmission of prion disease by contaminated surgical equipment. This is relevant when a patient with CJD, or at increased risk of CJD, has a procedure involving tissue which is deemed of medium or high risk.\nWith the advent of CJD, there has been a need for airway equipment to become single use. In most centres, disposable laryngoscope blades and single- use laryngeal masks are now in routine use. While fibreoptic intubating endoscopes have until recently been sterilized and reused, disposable endoscopes are now available. Anaesthetizing a patient with suspected CJD is essentially similar to routine practice with no particular barrier measures, routine contact infection risk, or isolation required. In this case, the gastrointestinal lymphoid tissue is of medium infectivity risk so the surgical scope should be incinerated."
+            },
+            {
+                question: "11. A 72- year- old woman with a one- year history of myasthenia gravis presents for wide local excision of breast cancer. She has no other significant past medical history. Her medication includes Pyridostigmine 90 mg three times per day. Preoperative investigation revealed a forced vital capacity (FVC) of 4.2 L, and normal echocardiography and ECG. She is of average height and normal BMI. She is able to manage one flight of stairs. She has no swallowing problems. There is no ITU bed currently available. What is the best plan?",
+                options: ["Postpone surgery until ITU bed availability", "Proceed with spontaneous breathing technique on laryngeal mask airway (LMA), High Dependency Unit (HDU) postoperatively", "Intubate with an opiate based technique avoiding muscle relaxants, HDU postoperatively", "Give suxamethonium, intubate, HDU postoperatively", "Give non- depolarizing muscle relaxant, intubate, HDU postoperatively"],
+                answer: "Proceed with spontaneous breathing technique on laryngeal mask airway (LMA), High Dependency Unit (HDU) postoperatively",
+                examPoints: [
+                    "<strong>Low Risk for Post-op Ventilation:</strong> The patient has a low risk of needing prolonged postoperative ventilation based on several factors: disease history < 6 years, no respiratory comorbidities, pyridostigmine dose < 750 mg/day, and FVC > 2.9 L.",
+                    "<strong>Suitability for LMA:</strong> The procedure is short and on a peripheral site. The patient is suitable for an LMA given her normal BMI and no swallowing issues.",
+                    "<strong>Avoid Muscle Relaxants:</strong> This technique avoids the need for muscle relaxants, which have unpredictable effects in myasthenia gravis (resistance to depolarizing, sensitivity to non-depolarizing)."
+                ],
+                explanation: "She has grade 2a myasthenia gravis— mild, generalized, responding to therapy. She has a low risk of requiring prolonged ventilation postoperatively as myasthenia gravis history is less than six years, no concurrent respiratory disease, pyridostigmine <750 mg/ day, and FVC >2.9 L. HDU postoperatively is appropriate. She is having a short peripheral site procedure and appears suitable for LMA as no swallowing problems and normal BMI. This technique also avoids the use of ventilation and muscle relaxants (reduced effect of DMR and increased effect of NDMR)."
+            },
+            {
+                question: "12. Which of the following operative positions is best avoided in routine posterior fossa neurosurgery?",
+                options: ["Trendelenburg", "Supine", "Prone", "Park bench", "Lateral"],
+                answer: "Trendelenburg",
+                examPoints: [
+                    "<strong>Increased Venous Engorgement:</strong> The Trendelenburg position would increase venous pressure and engorgement in the head, which is undesirable for posterior fossa surgery.",
+                    "<strong>Common Positions:</strong> Standard positions for this surgery include supine, prone, sitting, lateral, and park bench.",
+                    "<strong>Emergency Use Only:</strong> Trendelenburg might be used briefly in an emergency, such as a suspected air embolism, to lower the surgical site relative to the heart."
+                ],
+                explanation: "Posterior fossa surgery is commonly performed in supine, prone, sitting, lateral, and park bench positions. The Trendelenburg position would lead to increased venous engorgement although may be used in an emergency, when air embolism is suspected, to place the surgical field below the level of the heart. Park bench position is a modification of the lateral position where the patient is positioned semi- prone with the head flexed and facing the floor. This facilitates greater access to midline structures and, in selected patients, avoids the need for the prone position."
+            },
+            {
+                question: "13. A 22- year- old man has suffered a diffuse axonal injury following a car crash. He has spinal immobilization in place in ITU. GCS is 6 despite removal of sedation. Spinal fixation is in situ. What is the most appropriate course of action regarding spinal immobilization?",
+                options: ["Computerized tomography (CT) neck, remove collar if normal", "CT neck, collar remains if normal", "Await improvement in GCS", "MRI neck, remove collar if normal", "MRI neck, collar remains if normal"],
+                answer: "Computerized tomography (CT) neck, remove collar if normal",
+                examPoints: [
+                    "<strong>Balancing Risks:</strong> In an unconscious patient with a low GCS, waiting for clinical clearance is not feasible, and prolonged immobilization carries its own risks (e.g., pressure sores).",
+                    "<strong>CT as the Gold Standard:</strong> High-resolution CT with 3D reconstruction is the investigation of choice to assess for cervical spine injury in this scenario.",
+                    "<strong>Safe Removal Criteria:</strong> If the high-resolution CT is reported as normal by an experienced radiologist, the risk of a significant missed injury is low enough to warrant the safe removal of spinal immobilization."
+                ],
+                explanation: "The question describes a patient with a poor prognosis who is likely to remain low GCS for an unknown period of time. ‘Clearing’ the cervical spine requires an awake cooperative patient. However prolonged, unnecessary spinal immobilization also represents significant risks to the patient. Clinicians must decide what investigation, or combination of investigations, provides them with enough evidence to either diagnose a cervical spine injury or exclude it. MRI in the trauma ICU patient presents monitoring/ transfer/ access difficulties.\nHigh- resolution CT should provide satisfactory images with 3D reconstruction. If these images are reported as normal, by an experienced radiologist, then the risk of the patient having a significant, missed injury is small enough to warrant safe removal of spinal immobilization."
+            },
+            {
+                question: "14. You anaesthetize a patient with well controlled epilepsy for elective inguinal hernia repair. They had taken their usual antiepileptic medication while fasting. In recovery they have a self- terminating tonic– clonic seizure. The correct advice is:",
+                options: ["Driving not affected", "No driving for at least three months", "No driving for at least six months", "No driving for at least nine months", "No driving for at least 12 months"],
+                answer: "No driving for at least 12 months",
+                examPoints: [
+                    "<strong>Driving Regulations:</strong> A seizure that occurs while awake and conscious results in the revocation of the driving license.",
+                    "<strong>Mandatory Period:</strong> The patient must be seizure-free for at least 12 months before they can reapply for their license.",
+                    "<strong>Exception:</strong> The period is shorter (6 months) only if the seizure was directly caused by a medically supervised change or reduction in anti-epilepsy medication."
+                ],
+                explanation: "No driving for 12 months.\nIf seizures have occurred while awake and conscious the driving licence is taken away for at least 12 months. The patient can reapply if they have been seizure free following this time.\nIf the seizure occurred because a doctor changed or reduced the anti- epilepsy medicine, they can reapply after six months free of seizures. If the patient has a bus/ coach/ lorry license the rules are much stricter with five years seizure free required."
+            },
+            {
+                question: "15. You are asked to provide an anaesthetic opinion for a patient being considered for awake craniotomy. Which of the following is an absolute contraindication for awake craniotomy?",
+                options: ["Obstructive sleep apnoea", "Learning difficulties", "Patient anxiety", "Language barrier", "Inability to lie still"],
+                answer: "Inability to lie still",
+                examPoints: [
+                    "<strong>Absolute vs. Relative Contraindications:</strong> Many factors are relative contraindications, but some are absolute.",
+                    "<strong>Patient Cooperation is Essential:</strong> The patient must be able to remain still for the entire duration of the operation. An inability to do so, for any physical or psychological reason, is an absolute contraindication.",
+                    "<strong>Other Factors are Relative:</strong> Obstructive sleep apnoea, learning difficulties, anxiety, and language barriers are all relative contraindications that can potentially be managed by the multidisciplinary team."
+                ],
+                explanation: "A patient who is unable to lie still for the duration of the operation is an absolute contraindication for awake craniotomy. Clearly this may be due to a variety of causes— physical or psychological. All the other answers are relative contraindications.\nAwake craniotomy is an important technique for increased lesion removal and minimizing damage to eloquent cortex. An important aspect of an awake craniotomy is the patient selection and preparation by the multidisciplinary team. The patient must know what to expect and the anaesthetic risks involved."
+            },
+            {
+                question: "16. EEG- based depth of anaesthesia monitors have been used in an attempt to reduce awareness during general anaesthesia. Depth of anaesthesia monitoring should be used:",
+                options: ["When thiopental is used as the induction agent for general anaesthesia", "During general anaesthesia for cardiac surgery", "During total intravenous anaesthesia (TIVA) with neuromuscular block", "During caesarean section under general anaesthesia", "During all general anaesthesia"],
+                answer: "During total intravenous anaesthesia (TIVA) with neuromuscular block",
+                examPoints: [
+                    "<strong>AAGBI Recommendation:</strong> The Association of Anaesthetists of Great Britain and Ireland (AAGBI) recommends depth of anaesthesia monitoring during TIVA.",
+                    "<strong>Rationale for TIVA:</strong> Unlike volatile agents which have a direct measure (end-tidal concentration), there is no direct real-time measure of the effect of intravenous agents. Monitoring is crucial, especially when neuromuscular blockade masks clinical signs of awareness.",
+                    "<strong>Risk Factors vs. Recommendation:</strong> While the other options list risk factors for awareness, the specific recommendation is for TIVA."
+                ],
+                explanation: "Depth of anaesthesia monitoring is recommended during TIVA. The other answers include risk factors for awareness."
+            },
+            {
+                question: "17. A patient is undergoing posterior fossa surgery for an acoustic neuroma. The anaesthetic induction was uneventful and the patient is haemodynamically stable. Half an hour into the operation, you notice a sudden reduction in end- tidal CO2 waveform with a drop in blood pressure from 115/ 65 mmHg to 78/ 42 mmHg. What is the most immediate action to take next?",
+                options: ["Aspirate air from the central venous catheter", "Administer metaraminol bolus", "Ask the surgeon to flood the operative field with fluid", "Increase FiO2 to 1.0", "Give adrenaline (epinephrine) 0.1 mg IV bolus"],
+                answer: "Ask the surgeon to flood the operative field with fluid",
+                examPoints: [
+                    "<strong>Recognize Air Embolism:</strong> The sudden drop in ETCO2 and blood pressure is highly suggestive of a venous air embolism, a known risk in head-up procedures like this.",
+                    "<strong>Stop the Source First:</strong> The most immediate and critical action is to prevent further air entrainment. This is achieved by having the surgeon flood the surgical field with saline or fluid.",
+                    "<strong>Supportive Measures Follow:</strong> Increasing FiO2, giving vasopressors, and tilting the patient head-down are important supportive measures that should follow immediately after stopping the source."
+                ],
+                explanation: "The most likely cause of this scenario is air embolism due to an open vessel in the surgical field therefore flooding the site with saline will prevent further in- drawing of air.\nAir embolism is a rare but serious consequence of intracranial surgery. During acoustic neuroma surgery it can happen if the sigmoid sinus or jugular venous sinus are breached. The patient is usually head up for this procedure and air intake is minimized by having the surgeon immediately flood the surgical field, cover it, and tilt the patient head down.\nIncreasing the FiO2 (D), and using vasopressors (B and E) are supportive measures which may also be required. Aspirating air from the CVP line (A) is impractical, unlikely to be effective, and risks exposing the circulation to further air.\nAuscultation of the chest typically reveals a mill wheel murmur which helps confirm the diagnosis."
+            },
+            {
+                question: "18. A 42- year- old woman presents to the Emergency Department complaining of new onset pins and needles in both legs. They are not painful but she feels they are becoming weak. On examination, power is 4/ 5 bilaterally and the patellar and Achilles tendon reflexes are absent. Lower limb pulses are present and normal. Colour is normal with no muscle wasting or skin changes. What is the most likely diagnosis?",
+                options: ["Diabetic neuropathy", "Vascular insufficiency", "Multiple sclerosis", "Guillain– Barré syndrome", "Myasthenia gravis"],
+                answer: "Guillain– Barré syndrome",
+                examPoints: [
+                    "<strong>Classic Presentation:</strong> Guillain–Barré syndrome (GBS) is characterized by an ascending, symmetrical polyneuropathy.",
+                    "<strong>Key Clinical Signs:</strong> The combination of motor weakness (power 4/5) and areflexia (absent patellar and Achilles reflexes) is a hallmark of GBS.",
+                    "<strong>Differentiating from Others:</strong> Unlike vascular or diabetic issues, there are no skin changes or pain. Unlike MS, it's symmetrical. Unlike myasthenia, reflexes are absent, not brisk."
+                ],
+                explanation: "Guillain– Barré disease is an ascending symmetrical polyneuropathy affecting somatic and autonomic nerves. It is characterized by motor weakness but sensory changes also occur.\nA and B would be painful conditions with normal power and associated skin changes such as ulceration or venous congestion.\nMotor neurone disease has no sensory component.\nMultiple sclerosis affects random areas of the body and is not symmetrical.\nMyasthenia gravis has brisk tendon reflexes and weakness characterized by fatigability."
+            },
+            {
+                question: "19. A 47- year- old woman is referred to the pain clinic by the neurosurgeons. She has low back pain and radiating down to her ankle on the left. MRI scan shows bulging discs at L4,5 and L5,S1. She is reluctant to proceed with surgical options at present. What is the best option to facilitate non-surgical management of this patient?",
+                options: ["Regular acupuncture", "Caudal epidural steroid injections", "Facet joint injections", "Titrate opioid analgesia as required", "Refer to pain management programme"],
+                answer: "Refer to pain management programme",
+                examPoints: [
+                    "<strong>Focus on Long-Term Self-Management:</strong> The key to long-term success in chronic pain is empowering the patient with tools for self-management.",
+                    "<strong>Internal Locus of Control:</strong> A pain management programme provides education, support, and strategies (pacing, goal setting, mindfulness) to help the patient manage their pain and flare-ups.",
+                    "<strong>Limitations of Other Options:</strong> Injections offer short-term relief, opioids are not recommended for long-term use in back pain, and acupuncture is not recommended by NICE for this condition."
+                ],
+                explanation: "Self- management is the key to long- term success in pain management, giving the patient an internal locus of control, tools, information, and support to deal with chronic pain and flare ups. Long- term management will require pacing, setting objectives, and practising mindfulness or relaxation.\nRegular acupuncture works for some patients but is not a long- term solution nor is it recommended for low back pain (NICE CG59). Caudal steroid injections will help the pain but only in the short term. It is not practical to repeat these at frequent intervals. Facet joint injections will not help the pain which is most likely due to disc impingement or compression of nerves or disc pathology causing inflammation around nerve roots.\nOpioids are not recommended as a long- term solution in back pain. They can be used with care, for short periods with defined objectives agreed with patient."
+            },
+            {
+                question: "20. A 37- year- old man is admitted to ITU following a high- speed road traffic accident. He has undergone an emergency laparotomy for liver laceration. A postoperative CT scan of his head showed a possible small haematoma. In ITU his renal function is deteriorating and his platelet count is falling. You are called to urgently review him when the nurse notices his right pupil to be newly fixed and dilated when performing neuro observations. What is the most appropriate action to take next?",
+                options: ["Arrange an urgent repeat CT head", "Arrange transfer to the nearest neurosurgical unit", "Speak to haematology about giving pooled platelets", "Insert an arterial line", "Prescribe intravenous mannitol 0.5 g/ kg"],
+                answer: "Prescribe intravenous mannitol 0.5 g/ kg",
+                examPoints: [
+                    "<strong>Recognize Imminent Herniation:</strong> A unilateral fixed and dilated pupil ('blown pupil') after a head injury is a critical sign of uncal herniation due to rapidly rising intracranial pressure (ICP).",
+                    "<strong>Time is Brain:</strong> This is a neurosurgical emergency that requires immediate intervention to prevent irreversible brain damage or death. There is no time for a repeat CT scan or transfer.",
+                    "<strong>Immediate Decompression:</strong> The most appropriate immediate action is to administer an osmotic diuretic like mannitol (0.5 g/kg). This rapidly draws fluid from the brain tissue, temporarily reducing ICP and buying time for definitive surgical intervention (craniotomy)."
+                ],
+                explanation: "A unilateral fixed dilated pupil after head injury indicates imminent herniation and must be decompressed immediately. This can be achieved with a bolus dose of mannitol 0.5 g/ kg.\nMannitol is an osmotic diuretic which draws fluid from neurons reducing intracranial volume and pressure for a short period to allow preparation for urgent craniotomy.\nThe acute problem is not due to a bleeding diathesis so treatment with clotting products is not appropriate.\nThere is no time to repeat the CT of head. The diagnosis of raised intracranial pressure is a clinical one in this scenario. Likewise, inserting an arterial line may be useful but will not prevent deterioration of the patient’s clinical condition."
+            }
+        ];
+
+        // --- DOM ELEMENTS ---
+        const quizContainer = document.getElementById('quiz-container');
+        const progressSection = document.getElementById('progress-section');
+        const qaSection = document.getElementById('qa-section');
+        const summarySection = document.getElementById('summary-section');
+
+        const questionCounter = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressBar = document.getElementById('progress-bar');
+        
+        const questionText = document.getElementById('question-text');
+        const answerButtons = document.getElementById('answer-buttons');
+        const feedbackSection = document.getElementById('feedback-section');
+        const nextBtn = document.getElementById('next-btn');
+
+        const finalScore = document.getElementById('final-score');
+        const wrongAnswersList = document.getElementById('wrong-answers-list');
+        const noWrongAnswersMsg = document.getElementById('no-wrong-answers');
+        const serialNumbers = document.getElementById('serial-numbers');
+
+
+        // --- STATE VARIABLES ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        // --- FUNCTIONS ---
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update question text
+            questionText.innerText = currentQuestion.question;
+
+            // Create and append answer buttons
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-2">${String.fromCharCode(65 + index)}.</span> ${option}`;
+                button.classList.add('answer-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-slate-300', 'rounded-lg', 'bg-slate-50', 'hover:bg-slate-200', 'hover:border-blue-400', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-500', 'focus:ring-opacity-50');
+                button.dataset.answer = option;
+                button.addEventListener('click', selectAnswer);
+                answerButtons.appendChild(button);
+            });
+
+            updateProgress();
+        }
+
+        function resetState() {
+            answerButtons.innerHTML = '';
+            feedbackSection.innerHTML = '';
+            feedbackSection.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+        }
+
+        function updateProgress() {
+            questionCounter.innerText = `Question ${currentQuestionIndex + 1}/${quizData.length}`;
+            scoreDisplay.innerText = `Score: ${score}`;
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.currentTarget;
+            const selectedAnswer = selectedBtn.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedAnswer === currentQuestion.answer;
+
+            if (isCorrect) {
+                score++;
+                selectedBtn.classList.add('correct');
+                showFeedback(true, currentQuestion.examPoints);
+            } else {
+                selectedBtn.classList.add('incorrect');
+                wrongAnswers.push(currentQuestion);
+                showFeedback(false, currentQuestion.explanation);
+                // Highlight the correct answer
+                Array.from(answerButtons.children).forEach(button => {
+                    if (button.dataset.answer === currentQuestion.answer) {
+                        button.classList.add('correct');
+                    }
+                });
+            }
+
+            // Disable all buttons and show next button
+            Array.from(answerButtons.children).forEach(button => {
+                button.disabled = true;
+            });
+            nextBtn.classList.remove('hidden');
+            updateProgress(); // Update score display immediately
+        }
+
+        function showFeedback(isCorrect, content) {
+            feedbackSection.classList.remove('hidden');
+            let feedbackHtml = '';
+            if (isCorrect) {
+                feedbackHtml = `
+                    <div class="feedback-card border-l-4 border-emerald-500 bg-emerald-50 p-4 rounded-r-lg">
+                        <h3 class="text-lg font-bold text-emerald-800">Correct! Key Exam Points:</h3>
+                        <ul class="list-disc list-inside mt-2 text-emerald-700 space-y-1">
+                            ${content.map(point => `<li>${point}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            } else {
+                 feedbackHtml = `
+                    <div class="feedback-card border-l-4 border-red-500 bg-red-50 p-4 rounded-r-lg">
+                        <h3 class="text-lg font-bold text-red-800">Incorrect. Explanation:</h3>
+                        <p class="mt-2 text-red-700 whitespace-pre-wrap">${content}</p>
+                    </div>
+                `;
+            }
+            feedbackSection.innerHTML = feedbackHtml;
+        }
+
+        function showSummary() {
+            progressSection.classList.add('hidden');
+            qaSection.classList.add('hidden');
+            feedbackSection.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            summarySection.classList.remove('hidden');
+
+            finalScore.innerText = `Your final score is ${score} out of ${quizData.length}.`;
+
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersMsg.classList.remove('hidden');
+                document.getElementById('wrong-questions-serials').classList.add('hidden');
+            } else {
+                wrongAnswers.forEach(q => {
+                    const questionElement = document.createElement('div');
+                    questionElement.classList.add('p-4', 'bg-slate-50', 'rounded-lg', 'border', 'border-slate-200');
+                    questionElement.innerHTML = `
+                        <p class="font-semibold text-slate-800">${q.question}</p>
+                        <p class="mt-2 text-emerald-600 font-medium"><strong>Correct Answer:</strong> ${q.answer}</p>
+                        <p class="mt-2 text-slate-600 whitespace-pre-wrap"><strong>Explanation:</strong> ${q.explanation}</p>
+                    `;
+                    wrongAnswersList.appendChild(questionElement);
+                });
+                 const wrongSerials = wrongAnswers.map(q => q.question.split('.')[0]).join(', ');
+                 serialNumbers.textContent = wrongSerials;
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        // --- INITIALIZATION ---
+        startQuiz();
+
+    </script>
+</body>
+</html>

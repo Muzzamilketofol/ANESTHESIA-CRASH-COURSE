@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obstetrics Anesthesia Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #D1FAE5 !important; /* green-100 */
+            border-color: #10B981 !important; /* green-500 */
+            color: #065F46; /* green-800 */
+        }
+        .incorrect {
+            background-color: #FEE2E2 !important; /* red-100 */
+            border-color: #EF4444 !important; /* red-500 */
+            color: #991B1B; /* red-800 */
+        }
+        .selected {
+            background-color: #DBEAFE; /* blue-200 */
+            border-color: #3B82F6; /* blue-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-10">
+        
+        <!-- Progress Bar and Score -->
+        <div id="progress-section" class="mb-6">
+            <div class="flex justify-between items-center mb-2 text-gray-600">
+                <p>Question <span id="current-question-number">1</span> of <span id="total-questions"></span></p>
+                <p class="font-semibold">Score: <span id="score">0</span></p>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question and Options -->
+        <div id="question-section">
+            <h2 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 mb-6"></h2>
+            <div id="options-container" class="space-y-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Section -->
+        <div id="feedback-section" class="hidden mt-6 p-5 rounded-lg">
+            <h3 id="feedback-title" class="text-lg font-bold mb-2"></h3>
+            <div id="feedback-content" class="text-sm md:text-base"></div>
+        </div>
+
+        <!-- Controls -->
+        <div class="mt-8 flex justify-end">
+            <button id="submit-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Submit</button>
+            <button id="next-btn" class="hidden bg-gray-700 text-white font-bold py-2 px-6 rounded-lg hover:bg-gray-800 transition-colors">Next Question</button>
+        </div>
+
+        <!-- Final Summary -->
+        <div id="summary-section" class="hidden">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-4">Quiz Complete!</h2>
+            <p class="text-center text-xl text-gray-600 mb-8">Your final score is <span id="final-score" class="font-bold"></span> out of <span id="summary-total-questions"></span>.</p>
+            
+            <div id="wrong-answers-summary" class="mt-8">
+                <h3 class="text-2xl font-semibold text-red-700 mb-4">Review of Incorrect Answers</h3>
+                <p class="mb-4 text-gray-700">You answered the following questions incorrectly: <span id="wrong-q-numbers" class="font-bold"></span></p>
+                <div id="wrong-answers-list" class="space-y-6">
+                    <!-- Incorrect questions will be listed here -->
+                </div>
+            </div>
+             <div class="mt-8 flex justify-center">
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "700. While moving a parturient from the birthing room to the operating room for an emergency cesarean section for a prolapsed umbilical cord, the patient develops cough, wheezing, and stridor and becomes cyanotic. The trachea is intubated, and food is noted in the pharynx. Appropriate treatment in this patient should consist of",
+                options: {
+                    A: "Intravenous lidocaine to suppress the cough",
+                    B: "Glucocorticoids",
+                    C: "100% oxygen and positive end-expiratory pressure (PEEP)",
+                    D: "Saline lavage"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Aspiration pneumonitis symptoms include coughing, tachypnea, tachycardia, bronchospasm, and hypoxemia.",
+                    "Treatment is supportive and includes endotracheal intubation and suctioning to remove particulate material.",
+                    "Administer increased concentrations of oxygen and apply PEEP to achieve oxygenation goals.",
+                    "Saline or bicarbonate lavage can worsen hypoxemia and is not recommended.",
+                    "Glucocorticoids have not been effective and may increase the risk of secondary bacterial infection."
+                ],
+                explanation: "Three different aspiration syndromes have been described in the general population: aspiration of particulate matter causing airway obstruction, aspiration of acid fluid causing aspiration pneumonitis (Mendelson syndrome), and aspiration of gram-positive, gram-negative, and anaerobic bacteria causing aspiration pneumonia. Aspiration pneumonia has the highest mortality rate but fortunately occurs only with an associated bowel obstruction, which is rarely a problem in obstetrics. Symptoms of aspiration pneumonitis include coughing, tachypnea, tachycardia, bronchospasm, and hypoxemia. Treatment is supportive and includes the Heimlich maneuver if a large foreign body is lodged in the trachea (which is unlikely in the fasting laboring patient), endotracheal intubation, suctioning the airway to remove particulate material, administration of increased concentrations of oxygen, and application of PEEP to achieve oxygenation goals as needed (prophylactic PEEP does not provide any benefit). Coughing is due to the airway irritation and is most effectively decreased with muscle paralysis. Intravenous lidocaine would not be effective. Use of saline or bicarbonate lavage does not decrease lung damage and can worsen hypoxemia. Glucocorticoids or other anti-inflammatory drugs have not been effective in limiting the inflammation and may increase the risk of secondary bacterial infection."
+            },
+            {
+                question: "701. Aortocaval compression starts to become significant in a normal pregnancy at how many weeks EGA?",
+                options: {
+                    A: "10 weeks",
+                    B: "15 weeks",
+                    C: "20 weeks",
+                    D: "25 weeks"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Aortocaval compression becomes clinically significant around 18 to 20 weeks’ gestation.",
+                    "This occurs when the enlarged uterus compresses the aorta and inferior vena cava in the supine position.",
+                    "Compression can occur earlier in cases of multiple gestations or polyhydramnios due to a larger uterine size.",
+                    "This compression can reduce venous return to the heart, leading to hypotension (supine hypotension syndrome)."
+                ],
+                explanation: "Aortocaval compression typically is not a problem until about 18 to 20 weeks’ gestation, when the uterus is large enough to compress the aorta and vena cava when the patient assumes the supine position. If the uterus is larger than normal (e.g., multiple gestations or polyhydramnios), then aortocaval compression may appear earlier."
+            },
+            {
+                question: "702. Which agent is the MOST useful for raising the gastric pH just before induction of general anesthesia for emergency cesarean section?",
+                options: {
+                    A: "Ranitidine",
+                    B: "Sodium citrate",
+                    C: "Metoclopramide",
+                    D: "Magnesium hydroxide and aluminum hydroxide"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "Sodium citrate (a nonparticulate antacid) rapidly raises gastric pH in less than 5 minutes.",
+                    "H2-receptor antagonists like ranitidine take at least 30 minutes to become effective.",
+                    "Metoclopramide increases lower esophageal sphincter tone but is not an antacid.",
+                    "Clear, nonparticulate antacids like sodium citrate are preferred because they cause less pulmonary damage if aspirated compared to particulate antacids."
+                ],
+                explanation: "Cimetidine and ranitidine are H2-receptor antagonists that will increase gastric pH but take at least 30 minutes to work. Metoclopramide is not an antacid but may be useful by increasing the lower esophageal sphincter tone. Only liquid antacids raise gastric pH quickly. Sodium citrate, a clear nonparticulate antacid (0.3 M sodium citrate) is preferred over particulate antacids (aluminum hydroxide, magnesium trisilicate, magnesium hydroxide) because clear nonparticulate antacids cause less pulmonary damage if aspirated. Sodium citrate 30 mL neutralizes 255 mL of HCl with a pH of 1.0. Neutralization of gastric acid occurs rapidly (i.e., <5 minutes) and will last up to an hour."
+            },
+            {
+                question: "703. Causes of fetal bradycardia include all of the following EXCEPT",
+                options: {
+                    A: "Maternal smoking of cigarettes",
+                    B: "Neostigmine and glycopyrrolate reversal of neuromuscular blockers",
+                    C: "Acidosis",
+                    D: "Umbilical cord compression"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "Maternal cigarette smoking is a cause of fetal tachycardia (FHR >160 beats/min), not bradycardia.",
+                    "Causes of fetal bradycardia (FHR <110 beats/min) include maternal hypotension, excessive uterine activity, hypoxemia, and acidosis.",
+                    "Umbilical cord compression (variable decelerations) and fetal head compression (early decelerations) can cause bradycardia via vagal stimulation.",
+                    "Reversal with neostigmine/glycopyrrolate can cause fetal bradycardia because neostigmine crosses the placenta but glycopyrrolate does not cross well."
+                ],
+                explanation: "Causes of fetal bradycardia (FHR <110 beats/min) include hypotension, excessive uterine activity, hypoxemia, acidosis, complete heart block, and some drugs. Atropine readily crosses the placenta but at low doses does not seem to cause fetal tachycardia; at high doses, it may produce tachycardia. The combination of neostigmine, which crosses the placenta slightly, and glycopyrrolate, which does not cross the placenta well, has been associated with fetal bradycardia, which is why neostigmine with atropine is preferred when reversing neuromuscular blockers if a fetus is present. Bradycardias are associated with early decelerations (head compression with vagal stimulation), late decelerations (fetal hypoxemia with vagal stimulation or myocardial failure), and variable decelerations (umbilical cord compressions with vagal stimulation). Causes of fetal tachycardia (FHR >160 beats/min) include infection, fever, maternal cigarette smoking, fetal paroxysmal supraventricular tachycardia, and some drugs (ritodrine, terbutaline, atropine)."
+            },
+            {
+                question: "704. Most cases of cerebral palsy (CP) are due to conditions during",
+                options: {
+                    A: "Antepartum",
+                    B: "Labor",
+                    C: "Delivery",
+                    D: "The first 30 days of life"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "Most cases of cerebral palsy (CP) originate from events during the antepartum period (in utero), accounting for about 75% of cases.",
+                    "Events at birth account for about 10% of cases, and events soon after birth account for 15%.",
+                    "CP is a nonprogressive CNS disorder; the cause is often unknown and multifactorial.",
+                    "FHR monitoring has not significantly reduced the incidence of CP, with a high false-positive rate for predicting its development."
+                ],
+                explanation: "CP is a nonprogressive disorder of the CNS arising from lesions in the brain that occurred during development (in utero 75%, at birth 10%, soon after birth 15%). CP is associated with impairment of motor function. Mental retardation may or may not be present and is not an essential diagnostic criterion. The cause is unknown and most likely multifactorial. Associated conditions include maternal mental retardation (now called intellectual disability), birth weight of less than 2000 g and fetal malformations, breech presentation (but not breech vaginal delivery), severe proteinuria during the second half of pregnancy, third-trimester bleeding, and gestational age less than 32 weeks, but many other factors may play a role. It occurs in about 2 per 1000 live births. At one time, FHR monitoring was thought to be able to prevent CP, but this has not happened. In fact, among patients with new-onset late deceleration patterns, the false-positive rate is 99% if used to predict the development of CP. This is not to say that intrapartum asphyxial insults do not cause damage; they might, and they probably account for some cases of CP. There is also a very weak association of low Apgar scores and CP; in fact, most children who develop CP had a 5-minute Apgar score that was normal."
+            },
+            {
+                question: "705. All of the following statements regarding pregnant diabetic patients are true EXCEPT",
+                options: {
+                    A: "Gestational diabetes mellitus (DM) occurs in about 7% of all pregnancies in the United States",
+                    B: "Insulin readily crosses the placenta and causes larger babies",
+                    C: "Cesarean section is more common in diabetic pregnancies",
+                    D: "Diabetic ketoacidosis (DKA) occurs in 1% to 2% of type 1 DM pregnancies"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "Insulin does NOT readily cross the placenta.",
+                    "Maternal hyperglycemia leads to fetal hyperglycemia, as glucose readily crosses the placenta.",
+                    "Fetal hyperglycemia stimulates fetal insulin production, which acts as a growth hormone, leading to fetal macrosomia (larger babies).",
+                    "Due to fetal macrosomia, cesarean section is more common in diabetic pregnancies."
+                ],
+                explanation: "DM is the most common endocrine problem associated with pregnancy. Type 1 DM (due to a decrease in insulin secretion) occurs in 1 of every 700 to 1000 gestations. Gestational diabetes, which occurs only during pregnancy, is currently seen in about 7% of all pregnancies in the United States. Although substantial advances in the obstetric and anesthetic management of diabetic parturients have been made, maternal and fetal mortality are still higher in these patients than in parturients without diabetes. DKA has decreased from 9% to currently around 1% to 2% of type 1 DM pregnancies. One important goal of insulin therapy in these patients is to avoid both hyperglycemia and hypoglycemia. In general, insulin requirements in type 1 diabetic patients initially decrease during early pregnancy to their lowest requirement by around 16 to 18 weeks (10%-20% reduction in dose), then increase above prepregnant values around 26 weeks to reach values that are highest at term (50% above prepregnant dose). The dose requirements then rapidly decrease at the time of delivery. Insulin does not readily cross the placenta and therefore does not have any direct effects on glucose metabolism in the fetus. Glucose, however, readily crosses the placenta. Preeclampsia and large-for-gestational-age fetuses occur more frequently in parturient women with diabetes. Because of fetal macrosomia, cesarean section is more common in diabetic than nondiabetic patients."
+            },
+            {
+                question: "706. In addition to the postural component of a postdural puncture headache (PDPH), signs and symptoms may include any of the following EXCEPT",
+                options: {
+                    A: "Double vision",
+                    B: "Hearing changes",
+                    C: "Neck stiffness",
+                    D: "Fever"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "PDPH is a positional headache, worsened by sitting/standing and relieved by lying down.",
+                    "Associated symptoms include nausea, neck stiffness, ocular changes (diplopia, photophobia), and auditory changes (hearing loss, tinnitus).",
+                    "Fever is NOT a typical symptom of PDPH.",
+                    "The presence of fever, seizures, or focal neurologic deficits suggests other, more serious headache etiologies."
+                ],
+                explanation: "PDPHs are positional headaches (exacerbated by sitting or standing and relieved with recumbency) that usually present within 48 hours of a dural puncture (but could take up to a week to present) and typically resolve in 2 to 14 days. They are bilateral and typically located in the frontal or occipital regions. In one prospective series of nonobstetric patients with PDPH, symptoms included nausea (60%), vomiting (24%), neck stiffness (43%), ocular changes (photophobia, diplopia, difficulty in accommodation) (13%), and auditory changes (hearing loss, hyperacusis, tinnitus) (12%). Although postpartum seizures have been associated with PDPH, other etiologies are more likely. Seizures, lethargy, fever, nuchal rigidity, focal neurologic deficits (other than listed above), and a unilateral location suggest other headache etiologies."
+            },
+            {
+                question: "707. Early decelerations may occur in response to",
+                options: {
+                    A: "Fetal head compression",
+                    B: "Uteroplacental insufficiency",
+                    C: "Maternal hypotension",
+                    D: "Umbilical cord compression"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "Early decelerations are caused by fetal head compression, which produces a vagal slowing of the FHR.",
+                    "They are mirror images of uterine contractions and are not associated with fetal compromise.",
+                    "Late decelerations are due to uteroplacental insufficiency.",
+                    "Variable decelerations are due to umbilical cord compression."
+                ],
+                explanation: "There are several periodic FHR patterns. Accelerations in FHR in response to fetal movement signify fetal well-being. Decelerations are a decrease in FHR of at least 15 beats/min that last at least 15 seconds. Early decelerations are decreases in FHR that are usually less than 20 beats/min and occur concomitantly with uterine contractions. Typically they are smooth and are mirror images of the uterine contractions. They are not associated with fetal compromise and are caused by head compression, which produces a vagal slowing of the FHR. Late decelerations are decreases in FHR that occur 10 to 30 seconds after the onset of a contraction and end 10 to 30 seconds after the end of a contraction. They are due to uteroplacental insufficiency and can result whenever uterine blood flow decreases. The delayed onset is due to the time required to sense a low oxygen tension. The decrease in FHR may be a vagal reflex (mild cases) or may be due to direct myocardial depression from hypoxia (severe cases). Typically, in severe cases, beat-to-beat variability is decreased or absent as well. Variable decelerations are abrupt decreases in FHR that vary in shape, depth, and duration from contraction to contraction. They are thought to be due to transient umbilical cord compression. A sinusoidal pattern is a regular smooth wavelike pattern with no short-term variability. It may be caused by severe fetal anemia or may result from the maternal administration of narcotics."
+            },
+            {
+                question: "708. Agents that are useful for decreasing the incidence of shivering during cesarean section under regional anesthesia or for treating shivering include all of the following EXCEPT",
+                options: {
+                    A: "Administration of intrathecal local anesthetic with fentanyl and/or morphine",
+                    B: "Intravenous magnesium sulfate",
+                    C: "Administration of epidural local anesthetic solutions with epinephrine",
+                    D: "Intravenous meperidine"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Adding epinephrine to epidural local anesthetic solutions appears to INCREASE the frequency of shivering.",
+                    "Neuraxial anesthesia impairs central thermoregulation, leading to a high incidence of shivering.",
+                    "Intrathecal narcotics (fentanyl, morphine) and IV agents like meperidine, clonidine, and magnesium sulfate decrease the incidence of shivering.",
+                    "Warming the epidural solution to body temperature has no effect on shivering incidence."
+                ],
+                explanation: "Shivering occurs in 15% to 20% of all normal vaginal deliveries. The frequency increases from 20% to 85% of patients receiving epidural or spinal anesthesia for cesarean deliveries. The postulated reason is that neuraxial anesthesia impairs centrally mediated peripheral vasoconstriction and shivering thresholds and allows greater environmental heat loss (core to peripheral heat redistribution). Intrathecal narcotics (e.g., especially fentanyl with morphine) and epidural narcotics (e.g., fentanyl, sufentanil, meperidine, butorphanol), when added to local anesthetics, decrease the incidence of maternal shivering. Intravenous meperidine (25 mg), clonidine (75 μg), ketanserin (10 mg), magnesium sulfate (30 mg/kg), or dexmedetomidine decrease the incidence of shivering. Warming the epidural anesthesia solution to body temperature has no effect on the incidence of shivering; however, adding epinephrine to the local anesthetic appears to increase the frequency of shivering."
+            },
+            {
+                question: "709. An umbilical arterial blood gas sample at the time of an emergency cesarean delivery shows a Po2 of 20 mm Hg, a Pco2 of 50 mm Hg, a bicarbonate value of 22 mEq/L, and a pH of 7.25. This shows",
+                options: {
+                    A: "Severe hypoxemia",
+                    B: "Respiratory acidosis",
+                    C: "Metabolic acidosis",
+                    D: "Normal values"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "The provided values (pH 7.25, Pco2 50, Po2 20, Bicarb 22) are all within the normal range for an umbilical artery blood gas sample at birth.",
+                    "Normal umbilical arterial pH is ~7.25.",
+                    "Normal umbilical arterial Pco2 is ~50 mm Hg.",
+                    "Normal umbilical arterial Po2 is ~20 mm Hg.",
+                    "Normal umbilical arterial bicarbonate is ~22 mEq/L."
+                ],
+                explanation: "The values listed in the question are normal umbilical cord values. The chart is modified from values listed in the Chestnut and Suresh references. NORMAL VALUES FOR UMBILICAL CORD BLOOD: Arterial - pH 7.25, Pco2 50 mm Hg, Po2 20 mm Hg, Bicarbonate 22 mEq/L. Venous - pH 7.35, Pco2 40 mm Hg, Po2 30 mm Hg, Bicarbonate 20 mEq/L."
+            },
+            {
+                question: "710. Which condition MOST frequently requires blood transfusions during or after a cesarean delivery?",
+                options: {
+                    A: "Multiple gestations",
+                    B: "Placenta abruption",
+                    C: "Placenta previa",
+                    D: "Postpartum hemorrhage"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Postpartum hemorrhage is the most common reason for blood transfusion in obstetrics.",
+                    "The overall incidence of blood transfusion for obstetric admissions is less than 1%.",
+                    "Conditions like placenta previa and abruption are high-risk for hemorrhage but postpartum hemorrhage is the most frequent indication overall."
+                ],
+                explanation: "For all obstetric-related admissions, the incidence of transfusion of blood is less than 1%. The most common reason for transfusion was postpartum hemorrhage. Estimates suggest that about one third of transfusions were not appropriate with current guidelines."
+            },
+            {
+                question: "711. All of the following are appropriate techniques or drug doses to be used in resuscitating a depressed term newborn EXCEPT",
+                options: {
+                    A: "Begin ventilation with air rather than 100% oxygen",
+                    B: "If the heart rate is less than 60 beats/min, start chest compressions (ratio of chest compressions to ventilations is 3:1)",
+                    C: "After adequate ventilation and chest compressions, administer 0.1 mg/kg of epinephrine IV",
+                    D: "After 10 minutes of no detectable heart rate, it may be reasonable to discontinue resuscitation efforts"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "The correct intravenous (IV) dose of epinephrine for neonatal resuscitation is 0.01 mg/kg.",
+                    "A higher dose (0.05 to 0.1 mg/kg) may be considered for endotracheal administration if IV access is not available.",
+                    "For term newborns, resuscitation should begin with room air, not 100% oxygen.",
+                    "Chest compressions should be started if the heart rate is <60 beats/min despite effective ventilation, with a 3:1 compression-to-ventilation ratio."
+                ],
+                explanation: "Resuscitation guidelines continue to evolve. The American Heart Association 2010 Consensus Guidelines for Neonatal Resuscitation recommends beginning resuscitation of a newborn by first opening the airway, then warming, drying, and stimulating the newborn for the first 30 seconds of life. If in 30 seconds the heart rate is less than 100 beats/min or the newborn is gasping or apneic, then positive-pressure ventilation is started and oximetry monitoring is suggested. In term newborns, resuscitation is started with air rather than with 100% oxygen. However, preterm newborns (<32 weeks’ gestation) may need air blended with oxygen to reach adequate oxygen saturations. The oximetry probe should be placed preductally (i.e., on the right wrist) to assess oxygenation. If, after the first minute of life, the heart rate is less than 100 beats/min, one should ensure adequate positive-pressure ventilation and consider endotracheal intubation. If the heart rate is now less than 60 beats/min, chest compressions should begin, with a chest compression-to-ventilation ratio of 3:1. At this point the newborn receives 30 breaths and 90 compressions/min (e.g., one and two and three and breath). If the newborn is known to have a cardiac etiology, then a higher compression-to-ventilation ratio should be considered (e.g., 15:2). If the heart rate is less than 60 beats/min after chest compressions and positive-pressure ventilation have been started for at least 30 seconds, consider administering epinephrine. The correct dose is 0.01 mg/kg IV. If the newborn is intubated and IV access has not yet been achieved, consider administering a higher dose of epinephrine such as 0.05 to 0.1 mg/kg down the endotracheal tube (the higher dose is used because blood levels are unpredictable after endotracheal instillation). In a newborn with blood loss, volume expansion is needed and can be achieved with normal saline, Ringer’s lactate, or type O Rh-negative blood. There is little evidence of any benefit with volume expansion in the absence of blood loss. Rarely will a narcotic antagonist (e.g., naloxone), sodium bicarbonate, or a vasopressor be needed for resuscitation. If after 10 minutes there is no detectable heart rate, it may be appropriate to discontinue resuscitation (although many factors can contribute to continue resuscitation beyond 10 minutes)."
+            },
+            {
+                question: "712. After a vaginal delivery under epidural anesthesia, a healthy 8-lb baby is born. The 23-year-old now gravida 1, para 1 woman is noted to have a temperature of 38.2° C. A leukocyte count is obtained and is 15,000/mm3. The most appropriate course of action would be to",
+                options: {
+                    A: "Get a blood culture",
+                    B: "Start antibiotics",
+                    C: "Administer a sedative",
+                    D: "Observe"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "A mild temperature elevation (e.g., 38.2° C) and leukocytosis (e.g., 15,000/mm3) are common and considered normal physiological changes in the immediate postpartum period.",
+                    "Epidural anesthesia itself can be associated with a non-infectious rise in maternal temperature.",
+                    "The leukocyte count normally rises during labor and the early postpartum period.",
+                    "In the absence of other signs of infection, observation is the most appropriate course of action."
+                ],
+                explanation: "Although epidural anesthesia often causes a fall in body temperature (due to the vasodilation and redistribution of body heat and loss to the environment), some women develop a rise in body temperature even though there is no evidence of infection. This rise in body temperature of greater than 38° C (100.4° F) usually occurs only when the epidural was used for at least 4 to 5 hours (frequency of 1%-36% of patients). The etiology of this rise in temperature in some women is unclear but includes three main factors (thermoregulatory, effect of systemic opioids, and inflammation). Epidural anesthesia may decrease sweating and the hyperventilation associated with labor, as well as shivering, which may increase body temperature. The use of intravenous systemic opioids may decrease the incidence of fever. Inflammation may play an important role because maternal temperatures are similar in women with or without epidural anesthesia when histologic examination of the placentas reveals the absence of placental inflammation. It may be that the temperature rise was merely an association with obstetric factors such as nulliparity with prolonged labor, more frequent cervical examinations, prolonged rupture of membranes, or early chorioamnionitis. The prepregnant blood leukocyte count of 6000/mm3 rises during pregnancy to 9000 to 11,000/mm3. During labor the leukocyte count increases to 13,000/mm3, and during the first postpartum day is on average 15,000/mm3."
+            },
+            {
+                question: "713. Compared with a healthy 25-year-old primigravida, which of the following conditions is NOT associated with a significantly higher incidence of hypertensive disorders of pregnancy?",
+                options: {
+                    A: "Multiple gestations",
+                    B: "Cigarette smoking (>1 pack/day)",
+                    C: "Obesity",
+                    D: "Placental abruption"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "Cigarette smoking is associated with a LOWER incidence of hypertensive disorders of pregnancy (HDP).",
+                    "Risk factors for HDP include nulliparity, extremes of maternal age (<20 or >40), obesity, and multiple gestations.",
+                    "Other associated conditions include diabetes, placental abruption, and hydatidiform mole.",
+                    "Despite this finding, smoking is associated with many other adverse pregnancy outcomes."
+                ],
+                explanation: "Although the cause of hypertensive disorders of pregnancy (HDP) is not known, many factors are associated with a higher frequency of HDP. Factors include nulliparous woman, age (especially <20 years and >40 years), family history of HDP or a previous history of HDP, some chronic medical conditions (e.g., hypertension, diabetes, obesity, thrombotic vascular disease), some obstetric conditions (e.g., placental abruption, intrauterine growth restriction, fetal death) and conditions in which the uterus is rapidly enlarging (e.g., multiple gestations, polyhydramnios, hydatidiform mole). Although smoking is associated with many adverse pregnancy outcomes, there appears to be a lower incidence of HDP in women who smoke."
+            },
+            {
+                question: "714. Adverse effects (on the mother) associated with aortocaval compression by the gravid uterus include",
+                options: {
+                    A: "Nausea and vomiting",
+                    B: "Changes in cerebration",
+                    C: "Fetal distress",
+                    D: "All of the above"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Aortocaval compression reduces venous return (preload) and can increase afterload, leading to supine hypotension syndrome in up to 15% of term patients.",
+                    "Maternal symptoms include hypotension, bradycardia, nausea, vomiting, pallor, and changes in cerebration.",
+                    "Fetal distress can occur due to decreased uterine blood flow, even if maternal brachial artery pressure appears normal ('concealed hypotension').",
+                    "All listed options are potential adverse effects."
+                ],
+                explanation: "Aortocaval compression, as its name suggests, produces both compression of the aorta (increase in afterload) as well as compression of the vena cava (decrease in venous return). The patient’s response is variable. Although some women have no symptoms, up to 15% of pregnant patients at term will, over several minutes in the supine position, develop hypotension and bradycardia (also called the supine hypotension syndrome). Some women will actually show an increase in brachial artery blood pressure due to the increase in afterload. These women may have a condition referred to as concealed hypotension (blood pressure above the compression that is adequate but blood pressure below the compression that is reduced). Because the blood supply to the uterus is distal to the aortic compression and uterine blood flow is decreased, the fetus may develop fetal distress. Other signs and symptoms of aortocaval compression include nausea, vomiting, pallor, and changes in cerebration."
+            },
+            {
+                question: "715. Which of the following statements regarding a pregnant patient abusing cocaine is FALSE?",
+                options: {
+                    A: "Hypertension, arrhythmias, myocardial ischemia, and tachycardia may occur with the rapid-sequence induction of general anesthesia in the acutely intoxicated patient",
+                    B: "The MAC for general anesthetics is increased in chronic cocaine addicts",
+                    C: "Some states consider in utero drug exposure to be a form of child abuse and require physicians to report these patients",
+                    D: "If a vasopressor is needed to treat hypotension, phenylephrine is preferred over ephedrine"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "Minimum Alveolar Concentration (MAC) is DECREASED in chronic cocaine abusers due to catecholamine depletion.",
+                    "MAC is INCREASED in acutely intoxicated patients.",
+                    "Patients with chronic cocaine use are at risk for hypotension with regional anesthesia and may have a blunted response to indirect-acting vasopressors like ephedrine.",
+                    "Phenylephrine, a direct-acting alpha-agonist, is the preferred vasopressor for hypotension in catecholamine-depleted patients."
+                ],
+                explanation: "Cocaine can produce life-threatening complications that are usually related to the accumulation of catecholamines, and patients may present with the classic signs of toxemia (i.e., hypertension and proteinuria) as well as chest pain. The typical half-life of cocaine is 30 to 90 minutes, but the acute effects can last as long as 6 hours. Because some states consider in utero cocaine exposure a form of child abuse that requires physicians to report positive drug tests in pregnant women, many patients who use cocaine have no prenatal care. Urine tests may be positive for 24 to 72 hours after cocaine use (depending on the amount used). Life-threatening events are more common with general than regional anesthesia. The most frequent problem with induction of general anesthesia is severe hypertension. Arrhythmias, myocardial ischemia, and tachycardia may also occur with the induction of general anesthesia. Labetalol and nitroglycerin have been used to treat these conditions. The MAC level is increased in patients who are acutely intoxicated, whereas patients chronically abusing cocaine have a lower MAC (due to the depletion of catecholamines). These patients are at risk for hypotension, which is commonly seen after the induction of regional anesthesia for cesarean section. Ephedrine may not be an effective vasopressor in these catecholamine-depleted patients. Phenylephrine, a direct-acting drug, is a better vasopressor."
+            },
+            {
+                question: "716. Each of the following is correct when advising the surgeon to perform infiltration anesthesia for an emergency cesarean delivery when general and neuraxial anesthesia is contraindicated EXCEPT",
+                options: {
+                    A: "A midline incision is most desirable",
+                    B: "The rectus muscle should be injected to provide good skin analgesia",
+                    C: "Bupivacaine with bicarbonate is the local anesthetic of choice",
+                    D: "Mild sedation with ketamine and midazolam is permissible"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Bupivacaine is a POOR choice for local infiltration for an emergency C-section due to its slow onset and potential for cardiotoxicity with large volumes.",
+                    "A faster-onset, safer local anesthetic like 0.5% lidocaine or chloroprocaine is preferred.",
+                    "A midline incision is preferred for infiltration anesthesia.",
+                    "Mild sedation with agents like ketamine and midazolam can be used to provide amnesia and anxiolysis, but care must be taken to avoid obtunding the patient."
+                ],
+                explanation: "In cases of emergency cesarean section when general anesthesia is contraindicated (e.g., poor airway when one questions one’s ability to intubate and/or ventilate the patient), and neuraxial anesthesia is contraindicated (e.g., severe hypovolemia or coagulopathy), emergency infiltration anesthesia is acceptable. All of the choices are correct except the choice of a local anesthetic. As the surgeon will be injecting a fair volume of local anesthetic (often 100 mL), and as bupivacaine has a slow onset and potentially dangerous cardiac toxicity with large doses, bupivacaine is a poor choice. A dose of 0.5% lidocaine (plasma half-life of 90 minutes) is often used because it is readily available and relatively safe. Chloroprocaine may be safer because it also has a fast onset and its plasma half-life is extremely short (23 seconds). Both midazolam and ketamine may lead to some amnesia for the patient, which may be advantageous in this emergency situation; however, too much of the IV drugs could obtund the patient and may lead to aspiration of gastric contents. A good coach at the head of the bed may be invaluable for reassuring the patient as to the care."
+            },
+            {
+                question: "717. A 24-year-old primiparous woman is undergoing an elective cesarean section (breech position). After prehydration with 1500 mL of saline, a spinal anesthetic is performed; 5 minutes later, the blood pressure is noted to be 80/40 mm Hg and the heart rate is 110 beats/min. The BEST treatment (best fetal pH) after ensuring that adequate left uterine displacement is performed would be",
+                options: {
+                    A: "Phenylephrine",
+                    B: "Ephedrine",
+                    C: "Epinephrine",
+                    D: "1000 mL 5% dextrose in lactated Ringer’s solution"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "In a patient with hypotension and tachycardia following spinal anesthesia, phenylephrine is the preferred vasopressor.",
+                    "Phenylephrine is a pure alpha-agonist that increases systemic vascular resistance without significantly increasing heart rate.",
+                    "Human studies show neonatal arterial pH is slightly higher when phenylephrine is used compared to ephedrine.",
+                    "Ephedrine would be a less ideal choice here as it would further increase the already elevated heart rate.",
+                    "Dextrose-containing solutions should not be used as a bolus to treat hypotension due to the risk of neonatal hypoglycemia after delivery."
+                ],
+                explanation: "The most common complication after a spinal or epidural anesthetic is placed is systemic hypotension. Because the cardiac output is influenced by four main factors (preload, afterload, contractility, and heart rate and rhythm), treatment is directed at these factors. First, consideration of more left uterine displacement is made (which can increase preload). Next, administering more intravenous fluids to increase preload is done if the preload of fluid administration is inadequate. Intravenous fluids with dextrose are used only for maintenance fluids and should not be used to prevent or treat hypotension from regional anesthesia because the fluid load causes significant maternal and fetal hyperglycemia and hyperinsulinemia. After delivery, the sugar supply for the newborn stops but the insulin response continues, often causing fetal hypoglycemia after delivery. It should be noted that 5% albumin solutions are expensive and are not recommended for routine use to treat hypotension. Consideration of the use of vasopressors and/or drugs that increase contractility are commonly needed to increase afterload and increase cardiac contractility. Initial laboratory studies with pregnant ewes suggested that ephedrine was a better choice compared with phenylephrine and other α-adrenergic agonists, when looking at changes in uterine blood flow. In these initial studies the blood pressure was raised from normal to higher levels, and ephedrine was the drug of choice because phenylephrine decreased uterine blood flow, whereas ephedrine did not. However, raising a normal pressure to higher levels is not the same thing as raising a low blood pressure to normal. In more recent human studies looking at ephedrine and phenylephrine use, studies have noted no difference in the prophylactic or treatment use of these drugs for maternal hypotension. It was also noted that maternal bradycardia was more common with maternal phenylephrine administration, whereas maternal tachycardia was more common with maternal ephedrine administration; also, neonatal arterial pH was slightly higher when phenylephrine was used as compared with ephedrine. Why this occurs is unclear but may be related to ephedrine’s ability to cross the placenta causing β-adrenergic stimulation in the newborn (F/M blood ratio is 0.7 for ephedrine and 0.2 for phenylephrine). In this patient who has left uterine displacement, adequate IV hydration, and a heart rate of 110 beats/min, phenylephrine would be the preferred vasopressor. If the mother has hypotension with bradycardia, ephedrine might be a better choice. Epinephrine is rarely needed but should be available and used when there is severe hypotension that is not responsive to phenylephrine or ephedrine, especially when there is associated fetal bradycardia."
+            },
+            {
+                question: "718. A woman has been admitted for a dilation and evacuation (D&E) at 10 weeks’ EGA. She has some persistent bleeding and cramping after the expulsion of some tissue. Her obstetric condition is called",
+                options: {
+                    A: "A threatened abortion",
+                    B: "An inevitable abortion",
+                    C: "A complete abortion",
+                    D: "An incomplete abortion"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "An incomplete abortion is the partial expulsion of fetal or placental tissue, requiring a D&E to remove the remaining products of conception.",
+                    "A threatened abortion involves uterine bleeding before 20 weeks without cervical dilation.",
+                    "An inevitable abortion involves cervical dilation and/or ruptured membranes, making abortion unavoidable.",
+                    "A complete abortion is the full expulsion of all fetal and placental tissue, with no need for a D&C."
+                ],
+                explanation: "A threatened abortion is defined as uterine bleeding without cervical dilation before 20 weeks’ gestation. Bleeding may be accompanied by uterine cramps or backache. Half of these cases will go on to spontaneously abort. An inevitable abortion has cervical dilation and/or rupture of membranes and will spontaneously abort. A complete abortion occurs when there is complete expulsion of the fetus and the placenta, and in these cases there is no need for a dilation and curettage (D&C). If there is only partial expulsion of tissue, as in this case, an incomplete abortion has occurred, and this requires a D&E to remove the remaining fetal or placental tissue. In these cases the cervix has usually dilated some and the patient usually can be managed with some mild sedation, because the most painful part of a D&E is cervical dilation. A paracervical block can be most useful for pain control during the procedure if the cervix needs to be dilated. A fetal death that is unrecognized for several weeks is called a missed abortion, and if this occurs at an advanced gestational age, DIC may result. A habitual or recurrent abortion refers to the occurrence of three or more consecutive spontaneous abortions."
+            },
+            {
+                question: "719. The action of epidural narcotics is antagonized by the prior or concomitant administration of which of the following epidurally administered local anesthetics?",
+                options: {
+                    A: "Lidocaine",
+                    B: "Bupivacaine",
+                    C: "Ropivacaine",
+                    D: "Chloroprocaine"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "2-Chloroprocaine administered epidurally decreases the quality and duration of analgesia from subsequently administered epidural opioids like fentanyl and morphine.",
+                    "It also reduces the effectiveness of subsequently administered bupivacaine.",
+                    "The exact mechanism is unclear but it is not related to the acidic pH of the chloroprocaine solution.",
+                    "This antagonistic effect does not seem to apply to butorphanol (a κ-receptor agonist)."
+                ],
+                explanation: "2-Chloroprocaine administered epidurally appears to decrease the quality and duration of subsequently administered fentanyl or morphine and also to reduce the effectiveness of bupivacaine. The exact mechanism is unclear but does not seem to be related to the acid pH of chloroprocaine (because neutralization with bicarbonate has similar antagonistic properties). Butorphanol (a κ-receptor agonist) does not appear to be antagonized."
+            },
+            {
+                question: "720. Factors associated with advanced molar pregnancy (i.e., >14- to 16-week size uterus) include all of the following EXCEPT",
+                options: {
+                    A: "Hypertensive disorders of pregnancy",
+                    B: "Hypothyroidism",
+                    C: "Acute cardiopulmonary distress",
+                    D: "Hyperemesis gravidarum"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "Advanced molar pregnancy is associated with HYPERthyroidism, not hypothyroidism.",
+                    "Other associated medical complications include hypertensive disorders of pregnancy (preeclampsia), hyperemesis gravidarum, and acute cardiopulmonary distress.",
+                    "Anemia and ovarian theca-lutein cysts are also common.",
+                    "These complications are more frequent when the uterine size is greater than 14-16 weeks' gestational size."
+                ],
+                explanation: "Earlier diagnosis of complete molar pregnancies has decreased the incidence of medical complications. However, excessive uterine size occurs in up to one half of patients with a complete molar pregnancy and is associated with a high incidence of medical complications. Medical complications when the uterine size is greater than 14 to 16 weeks’ gestational size include ovarian theca-lutein cysts (4%-50%), hyperemesis gravidarum (15%-30%), hypertensive disorders of pregnancy (11%-27%), anemia (hemoglobin <10 g/dL) (10%-54%), acute cardiopulmonary distress (6%-27%), malignant sequelae (metastasis) (4%-36%), and hyperthyroidism (1%-7%)."
+            },
+            {
+                question: "721. Refractory cardiac arrest is MOST likely after the rapid unintentional IV injection of which of the following local anesthetics?",
+                options: {
+                    A: "Lidocaine",
+                    B: "Bupivacaine",
+                    C: "Ropivacaine",
+                    D: "Chloroprocaine"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "Bupivacaine has the highest cardiotoxicity of the listed local anesthetics.",
+                    "Rapid unintentional IV injection of bupivacaine (especially the 0.75% concentration) can lead to seizures followed by cardiovascular collapse that is difficult to resuscitate.",
+                    "Levobupivacaine and ropivacaine were developed to have less cardiac toxicity than bupivacaine.",
+                    "Lidocaine and chloroprocaine have significantly lower cardiac toxicity profiles compared to bupivacaine."
+                ],
+                explanation: "Several cases of maternal cardiac arrest have occurred in pregnant women who were administered bupivacaine (Marcaine, Sensorcaine). Typically, the patients received an unintentional IV bolus of 0.75% bupivacaine intended for the epidural space. They had a brief grand mal seizure followed by cardiovascular collapse. Successful treatment was often prolonged and involved basic resuscitation (intubation, ventilation with 100% oxygen, cardiac compression with left uterine tilt, defibrillation, epinephrine, vasopressin, atropine), as well as rapid delivery of the fetus (if possible within 4-5 minutes). Delivery of the fetus makes successful resuscitation of the mother more likely. Incremental small injections of local anesthetic looking for toxicity should decrease the chance for cardiovascular collapse. Bupivacaine 0.75% now is considered contraindicated for use in the epidural space of parturients. Recent literature (since 2006) has shown that the IV injection of 20% Intralipid may be helpful (see Question 722). Both levobupivacaine (Chirocaine) and ropivacaine (Naropin) were developed to have a long duration of action, like bupivacaine but with less cardiac toxicity. Although these compounds have less cardiac toxicity than bupivacaine, they are more cardiac toxic than lidocaine (intermediate duration of action) and chloroprocaine (short duration of action)."
+            },
+            {
+                question: "722. American Society of Regional Anesthesia (ASRA) guidelines for the treatment of local anesthetic systemic toxicity (LAST) for cardiac arrhythmias include the use of Intralipid and the AVOIDANCE of all of the following drugs EXCEPT",
+                options: {
+                    A: "Vasopressin",
+                    B: "β-Blockers",
+                    C: "Calcium channel blockers",
+                    D: "Low-dose epinephrine (<1 μg/kg)"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "In LAST, low-dose epinephrine (<1 μg/kg) is PERMITTED to support circulation.",
+                    "Drugs to be AVOIDED in LAST-induced cardiac arrest include vasopressin, calcium channel blockers, and β-blockers.",
+                    "The cornerstone of treatment is airway management, seizure suppression, and lipid emulsion (Intralipid) therapy.",
+                    "Local anesthetics should also be avoided for treating arrhythmias in this context."
+                ],
+                explanation: "Current (2012) ASRA guidelines for LAST for a 70-kg patient with cardiovascular collapse include the following: 1. Get help. 2. Initial focus—airway management, seizure suppression, and consideration for cardiopulmonary bypass. 3. Management of cardiac arrhythmias—basic and advanced cardiac life support, the AVOIDANCE of vasopressin, calcium channel blockers, β-blocker, or local anesthetics. Epinephrine doses should be reduced to <1 μg/kg. 4. Lipid emulsion therapy should be started. For a 70-kg patient, the initial bolus Intralipid (20%) dose is 1.5 mL/kg (lean body mass) or about 100 mL over 1 minute, followed by a continuous infusion of 0.25 mL/kg/min (about 18 mL/min). Repeat the bolus one or two times for persistent cardiovascular collapse and double in continuous infusion rate if the blood pressure remains low. Continue the infusion for at least 10 minutes after cardiovascular stability is attained. The upper limit of Intralipid (20%) is 10 mL/kg over 30 minutes. 5. Post LAST events at www.lipidrescue.org and report use of lipid to www.lipidregistry.org."
+            },
+            {
+                question: "723. Transient neurologic syndrome (TNS) is MOST commonly seen after the spinal anesthetic injection of which local anesthetic?",
+                options: {
+                    A: "Lidocaine",
+                    B: "Bupivacaine",
+                    C: "Prilocaine",
+                    D: "Tetracaine"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "Transient Neurologic Syndrome (TNS) is most commonly associated with spinal anesthesia using lidocaine.",
+                    "Symptoms include back pain radiating to the buttocks and legs that develops after the block resolves.",
+                    "TNS is not associated with motor or sensory loss and typically resolves within a few days.",
+                    "It appears to be more common in the lithotomy position and less common in pregnant patients."
+                ],
+                explanation: "Transient neurologic syndrome (TNS), formerly called transient radicular irritation (TRI), occurs most commonly after spinal anesthesia with lidocaine (Xylocaine). Symptoms include back pain that develops after the block resolves and radiates to the buttocks and legs. The pain is not associated with motor or sensory loss or electromyographic changes. It can be severe, requiring hospital admission of outpatients, and typically resolves within 1 to 4 days. It appears to occur more commonly when outpatients are operated on in the lithotomy position and appears to be less likely when patients are pregnant."
+            },
+            {
+                question: "724. You have a well-working T10 labor epidural in a woman with a questionable difficult airway and have just been informed that an urgent cesarean section is needed for a nonreassuring FHR tracing. Which of the following local anesthetics would give you the SLOWEST onset of surgical anesthesia?",
+                options: {
+                    A: "3% chloroprocaine with freshly added epinephrine (1:200,000)",
+                    B: "2% lidocaine with freshly added epinephrine (1:200,000)",
+                    C: "2% lidocaine and epinephrine with added bicarbonate",
+                    D: "0.5% levobupivacaine with fentanyl"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Levobupivacaine (and bupivacaine) has the slowest onset of action among the choices for extending an epidural for C-section.",
+                    "Chloroprocaine and lidocaine have much faster onsets.",
+                    "Adding sodium bicarbonate to lidocaine or chloroprocaine further speeds the onset by increasing the non-ionized, lipid-soluble fraction of the drug.",
+                    "Reported onset time for levobupivacaine with fentanyl is 10-11 minutes, compared to 3-8 minutes for the other options."
+                ],
+                explanation: "When dealing with an urgent cesarean section in a patient with a well-functioning labor epidural, raising the level of anesthesia is often chosen. Of the commonly used local anesthetics, 2-chloroprocaine and lidocaine have much faster onsets of action than bupivacaine or levobupivacaine, which have relatively slow onsets of action. Alkalinization of the local anesthetic with bicarbonate shifts more of the local anesthetic molecules to the nonionized and more lipid-soluble form for a faster onset (and a more solid block); however, it does take a little time to mix the solution. Typically, 1 mL of 8.4% sodium bicarbonate (1 mEq/mL) is added to each 10 mL of 2-chloroprocaine or lidocaine. If one adds sodium bicarbonate to levobupivacaine (or ropivacaine or bupivacaine), only 0.1 mL (0.1 mEq) is added to each 10 mL, or else the bupivacaine will precipitate out. Fentanyl is often added to the local anesthetic solution for a more solid block and for some postoperative analgesia. Onset times reported differ among studies, but the following times are reported: onset for 3% 2-chloroprocaine as well as 2% lidocaine with freshly added epinephrine is 8 minutes, using the premixed 2% lidocaine with epinephrine and adding bicarbonate will give an onset time of 5 minutes, 3% 2-chloroprocaine with bicarbonate has an onset of 3 minutes, and levobupivacaine with fentanyl has an onset of 10 to 11 minutes. Another option when dealing with a patient with a difficult airway is to use a higher concentration of local anesthetic from the beginning of the labor (e.g., 0.5% bupivacaine) and a higher level (to T6) so that if an emergency cesarean section is needed, the patient has a level that is almost high enough and dense enough for the operation. If this is done, the obstetrician, nurses, and patient need to know that the block will be quite dense and an operative forceps delivery may be needed."
+            },
+            {
+                question: "725. Which local anesthetic has the MOST rapid metabolism in maternal and fetal blood?",
+                options: {
+                    A: "Lidocaine",
+                    B: "Bupivacaine",
+                    C: "Ropivacaine",
+                    D: "Chloroprocaine"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Chloroprocaine is an ester-type local anesthetic.",
+                    "It is rapidly metabolized by plasma pseudocholinesterase in both maternal and fetal blood.",
+                    "The in vitro half-life is extremely short: ~21 seconds in maternal blood and ~43 seconds in fetal blood.",
+                    "Lidocaine, bupivacaine, and ropivacaine are amides and require slower metabolism by the liver."
+                ],
+                explanation: "Chloroprocaine (Nesacaine) is an ester-type local anesthetic that is rapidly metabolized by plasma pseudocholinesterase. The in vitro half-life is 11 to 21 seconds for maternal blood and 43 seconds for fetal blood. After an epidural injection, the maternal in vivo half-life is less than 7 minutes; the longer duration in vivo is due to the continual absorption of chloroprocaine from the epidural space. All the other local anesthetics are amides and require liver metabolism."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let incorrectlyAnswered = [];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const progressSection = document.getElementById('progress-section');
+        const questionSection = document.getElementById('question-section');
+        const summarySection = document.getElementById('summary-section');
+        
+        const currentQuestionNumberEl = document.getElementById('current-question-number');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const scoreEl = document.getElementById('score');
+        const progressBarEl = document.getElementById('progress-bar');
+        
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        
+        const feedbackSectionEl = document.getElementById('feedback-section');
+        const feedbackTitleEl = document.getElementById('feedback-title');
+        const feedbackContentEl = document.getElementById('feedback-content');
+        
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedAnswer = null;
+            incorrectlyAnswered = [];
+            
+            totalQuestionsEl.textContent = quizData.length;
+            scoreEl.textContent = score;
+
+            progressSection.style.display = 'block';
+            questionSection.style.display = 'block';
+            submitBtn.style.display = 'inline-block';
+            nextBtn.style.display = 'none';
+            summarySection.style.display = 'none';
+            feedbackSectionEl.style.display = 'none';
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            selectedAnswer = null;
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            currentQuestionNumberEl.textContent = currentQuestionIndex + 1;
+            questionTextEl.innerHTML = currentQuestion.question.replace(/\n/g, '<br>');
+            optionsContainerEl.innerHTML = '';
+            
+            Object.entries(currentQuestion.options).forEach(([key, value]) => {
+                const optionButton = document.createElement('button');
+                optionButton.className = 'option-btn w-full text-left p-4 border-2 border-gray-300 rounded-lg bg-gray-50 hover:bg-blue-100 hover:border-blue-400';
+                optionButton.dataset.answer = key;
+                optionButton.innerHTML = `<span class="font-bold mr-3">${key}.</span> ${value}`;
+                optionButton.addEventListener('click', () => selectOption(optionButton));
+                optionsContainerEl.appendChild(optionButton);
+            });
+
+            updateProgressBar();
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            submitBtn.style.display = 'inline-block';
+            nextBtn.style.display = 'none';
+            feedbackSectionEl.style.display = 'none';
+        }
+        
+        function selectOption(button) {
+            const allOptions = optionsContainerEl.querySelectorAll('.option-btn');
+            allOptions.forEach(btn => btn.classList.remove('selected'));
+            button.classList.add('selected');
+            selectedAnswer = button.dataset.answer;
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        function handleSubmit() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedAnswer === currentQuestion.correctAnswer;
+            
+            const allOptions = optionsContainerEl.querySelectorAll('.option-btn');
+            allOptions.forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.answer === currentQuestion.correctAnswer) {
+                    btn.classList.add('correct');
+                } else if (btn.dataset.answer === selectedAnswer) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                scoreEl.textContent = score;
+                feedbackTitleEl.textContent = 'Correct!';
+                feedbackTitleEl.className = 'text-lg font-bold mb-2 text-green-700';
+                feedbackSectionEl.className = 'mt-6 p-5 rounded-lg bg-green-50 border border-green-200';
+                const keyPointsList = currentQuestion.keyPoints.map(point => `<li>${point}</li>`).join('');
+                feedbackContentEl.innerHTML = `<p class="font-semibold mb-2">Key Exam Points:</p><ul class="list-disc list-inside space-y-1">${keyPointsList}</ul>`;
+            } else {
+                feedbackTitleEl.textContent = 'Incorrect';
+                feedbackTitleEl.className = 'text-lg font-bold mb-2 text-red-700';
+                feedbackSectionEl.className = 'mt-6 p-5 rounded-lg bg-red-50 border border-red-200';
+                feedbackContentEl.innerHTML = `<p class="font-semibold mb-2">Explanation:</p><p>${currentQuestion.explanation}</p>`;
+                incorrectlyAnswered.push(currentQuestion);
+            }
+
+            feedbackSectionEl.style.display = 'block';
+            submitBtn.style.display = 'none';
+            nextBtn.style.display = 'inline-block';
+        }
+
+        function handleNext() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBarEl.style.width = `${progress}%`;
+        }
+        
+        function showSummary() {
+            // Final progress bar update
+            progressBarEl.style.width = '100%';
+
+            progressSection.style.display = 'none';
+            questionSection.style.display = 'none';
+            submitBtn.style.display = 'none';
+            nextBtn.style.display = 'none';
+            feedbackSectionEl.style.display = 'none';
+            
+            summarySection.style.display = 'block';
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('summary-total-questions').textContent = quizData.length;
+
+            const wrongAnswersList = document.getElementById('wrong-answers-list');
+            const wrongQNumbersEl = document.getElementById('wrong-q-numbers');
+            
+            if (incorrectlyAnswered.length === 0) {
+                document.getElementById('wrong-answers-summary').innerHTML = '<h3 class="text-2xl font-semibold text-green-700 mb-4">Congratulations!</h3><p class="text-lg">You answered all questions correctly!</p>';
+            } else {
+                wrongAnswersList.innerHTML = '';
+                const wrongNumbers = [];
+                incorrectlyAnswered.forEach(q => {
+                    const qNumber = q.question.split('.')[0];
+                    wrongNumbers.push(qNumber);
+                    const item = document.createElement('div');
+                    item.className = 'p-4 border border-gray-200 rounded-lg bg-white';
+                    item.innerHTML = `
+                        <p class="font-bold text-gray-800 mb-2">${q.question}</p>
+                        <p class="text-green-700 font-semibold mb-2">Correct Answer: ${q.correctAnswer}. ${q.options[q.correctAnswer]}</p>
+                        <p class="text-sm text-gray-600"><span class="font-semibold">Explanation:</span> ${q.explanation}</p>
+                    `;
+                    wrongAnswersList.appendChild(item);
+                });
+                wrongQNumbersEl.textContent = wrongNumbers.join(', ');
+            }
+        }
+
+        submitBtn.addEventListener('click', handleSubmit);
+        nextBtn.addEventListener('click', handleNext);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial load
+        startQuiz();
+    </script>
+</body>
+</html>

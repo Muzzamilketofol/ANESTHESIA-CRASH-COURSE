@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesia Equipment & Physics Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* green-100 */
+            border-color: #22c55e !important; /* green-500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* red-100 */
+            border-color: #ef4444 !important; /* red-500 */
+        }
+        .selected {
+            background-color: #dbeafe; /* blue-200 */
+            border-color: #3b82f6; /* blue-500 */
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <div id="quiz-header">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Anesthesia Equipment Quiz</h1>
+            <p class="text-slate-500 mb-4">Select the best answer for each question.</p>
+            <div id="progress-container" class="w-full bg-slate-200 rounded-full h-2.5 mb-4">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <p id="progress-text" class="text-sm text-slate-600 font-medium mb-6">Question 1 of 23</p>
+        </div>
+
+        <div id="question-area">
+            <h2 id="question-text" class="text-lg font-semibold mb-6">Loading question...</h2>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden"></div>
+
+        <div id="navigation-buttons" class="mt-8 flex justify-end">
+            <button id="submit-btn" class="bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-slate-400 disabled:cursor-not-allowed">Submit</button>
+            <button id="next-btn" class="bg-slate-700 text-white font-semibold py-2 px-6 rounded-lg hover:bg-slate-800 transition-colors hidden">Next</button>
+        </div>
+
+        <div id="summary-container" class="hidden">
+            <h2 class="text-3xl font-bold text-slate-900 mb-4">Quiz Complete!</h2>
+            <p class="text-lg mb-2">Your Score: <span id="final-score" class="font-bold"></span></p>
+            <div id="wrong-summary" class="mt-8">
+                <h3 class="text-2xl font-semibold border-b pb-2 mb-4">Review of Incorrect Answers</h3>
+                <p id="all-correct-msg" class="text-green-600 font-medium hidden">Congratulations! You answered all questions correctly.</p>
+                <div id="wrong-questions-list" class="space-y-6"></div>
+                <h3 class="text-xl font-semibold mt-8 mb-4">Incorrect Question Numbers:</h3>
+                <p id="wrong-question-numbers" class="text-red-600 font-mono"></p>
+            </div>
+             <button id="restart-btn" class="mt-8 w-full bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                qNumber: 61,
+                question: "When electrocardiogram (EKG) electrodes are placed for a patient undergoing a magnetic resonance imaging (MRI) scan, which of the following is true?",
+                options: [
+                    "A. Electrodes should be as close as possible and in the periphery of the magnetic field",
+                    "B. Electrodes should be as close as possible and in the center of the magnetic field",
+                    "C. Placement of electrodes relative to field is not important as long as they are far apart",
+                    "D. EKG cannot be monitored during an MRI scan"
+                ],
+                answer: "B",
+                keyPoints: "<li>Place EKG electrodes close together.</li><li>Position electrodes toward the center of the magnetic field.</li><li>Ensure wires are insulated and straight, not looped, to prevent burns.</li><li>Avoid using worn or frayed wires.</li>",
+                explanation: "EKG monitoring is often not used during MRI scans because artifacts are very common (abnormalities in T waves and ST waves), and heating of the wires during the scan would potentially burn the patient. However, EKG can be used if the electrodes are placed close together and toward the center of the magnetic field and the wires are insulated from the patient’s skin and straight. In addition, the wires should not be wound together in loops (because this can induce heating of the wires), and worn or frayed wires should not be used."
+            },
+            {
+                qNumber: 62,
+                question: "The pressure gauge of a size “E” compressed-gas cylinder containing air shows a pressure of 1000 psi. Approximately how long could air be delivered from this cylinder at the rate of 10 L/min?",
+                options: [
+                    "A. 10 minutes",
+                    "B. 20 minutes",
+                    "C. 30 minutes",
+                    "D. 40 minutes"
+                ],
+                answer: "C",
+                keyPoints: "<li>A full 'E' cylinder of air is 625 L at 2000 psi.</li><li>At 1000 psi, the cylinder is half-full, containing about 325 L.</li><li>At a flow rate of 10 L/min, the supply will last approximately 30-32 minutes.</li>",
+                explanation: "A size “E” compressed-gas cylinder completely filled with air contains 625 L and will show a pressure gauge reading of 2000 psi. Therefore, a cylinder with a pressure gauge reading of 1000 psi is half-full, containing approximately 325 L of air. A half-full size “E” compressed-gas cylinder containing air can be used for approximately 30 minutes at a flow rate of 10 L/min."
+            },
+            {
+                qNumber: 63,
+                question: "The most frequent cause of mechanical failure of the anesthesia delivery system to deliver adequate O2 to the patient is",
+                options: [
+                    "A. Attachment of the wrong compressed-gas cylinder to the O2 yoke",
+                    "B. Improperly assembled O2 rotameter",
+                    "C. Fresh-gas line disconnection from the anesthesia machine to the in-line hosing",
+                    "D. Disconnection of the O2 supply system from the patient"
+                ],
+                answer: "D",
+                keyPoints: "<li>Failure to oxygenate is a major cause of anesthesia-related morbidity.</li><li>The most common cause is a simple disconnection of the breathing circuit from the patient's endotracheal tube.</li><li>While other mechanical failures can occur, they are less frequent than patient-end disconnections.</li>",
+                explanation: "Failure to oxygenate patients adequately is an important cause of anesthesia-related morbidity and mortality. All of the choices listed in this question are potential causes of inadequate delivery of O2 to the patient; however, the most frequent cause is inadvertent disconnection of the O2 supply system from the patient (e.g., disconnection of the patient’s breathing circuit from the endotracheal tube)."
+            },
+            {
+                qNumber: 64,
+                question: "The esophageal detector device",
+                options: [
+                    "A. Uses a negative-pressure bulb",
+                    "B. Is especially useful in children younger than 1 year of age",
+                    "C. Requires a cardiac output to function appropriately",
+                    "D. Is reliable in morbidly obese patients and parturients"
+                ],
+                answer: "A",
+                keyPoints: "<li>The Esophageal Detector Device (EDD) uses a compressible bulb to create negative pressure.</li><li>If in the trachea, the bulb inflates with air from the lungs.</li><li>If in the esophagus, the esophagus collapses and the bulb does not inflate.</li><li>Its reliability can be reduced in certain patient populations like the morbidly obese or those with status asthmaticus.</li>",
+                explanation: "The esophageal detector device (EDD) is essentially a bulb that is first compressed and then attached to the endotracheal tube after the tube is inserted into the patient. The pressure generated is about –40 cm of water. If the endotracheal tube is placed in the esophagus, then the negative pressure will collapse the esophagus, and the bulb will not inflate. If the endotracheal tube is in the trachea, then the air from the lung will enable the bulb to inflate (usually in a few seconds, but sometimes more than 30 seconds). A syringe that has a negative pressure applied to it has also been used. Although initial studies were very positive about the use of the EDD, more recent studies show that up to 30% of correctly placed endotracheal tubes in adults may be removed because the EDD has suggested esophageal placement. Misleading results have been noted in patients with morbid obesity, late pregnancy, status asthmaticus, and copious endotracheal secretion, wherein the trachea tends to collapse. Its use in children younger than 1 year of age has shown poor sensitivity and poor specificity. Although a cardiac output is needed to get CO2 to the lungs for a CO2 gas analyzer to function, a cardiac output is not needed for an EDD."
+            },
+            {
+                qNumber: 65,
+                question: "The reason CO2 measured by capnometer is less than the arterial Paco2 value measured simultaneously is",
+                options: [
+                    "A. Use of ion-specific electrode for blood gas determination",
+                    "B. Alveolar capillary gradient",
+                    "C. One-way values",
+                    "D. Alveolar dead space"
+                ],
+                answer: "D",
+                keyPoints: "<li>The difference between end-tidal CO2 (EtCO2) and arterial CO2 (PaCO2) is typically 5-10 mm Hg.</li><li>This gradient is caused by alveolar dead space (ventilated but not perfused alveoli).</li><li>Conditions that increase dead space (e.g., pulmonary embolism, cardiac arrest) will widen this gradient.</li>",
+                explanation: "The capnometer measures the CO2 concentration of respiratory gases. Today this is most commonly performed by infrared absorption using a sidestream gas sample. The sampling tube should be connected as close as possible to the patient’s airway. The difference between the end-tidal CO2 (Etco2) and the arterial CO2 (Paco2) is typically 5 to 10 mm Hg and is due to alveolar dead space ventilation. Because nonperfused alveoli do not contribute to gas exchange, any condition that increases alveolar dead space ventilation (i.e., reduces pulmonary blood flow, as by pulmonary embolism or cardiac arrest) will increase dead space ventilation and the Etco2-to-Paco2 difference. Conditions that increase pulmonary shunt result in minimal changes in the Paco2–Etco2 gradient. CO2 diffuses rapidly across the capillary-alveolar membrane."
+            },
+            {
+                qNumber: 66,
+                question: "Which of the following arrangements of rotameters on the anesthesia machine manifold is safest with left-to-right gas flow?",
+                options: [
+                    "A. O2, CO2, N2O, air",
+                    "B. CO2, O2, N2O, air",
+                    "C. Air, CO2, O2, N2O",
+                    "D. Air, CO2, N2O, O2"
+                ],
+                answer: "D",
+                keyPoints: "<li>For safety, the oxygen (O2) flowmeter should be the last one in the sequence (most downstream).</li><li>This ensures that any leak in the flowmeters upstream of the O2 will not lead to a hypoxic mixture.</li><li>A leak distal to the O2 inflow would decrease total gas volume but not the FiO2.</li>",
+                explanation: "The last gas added to a gas mixture should always be O2. This arrangement is the safest because it ensures that leaks proximal to the O2 inflow cannot result in the delivery of a hypoxic gas mixture to the patient. With this arrangement (O2 added last), leaks distal to the O2 inflow will result in a decreased volume of gas, but the Fio2 of anesthesia will not be reduced."
+            },
+            {
+                qNumber: 67,
+                question: "A Datex-Ohmeda Tec 4 vaporizer is tipped over while being attached to the anesthesia machine but is placed upright and installed. The soonest it can be safely used is",
+                options: [
+                    "A. After 30 minutes of flushing with dial set to “off”",
+                    "B. After 6 hours of flushing with dial set to “off”",
+                    "C. After 30 minutes with dial turned on",
+                    "D. Immediately"
+                ],
+                answer: "C",
+                keyPoints: "<li>Tipping a vaporizer can cause liquid anesthetic to enter the bypass chamber.</li><li>This can lead to a dangerously high concentration of anesthetic delivery.</li><li>To fix this, flush the vaporizer with high gas flows while the dial is set to a low concentration.</li><li>This process typically takes 20-30 minutes.</li>",
+                explanation: "Most modern Datex-Ohmeda Tec or North American Dräger Vapor vaporizers (except desflurane) are variable-bypass, flow-over vaporizers. This means that the gas that flows through the vaporizers is split into two parts, depending on the concentration selected. The gas goes through either the bypass chamber on the top of the vaporizer or the vaporizing chamber on the bottom of the vaporizer. If the vaporizer is tipped, which might happen when a filled vaporizer is switched out or moved from one machine to another machine, part of the anesthetic liquid in the vaporizing chamber may get into the bypass chamber. This could result in a much higher concentration of gas than that dialed. With the Datex-Ohmeda Tec 4 or the North American Dräger Vapor 19.1 series, it is recommended to flush the vaporizer at high flows with the vaporizer set at a low concentration until the output shows no excessive agent (this usually takes 20-30 minutes). The Dräger Vapor 2000 series has a transport (T) dial setting. This setting isolates the bypass from the vaporizer chamber. The Aladin cassette vaporizer does not have a bypass flow chamber and has no tipping hazard."
+            },
+            {
+                qNumber: 68,
+                question: "In the event of misfilling, what percent sevoflurane would be delivered from an isoflurane vaporizer set at 1%?",
+                options: [
+                    "A. 0.6%",
+                    "B. 0.8%",
+                    "C. 1.0%",
+                    "D. 1.2%"
+                ],
+                answer: "A",
+                keyPoints: "<li>Vaporizers are agent-specific due to different vapor pressures.</li><li>Sevoflurane has a lower vapor pressure (160 mmHg) than isoflurane (240 mmHg).</li><li>Placing a lower vapor pressure agent (sevoflurane) into a vaporizer for a higher vapor pressure agent (isoflurane) results in a lower-than-dialed output.</li><li>The output is proportional to the ratio of their splitting ratios (or vapor pressures), approximately 27/47 or 0.6%.</li>",
+                explanation: "Accurate delivery of volatile anesthetic concentration is dependent on filling the agent-specific vaporizer with the appropriate (volatile) agent. Differences in anesthetic potencies further necessitate this requirement. Each agent-specific vaporizer uses a splitting ratio that determines the portion of the fresh gas that is directed through the vaporizing chamber versus that which travels through the bypass chamber. The table shows the calculation (fraction) that when multiplied by the quantity of fresh gas traversing the vaporizing chamber (affluent fresh gas in mL/min) will yield the output (mL/min) of anesthetic vapor in the effluent gas. When this fraction is multiplied by 100, it equals the splitting ratio for 1% for the given volatile agent. For example, when the isoflurane vaporizer is set to deliver 1% isoflurane, one part of fresh gas is passed through the vaporizing chamber while 47 parts travel through the bypass chamber. One can determine on inspection that when a less soluble volatile agent like sevoflurane (or the obsolete volatile agent enflurane, for the sake of example) is placed into an isoflurane (or halothane) vaporizer, the output in volume percent will be less than expected; how much less can be determined by simply comparing their splitting ratios 27/47 or 0.6."
+            },
+            {
+                qNumber: 69,
+                question: "How long would a vaporizer (filled with 150 mL volatile) deliver 2% isoflurane if total flow is set at 4.0 L/min?",
+                options: [
+                    "A. 2 hours",
+                    "B. 4 hours",
+                    "C. 6 hours",
+                    "D. 8 hours"
+                ],
+                answer: "C",
+                keyPoints: "<li>Calculate vapor usage per minute: 2% of 4000 mL/min = 80 mL/min of isoflurane vapor.</li><li>Calculate total vapor available: 1 mL of liquid isoflurane produces ~195 mL of vapor. So, 150 mL liquid * 195 = 29,250 mL total vapor.</li><li>Calculate duration: 29,250 mL / 80 mL/min = 365.6 minutes.</li><li>Convert to hours: 365.6 minutes / 60 min/hr ≈ 6 hours.</li>",
+                explanation: "Two percent of 4 L/min will be 80 mL of isoflurane per minute. Given that 1 mL of isoflurane liquid yields 195 mL of anesthetic vapor and by applying the calculation (195 mL vapor/1 mL liquid isoflurane) × (150 mL isoflurane liquid) = 29,250 mL isoflurane vapor, it follows that (29,250 mL ÷ 80 mL/min = 365 minutes). Three hundred sixty-five minutes is around 6 hours."
+            },
+            {
+                qNumber: 70,
+                question: "Raising the frequency of an ultrasound transducer used for line placement or regional anesthesia (e.g., from 3 MHz to 10 MHz) will result in",
+                options: [
+                    "A. Higher penetration of tissue with lower resolution",
+                    "B. Higher penetration of tissue with higher resolution",
+                    "C. Lower penetration of tissue with higher resolution",
+                    "D. Higher resolution with no change in tissue penetration"
+                ],
+                answer: "C",
+                keyPoints: "<li>Ultrasound frequency and resolution are directly proportional (higher frequency = higher resolution).</li><li>Ultrasound frequency and penetration are inversely proportional (higher frequency = lower penetration).</li><li>Therefore, increasing frequency from 3 MHz to 10 MHz improves image detail (resolution) but reduces the depth it can see into tissue.</li>",
+                explanation: "The human ear can perceive sound in the range of 20 Hz to 20 kHz. Frequencies above 20 kHz, inaudible to humans, are ultrasonic frequencies (ultra = Latin for “beyond” or “on the far side of”). In regional anesthesia, ultrasound is used for imaging in the frequency range of 2.5 to 10 MHz. Wavelength is inversely proportional to frequency (i.e., λ = C/f [λ = wavelength, C = velocity of sound through tissue or 1540 m/sec, f = frequency]). Wavelength in millimeters can be calculated by dividing 1.54 by the Doppler frequency in megahertz. Penetration into tissue is 200 to 400 times wavelength, and resolution is twice the wavelength. Therefore, a frequency of 3 MHz (wavelength 0.51 mm) would have a resolution of 1 mm and a penetration of up to 100 to 200 mm (10-20 cm), whereas 10 MHz (wavelength 0.15 mm) corresponds to a resolution of 0.3 mm but a penetration depth of no more than 60 to 120 mm (6-12 cm)."
+            },
+            {
+                qNumber: 71,
+                question: "The fundamental difference between microshock and macroshock is related to",
+                options: [
+                    "A. Location of shock",
+                    "B. Duration",
+                    "C. Voltage",
+                    "D. Lethality"
+                ],
+                answer: "A",
+                keyPoints: "<li>The key difference is the location where the electric current is applied.</li><li>Macroshock is current applied to the body surface.</li><li>Microshock is a much smaller current applied directly to or near the heart.</li><li>Microshock can cause ventricular fibrillation with currents as low as 100 μA, far below the threshold for macroshock.</li>",
+                explanation: "Microshock refers to electric shock located in or near the heart. A current as low as 100 μA passing through the heart can produce ventricular fibrillation. Pacemaker electrodes, central venous catheters, pulmonary artery catheters, and other devices in the heart are necessary prerequisites for microshock. Because the line isolation monitor has a threshold of 2 mA (2000 μA) for alarming, it will not protect against microshock."
+            },
+            {
+                qNumber: 72,
+                question: "Intraoperative awareness under general anesthesia can be eliminated by closely monitoring",
+                options: [
+                    "A. Electroencephalogram",
+                    "B. BP/heart rate",
+                    "C. Bispectral index (BIS)",
+                    "D. None of the above"
+                ],
+                answer: "D",
+                keyPoints: "<li>Intraoperative awareness is a rare but serious complication.</li><li>No single monitor, including EEG, BIS, or vital signs, can completely eliminate the risk of awareness.</li><li>While monitors like BIS can reduce the incidence, they are not foolproof.</li><li>Awareness is more common in high-risk surgeries like major trauma, cardiac, and obstetrics.</li>",
+                explanation: "Intraoperative awareness or recall during general anesthesia is rare (overall incidence is 0.2%, for obstetrics 0.4%, for cardiac 1%-1.5%) except for major trauma, which has a reported incidence as high as 43%. With the electroencephalogram, trends can be identified with changes in the depth of anesthesia; however, the sensitivity and specificity of the available trends are such that none serve as a sole indicator of anesthesia depth. Although using the bispectral index monitor may reduce the risk of recall, it, like the other listed signs as well as patient movement, does not totally eliminate recall."
+            },
+            {
+                qNumber: 73,
+                question: "A mechanically ventilated patient is transported from the OR to the ICU using a portable ventilator that consumes 2 L/min of oxygen to run the mechanically controlled valves and drive the ventilator. The transport cart is equipped with an “E” cylinder with a gauge pressure of 2000 psi. The patient receives a VT of 500 mL at a rate of 10 breaths/min. If the ventilator requires 200 psi to operate, how long could the patient be mechanically ventilated?",
+                options: [
+                    "A. 20 minutes",
+                    "B. 40 minutes",
+                    "C. 60 minutes",
+                    "D. 80 minutes"
+                ],
+                answer: "D",
+                keyPoints: "<li>Calculate patient's minute ventilation: 500 mL/breath * 10 breaths/min = 5 L/min.</li><li>Calculate total O2 consumption: 5 L/min (patient) + 2 L/min (ventilator) = 7 L/min.</li><li>A full 'E' cylinder (2000 psi) has 625 L. The ventilator stops at 200 psi, so usable volume is 90% of total, which is ~560 L.</li><li>Calculate duration: 560 L / 7 L/min = 80 minutes.</li>",
+                explanation: "The minute ventilation is 5 L (0.5 L per breath at 10 breaths/min) and 2 L/min to drive the ventilator for a total O2 consumption of 7 L/min. A full oxygen “E” cylinder contains 625 L. Ninety percent of the volume of the cylinder (≈560 L) can be delivered before the ventilator can no longer be driven. At a rate of 7 L/min, this supply would last about 80 minutes."
+            },
+            {
+                qNumber: 74,
+                question: "A 135-kg man is ventilated at a rate of 14 breaths/min with a VT of 600 mL and positive end-expiratory pressure (PEEP) of 5 cm H2O during a laparoscopic banding procedure. Peak airway pressure is 50 cm H2O, and the patient is fully relaxed with a nondepolarizing neuromuscular blocking agent. How can peak airway pressure be reduced without a loss of alveolar ventilation?",
+                options: [
+                    "A. Increase the inspiratory flow rate",
+                    "B. Take off PEEP",
+                    "C. Reduce the I:E ratio (e.g., change from 1:3 to 1:2)",
+                    "D. Decrease VT to 300 and increase rate to 28"
+                ],
+                answer: "C",
+                keyPoints: "<li>Peak airway pressure is the maximum pressure reached during inspiration.</li><li>Reducing the I:E ratio from 1:3 to 1:2 increases the inspiratory time.</li><li>A longer inspiratory time allows the tidal volume to be delivered more slowly, resulting in a lower peak airway pressure.</li><li>Decreasing tidal volume while increasing rate maintains minute ventilation but can reduce alveolar ventilation due to dead space.</li>",
+                explanation: "After eliminating reversible causes of high peak airway pressures (e.g., occlusion of the endotracheal tube, mainstem intubation, or bronchospasm), adjusting the ventilator can reduce the peak airway pressure. Increasing the inspiratory flow rate would cause the airway pressures to go up faster and would produce higher peak airway pressures. Removing PEEP would lower peak pressure at the expense of alveolar ventilation. Changing the I:E ratio from 1:3 to 1:2 will permit 8% (25% inspiratory time to 33% inspiratory time) more time for the VT to be administered and will result in lower airway pressures. Decreasing the VT to 300 and increasing the rate to 28 would give the same minute ventilation but not the same alveolar ventilation. Recall that alveolar ventilation equals (frequency) times (VT minus dead space), and because dead space is the same (about 2 mL/kg ideal weight), alveolar ventilation would be reduced, in this case to a dangerously low level. Another option is to change from volume-cycled to pressure-cycled ventilation, which produces a more constant pressure over time instead of the peaked pressures seen with fixed VT ventilation."
+            },
+            {
+                qNumber: 75,
+                question: "The pressure and volume per minute delivered from the central hospital oxygen supply are",
+                options: [
+                    "A. 2100 psi and 650 L/min",
+                    "B. 1600 psi and 100 L/min",
+                    "C. 75 psi and 100 L/min",
+                    "D. 50 psi and 50 L/min"
+                ],
+                answer: "D",
+                keyPoints: "<li>Central hospital pipeline supplies are regulated to a lower, safer pressure than cylinders.</li><li>The standard pipeline pressure for oxygen is approximately 50 psi.</li><li>This pressure is sufficient to power the anesthesia machine's flowmeter, ventilator, and the oxygen flush valve (which delivers 35-75 L/min).</li>",
+                explanation: "The central hospital oxygen supply to the ORs is designed to give enough pressure and oxygen flow to run the three oxygen components of the anesthesia machine (patient fresh gas flow, anesthesia ventilator, and oxygen flush valve). The oxygen flowmeter on the anesthesia machine is designed to run at an oxygen pressure of 50 psi, and for emergency purposes the oxygen flush valve delivers oxygen at 35 to 75 L/min."
+            },
+            {
+                qNumber: 76,
+                question: "During normal laminar airflow, resistance is dependent on which characteristic of oxygen?",
+                options: [
+                    "A. Density",
+                    "B. Viscosity",
+                    "C. Molecular weight",
+                    "D. Temperature"
+                ],
+                answer: "B",
+                keyPoints: "<li>Laminar flow is smooth, orderly, and occurs at low flow rates.</li><li>Resistance to laminar flow is primarily determined by the gas's viscosity (Poiseuille's Law).</li><li>Turbulent flow is chaotic, occurs at high flow rates, and its resistance is primarily determined by the gas's density.</li>",
+                explanation: "Within the respiratory system, both laminar and turbulent flows exist. At low flow rates, the respiratory flow tends to be laminar, like a series of concentric tubes that slide over one another with the center tubes flowing faster than the more peripheral tubes. Laminar flow is usually inaudible and is dependent on gas viscosity. Turbulent flow tends to be faster, is audible, and is dependent on gas density. Gas density can be decreased by using a mixture of helium with oxygen."
+            },
+            {
+                qNumber: 77,
+                question: "If the oxygen cylinder were being used as the source of oxygen at a remote anesthetizing location and the oxygen flush valve on an anesthesia machine were pressed and held down, as during an emergency situation, each of the items below would be bypassed during 100% oxygen delivery EXCEPT",
+                options: [
+                    "A. O2 flowmeter",
+                    "B. First-stage regulator",
+                    "C. Vaporizer check valve",
+                    "D. Vaporizers"
+                ],
+                answer: "B",
+                keyPoints: "<li>The O2 flush valve receives gas from the intermediate-pressure circuit.</li><li>The first-stage regulator reduces high cylinder pressure (e.g., 2200 psi) to the intermediate pressure (e.g., 45 psi).</li><li>Therefore, gas must pass through the first-stage regulator before reaching the flush valve.</li><li>The flush valve bypasses the flowmeters and vaporizers (the low-pressure circuit).</li>",
+                explanation: "Anesthesia workstations have high-pressure, intermediate-pressure, and low-pressure circuits. The high-pressure circuit is from the oxygen cylinder to the oxygen pressure regulator (first-stage regulator), which takes the oxygen pressure from a high of 2200 psi to 45 psi. The intermediate-pressure circuit consists of the pipeline pressure of about 50 to 55 psi and goes to the second-stage regulator, which then lowers the pressure to 14 to 26 psi (depending on the machine). The low-pressure circuit then consists of the flow tubes, vaporizer manifold, vaporizers, and vaporizer check valve to the common gas outlet. The oxygen flush valve is in the intermediate-pressure circuit and bypasses the low-pressure circuit."
+            },
+            {
+                qNumber: 78,
+                question: "After induction and intubation with confirmation of tracheal placement, the O2 saturation begins to fall. The O2 analyzer shows 4% inspired oxygen. The oxygen line pressure is 65 psi. The O2 tank on the back of the anesthesia machine has a pressure of 2100 psi and is turned on. The oxygen saturation continues to fall. The next step should be to",
+                options: [
+                    "A. Exchange the tank",
+                    "B. Replace pulse oximeter probe",
+                    "C. Disconnect O2 line from hospital source",
+                    "D. Extubate and start mask ventilation"
+                ],
+                answer: "C",
+                keyPoints: "<li>A pipeline pressure of 65 psi is abnormally high (normal is 50-55 psi).</li><li>The machine will preferentially use the source with the higher pressure (the pipeline).</li><li>The low inspired O2 (4%) indicates a crossover or contamination of the pipeline gas.</li><li>Disconnecting from the wall pipeline will force the machine to use the backup O2 tank, which is at a regulated pressure of 45 psi.</li>",
+                explanation: "Two major problems should be noted in this case. The first obvious problem is the inspired oxygen concentration of 4%, a concentration that is not possible if the gases going to the machine are appropriate unless the oxygen analyzer is faulty. Given the dire consequences of a hypoxic gas mixture, one must assume the oxygen analyzer is correct and work on the premise that the O2 pipeline is supplying a gas other than oxygen. Second, the oxygen line pressure is 65 psi. The pipeline pressures are normally around 50 to 55 psi, whereas the pressure from the oxygen cylinder, if the cylinder is turned on, is reduced to 45 psi. For the oxygen tank to deliver oxygen to the patient, the pipeline pressure needs to be less than 45 psi, which in this case will occur only when the pipeline is disconnected. Although we rarely think of problems with hospital gas lines, a survey of more than 200 hospitals showed about 33% had problems with the pipelines. The most common pipeline problems were low pressure, followed by high pressure and, very rarely, crossed gas lines."
+            },
+            {
+                qNumber: 79,
+                question: "The correct location for placement of the V5 lead is",
+                options: [
+                    "A. Midclavicular line, third intercostal space",
+                    "B. Anterior axillary line, fourth intercostal space",
+                    "C. Midclavicular line, fifth intercostal space",
+                    "D. Anterior axillary line, fifth intercostal space"
+                ],
+                answer: "D",
+                keyPoints: "<li>The V5 lead is a precordial (chest) lead in a standard 12-lead EKG.</li><li>Its correct placement is on the anterior axillary line.</li><li>This line is at the same horizontal level as V4, which is the fifth intercostal space.</li><li>V5 is highly sensitive for detecting myocardial ischemia.</li>",
+                explanation: "There are many ways to monitor the electric activity of the heart. The five-electrode system using one lead for each limb and the fifth lead for the precordium is commonly used in the OR. The precordial lead placed in the V5 position (anterior axillary line in the fifth intercostal space) gives the V5 tracing, which, combined with the standard lead II, are the most common tracings used to look for myocardial ischemia."
+            },
+            {
+                qNumber: 80,
+                question: "The diameter index safety system refers to the interface between",
+                options: [
+                    "A. Pipeline source and anesthesia machine",
+                    "B. Gas cylinders and anesthesia machine",
+                    "C. Vaporizers and refilling connectors attached to bottles of volatile anesthetics",
+                    "D. Both pipeline and gas cylinders interface with anesthesia machine"
+                ],
+                answer: "A",
+                keyPoints: "<li>The Diameter Index Safety System (DISS) uses specific-sized threaded connections.</li><li>It is designed to prevent incorrect gas line connections between the hospital's pipeline outlets and the anesthesia machine.</li><li>The Pin Index Safety System (PISS) is used for gas cylinders.</li><li>Keyed fillers are used for vaporizers.</li>",
+                explanation: "The diameter index safety system provides threaded, noninterchangeable connections for medical gas pipelines through the hospital as well as to the anesthesia machine. The pin index safety system has two metal pins in different arrangements around the yoke on the back of anesthesia machines, with each arrangement for a specific gas cylinder. Vaporizers often have keyed fillers that attach to the bottle of anesthetic and the vaporizer. Vaporizers not equipped with keyed fillers occasionally have been misfilled with the wrong anesthetic liquid."
+            },
+            {
+                qNumber: 81,
+                question: "Each of the following is cited as an advantage of calcium hydroxide lime (Amsorb Plus, Drägersorb) over soda lime EXCEPT",
+                options: [
+                    "A. Compound A is not formed",
+                    "B. CO is not formed",
+                    "C. More absorptive capacity per 100 g of granules",
+                    "D. It does not contain NaOH or KOH"
+                ],
+                answer: "C",
+                keyPoints: "<li>Calcium hydroxide lime lacks strong bases (NaOH, KOH), preventing formation of Compound A with sevoflurane and Carbon Monoxide (CO) with desiccated absorbent.</li><li>Its major disadvantage is a lower CO2 absorptive capacity compared to soda lime.</li><li>Soda lime absorbs ~26 L of CO2 per 100g, while calcium hydroxide lime absorbs only ~10.2 L.</li>",
+                explanation: "Calcium hydroxide lime does not contain the monovalent hydroxide bases that are present in soda lime (namely, NaOH and KOH). Sevoflurane in the presence of NaOH or KOH is degraded to trace amounts of compound A, which is nephrotoxic to rats at high concentrations. Soda lime normally contains about 13% to 15% water, but if the soda lime is desiccated (water content <5%—which has occurred if the machine is not used for a while and the fresh gas flow is left on) and is exposed to current volatile anesthetics (isoflurane, sevoflurane, and especially desflurane), CO can be produced. Neither compound A nor CO is formed when calcium hydroxide lime is used. With soda lime and calcium hydroxide lime, the indicator dye changes from white to purple as the granules become exhausted. The two major disadvantages of calcium hydroxide lime are the expense and the fact that its absorptive capacity is about half that of soda lime (10.2 L of CO2/100 g of calcium hydroxide lime versus 26 L of CO2/100 g of soda lime)."
+            },
+            {
+                qNumber: 82,
+                question: "The arrows in the figure above indicate",
+                options: [
+                    "A. Respiratory variation",
+                    "B. An underdamped signal",
+                    "C. An overdamped signal",
+                    "D. Atrial fibrillation"
+                ],
+                answer: "B",
+                keyPoints: "<li>The arterial line waveform shows an exaggerated systolic peak and a low diastolic trough, resulting in a wide pulse pressure.</li><li>This 'ringing' or overshoot is characteristic of an underdamped system.</li><li>An overdamped system would show a blunted waveform with a narrow pulse pressure.</li><li>The mean arterial pressure (MAP) often remains accurate in both underdamped and overdamped systems.</li>",
+                explanation: "The aim of direct invasive monitoring is to give continuous arterial BPs that are similar to the intermittent noninvasive arterial BPs from a cuff, as well as to give a port for arterial blood samples. The displayed signal reflects the actual pressure and the distortions from the measuring system (i.e., the catheter, tubing, stopcocks, and amplifier). Although the signal is usually accurate, at times we see an underdamped or an overdamped signal. In an underdamped signal, as in this case, exaggerated readings are noted (widened pulse pressure). In an overdamped signal, readings are diminished (narrowed pulse pressure). However, the mean BP tends to be accurate in both underdamped and overdamped signals."
+            },
+            {
+                qNumber: 83,
+                question: "During a laparoscopic cholecystectomy, exhaled CO2 is 6%, but inhaled CO2 is 1%. Which explanation could NOT account for rebreathing CO2?",
+                options: [
+                    "A. Channeling through soda lime",
+                    "B. Faulty expiratory valve",
+                    "C. Exhausted soda lime",
+                    "D. Absorption of CO2 through peritoneum"
+                ],
+                answer: "D",
+                keyPoints: "<li>Rebreathing CO2 is indicated by an inspired CO2 greater than zero on the capnogram.</li><li>Causes include exhausted absorbent, channeling, or incompetent unidirectional valves in the breathing circuit.</li><li>Absorption of CO2 from the peritoneum during laparoscopy increases the patient's total CO2 load and EtCO2, but it does not cause rebreathing of previously exhaled gas.</li>",
+                explanation: "Rebreathing of expired gases (e.g., stuck open expiratory or inspiratory valves), faulty removal of CO2 from the CO2 absorber (e.g., exhausted CO2 absorber, channeling through a CO2 absorber, or having the CO2 absorber bypassed—an option in some older anesthetic machines), or addition of CO2 from a gas supply (rarely done with current anesthetic machines) can all increase inspired CO2. The absorption of CO2 during laparoscopic surgery when CO2 is used as the abdominal distending gas will increase absorption of CO2 but will not cause an increase in inspired CO2."
+            }
+        ];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const feedbackArea = document.getElementById('feedback-area');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const summaryContainer = document.getElementById('summary-container');
+        const finalScoreEl = document.getElementById('final-score');
+        const wrongQuestionsList = document.getElementById('wrong-questions-list');
+        const wrongQuestionNumbersEl = document.getElementById('wrong-question-numbers');
+        const allCorrectMsg = document.getElementById('all-correct-msg');
+        const restartBtn = document.getElementById('restart-btn');
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let wrongAnswers = [];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryContainer.classList.add('hidden');
+            document.getElementById('quiz-header').classList.remove('hidden');
+            document.getElementById('question-area').classList.remove('hidden');
+            document.getElementById('navigation-buttons').classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            selectedOption = null;
+            feedbackArea.classList.add('hidden');
+            submitBtn.disabled = true;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // For question 82, the image is not available, so we add a note.
+            if (currentQuestion.qNumber === 82) {
+                 questionText.innerHTML = `Q${currentQuestion.qNumber}: The arrows in the figure (not shown) indicate:`;
+            } else {
+                 questionText.textContent = `Q${currentQuestion.qNumber}: ${currentQuestion.question}`;
+            }
+
+            optionsContainer.innerHTML = '';
+            currentQuestion.options.forEach(optionText => {
+                const optionBtn = document.createElement('button');
+                optionBtn.className = 'option-btn w-full text-left p-4 border-2 border-slate-300 rounded-lg hover:bg-slate-100 hover:border-slate-400';
+                optionBtn.textContent = optionText;
+                optionBtn.dataset.option = optionText.charAt(0);
+                optionBtn.addEventListener('click', () => selectOption(optionBtn));
+                optionsContainer.appendChild(optionBtn);
+            });
+
+            updateProgress();
+            nextBtn.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+        }
+
+        function selectOption(optionBtn) {
+            const allOptions = optionsContainer.querySelectorAll('.option-btn');
+            allOptions.forEach(btn => btn.classList.remove('selected'));
+            optionBtn.classList.add('selected');
+            selectedOption = optionBtn;
+            submitBtn.disabled = false;
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        submitBtn.addEventListener('click', () => {
+            if (!selectedOption) return;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            const userAnswer = selectedOption.dataset.option;
+            const isCorrect = userAnswer === currentQuestion.answer;
+
+            feedbackArea.classList.remove('hidden');
+            if (isCorrect) {
+                score++;
+                selectedOption.classList.add('correct');
+                feedbackArea.innerHTML = `<h3 class="font-bold text-green-700 mb-2">✅ Correct!</h3><p class="font-semibold text-slate-800">Key Points:</p><ul class="list-disc pl-5 text-slate-600">${currentQuestion.keyPoints}</ul>`;
+                feedbackArea.className = 'mt-6 p-4 rounded-lg bg-green-50 border border-green-300';
+            } else {
+                selectedOption.classList.add('incorrect');
+                wrongAnswers.push(currentQuestion);
+                feedbackArea.innerHTML = `<h3 class="font-bold text-red-700 mb-2">❌ Incorrect</h3><p class="font-semibold text-slate-800">The correct answer is ${currentQuestion.answer}.</p><p class="mt-2 text-slate-600">${currentQuestion.explanation}</p>`;
+                feedbackArea.className = 'mt-6 p-4 rounded-lg bg-red-50 border border-red-300';
+                
+                // Highlight the correct answer
+                const correctOptionBtn = optionsContainer.querySelector(`[data-option="${currentQuestion.answer}"]`);
+                if(correctOptionBtn) {
+                    correctOptionBtn.classList.add('correct');
+                }
+            }
+
+            // Disable all options after submission
+            const allOptions = optionsContainer.querySelectorAll('.option-btn');
+            allOptions.forEach(btn => btn.disabled = true);
+
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+            
+            // Update progress bar to full on last question answered
+            if(currentQuestionIndex === quizData.length - 1) {
+                 progressBar.style.width = `100%`;
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+                 // Re-enable buttons for the next question
+                const allOptions = optionsContainer.querySelectorAll('.option-btn');
+                allOptions.forEach(btn => btn.disabled = false);
+            } else {
+                showSummary();
+            }
+        });
+        
+        restartBtn.addEventListener('click', startQuiz);
+
+        function showSummary() {
+            document.getElementById('quiz-header').classList.add('hidden');
+            document.getElementById('question-area').classList.add('hidden');
+            document.getElementById('navigation-buttons').classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            finalScoreEl.textContent = `${score} / ${quizData.length} (${Math.round((score / quizData.length) * 100)}%)`;
+            
+            if (wrongAnswers.length === 0) {
+                allCorrectMsg.classList.remove('hidden');
+                wrongQuestionsList.innerHTML = '';
+                wrongQuestionNumbersEl.textContent = 'None';
+            } else {
+                allCorrectMsg.classList.add('hidden');
+                wrongQuestionsList.innerHTML = '';
+                const wrongNumbers = [];
+                wrongAnswers.forEach(q => {
+                    wrongNumbers.push(q.qNumber);
+                    const questionEl = document.createElement('div');
+                    questionEl.className = 'p-4 border border-slate-200 rounded-lg';
+                    questionEl.innerHTML = `
+                        <p class="font-bold text-slate-800">Q${q.qNumber}: ${q.question}</p>
+                        <p class="mt-2 text-green-600 font-semibold">Correct Answer: ${q.answer}</p>
+                        <p class="mt-2 text-sm text-slate-600">${q.explanation}</p>
+                    `;
+                    wrongQuestionsList.appendChild(questionEl);
+                });
+                wrongQuestionNumbersEl.textContent = wrongNumbers.join(', ');
+            }
+        }
+
+        // Initial load
+        startQuiz();
+    </script>
+</body>
+</html>

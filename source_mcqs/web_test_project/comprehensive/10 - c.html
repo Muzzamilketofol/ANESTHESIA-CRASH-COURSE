@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thoracic Anesthesia Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #10B981 !important; /* Emerald-500 */
+            color: white !important;
+            border-color: #059669 !important;
+        }
+        .incorrect {
+            background-color: #EF4444 !important; /* Red-500 */
+            color: white !important;
+            border-color: #DC2626 !important;
+        }
+        .selected {
+             background-color: #3B82F6; /* Blue-500 */
+             color: white;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">Thoracic Anesthesia Quiz</h1>
+            <p class="text-slate-500 mb-4">Test your knowledge with these board review questions.</p>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 mb-4">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <div id="progress-text" class="text-sm text-slate-600 text-right mb-6">Question 0/0</div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-lg font-semibold text-slate-700 mb-6"></h2>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+        
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden">
+            <h3 id="feedback-title" class="font-bold text-lg mb-2"></h3>
+            <div id="feedback-content" class="text-sm"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 flex justify-end">
+            <button id="next-btn" class="bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-blue-700 transition-colors duration-200 hidden">Next</button>
+        </div>
+
+        <!-- Summary Screen -->
+        <div id="summary-screen" class="hidden">
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-4">Quiz Complete!</h2>
+            <p class="text-slate-600 mb-2">You scored <span id="final-score" class="font-bold"></span> out of <span id="total-questions" class="font-bold"></span>.</p>
+            
+            <div id="incorrect-summary-section">
+                <h3 class="text-xl font-semibold text-slate-700 mt-8 mb-4">Review of Incorrect Answers</h3>
+                <p class="text-slate-600 mb-4">You answered the following questions incorrectly: <span id="incorrect-numbers" class="font-semibold"></span></p>
+                <div id="incorrect-answers-container" class="space-y-6">
+                    <!-- Incorrect answers will be dynamically inserted here -->
+                </div>
+            </div>
+             <div id="all-correct-message" class="hidden mt-8 p-6 bg-green-100 text-green-800 rounded-lg">
+                <h3 class="font-bold text-lg">Congratulations!</h3>
+                <p>You answered all questions correctly!</p>
+            </div>
+            <div class="mt-8 flex justify-center">
+                <button id="restart-btn" class="bg-blue-600 text-white font-semibold py-2 px-8 rounded-lg shadow-md hover:bg-blue-700 transition-colors duration-200">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: 67,
+                question: "Which of the following effects is NOT an expected result of the application of PEEP to a hypoxic patient?",
+                options: {
+                    A: "Increased FRC",
+                    B: "Increased tidal volume above closing capacity",
+                    C: "Improved lung compliance",
+                    D: "V/Q correction",
+                    E: "Decreased dead space ventilation"
+                },
+                correctAnswer: "E",
+                explanation: "The major effect of PEEP is to increase FRC. PEEP increases tidal ventilation above closing capacity, improves lung compliance, and corrects V/Q abnormalities. There is a resultant decrease in intrapulmonary shunting with subsequent improved arterial oxygenation. PEEP can also increase dead space ventilation."
+            },
+            {
+                id: 68,
+                question: "For laryngobronchoscopy, high-frequency jet ventilation (HFJV) is chosen as the means of ventilation. Which of the following provides the most important basis for this mode of ventilation?",
+                options: {
+                    A: "Beer-Lambert law",
+                    B: "Bohr equation",
+                    C: "Laplace law",
+                    D: "Bernoulli principle",
+                    E: "Pendelluft"
+                },
+                correctAnswer: "D",
+                explanation: "Jet ventilation uses a small cannula to administer a jet of high-pressure gas delivered at a high frequency. By means of the Bernoulli principle, which states that an increase in the speed of the gas occurs simultaneously with a decrease in pressure by means of the conservation of energy, tidal volume is augmented by surrounding air, which is attracted to the low pressure of the delivered oxygen in the gas jet. The Beer-Lambert law is the basis of spectrophotometry used by monitoring devices to estimate the concentrations of dissolved substances. The Bohr equation is used to determine the ratio of physiologic dead space to total tidal volume in an individual’s lungs. The Laplace law is used to calculate transmural pressure in the heart and is often applied to describe alveoli inflation. Pendelluft describes the movement of gas between alveoli at the end of inspiration and end of expiration. Pendelluft does provide some contribution to the gas exchange accomplished during HFJV."
+            },
+            {
+                id: 69,
+                question: "Fifteen minutes after the initiation of HFJV, an ABG analysis is obtained, demonstrating hypercapnia. Which of the following is NOT an appropriate intervention?",
+                options: {
+                    A: "Increase driving pressure by 5-psi increments.",
+                    B: "Increase inspiratory time in 5% increments.",
+                    C: "Increase frequency in increments of 10 breaths per minute.",
+                    D: "Add PEEP in 5-cm H2O increments.",
+                    E: "Add conventional tidal volume breaths."
+                },
+                correctAnswer: "D",
+                explanation: "In HFJV, a pulsed jet of high-pressure gas delivered through a small cannula entrains air that augments tidal volume. Following initiation of HFJV, an ABG analysis should be obtained. Carbon dioxide elimination is generally proportional to drive pressure. Appropriate interventions for an elevated carbon dioxide level would be to increase the driving pressure in 5-psi increments up to 50 psi, increasing the inspiratory time in 5% increments to a maximum of 40%, increasing the frequency in increments of 10 breaths per minute up to 250 breaths per minute, or adding breaths from another mode of ventilation."
+            },
+            {
+                id: 70,
+                question: "Which of the following characterizes the most dependent portion of the right lung during one-lung ventilation in the right lateral decubitus position?",
+                options: {
+                    A: "PA > PV > Pa",
+                    B: "PA > Pa > PV",
+                    C: "PV > Pa > PA",
+                    D: "Pa > PV > PA",
+                    E: "Pa > PA > PV"
+                },
+                correctAnswer: "D",
+                explanation: "Pulmonary blood flow in the lateral decubitus position results in similar zones to that in the upright position. West zones 1, 2, and 3 are created due to vertical gradients of gravity-dependent blood flow. Pulmonary blood flow increases in the most dependent portions of the lung, resulting in pulmonary artery pressure exceeding pulmonary venous pressure, which exceeds alveolar pressure."
+            },
+            {
+                id: 71,
+                question: "During pneumonectomy with one-lung ventilation, the SpO2 reading decreases to 80%, but the SvO2 remains 70%. Which of the following is the most likely explanation?",
+                options: {
+                    A: "Left-to-right shunt",
+                    B: "High cardiac output",
+                    C: "Elevated PaO2",
+                    D: "Decreased red cell mass",
+                    E: "Carboxyhemoglobin"
+                },
+                correctAnswer: "B",
+                explanation: "Mixed venous oxygen saturation (SvO2) refers to the hemoglobin saturation measured in the proximal pulmonary artery. When oxygen delivery is inadequate to meet demands, returning venous blood has reduced oxygen content (SvO2). Oxygen delivery is determined by both cardiac output and the oxygen content of arterial blood. Cardiac output increases in response to sudden decreases in arterial saturation, compensating and resulting in an unchanged SvO2."
+            },
+            {
+                id: 72,
+                question: "Which of the following methods of lung isolation with pneumonectomy has the lowest risk of providing poor lung isolation or surgical complication?",
+                options: {
+                    A: "Left-sided DLT for a left pneumonectomy",
+                    B: "Right bronchial blocker for right pneumonectomy",
+                    C: "Right-sided DLT for left pneumonectomy",
+                    D: "Left-sided DLT for a right pneumonectomy",
+                    E: "Right-sided DLT for a right pneumonectomy"
+                },
+                correctAnswer: "D",
+                explanation: "Lung isolation is generally best accomplished by intubating the nonoperative bronchus with the same sided endobronchial tube. Intubating the operative side requires that the anesthesiologist pull back the tube at the time of cross-clamping and risks disrupting the stump with accidental advancement of the tube. Right-sided DLTs can be troublesome for left pneumonectomies because of short right mainstem bronchi, leading to poor lung isolation and right upper lobe collapse. Bronchial blockers work well for left-sided pneumonectomies but can become dislodged when used for right pneumonectomies because of the short right mainstem bronchus."
+            },
+            {
+                id: 73,
+                question: "Following a motor vehicle collision, a decision is made to donate the victim’s lungs for transplantation. Complicating the deceased donor’s course is an elevated urine output as high as 1,000 mL/hour. In addition to fluid resuscitation, which of the following is the most appropriate management of this condition?",
+                options: {
+                    A: "Desmopressin 1 U BID until organs are transplanted",
+                    B: "Insulin 10-U bolus and start infusion to maintain glucose between 80 and 150 mg/dL",
+                    C: "Carbamazepine 300 mg BID until organs are transplanted",
+                    D: "Hydrochlorothiazide 25 mg BID until organs are transplanted",
+                    E: "Vasopressin titration to keep urine output 100 to 200 mL per hour"
+                },
+                correctAnswer: "E",
+                explanation: "The most important endocrine problem in the brain-dead donor is central diabetes insipidus, caused by inadequate ADH production. This is most appropriately managed with vasopressin or desmopressin administration with a goal of urine output of 100 to 200 mL per hour. It is also important to maintain euvolemia with appropriate fluid replacement."
+            },
+            {
+                id: 74,
+                question: "Which of the following is the most common symptom of a pulmonary embolus in patients without preexisting cardiopulmonary disease?",
+                options: {
+                    A: "Pleuritic pain",
+                    B: "Dyspnea",
+                    C: "Cough",
+                    D: "Wheezing",
+                    E: "Two-pillow orthopnea"
+                },
+                correctAnswer: "B",
+                explanation: "The signs and symptoms of a pulmonary thomboembolus (PTE) can vary considerably. The most common symptom is dyspnea followed by pleuritic pain. Dyspnea, hypotension, and syncope may indicate a massive PTE. Obstruction of 60% to 75% can result in acute cor pulmonale with marked dyspnea, hypotension, syncope, and cardiac arrest."
+            },
+            {
+                id: 75,
+                question: "Smoking cessation on the day before surgery results in which of the following effects?",
+                options: {
+                    A: "Decreased postoperative respiratory complications",
+                    B: "Decreased carboxyhemoglobin concentrations",
+                    C: "Decreased need for postoperative ventilation",
+                    D: "Decreased risk of postoperative arrhythmias",
+                    E: "Decreased sputum volume"
+                },
+                correctAnswer: "B",
+                explanation: "Carboxyhemoglobin concentrations in the blood decrease with abstinence of more than 12 hours. The levels associated with smoking, however, have not been related to postoperative complications. Complications for nonsmokers undergoing thoracic surgery are decreased compared to those smoking up to the time of surgery. It is not clear how long smokers must quit prior to surgery to decrease the risk of postoperative complications. Cardiac surgery data suggest a threshold of 8 weeks for a reduction in the risk of postoperative pulmonary complications. Data do indicate a progressive decrease in postoperative complications and mortality with increased duration of smoking cessation."
+            },
+            {
+                id: 76,
+                question: "Which of the following does NOT occur following the removal of the aortic cross-clamp during thoracic aneurysm repair?",
+                options: {
+                    A: "Release of embolizing thrombotic material",
+                    B: "Myocardial depression",
+                    C: "Increased renal blood flow",
+                    D: "Decreased glomerular filtration rate (GFR)",
+                    E: "Vasodilation"
+                },
+                correctAnswer: "C",
+                explanation: "Removal of the aortic cross-clamp results in the recirculation of acidotic and lactate-rich blood, causing myocardial depression, hypotension, and vasodilation. Debris is also released, which travels to the viscera or periphery. Due to sympathetic stimulation and renin-angiotensin system stimulation, renal blood flow and GFR are decreased for a prolonged period."
+            },
+            {
+                id: 77,
+                question: "The most appropriate prevention of hypotension prior to removal of the aortic cross-clamp during thoracic aneurysm repair consists of which of the following?",
+                options: {
+                    A: "Starting inotropic agents 10 minutes before removal of clamp",
+                    B: "Volume loading with crystalloid or colloidal agents prior to clamp removal",
+                    C: "Simultaneous vasopressor bolus during clamp removal",
+                    D: "Reducing anesthetic agents to allow for sympathetic compensation",
+                    E: "Transfusing to a hemoglobin of 10 mg/dL prior to clamp removal"
+                },
+                correctAnswer: "B",
+                explanation: "Following reperfusion of the visceral organs or lower extremities, ischemic washout leads to significant hypotension. Maintenance fluid and blood loss must be replaced. Fluid loading should be started before unclamping, and it is important to be prepared to infuse vasoactive drugs after unclamping to manage the hyperemia that develops."
+            },
+            {
+                id: 78,
+                question: "Repair of which of the following thoracic aortic aneurysms (TAAs) results in the greatest risk of postoperative hepatic dysfunction and subsequent coagulopathy?",
+                options: {
+                    A: "Type I",
+                    B: "Type II",
+                    C: "Type III",
+                    D: "Type IV",
+                    E: "Type V"
+                },
+                correctAnswer: "B",
+                explanation: "Type II TAAs, which extend from the left subclavian artery to below the renal arteries, interrupt visceral perfusion, causing ischemia and end-organ dysfunction. History of hepatitis, acute rupture, and emergency presentation contribute to the risk. Postoperative hepatic dysfunction is manifested by an increase in PT, PTT, and alkaline phosphatase. Visceral perfusion using left atrial femoral bypass is somewhat protective. Knowledge of the classification of TAA aneurysms is important for both anesthetic management and determination of risk. Crawford classification is based on a type I through IV classification scheme. Type I aneurysms extend from the left subclavian to the diaphragm, type II aneurysms extend from the left subclavian to below the renal arteries, type III aneurysms extend from the midthoracic descending aorta to below the renal arteries, and type IV aneurysms extend from the diaphragm to below the renal arteries."
+            },
+            {
+                id: 79,
+                question: "Which of the following is NOT a risk factor for spinal cord injury after open TAA repair?",
+                options: {
+                    A: "Type I and II TAAs",
+                    B: "Emergent operation",
+                    C: "Intercostal sacrifice",
+                    D: "Cerebrospinal fluid (CSF) pressure less than 5 mm Hg",
+                    E: "Intraoperative hypotension"
+                },
+                correctAnswer: "D",
+                explanation: "Spinal cord injury after TAA repair occurs in approximately 11% of patients and is related to several variables, including type I and II TAAs, emergent operation, intercostal sacrifice, and intraoperative hypotension. Literature also demonstrates that elevated CSF pressure is a risk factor for delayed spinal cord injury. Overaggressive drainage with CSF pressure less than 5 mm Hg is associated with an elevated risk of subdural hematoma from tearing of bridging dural veins."
+            },
+            {
+                id: 80,
+                question: "The loss of blood supply to anterior spinal cord motor neurons during TAA repair can result in spinal cord infarction, manifested by postoperative paraplegia. Which of the following is NOT a blood supply contributor to the anterior spinal cord?",
+                options: {
+                    A: "Anterior spinal artery",
+                    B: "Posterior intercostal artery",
+                    C: "Anterior segmental medullary artery",
+                    D: "Deep cervical artery",
+                    E: "Vertebral artery"
+                },
+                correctAnswer: "D",
+                explanation: "During open or endovascular repair, blood supply to the anterior spinal cord can be compromised, resulting in infarction. The anterior spinal artery runs midline anterior to the spinal cord and supplies blood flow to anterior motor neurons. It is formed from branches of the vertebral artery and is fed by feeder arteries. Posterior intercostal arteries provide anterior segmental medullary arteries (most noteworthy being the artery of Adamkiewicz), which contribute significant perfusion to the anterior spinal artery."
+            },
+            {
+                id: 81,
+                question: "Which of the following is NOT an effective strategy to prevent airway fires during laser airway surgery?",
+                options: {
+                    A: "Decreasing fresh gas flows to less than 2 LPM",
+                    B: "Replacing nitrous oxide with air or helium",
+                    C: "Using wet sponges in the surgical field",
+                    D: "Keeping inspired oxygen concentrations as low as possible",
+                    E: "Limiting laser intensity and duration"
+                },
+                correctAnswer: "A",
+                explanation: "Preventing OR fires entails minimizing oxidizing agents at the surgical site (oxygen, nitrous oxide), safely managing ignition sources (electrocautery, electrosurgical devices, lasers), and safely managing fuels (alcohol-based skin prepping agents, dry sponges and gauze). A wide range of fuel ignites in the presence of oxidizing agents such as oxygen or nitrous oxide, which can build up in the presence of some drape configurations. Replacing oxygen with air or using oxygen concentrations that are as low as possible, allowing flammable skin-prepping solutions to completely dry before draping, limiting laser intensity and duration, and wetting sponges in the airway are all effective strategies for preventing airway fires."
+            },
+            {
+                id: 82,
+                question: "During laser airway surgery a fire occurs in the airway. According to the ASA operating room airway fire algorithm, which of the following is the recommended initial management in the response sequence?",
+                options: {
+                    A: "Extinguish fire with a CO2 fire extinguisher.",
+                    B: "Stop the flow of all airway gases.",
+                    C: "Remove all drapes and flammable materials.",
+                    D: "Pour saline or water into the patient’s airway.",
+                    E: "Remove the endotracheal tube."
+                },
+                correctAnswer: "E",
+                explanation: "According to the ASA Task Force on Operating Room Fires, as quickly as possible, the tracheal tube should be removed along with all other flammable materials in the airway, gases should stop, and saline should be poured into the airway to extinguish embers and cool tissues. If this is unsuccessful for extinguishing the fires, a CO2 fire extinguisher should be used, the fire alarm should be activated, and the patient should be evacuated from the room and the medical gas supply should be turned off. Their recommendations strongly encourage a predetermined sequence of actions, and the order that one “may wish to consider” is the following: (1) remove the tracheal tube; (2) stop the flow of all airway gases; (3) remove all flammable and burning materials from the airway; and (4) pour saline or water into the patient’s airway. The task force acknowledges that stopping gases and removing the tube simultaneously would be ideal to prevent a blowtorch effect caused by continued gas flow through a burning tracheal tube, but feel that these simultaneous actions are difficult to accomplish."
+            },
+            {
+                id: 83,
+                question: "Which of the following intravenous medications diminishes bronchospasm?",
+                options: {
+                    A: "Propofol",
+                    B: "Sodium thiopental",
+                    C: "Midazolam",
+                    D: "Etomidate",
+                    E: "Fentanyl"
+                },
+                correctAnswer: "A",
+                explanation: "Many thoracic patients are at risk of bronchospasm due to the prevalence of reactive airway disease. Placement of a DLT or bronchial blocker can trigger bronchoconstriction. Management principles include avoiding airway manipulation in a lightly anesthetized patient, using bronchodilating agents, and avoiding histamine-releasing medications. Bronchospasm is diminished with the use of propofol and ketamine. This is not seen with the use of barbiturates, opioids, benzodiazepines, or etomidate."
+            },
+            {
+                id: 84,
+                question: "Which of the following medications can treat bronchospasm through direct depression of smooth muscle contractility and inhibition of reflex neural pathways?",
+                options: {
+                    A: "Ipratroprium",
+                    B: "Desflurane",
+                    C: "Zafirlukast",
+                    D: "Sevoflurane",
+                    E: "Theophylline"
+                },
+                correctAnswer: "D",
+                explanation: "Volatile anesthetics are effective bronchodilators and have been used successfully to treat status asthmaticus when other treatments have been unsuccessful. They indirectly inhibit reflex neural pathways and directly relax airway smooth muscle by depressing smooth muscle contractility. They may also prevent bronchoconstriction through an additional mechanism involving nitric oxide. Sevoflurane may be the best choice as a volatile bronchodilator as it has a rapid onset, is not pungent, and has a lack of cardiovascular depression. Desflurane results in a transient increase in bronchoconstriction due to a direct effect causing airway irritability. Ipratroprium functions by blocking the action of acetylcholine at parasympathetic sites on bronchial smooth muscle. Zafirlukast is a leukotriene-receptor antagonist. Leukotriene production is associated with airway edema and smooth muscle constriction. Theophylline acts by blocking phosphodiesterase-induced increases in cAMP, which promotes catecholamine stimulation and induces epinephrine release from the adrenal medulla."
+            },
+            {
+                id: 85,
+                question: "Pulmonary vascular resistance is directly proportional to which of the following?",
+                options: {
+                    A: "MAP − CVP",
+                    B: "CO",
+                    C: "PAP − LAP",
+                    D: "PCWP",
+                    E: "SVR"
+                },
+                correctAnswer: "C",
+                explanation: "Pulmonary vascular resistance is expressed by the following equation: PVR = [80 × (Pulmonary Artery Pressure − Left Atrial Pressure)]/CO. The values of mean PAP and PCWP are used for PAP and LAP respectively. The numerator is the pressure difference between input into the pulmonary vasculature and the output from the pulmonary vasculature and the denominator is flow rate. This equation can be thought of conceptually analogous to Ohm’s law: V = IR or R = V/I. This can be conceptually translated to Resistance = Driving Pressure/Rate of Blood Flow. Therefore, PVR is inversely related to right ventricular cardiac output and directly proportional to the difference between pulmonary artery pressure and left atrial pressure."
+            },
+            {
+                id: 86,
+                question: "Absence of alveolar gas plateau on capnography indicates which of the following?",
+                options: {
+                    A: "Normal capnography",
+                    B: "Severe COPD",
+                    C: "Spontaneous respiratory effort",
+                    D: "Exhausted CO2 absorbent",
+                    E: "Incompetent inspiratory valve"
+                },
+                correctAnswer: "B",
+                explanation: "Capnography monitors the elimination of CO2 into the circuit. The wave is divided into four phases. Phase 0 reflects the period of inspiration, phase 1 represents the CO2-free gas from the airways from dead space ventilation, phase 2 represents a mixture of anatomic and alveolar dead space, and phase 3 consists of CO2-containing gas from the alveoli and is depicted as a plateau. The angle between phase 2 and 3 is called the alpha angle and the fall from phase 3 is called the beta angle. Obstruction presents a prolonged phase 2 upstroke and a prolonged phase 3 without a flattened plateau. The alpha angle in between is also increased."
+            },
+            {
+                id: 87,
+                question: "During one-lung ventilation with inadequate muscle relaxation the patient begins to breathe. The patient is hypercapnic, normoxic, and acidotic. Which of the following is LEAST likely to be responsible for stimulating alveolar ventilation in this patient?",
+                options: {
+                    A: "Medullary chemoreceptors",
+                    B: "Carotid bodies",
+                    C: "Pneumotaxic area",
+                    D: "Apneustic center",
+                    E: "Expiratory area"
+                },
+                correctAnswer: "B",
+                explanation: "Responses to hypoxia are primarily mediated by carotid body chemoreceptors, which transmit signals through the glossopharyngeal nerves to the respiratory center in the medulla. The carotid bodies are responsive to changes in PCO2 and hydrogen ion concentration as well. It is the PaO2, not the hemoglobin saturation, which stimulates the chemoreceptors. Normally peripheral chemoreceptors become strongly stimulated when the PaO2 decreases below 60 mm Hg. The response is an increase in minute ventilation. The concentration of volatile agents depressing the hypoxic ventilatory response is lower than that required for loss of consciousness; therefore, the hypoxic response can be attenuated even when the patient is awake and responsive. With high PO2 values the majority of the patient’s ventilatory response is mediated by the central chemoreceptors."
+            },
+            {
+                id: 88,
+                question: "While inducing general anesthesia for a tracheal resection, intubation by means of direct laryngoscopy fails with two attempts. According to the ASA Difficult Airway Algorithm, failure of intubation attempts after induction of general anesthesia, with inadequate face mask ventilation, should be followed by which of the following?",
+                options: {
+                    A: "Invasive airway ventilation",
+                    B: "Awaken patient",
+                    C: "Emergency noninvasive airway ventilation",
+                    D: "LMA placement attempt",
+                    E: "Return to spontaneous ventilation"
+                },
+                correctAnswer: "D",
+                explanation: "According to the ASA Difficult Airway Algorithm, after induction of general anesthesia, with inadequate face mask ventilation, LMA should be considered or attempted. Failed intubation should not be futilely repeated. Changes must be made in the approach to intubating the patient. If the patient is also difficult to ventilate with a mask, alternative airway management techniques must be pursued. LMA is initially recommended, but failure of the LMA should be followed by calling for assistance (including surgical airway assistance) and pursuing other options such as rigid bronchoscopy, Combitube ventilation, or transtracheal jet ventilation."
+            },
+            {
+                id: 89,
+                question: "Which of the following is changed during epidural anesthesia at midthoracic levels?",
+                options: {
+                    A: "Lung volumes",
+                    B: "Resting minute ventilation",
+                    C: "Dead space",
+                    D: "Ventilatory response to hypercapnia",
+                    E: "Shunt fraction"
+                },
+                correctAnswer: "D",
+                explanation: "Epidural blocks to midthoracic levels have little to no impact on lung volumes, resting minute ventilation, dead space, arterial blood gas tensions, and shunt fractions. The ventilatory response to hypercapnia is increased by epidural and spinal block. High blocks have more of a significant impact, reducing accessory muscle function, impairing active ventilation, and reducing expiratory reserve volume, peak expiratory flow, and maximum minute ventilation. Epidural blockade can impair cough as well, which can affect those patients who rely on accessory muscles to maintain a clear airway."
+            },
+            {
+                id: 90,
+                question: "Which of the following is most predictive of postoperative respiratory failure?",
+                options: {
+                    A: "Emergency surgery",
+                    B: "Thoracic surgery",
+                    C: "History of COPD",
+                    D: "Age > 70",
+                    E: "Neurosurgery"
+                },
+                correctAnswer: "B",
+                explanation: "With the use of the National Veterans Administration Surgical Quality Improvement Program, a multifactorial risk index for postoperative respiratory failure was developed. Of the various risk factors, abdominal aortic aneurysm repair was the most predictive of mechanical ventilation greater than 48 hours after surgery or reintubation after postoperative extubation, with an odds ratio of 14.3. This was followed by thoracic surgery, with an odds ratio of 8.14. The other factors listed in the answer choices are also predictive of respiratory failure, but to a much lower degree."
+            },
+            {
+                id: 91,
+                question: "Which of the following characteristics or conditions does NOT decrease FRC in a spontaneously breathing individual?",
+                options: {
+                    A: "Supine positioning",
+                    B: "Male versus female gender",
+                    C: "Idiopathic pulmonary fibrosis",
+                    D: "Obesity",
+                    E: "Short stature"
+                },
+                correctAnswer: "B",
+                explanation: "Functional residual capacity (FRC) is the volume remaining at the end of exhalation. This is the point at which the outward chest recoil equals the inward lung recoil. Factors known to alter FRC include the following: Body habitus: FRC is proportional to height and is decreased by obesity. Sex: FRC is reduced by 10% in females. Posture: FRC is decreased in supine positioning. General anesthesia: FRC is reduced with the loss of diaphragmatic tone. Lung disease: Decreased compliance of the lung and/or chest is a result of restrictive pulmonary disorders and results in a low FRC."
+            },
+            {
+                id: 92,
+                question: "Which of the following statements regarding laryngospasm is CORRECT?",
+                options: {
+                    A: "Preferred treatment is administration of 1 mg/kg of succinylcholine.",
+                    B: "The vestibular folds are not affected.",
+                    C: "Stimulation of the superior laryngeal nerve is responsible.",
+                    D: "Laryngeal muscles are relatively insensitive to muscle relaxants.",
+                    E: "The epiglottis is not affected."
+                },
+                correctAnswer: "C",
+                explanation: "Laryngospasm is the exaggerated glottic closure reflex produced by the stimulation of the superior laryngeal nerve, and is sustained after removal of the stimulus. It typically occurs during “light” anesthesia after stimulation by the presence of blood, secretions, or debris in the airway and is manifested by stridor with possible progression to complete airway closure. Preventive strategies include IV or topical lidocaine, IV magnesium, or deep extubation. Management includes removal of the stimulus and splinting the airway open with PEEP or CPAP until the depth of anesthesia lightens. If this fails, deepening anesthesia or muscle relaxation with succinylcholine (0.1 to 0.5 mg/kg) can be used."
+            },
+            {
+                id: 93,
+                question: "A patient undergoing a palliative procedure for small cell lung cancer has been diagnosed with paraneoplastic Lambert-Eaton syndrome. Which of the following symptoms is UNLIKELY to be seen in this individual?",
+                options: {
+                    A: "Autonomic dysfunction",
+                    B: "Proximal limb weakness",
+                    C: "Absent reflexes",
+                    D: "Decremental responses on repetitive nerve stimulation",
+                    E: "Muscle ache"
+                },
+                correctAnswer: "D",
+                explanation: "Lambert-Eaton myasthenic syndrome (LEMS) can cause weakness similar to myasthenia gravis (MG) but more commonly affects the proximal muscles of the lower extremities. It can be easily differentiated from MG because patients with LEMS have depressed reflexes and autonomic changes and have incremental rather than decremental responses to repetitive nerve stimulation. As many as one-third of patients with LEMS complain of muscle pain."
+            },
+            {
+                id: 94,
+                question: "During one-lung ventilation, hypercapnia is a less common complication than hypoxia primarily because of which of the following factors?",
+                options: {
+                    A: "Amount of surface area available",
+                    B: "Membrane thickness",
+                    C: "Pressure difference of gas across the barrier",
+                    D: "Molecular weight of the gas",
+                    E: "Solubility of the gas"
+                },
+                correctAnswer: "E",
+                explanation: "Carbon dioxide diffuses from plasma to alveoli and diffuses 20 times faster than oxygen primarily because of its solubility. Diffusion is linearly related to solubility. CO2 is almost 30 times more soluble in water than O2, so there is no lung disease that results in any significant impairment in diffusion of CO2. The amount of gas that diffuses across a membrane is determined by the surface area available for diffusion, the thickness of the membranes, the pressure difference of the gas across the barrier, the molecular weight of the gas, and the solubility of the gas in the tissues that it has to cross."
+            },
+            {
+                id: 95,
+                question: "Thoracic aortic aneurysm repair is undertaken in a patient with significant cardiac disease. With a pulmonary artery catheter, the cardiac index is calculated at 1.9 L/min. ABG measurements show a PO2 of 100 mm Hg, SaO2 is 97%, and Hgb is 10 g/dL. What is the oxygen delivery index for this patient (expressed in mL/min/m2)?",
+                options: {
+                    A: "262",
+                    B: "142",
+                    C: "364",
+                    D: "568",
+                    E: "622"
+                },
+                correctAnswer: "A",
+                explanation: "Using hemodynamic monitoring and ABG measurements, calculation of oxygen delivery to tissues can be obtained with the oxygen delivery index (DO2I). This can estimate a deficit in oxygen supply. Studies have demonstrated improved outcome with supranormal levels during resuscitation. 500 to 600 mL/min/m2 is a normal value in an adult. To calculate this value, the oxygen content of arterial blood must first be obtained. The oxygen content of blood is the sum of what is in solution plus that carried by hemoglobin. Normal arterial oxygen content is between 16 and 20 mL/dL, and it is expressed by the following equation: O2 content = ([0.003 mL O2/dL blood per mm Hg] × PO2) + (SO2 × Hgb gm/dL × 1.39 mL/dL blood). Using the information listed in the question stem, this can be calculated as follows: CaO2 = (0.003 × 100) + (0.97 × 10 × 1.39) = 0.3 + 13.5 = 13.8 mL/dL. This value can be calculated using the following equation: DO2I (mL/min/m2) = CaO2 × CI × 10. Using the information provided in the question stem, the DO2I can be calculated as follows: DO2I = 13.8 × 1.9 × 10 = 262.2 mL/min/m2."
+            },
+            {
+                id: 96,
+                question: "During one-lung ventilation the oxygen saturation decreases to 88%. ABG analysis shows PaO2 60.0 mm Hg and Hgb 14.0 g/dL. Assuming a cardiac output of 5.00 LPM, what is the oxygen delivery for this patient?",
+                options: {
+                    A: "16.3",
+                    B: "148",
+                    C: "160",
+                    D: "865",
+                    E: "1,600"
+                },
+                correctAnswer: "D",
+                explanation: "The oxygen delivered to tissues is a function of the oxygen content of blood and the cardiac output delivering that blood to the tissues. The oxygen content of blood is the sum of what is in solution plus that carried by hemoglobin. Normal arterial oxygen content is between 16 and 20 mL/dL and is expressed by the following equation: O2 content = ([0.003 mL O2/dL blood per mm Hg] × PO2) + (SO2 × Hgb gm/dL × 1.39 mL/dL blood). Using the information listed in the question stem, this can be calculated as follows: CaO2 = (0.003 × 60) + (0.88 × 14 × 1.39) = 0.18 + 17.12 = 17.3. Oxygen delivery can then be calculated with the following equation: DO2 = Q × CaO2 where DO2 = oxygen delivery (mL/min), Q = cardiac output (dL/min), and CaO2 = oxygen content of arterial blood (mL O2/dL blood). It is then calculated as follows, keeping in mind that cardiac output is converted to dL/min: DO2 = 50.00 × 17.3 = 865.2 mL/min. Normal DO2 is 1,000 mL/min."
+            },
+            {
+                id: 97,
+                question: "During aortic aneurysm repair, with the patient on cardiopulmonary bypass, an ABG is obtained and analyzed at 37 degrees C; it reveals PaO2 80 mm Hg. The patient’s body temperature is 30 degrees C. What is the temperature-corrected PaO2?",
+                options: {
+                    A: "27",
+                    B: "47",
+                    C: "70",
+                    D: "85",
+                    E: "97"
+                },
+                correctAnswer: "B",
+                explanation: "Although the actual content of oxygen and carbon dioxide in the blood does not change, the solubility of oxygen and carbon dioxide is inversely proportional to temperature: at lower temperatures, the solubility increases and the partial pressure decreases. For standardization, most ABGs are analyzed at 37 degrees C, regardless of the patient’s temperature. There are multiple conversion formulas, but as a guideline, for each degree reduction in temperature, the PaO2 should be decreased by 5 mm Hg. Another conversion guideline is to reduce PaO2 by 6% for each degree reduction in temperature."
+            },
+            {
+                id: 98,
+                question: "A VD/VT of 0.4 to 0.9 corresponds to which of the following scenarios?",
+                options: {
+                    A: "Normal lung",
+                    B: "Pulmonary embolus",
+                    C: "Atelectasis",
+                    D: "One-lung ventilation",
+                    E: "Pneumothorax"
+                },
+                correctAnswer: "B",
+                explanation: "A large increase in dead space ventilation is created by the ventilation of nonperfused alveoli, such as that which occurs with a pulmonary embolus. The normal VD/VT (dead space-to-tidal volume ratio) is 0.3 and results from anatomic dead space and some degree of normal V/Q mismatch in normal lungs. Elevated measurements range from 0.4 to 0.9. Other patients who suffer from elevated dead space are those with obstructive lung disease such as emphysema, asthma, and chronic bronchitis. This is because obstruction results in underventilated areas in relation to their perfusion (i.e., V/Q mismatch), sending gas to other areas, which results in over ventilated areas, in excess of their perfusion. This opposite V/Q mismatch has the same effect on gas exchange and is also measured as dead space."
+            },
+            {
+                id: 99,
+                question: "During one-lung ventilation, end-tidal capnography indicates a low expired CO2, but ABG monitoring shows a markedly elevated CO2. Which of the following could explain this discrepancy?",
+                options: {
+                    A: "Pulmonary embolus",
+                    B: "Elevated carboxyhemoglobin level",
+                    C: "Hypervolemia",
+                    D: "Condensation of water vapor in sample tubing",
+                    E: "Exhausted CO2 absorbent"
+                },
+                correctAnswer: "A",
+                explanation: "PETCO2 underestimates PACO2 by 1 to 5 mm Hg in normal, healthy patients because of a small amount of alveolar dead space. Increasing alveolar dead space widens this gradient. Numerous reasons exist for alveolar dead space, such as reduced cardiac output, pulmonary embolism, obstructive lung disease, smoking, and advanced age. PETCO2 can overestimate PaCO2 as well due to such reasons as water vapor in the sample tubing and exhausted CO2 absorbent."
+            },
+            {
+                id: 100,
+                question: "The potential benefits of delaying a procedure for 24 hours for an individual who smokes include which of the following?",
+                options: {
+                    A: "Decreased risk of perioperative myocardial infarction",
+                    B: "Vasopressor effects of nicotine will have dissipated.",
+                    C: "Reduced mortality risk",
+                    D: "Improved pulmonary function",
+                    E: "Reduced sputum production"
+                },
+                correctAnswer: "B",
+                explanation: "A significant reduction in perioperative risk by smoking cessation is likely achieved only after a prolonged period of abstinence. However, acute changes occur during the immediate period of abstinence. Any long-term benefit to these changes is unproven and purely speculative. Soon after a patient quits smoking, carboxyhemoglobin levels decrease, potentially improving oxygen delivery; cyanide levels decrease, benefiting mitochondrial metabolism; lower nicotine levels improve vasodilation; and toxins that may have some impact on wound healing will have cleared."
+            },
+            {
+                id: 101,
+                question: "A 56-year-old woman presents for a left thoracotomy and lobectomy to remove a bronchial tumor. Manipulation of the mass during the procedure elicits flushing, tachycardia, increased peak inspiratory pressures, and severe hypotension. Which of the following is the most appropriate intervention to manage this patient’s hypotension?",
+                options: {
+                    A: "Epinephrine",
+                    B: "Calcium",
+                    C: "Octreotide",
+                    D: "Phenylephrine",
+                    E: "Ephedrine"
+                },
+                correctAnswer: "C",
+                explanation: "Bronchial carcinoids are a rare group of neuroendocrine neoplasms. Carcinoid syndrome refers to the systemic release of these substances with symptoms of flushing, diarrhea, and bronchospasm. A carcinoid crisis is a life-threatening form of carcinoid syndrome that can be triggered by tumor manipulation. If a crisis does occur, octreotide (25- to 100-mcg IV boluses) is the appropriate treatment. Such an episode is typically resistant to fluid resuscitation, and calcium and catecholamines can stimulate further mediator release and result in worsening of the crisis. Octreotide is a long-acting, synthetic somatostatin analog that reduces serotonin release from carcinoid tumors."
+            }
+        ];
+
+        // Quiz State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let incorrectAnswers = [];
+
+        // DOM Elements
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        
+        const quizHeader = document.getElementById('quiz-header');
+        const questionArea = document.getElementById('question-area');
+        const summaryScreen = document.getElementById('summary-screen');
+        
+        const finalScoreEl = document.getElementById('final-score');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const incorrectNumbersEl = document.getElementById('incorrect-numbers');
+        const incorrectAnswersContainer = document.getElementById('incorrect-answers-container');
+        const incorrectSummarySection = document.getElementById('incorrect-summary-section');
+        const allCorrectMessage = document.getElementById('all-correct-message');
+
+        function startQuiz() {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            incorrectAnswers = [];
+
+            // Reset UI
+            summaryScreen.classList.add('hidden');
+            quizHeader.classList.remove('hidden');
+            questionArea.classList.remove('hidden');
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            
+            // Start the first question
+            showQuestion();
+        }
+
+        function showQuestion() {
+            // Reset feedback and next button for the new question
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update question text
+            questionText.textContent = `${currentQuestion.id}. ${currentQuestion.question}`;
+            
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+
+            // Create and append new option buttons
+            for (const key in currentQuestion.options) {
+                const button = document.createElement('button');
+                button.className = 'option-btn w-full text-left p-4 border-2 border-slate-300 rounded-lg hover:bg-slate-100 hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400';
+                button.innerHTML = `<span class="font-bold mr-3">${key}.</span> ${currentQuestion.options[key]}`;
+                button.dataset.answer = key;
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            }
+
+            // Update progress
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+        
+        function extractKeyPoints(explanation) {
+            // Simple heuristic: split by sentences and take the first few short ones.
+            const sentences = explanation.split('. ').filter(s => s.length > 10);
+            let points = sentences.slice(0, 5).map(s => `<li>${s.trim()}.</li>`).join('');
+            return `<ul class="list-disc list-inside space-y-1">${points}</ul>`;
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.currentTarget;
+            const selectedAnswer = selectedBtn.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedAnswer === currentQuestion.correctAnswer;
+
+            // Disable all option buttons
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                // Highlight the correct answer in green
+                if (button.dataset.answer === currentQuestion.correctAnswer) {
+                    button.classList.add('correct');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                feedbackTitle.textContent = 'Correct!';
+                feedbackContent.innerHTML = `<strong>Key Exam Points:</strong> ${extractKeyPoints(currentQuestion.explanation)}`;
+                feedbackArea.className = 'mt-6 p-4 rounded-lg bg-green-100 text-green-800';
+            } else {
+                // Mark the user's wrong choice in red
+                selectedBtn.classList.add('incorrect');
+                incorrectAnswers.push(currentQuestion);
+                feedbackTitle.textContent = 'Incorrect';
+                feedbackContent.innerHTML = `<strong>Explanation:</strong> ${currentQuestion.explanation}`;
+                feedbackArea.className = 'mt-6 p-4 rounded-lg bg-red-100 text-red-800';
+            }
+
+            feedbackArea.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+            
+            // Update progress bar on answer, not just on next question
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+
+        function showSummary() {
+            quizHeader.classList.add('hidden');
+            questionArea.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            summaryScreen.classList.remove('hidden');
+
+            finalScoreEl.textContent = score;
+            totalQuestionsEl.textContent = quizData.length;
+
+            if (incorrectAnswers.length === 0) {
+                incorrectSummarySection.classList.add('hidden');
+                allCorrectMessage.classList.remove('hidden');
+            } else {
+                incorrectSummarySection.classList.remove('hidden');
+                allCorrectMessage.classList.add('hidden');
+                
+                incorrectNumbersEl.textContent = incorrectAnswers.map(q => q.id).join(', ');
+                incorrectAnswersContainer.innerHTML = '';
+                
+                incorrectAnswers.forEach(q => {
+                    const div = document.createElement('div');
+                    div.className = 'p-4 border border-slate-200 rounded-lg bg-slate-50';
+                    div.innerHTML = `
+                        <p class="font-semibold text-slate-700 mb-2">${q.id}. ${q.question}</p>
+                        <p class="text-sm text-green-700 font-medium mb-2"><strong>Correct Answer:</strong> ${q.correctAnswer}. ${q.options[q.correctAnswer]}</p>
+                        <p class="text-sm text-slate-600"><strong>Explanation:</strong> ${q.explanation}</p>
+                    `;
+                    incorrectAnswersContainer.appendChild(div);
+                });
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        });
+        
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial start
+        startQuiz();
+    </script>
+</body>
+</html>

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesiology Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            border-color: #22c55e; /* green-500 */
+            background-color: #f0fdf4; /* green-50 */
+        }
+        .incorrect {
+            border-color: #ef4444; /* red-500 */
+            background-color: #fef2f2; /* red-50 */
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-xl shadow-lg p-6 md:p-8">
+        
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-900 mb-2">Regional Anesthesia & Pain Management Quiz</h1>
+            <p class="text-slate-600 mb-4">Test your knowledge with these questions.</p>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 mb-4">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-sm font-medium text-slate-500">
+                <span id="question-counter"></span>
+                <span id="score-counter">Score: 0</span>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area" class="mt-6">
+            <h2 id="question-text" class="text-lg font-semibold text-slate-800 mb-4"></h2>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden">
+            <h3 id="feedback-title" class="font-bold text-lg mb-2"></h3>
+            <p id="feedback-text" class="text-sm"></p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-6 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-slate-300 disabled:cursor-not-allowed">Next</button>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-slate-900 mb-2">Quiz Complete!</h2>
+            <p class="text-slate-600 mb-4">You've finished the quiz. Here's how you did.</p>
+            <div class="bg-slate-100 rounded-lg p-6 my-6">
+                <p class="text-lg">Your Score</p>
+                <p id="final-score" class="text-5xl font-extrabold text-blue-600 my-2"></p>
+                <p id="score-percentage" class="text-slate-500 font-medium"></p>
+            </div>
+            
+            <div id="wrong-answers-summary" class="text-left">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 border-b pb-2">Review Your Incorrect Answers</h3>
+                <p id="no-wrong-answers" class="text-slate-600 hidden">Great job! You answered all questions correctly.</p>
+                <div id="wrong-answers-container" class="space-y-6">
+                    <!-- Incorrect questions will be listed here -->
+                </div>
+            </div>
+
+             <div class="mt-8 text-center">
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "788. Tachyphylaxis to local anesthetics is MOST closely related to which of the following?",
+                options: ["Speed of injection", "Dosing interval", "Volume of local anesthetic", "pH of solution"],
+                answer: 1,
+                keyPoints: "Tachyphylaxis (decreased drug effectiveness) is linked to the **dosing interval**. Short intervals prevent it, while longer intervals with pain between injections cause it.",
+                explanation: "Tachyphylaxis is a well-known phenomenon associated with repeated injections of local anesthetics leading to decreased effectiveness. Interestingly, the dosing interval seems most important in the development of tachyphylaxis. If the dosing interval is short (and there is no pain between injections), tachyphylaxis does not develop. However, with longer dosing intervals (and pain between injections), tachyphylaxis develops."
+            },
+            {
+                question: "789. Which of the following techniques is LEAST effective in the treatment of pruritus from administration of neuraxial opiates?",
+                options: ["Nalbuphine 5 mg IV", "Dexmedetomidine 30 μg IV", "Diphenhydramine 50 mg IV", "Propofol 10 mg IV"],
+                answer: 1,
+                keyPoints: "**Dexmedetomidine does not treat existing pruritus** from neuraxial opiates, though it might reduce its incidence. Effective treatments include opioid antagonists (nalbuphine), antihistamines (diphenhydramine), and low-dose propofol.",
+                explanation: "The treatment of pruritus, the most common side effect of neuraxial opiates, is primarily with opioid antagonists, mixed opioid agonist–antagonists, and antihistamine drugs (by their sedating effects). Nalbuphine is a mixed opioid agonist–antagonist; diphenhydramine has antihistamine properties. Propofol at very low doses (e.g., 10 mg) has been useful to treat pruritus not only induced by neuraxial opiates but also the pruritus associated with cholestatic liver disease. Propofol does not affect analgesia, whereas opioid antagonists and mixed agonist–antagonists may reverse some or all of the analgesia, depending upon dose. Dexmedetomidine is a highly selective α2-receptor agonist that has a faster onset and shorter duration of action compared with clonidine. Dexmedetomidine has analgesic properties, can potentiate neuraxial analgesia when injected spinally, and can perhaps decrease the incidence of pruritus by reducing the amount of narcotic dose used. It does not treat pruritus."
+            },
+            {
+                question: "790. The MAXIMUM dose of lidocaine containing 1:200,000 epinephrine that can be administered to a 70-kg patient for most major regional anesthetic techniques (and excluding spinal and IV regional) is",
+                options: ["100 mg", "200 mg", "500 mg", "1000 mg"],
+                answer: 2,
+                keyPoints: "The maximum recommended dose of **lidocaine with 1:200,000 epinephrine** for major nerve blocks in a 70-kg adult is **500 mg**.",
+                explanation: "The maximum dose of local anesthetics containing 1:200,000 epinephrine that can be used for major nerve blocks in a healthy 70-kg adult is lidocaine, 500 mg; mepivacaine, 500 mg; prilocaine, 600 mg; bupivacaine, 225 mg; levobupivacaine, 225 mg; ropivacaine 250 mg."
+            },
+            {
+                question: "791. Which of the following concentrations of epinephrine corresponds to a 1:200,000 mixture?",
+                options: ["0.5 μg/mL", "5 μg/mL", "50 μg/mL", "0.5 mg/mL"],
+                answer: 1,
+                keyPoints: "A **1:200,000 epinephrine solution** is equivalent to **5 μg/mL**. This is calculated by understanding that 1:200,000 means 1 gram in 200,000 mL.",
+                explanation: "1:200,000 means 1 g/200,000 mL = 1000 mg/200,000 mL = 1 mg/200 mL. Then, 1 mg/200 mL = 1000 μg/200 mL = 5 μg/mL."
+            },
+            {
+                question: "792. An anesthesia pain service consult is sought for a 78-year-old patient with a complaint of pain in the distribution of the trigeminal nerve... In addition to his chief complaint, the patient over the last 72 hours has complained of dysesthesia in the feet, difficulty with vision, and emesis times three. The MOST appropriate step at this time would be",
+                options: ["Trigeminal nerve block with bupivacaine", "Neurologic workup for multiple sclerosis", "Administration of fentanyl and ondansetron", "Obtaining a digoxin level"],
+                answer: 3,
+                keyPoints: "The patient's symptoms (trigeminal-like pain, visual disturbances, nausea, dysesthesia) are classic signs of **digitalis (digoxin) toxicity**. The most appropriate first step is to check the digoxin level.",
+                explanation: "The early signs of digitalis toxicity include loss of appetite and nausea and vomiting. In some patients, there may be pain that is similar to trigeminal neuralgia. Pain or discomfort in the feet and pain and discomfort in the extremities may be a feature of digitalis toxicity. Transient visual disturbances (e.g., amblyopia, scotomata) have been reported in patients with digitalis toxicity. In this patient, it would be prudent to obtain a digoxin level as an early part of the workup for these complaints. He may also have true trigeminal neuralgia, and workup for this condition can be undertaken after digitalis toxicity has been ruled out."
+            },
+            {
+                question: "793. Which of the following is the EARLIEST sign of lidocaine toxicity from a high blood level?",
+                options: ["Shivering", "Nystagmus", "Light-headedness and dizziness", "Tonic-clonic seizures"],
+                answer: 2,
+                keyPoints: "The earliest signs of systemic local anesthetic toxicity are CNS-related, specifically **light-headedness, dizziness, perioral numbness, and tinnitus**.",
+                explanation: "The initial symptoms of local anesthetic toxicity from high blood levels (inadvertent IV injection or excessive dosages) are light-headedness and dizziness, and numbness of the tongue. Patients also may note perioral numbness and tinnitus. Progressive CNS excitatory effects include visual disturbances (difficulty focusing), auditory disturbances (tinnitus), shivering, muscular twitching, and, ultimately, generalized tonic-clonic seizures."
+            },
+            {
+                question: "794. An analgesic effect similar to the epidural administration of 5 mg of morphine could be achieved by which dose of intrathecal morphine?",
+                options: ["0.05 mg", "0.3 mg", "1 mg", "Morphine should not be injected into the intrathecal space"],
+                answer: 1,
+                keyPoints: "Intrathecal opioids are significantly more potent than epidural opioids. A dose of **1 to 5 mg of epidural morphine** is approximately equivalent to **0.1 to 0.3 mg of intrathecal morphine**.",
+                explanation: "The site of action of spinally administered opiates is the substantia gelatinosa of the spinal cord. Epidural administration is complicated by factors related to dural penetration, absorption in fat, and systemic uptake; therefore, the quantity of intrathecally administered opioid required to achieve effective analgesia is typically much smaller. Lipid-soluble opioids (e.g., fentanyl) have a faster onset of action but a shorter duration of action compared to the more water soluble opioids (e.g., morphine). A dose of 1 to 5 mg of epidural morphine is approximately equal to an intrathecal dose of 0.1 to 0.3 mg of morphine."
+            },
+            {
+                question: "795. Which local anesthetic undergoes the LEAST hepatic clearance?",
+                options: ["Chloroprocaine", "Bupivacaine", "Ropivacaine", "Lidocaine"],
+                answer: 0,
+                keyPoints: "**Ester local anesthetics (like chloroprocaine)** are metabolized by plasma cholinesterases, not the liver. **Amide local anesthetics** (lidocaine, bupivacaine, ropivacaine) undergo hepatic clearance.",
+                explanation: "Commonly injected local anesthetics are divided chemically into two groups: the amino esters (esters) and the amino amides (amides). The esters include procaine, chloroprocaine, and tetracaine. The amides are lidocaine, mepivacaine, prilocaine, bupivacaine, levobupivacaine, etidocaine, and ropivacaine. The esters undergo plasma clearance by cholinesterases and have relatively short half-lives, whereas the amides undergo hepatic clearance and have longer half-lives."
+            },
+            {
+                question: "796. Which of the following is the MOST important disadvantage of interscalene brachial plexus block compared with other approaches?",
+                options: ["Large volumes of local anesthetics required", "Frequent sparing of the ulnar nerve", "Frequent sparing of the musculocutaneous nerve", "High incidence of pneumothorax"],
+                answer: 1,
+                keyPoints: "The primary disadvantage of an interscalene block, especially for hand/forearm surgery, is **frequent sparing of the ulnar nerve (C8-T1)** because the block targets the upper trunks of the brachial plexus.",
+                explanation: "The major disadvantage of the interscalene block for hand and forearm surgery is that blockade of the inferior trunk (C8-T1) is often incomplete. Supplementation of the ulnar nerve often is required. The risk of pneumothorax is quite low, but blockade of the ipsilateral phrenic nerve occurs in up to 100% of blocks."
+            },
+            {
+                question: "797. A 68-year-old woman is to undergo lower extremity surgery under spinal anesthesia. Which of the following statements concerning the immediate physiologic response to the surgical incision is TRUE?",
+                options: ["The cardiovascular (CV) response to stress will be blocked, but the adrenergic response will not", "The adrenergic response to stress will be blocked, but the CV response will not", "Both the adrenergic and CV responses will be blocked", "Neither the adrenergic nor the CV response will be blocked"],
+                answer: 2,
+                keyPoints: "Regional anesthesia, like a spinal, **blocks the nociceptive signal from reaching the CNS**. This effectively inhibits the entire stress response, including **both the adrenergic and cardiovascular components**.",
+                explanation: "Surgical trauma includes a wide variety of physiologic responses. General anesthesia has no or only a slight inhibitory effect on endocrine and metabolic responses to surgery. Regional anesthesia inhibits the nociceptive signal from reaching the CNS and, therefore, has a significant inhibitory effect on the stress response, including adrenergic, cardiovascular, metabolic, immunologic, and pituitary. This effect is most pronounced with procedures on the lower part of the body."
+            },
+             {
+                question: "798. The “snap” felt just before entering the epidural space represents passage through which ligament?",
+                options: ["Posterior longitudinal ligament", "Ligamentum flavum", "Supraspinous ligament", "Interspinous ligament"],
+                answer: 1,
+                keyPoints: "The distinct 'snap' or loss of resistance when placing an epidural needle is due to the needle passing through the dense **ligamentum flavum**.",
+                explanation: "The structures that are traversed by a needle placed in the midline prior to the epidural space are as follows: skin, subcutaneous tissue, supraspinous ligament, interspinous ligament, and ligamentum flavum. The ligamentum flavum is tough and dense, and a change in the resistance to advancing the needle is often perceived and to many feels like a “snap.”"
+            },
+            {
+                question: "799. The common element thought to be present in cases of cauda equina syndrome after continuous spinal anesthesia is",
+                options: ["Use of microcatheter", "Maldistribution of local anesthetic", "Administration of lidocaine", "Addition of epinephrine"],
+                answer: 1,
+                keyPoints: "Cauda equina syndrome after spinal anesthesia is attributed to the **maldistribution and pooling of local anesthetic** in dependent areas of the subarachnoid space, leading to neurotoxicity.",
+                explanation: "The symptoms of cauda equina syndrome include low back pain, bilateral lower extremity weakness, saddle anesthesia, and loss of bowel and bladder control. Pooling of local anesthetics in dependent areas of the spine within the subarachnoid space has been identified as the causative factor in cases of cauda equina syndrome. Microlumen catheters (27-gauge and smaller) may enhance the nonuniform distribution of solutions within the intrathecal space, but cauda equina syndrome has been associated with the use of larger catheters, 5% lidocaine with dextrose, and 2% lidocaine, as well as 0.5% tetracaine."
+            },
+            {
+                question: "800. When performing a single-shot spinal anesthetic, the level of block for motor, sensory, and sympathetic blocks differs often by at least two dermatomes. Which of the following sequences is correct from the highest to the lowest level of block?",
+                options: ["Sensory, sympathetic, motor", "Sympathetic, sensory, motor", "Sympathetic, motor, sensory", "Sensory, motor, sympathetic"],
+                answer: 1,
+                keyPoints: "In spinal anesthesia, there is a differential blockade. The order from highest dermatomal level to lowest is **Sympathetic > Sensory > Motor**.",
+                explanation: "Differential nerve blockade is a complex process with both peripheral nerve blocks and central nerve blocks. With spinal anesthesia, the sympathetic nerve block may be anywhere between two and six dermatomes higher than the sensory block, as noted by pin prick. Sensory block is two to three dermatomes higher than the motor block."
+            },
+            {
+                question: "801. A 95-year-old woman has persistent and prolonged thoracic pain after a herpes zoster infection. Which of the treatments below would be the LEAST efficacious in the treatment of her pain?",
+                options: ["Oral amitriptyline", "Oral clonidine", "Topical capsaicin ointment", "Topical lidocaine patch"],
+                answer: 1,
+                keyPoints: "**Oral clonidine has not been shown to be an effective treatment for postherpetic neuralgia (PHN)**. Proven therapies include tricyclic antidepressants (amitriptyline), anticonvulsants, opioids, and topical agents like lidocaine and capsaicin.",
+                explanation: "Treatment of established PHN has been shown to be resistant to interventions and, thus, can be difficult. However, proven therapies include tricyclic antidepressants, anticonvulsants, opioids, topical local anesthetics (e.g., 5% lidocaine patch), topical capsaicin, and TENS. Sympathetic blocks can provide excellent analgesia but are most useful during the more acute stages of the disease rather than during the late chronic stages. Oral clonidine, which is used to treat hypertension and opioid withdrawal, has not been shown to be an effective treatment for PHN."
+            },
+            {
+                question: "802. The deep peroneal nerve innervates the",
+                options: ["Lateral aspect of the dorsum of the foot", "Entire dorsum of the foot", "Web space between the great toe and the second toe", "Medial aspect of the dorsum of the foot"],
+                answer: 2,
+                keyPoints: "The deep peroneal nerve provides sensory innervation to a very specific area: the **web space between the great toe and the second toe**.",
+                explanation: "The deep peroneal nerve innervates the short extensors of the toes and the skin of the web space between the great and second toe. The deep peroneal nerve is blocked at the ankle by infiltration between the tendons of the anterior tibial and extensor hallucis longus muscles."
+            },
+            {
+                question: "803. The correct arrangement of local anesthetics in order of their ability to produce cardiotoxicity from most to least is",
+                options: ["Bupivacaine, lidocaine, ropivacaine", "Bupivacaine, ropivacaine, lidocaine", "Ropivacaine, bupivacaine, lidocaine", "Lidocaine, ropivacaine, bupivacaine"],
+                answer: 1,
+                keyPoints: "The order of cardiotoxicity from most to least is **Bupivacaine > Ropivacaine > Lidocaine**. Bupivacaine is significantly more cardiotoxic than lidocaine.",
+                explanation: "CNS toxicity from local anesthetics generally parallels anesthetic potency. Cardiovascular (CV) toxicity occurs at a higher blood level than CNS toxicity. For bupivacaine and ropivacaine, CV toxicity occurs at two times the CNS dose, whereas for lidocaine the CV toxicity occurs at seven times the CNS toxicity levels, making lidocaine the least cardiotoxic and bupivacaine the most cardiotoxic of the listed local anesthetics."
+            },
+            {
+                question: "804. Allodynia is defined as",
+                options: ["Spontaneous pain in an area or region that is anesthetic", "Pain initiated or caused by a primary lesion or dysfunction in the nervous system", "An increased response to a stimulus that is normally painful", "Pain caused by a stimulus that does not normally provoke pain"],
+                answer: 3,
+                keyPoints: "**Allodynia** is defined as pain resulting from a stimulus (like light touch) that does not normally cause pain. **Hyperalgesia** is an increased response to a normally painful stimulus.",
+                explanation: "The International Association for the Study of Pain (IASP) has defined several pain terms. Anesthesia dolorosa refers to spontaneous pain in an area or region that is anesthetic. Neuropathic pain is pain initiated or caused by a primary lesion or dysfunction in the nervous system. Hyperalgesia is an increased response to a stimulus that is normally painful. Allodynia is pain caused by a stimulus that does not normally provoke pain."
+            },
+            {
+                question: "805. The primary mechanism by which the action of tetracaine is terminated when used for spinal anesthesia is",
+                options: ["Systemic absorption", "Uptake into neurons", "Hydrolysis by pseudocholinesterase", "Hydrolysis by nonspecific esterases"],
+                answer: 0,
+                keyPoints: "The action of intrathecal ester local anesthetics (like tetracaine) is terminated by **systemic absorption** away from the CSF. They are then hydrolyzed by plasma cholinesterases, but this happens after they leave the spinal space.",
+                explanation: "Ester local anesthetics are hydrolyzed by cholinesterase enzymes that are present mainly in plasma and, in a smaller amount, in the liver. Because there are no cholinesterase enzymes present in cerebrospinal fluid (CSF), the anesthetic effect of tetracaine will persist until it is absorbed into systemic circulation."
+            },
+            {
+                question: "806. Complex regional pain syndrome type I (reflex sympathetic dystrophy [RSD]) is differentiated from complex regional pain syndrome type II (causalgia) by knowledge of its",
+                options: ["Etiology", "Chronicity", "Type of symptoms", "Rapidity of onset"],
+                answer: 0,
+                keyPoints: "The key difference between CRPS I and CRPS II is the **etiology**. **CRPS Type II (causalgia)** is always preceded by a direct, identifiable nerve injury, whereas **CRPS Type I (RSD)** is not.",
+                explanation: "Complex regional pain syndrome type I (CRPS type I), also called RSD, is a clinical syndrome of continuous burning pain, usually occurring after minor trauma. Patients present with various sensory, motor, autonomic, and trophic changes. Complex regional pain syndrome type II (CRPS type II; causalgia) exhibits the same features of RSD, but there is a preceding nerve injury."
+            },
+            {
+                question: "807. The primary determinant of local anesthetic potency is",
+                options: ["pKa", "Molecular weight", "Lipid solubility", "Protein binding"],
+                answer: 2,
+                keyPoints: "Local anesthetic **potency is directly related to lipid solubility**. Higher lipid solubility allows the anesthetic to penetrate the nerve's lipid membrane more easily.",
+                explanation: "The potency of local anesthetics is directly related to their lipid solubility. In general, the speed or onset of action of local anesthetics is related to the pKa of the drug. Drugs with lower pKa values have a higher amount of non-ionized molecules at physiologic pH and penetrate the lipid portion of nerves faster."
+            },
+            {
+                question: "808. Which of the following would have the GREATEST effect on the level of sensory blockade after a subarachnoid injection of hyperbaric 0.75% bupivacaine?",
+                options: ["Patient age", "Addition of epinephrine to the local anesthetic solution", "Patient weight", "Patient position"],
+                answer: 3,
+                keyPoints: "The two most important factors determining the spread (level) of a hyperbaric spinal anesthetic are the **baricity of the solution** and the **patient's position** after injection.",
+                explanation: "Many factors have an effect on the sensory level after a subarachnoid injection. The baricity of the solution and the patient position (e.g., lateral, sitting, prone) are the most important determinants of sensory level. The other listed options have little to no effect on sensory level. Patient height also has little effect on sensory level."
+            },
+            {
+                question: "809. Which of the following local anesthetics would produce the LOWEST concentration in the fetus relative to the maternal serum concentration during a continuous lumbar epidural?",
+                options: ["Ropivacaine", "Bupivacaine", "Lidocaine", "Chloroprocaine"],
+                answer: 3,
+                keyPoints: "**Chloroprocaine**, an ester local anesthetic, is rapidly metabolized by maternal plasma pseudocholinesterase, resulting in very little drug crossing the placenta to the fetus.",
+                explanation: "Chloroprocaine is an ester local anesthetic that is rapidly metabolized by pseudocholinesterase. With the epidural injection of chloroprocaine, very little drug is available to cross the placenta, because the half-life is about 45 seconds in the mother (and that which crosses is also rapidly metabolized, making fetal effects essentially nonsignificant)."
+            },
+            {
+                question: "810. Severe hypotension associated with high spinal anesthesia is caused primarily by",
+                options: ["Decreased cardiac output secondary to decreased preload", "Decreased systemic vascular resistance", "Decreased cardiac output secondary to bradycardia", "Decreased cardiac output secondary to decreased myocardial contractility"],
+                answer: 0,
+                keyPoints: "The primary cause of hypotension from a high spinal is extensive sympathetic blockade leading to **venodilation, which dramatically decreases preload** and subsequently reduces cardiac output.",
+                explanation: "Hypotension with a high spinal anesthesia is related to sympathetic blockade, venodilation (decreases preload), arterial dilation (decreases afterload), and a decrease in heart rate (cardioaccelerator fibers T1-T4 blockade and a fall in right atrial filling that affects the intrinsic chronotropic stretch receptors). With a high spinal, the decrease in venous dilation is the predominant cause of hypotension."
+            },
+            {
+                question: "811. Select the one TRUE statement concerning phantom limb pain.",
+                options: ["The incidence of phantom limb pain increases with more distal amputations", "Most amputees do not experience phantom limb pain", "Nerve blocks may be used to decrease the incidence of phantom limb pain", "Traumatic amputees have a much higher incidence of phantom limb pain than nontraumatic amputees"],
+                answer: 2,
+                keyPoints: "Perioperative **nerve blocks are commonly used to try to decrease the incidence of phantom limb pain**. The incidence is very high (up to 80%) and increases with more proximal amputations.",
+                explanation: "The incidence of phantom limb pain is estimated to be up to 80% after an amputation. This pain may be immediate but, in many cases, will develop within a few days of the amputation. The incidence of phantom pain increases with more proximal amputation. About 50% of patients will have a decrease in pain over time; the rest have no change or an increase in pain with time. Although very difficult to treat, nerve blocks are commonly used in the perioperative setting to decrease the incidence of phantom limb pain."
+            },
+            {
+                question: "812. Which of the following is TRUE regarding intravenous regional anesthesia (Bier block)?",
+                options: ["Useful for postoperative pain in extremity surgery", "Can be used for extremity surgeries lasting 2 to 3 hours", "Bupivacaine is the drug of choice for prolonged blocks", "Lidocaine is most commonly used"],
+                answer: 3,
+                keyPoints: "**Lidocaine is the most commonly used** local anesthetic for a Bier block due to its safety profile. Bupivacaine is contraindicated due to cardiotoxicity risk upon tourniquet release.",
+                explanation: "Intravenous regional anesthesia (IVRA, or Bier blocks) is simple to perform and is usually done only on an upper extremity. Lidocaine 0.5% at a dose of 1.5 to 3 mg/kg is the most commonly administered local anesthetic because of its relative safety and effectiveness. Bupivacaine is not recommended for Bier blocks because of reports of cardiovascular toxicity and death that have occurred after the tourniquet was released."
+            },
+            {
+                question: "813. Select the FALSE statement regarding spinal anatomy and spinal anesthesia.",
+                options: ["The addition of phenylephrine to lidocaine will prolong spinal anesthesia", "A high thoracic sensory block will result in total sympathetic blockade", "The largest vertebral interspace is L5-S1", "The dural sac extends to the S4-S5 interspace"],
+                answer: 3,
+                keyPoints: "The false statement is that the dural sac extends to S4-S5. The **dural sac actually extends to the S2 vertebral level** in adults.",
+                explanation: "Both phenylephrine and epinephrine will prolong a spinal anesthetic when administering lidocaine. The Taylor approach for spinal anesthesia uses a paramedian approach to the L5-S1 interspace—the largest interspace of the vertebral column. The sympathetic nervous system originates in the thoracic and lumbar spinal cord T1-L3; therefore, a high thoracic sensory level can cause a complete sympathetic block. The dural sac extends to S2, not S4-S5."
+            },
+            {
+                question: "814. Four days after a left total hip arthroplasty, an obese 62-year-old woman complains of severe back pain in the region where the epidural was placed. Over the ensuing 72 hours, the back pain gradually worsens and a severe aching pain that radiates down the left leg to the knee develops. The MOST likely diagnosis is",
+                options: ["Epidural abscess", "Epidural hematoma", "Anterior spinal artery syndrome", "Meralgia paresthetica"],
+                answer: 0,
+                keyPoints: "The progression of symptoms from localized back pain to **radicular pain over several days** is the classic presentation of an **epidural abscess**. An epidural hematoma typically presents with severe back pain and rapid neurologic decline much sooner.",
+                explanation: "Development of an epidural abscess is a rare complication. Symptoms may not become apparent until several days (mean, 5 days) after placement. There are four clinical stages: 1. localized back pain, 2. nerve root or radicular pain, 3. motor/sensory deficits, 4. paraplegia. Unlike an epidural hematoma, in which severe back pain is the key feature, patients with epidural abscesses will complain of radicular pain approximately 3 days after development of the back pain."
+            },
+            {
+                question: "815. Which of the following choices is NOT consistent with a limb affected by complex regional pain syndrome?",
+                options: ["Allodynia", "Dermatomal distribution of pain", "Atrophy of the involved extremity", "Hyperesthesia"],
+                answer: 1,
+                keyPoints: "The pain in Complex Regional Pain Syndrome (CRPS) is characteristically **not confined to a single dermatomal or peripheral nerve distribution**. It is a regional pain syndrome.",
+                explanation: "Complex regional pain syndromes are associated with trauma. The main feature is burning and continuous pain that is exacerbated by normal movement, cutaneous stimulation, or stress, usually weeks after the injury. The pain is not anatomically distributed. Other associated features include cool, red, clammy skin and hair loss in the involved extremity. Chronic cases may be associated with atrophy and osteoporosis."
+            },
+            {
+                question: "816. The MAIN advantage of neurolytic nerve blockade with phenol versus alcohol is",
+                options: ["Denser blockade", "Blockade is permanent", "The effects of the block can be evaluated immediately", "The block is less painful"],
+                answer: 3,
+                keyPoints: "The main advantage of phenol for neurolysis is that the injection itself is **less painful** because phenol has local anesthetic properties. Alcohol injections are very painful and require prior local anesthetic.",
+                explanation: "Neurolytic blockade with phenol (6%-10% in glycerine) is painless because phenol has a dual action as both a local anesthetic and a neurolytic agent. Alcohol (50%-100% ethanol) is painful on injection and should be preceded by local anesthetic injection."
+            },
+            {
+                question: "817. How much local anesthetic should be administered per spinal segment to patients between 20 and 40 years of age receiving a lumbar epidural anesthetic?",
+                options: ["0.25 to 0.5 mL", "0.5 to 1.0 mL", "1 to 2 mL", "2 to 3 mL"],
+                answer: 2,
+                keyPoints: "For a lumbar epidural in a young to middle-aged adult, the general guideline is to administer **1 to 2 mL of local anesthetic per spinal segment** you wish to block.",
+                explanation: "In general, each 1 to 2 mL of local anesthetic will anesthetize about one spinal segment in the 20- to 40-year-old patient. As one gets older, the dose of local anesthetic mL/segment decreases (e.g., an 80-year-old may need 0.75-1.5 mL/segment). Also, pregnant patients are more sensitive to local anesthetics, and reduced doses are needed."
+            },
+            {
+                question: "818. The artery of Adamkiewicz MOST frequently arises from the aorta at which spinal level?",
+                options: ["T1-T4", "T5-T8", "T9-T12", "L1-L4"],
+                answer: 2,
+                keyPoints: "The artery of Adamkiewicz, a critical supplier of blood to the lower spinal cord, most commonly arises from the aorta between **T9 and T12**.",
+                explanation: "Blood supply to the spinal cord comes from several sources. The anterior spinal artery supplies the anterior two thirds of the cord. There are segmental arteries from the aorta that join the anterior spinal artery to help supply the spinal cord. One of the larger arteries is called the artery of Adamkiewicz, which arises from the lower thoracic area (T9-T12). Damage to this artery can lead to ischemia for the lower two thirds of the spinal cord and paraplegia."
+            },
+            {
+                question: "819. Which local anesthetic has the longest elimination half-time (T½)?",
+                options: ["Bupivacaine", "Lidocaine", "Mepivacaine", "Ropivacaine"],
+                answer: 0,
+                keyPoints: "Of the options listed, **bupivacaine has the longest elimination half-life (3.5 hours)**. Amide local anesthetics have longer half-lives than esters.",
+                explanation: "Amino ester local anesthetics undergo hydrolysis in the bloodstream and tend to have short elimination half-times. Amino amides undergo biotransformation by the liver and have longer elimination half-times. The elimination half-time for bupivacaine is 3.5 hours, for levobupivacaine is 3.5 hours, for lidocaine is 1.6 hours, for mepivacaine is 1.0 hour, and for ropivacaine is 1.9 hours."
+            },
+            {
+                question: "820. Important landmarks for performing a sciatic nerve block (classic approach of Labat) include",
+                options: ["Iliac crest, sacral hiatus, and greater trochanter", "Iliac crest, coccyx, and greater trochanter", "Posterior superior iliac spine, coccyx, and greater trochanter", "Posterior superior iliac spine, greater trochanter, and sacral hiatus"],
+                answer: 3,
+                keyPoints: "The key bony landmarks for the classic Labat approach to the sciatic nerve block are the **posterior superior iliac spine (PSIS), the greater trochanter, and the sacral hiatus**.",
+                explanation: "To perform a sciatic nerve block, first draw a line from the posterior superior iliac spine to the greater trochanter of the femur, then draw a 5-cm line perpendicular from the midpoint of this line caudally and a second line from the sacral hiatus to the greater trochanter. The intersection of the second line with the perpendicular line marks the point of entry."
+            },
+            {
+                question: "821. A 76-year-old female patient is undergoing a carotid endarterectomy under a deep cervical plexus nerve block. Which of the following complications would be LEAST likely with this unilateral block?",
+                options: ["Unilateral phrenic nerve paralysis", "Subarachnoid injection", "Blockade of the spinal accessory nerve", "Vertebral artery injection"],
+                answer: 2,
+                keyPoints: "Blockade of the **spinal accessory nerve (cranial nerve XI)** is least likely as it emerges more cephalad to the injection site for a deep cervical plexus block (C2-C4). Phrenic nerve block, subarachnoid injection, and vertebral artery injection are all known potential complications.",
+                explanation: "Deep cervical plexus blocks (C2, C3, and C4) can be used for unilateral neck anesthesia. Complications include injection of the local anesthetic into the vertebral artery, subarachnoid space, or epidural space. Other nerves that may be anesthetized include the phrenic nerve and the recurrent laryngeal nerve. The spinal accessory nerve is cranial nerve XI and innervates the sternocleidomastoid muscle as well as the trapezius muscle. The accessory nerve comes out cephalad to the injections."
+            },
+            {
+                question: "822. A retrobulbar block anesthetizes each of the following nerves EXCEPT",
+                options: ["Ciliary nerves", "Cranial nerve III (oculomotor nerve)", "Cranial nerve V (facial nerve)", "Cranial nerve VI (abducens nerve)"],
+                answer: 2,
+                keyPoints: "A retrobulbar block anesthetizes the motor nerves within the muscle cone (CN III, IV, VI) and the ciliary nerves. It **does not block the facial nerve (CN VII)**, which controls eyelid movement (orbicularis oculi). A separate facial nerve block is often required for akinesia.",
+                explanation: "A retrobulbar block anesthetizes the three cranial nerves responsible for movement of the eye (cranial nerve III—oculomotor nerve, cranial nerve IV—trochlear nerve, and cranial nerve VI—abducens nerve). The ciliary ganglion and ciliary nerves are also blocked, providing anesthesia to the conjunctiva, cornea, and uvea. Branches of the facial nerve (cranial nerve VII) are not blocked by the retrobulbar block but are often separately blocked to produce akinesia of the eyelids."
+            },
+            {
+                question: "823. Which of the following muscles of the larynx is innervated by the external branch of the superior laryngeal nerve?",
+                options: ["Vocalis muscle", "Thyroarytenoid muscles", "Posterior cricoarytenoid muscle", "Cricothyroid muscle"],
+                answer: 3,
+                keyPoints: "The **cricothyroid muscle** is the only laryngeal muscle innervated by the external branch of the superior laryngeal nerve. All other intrinsic laryngeal muscles are innervated by the recurrent laryngeal nerve.",
+                explanation: "The vagus nerve innervates the airway by two branches: the superior laryngeal nerves and the recurrent laryngeal nerves. All of the muscles of the larynx are innervated by the recurrent laryngeal nerve except for the cricothyroid muscle. The superior laryngeal nerve divides into the internal and external laryngeal branches. The external laryngeal branch innervates the cricothyroid muscle."
+            },
+            {
+                question: "824. All the following agents are acceptable for use in a Bier block EXCEPT",
+                options: ["0.5% Lidocaine", "0.5% Mepivacaine", "0.25% Bupivacaine", "0.5% Prilocaine"],
+                answer: 2,
+                keyPoints: "**Bupivacaine is contraindicated for use in a Bier block (IVRA)** due to the high risk of severe cardiotoxicity if the local anesthetic leaks systemically or upon tourniquet deflation.",
+                explanation: "Because of the potential for cardiotoxicity and because bupivacaine has no advantages over other local anesthetics in this setting, it is contraindicated for use in intravenous regional anesthesia."
+            },
+            {
+                question: "825. The stellate ganglion lies in closest proximity to which of the following vascular structures?",
+                options: ["Common carotid artery", "Internal carotid artery", "Vertebral artery", "Aorta"],
+                answer: 2,
+                keyPoints: "The stellate ganglion is located anterior to the neck of the first rib, and the **vertebral artery lies immediately anterior to the ganglion**.",
+                explanation: "The stellate ganglion usually lies in front of the neck of the first rib. The vertebral artery lies anterior to the ganglion, as it has just originated from the subclavian artery. After passing over the ganglion, it enters the vertebral foramen and lies posterior to the anterior tubercle of C6."
+            },
+            {
+                question: "826. Which of the following structures in the antecubital fossa is the MOST medial?",
+                options: ["Brachial artery", "Radial nerve", "Tendon of the biceps", "Median nerve"],
+                answer: 3,
+                keyPoints: "The **median nerve is the most medial** of the major structures in the antecubital fossa. The order from lateral to medial is: Radial nerve, Biceps tendon, Brachial artery, Median nerve (Remember: Really Need Beer To Be At My Nicest).",
+                explanation: "The median nerve is the most medial structure in the antecubital fossa. To block this nerve, first the brachial artery is palpated at the level of the intercondylar line between the medial and lateral epicondyles, and then a needle is inserted just medial to the artery and directed perpendicularly to the skin."
+            },
+            {
+                question: "827. During placement of an epidural in a 78-year-old patient...the patient complains of a sharp sustained pain radiating down his left leg as the catheter is inserted to 2 cm. The MOST appropriate action at this time would be to",
+                options: ["Leave the catheter at 2 cm, and give a test dose", "Give a small dose to relieve pain, then advance 1 cm", "Withdraw the catheter 1 cm, then give a test dose", "Withdraw the needle and catheter, then reinsert in a new position"],
+                answer: 3,
+                keyPoints: "A sharp, sustained paresthesia during epidural catheter placement suggests the catheter may be in a nerve root. The safest action is to **withdraw the entire apparatus (needle and catheter) and reattempt the placement** to avoid potential nerve injury.",
+                explanation: "If malposition of either the needle or the catheter is suspected, it is prudent to withdraw the entire apparatus and reinsert a second time. In this case, it is possible that the catheter tip has found its way into a nerve root. Under these circumstances, injection of a local anesthetic or narcotic could produce pressure that could possibly lead to ischemia and neurologic damage. During placement or injection of a needle or epidural catheter, a paresthesia that is sustained is always a warning sign that should be heeded."
+            },
+            {
+                question: "828. Cutaneous innervation of the plantar surface of the foot is provided by the",
+                options: ["Sural nerve", "Posterior tibial nerve", "Saphenous nerve", "Deep peroneal nerve"],
+                answer: 1,
+                keyPoints: "The **posterior tibial nerve** provides sensory innervation to the plantar surface (sole) of the foot via its medial and lateral plantar branches.",
+                explanation: "There are five nerves that innervate the ankle and foot: the posterior tibial, sural, superficial peroneal, deep peroneal, and saphenous nerves. The posterior branch of the tibial nerve gives rise to the medial and lateral plantar nerves, which supply the plantar surface of the foot."
+            },
+            {
+                question: "829. Which of the following local anesthetics has the LOWEST ratio of dosage required for cardiovascular collapse to dosage required for central nervous system (CNS) toxicity?",
+                options: ["Lidocaine", "Etidocaine", "Bupivacaine", "Prilocaine"],
+                answer: 2,
+                keyPoints: "**Bupivacaine has the lowest CC/CNS ratio (~2.0)**, meaning the dose that causes cardiovascular collapse is very close to the dose that causes CNS toxicity. Lidocaine has a much higher ratio (~7.1), making it relatively safer from a cardiovascular standpoint.",
+                explanation: "The ratio of dosage required for cardiovascular system (CVS) toxicity in animal models compared with CNS toxicity is lowest for bupivacaine, levobupivacaine, and ropivacaine (2.0). Ratios for other local anesthetics are as follows: prilocaine, 3.1; etidocaine, 4.4; lidocaine and mepivacaine, 7.1. Remember that this question refers only to the ratio of CVS to CNS toxicity; it does not refer to which drug is more cardiotoxic."
+            }
+        ];
+
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answerSelected = false;
+        let wrongAnswers = [];
+
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreCounter = document.getElementById('score-counter');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextBtn = document.getElementById('next-btn');
+        const resultsScreen = document.getElementById('results-screen');
+        const quizContainer = document.getElementById('quiz-container');
+        const quizHeader = document.getElementById('quiz-header');
+        const questionArea = document.getElementById('question-area');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            answerSelected = false;
+            
+            resultsScreen.classList.add('hidden');
+            quizHeader.classList.remove('hidden');
+            questionArea.classList.remove('hidden');
+            nextBtn.parentElement.classList.remove('hidden');
+            
+            updateScoreDisplay();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answerSelected = false;
+            feedbackArea.classList.add('hidden');
+            nextBtn.disabled = true;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.innerHTML = currentQuestion.question;
+            optionsContainer.innerHTML = '';
+
+            currentQuestion.options.forEach((option, index) => {
+                const optionElement = document.createElement('button');
+                optionElement.innerHTML = `<span class="font-bold mr-2">${String.fromCharCode(65 + index)}.</span> ${option}`;
+                optionElement.className = 'quiz-option w-full text-left p-4 border-2 border-slate-200 rounded-lg hover:bg-slate-50';
+                optionElement.dataset.index = index;
+                optionElement.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(optionElement);
+            });
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+        
+        function updateScoreDisplay() {
+            scoreCounter.textContent = `Score: ${score}`;
+        }
+
+        function selectAnswer(e) {
+            if (answerSelected) return;
+            answerSelected = true;
+
+            const selectedButton = e.currentTarget;
+            const selectedIndex = parseInt(selectedButton.dataset.index);
+            const correctIndex = quizData[currentQuestionIndex].answer;
+
+            // Disable all buttons
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+            });
+
+            if (selectedIndex === correctIndex) {
+                score++;
+                selectedButton.classList.add('correct');
+                showFeedback(true);
+            } else {
+                selectedButton.classList.add('incorrect');
+                optionsContainer.children[correctIndex].classList.add('correct');
+                wrongAnswers.push(quizData[currentQuestionIndex]);
+                showFeedback(false);
+            }
+
+            updateScoreDisplay();
+            nextBtn.disabled = false;
+        }
+
+        function showFeedback(isCorrect) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            if (isCorrect) {
+                feedbackArea.classList.remove('bg-red-100', 'text-red-800');
+                feedbackArea.classList.add('bg-green-100', 'text-green-800');
+                feedbackTitle.textContent = 'Correct!';
+                feedbackText.innerHTML = `<strong>Key Point:</strong> ${currentQuestion.keyPoints}`;
+            } else {
+                feedbackArea.classList.remove('bg-green-100', 'text-green-800');
+                feedbackArea.classList.add('bg-red-100', 'text-red-800');
+                feedbackTitle.textContent = 'Incorrect';
+                feedbackText.innerHTML = `<strong>Explanation:</strong> ${currentQuestion.explanation}`;
+            }
+            feedbackArea.classList.remove('hidden');
+        }
+        
+        function showResults() {
+            quizHeader.classList.add('hidden');
+            questionArea.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            nextBtn.parentElement.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+
+            const percentage = Math.round((score / quizData.length) * 100);
+            document.getElementById('final-score').textContent = `${score} / ${quizData.length}`;
+            document.getElementById('score-percentage').textContent = `That's ${percentage}%!`;
+
+            const wrongAnswersContainer = document.getElementById('wrong-answers-container');
+            const noWrongAnswersMsg = document.getElementById('no-wrong-answers');
+            wrongAnswersContainer.innerHTML = '';
+            
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersMsg.classList.remove('hidden');
+            } else {
+                noWrongAnswersMsg.classList.add('hidden');
+                const wrongQuestionNumbers = wrongAnswers.map(q => q.question.split('.')[0]).join(', ');
+                
+                const summaryHeader = document.createElement('p');
+                summaryHeader.className = 'mb-6 text-slate-600';
+                summaryHeader.innerHTML = `You answered questions <strong>#${wrongQuestionNumbers}</strong> incorrectly. Here's a review:`;
+                wrongAnswersContainer.appendChild(summaryHeader);
+
+                wrongAnswers.forEach(q => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'p-4 bg-slate-50 rounded-lg border';
+                    const correctAnswerText = q.options[q.answer];
+                    questionDiv.innerHTML = `
+                        <p class="font-semibold text-slate-800 mb-2">${q.question}</p>
+                        <p class="text-sm text-green-700 font-medium mb-2"><strong>Correct Answer:</strong> ${String.fromCharCode(65 + q.answer)}. ${correctAnswerText}</p>
+                        <p class="text-sm text-slate-600"><strong>Explanation:</strong> ${q.explanation}</p>
+                    `;
+                    wrongAnswersContainer.appendChild(questionDiv);
+                });
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+        
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial load
+        startQuiz();
+    </script>
+</body>
+</html>

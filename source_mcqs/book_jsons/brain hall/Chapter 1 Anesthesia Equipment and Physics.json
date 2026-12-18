@@ -1,0 +1,1296 @@
+{
+  "bookTitle": "Brian Hall MCQ Review",
+  "chapterTitle": "Chapter 1 Anesthesia Equipment and Physics",
+  "questions": [
+    {
+      "question": "1. The driving force of the ventilator (Datex-Ohmeda 7000, 7810, 7100, and 7900) on the anesthesia workstation is accomplished with",
+      "options": [
+        "Compressed oxygen",
+        "Compressed air",
+        "Electricity alone",
+        "Electricity and compressed oxygen"
+      ],
+      "answer": 0,
+      "examPoints": [
+        "Standard anesthesia ventilators (e.g., Ohmeda 7000) use compressed oxygen to compress the bellows.",
+        "Electric power is utilized for the ventilator's timing circuits.",
+        "While some ventilators use a Venturi device (mixing O2 and air) or electric motors, the specified models primarily rely on compressed oxygen for the driving force."
+      ],
+      "explanation": "The control mechanism of standard anesthesia ventilators, such as the Ohmeda 7000, uses compressed oxygen (100%) to compress the ventilator bellows and electric power for the timing circuits. Some ventilators (e.g., North American Dräger AV-E and AV-2+) use a Venturi device, which mixes oxygen and air. Still other ventilators use sophisticated digital controls that allow advanced ventilation modes. These ventilators use an electric stepper motor."
+    },
+    {
+      "question": "2. Select the correct statement regarding color Doppler imaging.",
+      "options": [
+        "It is a form of M-mode echocardiography",
+        "The technology is based on continuous wave Doppler",
+        "By convention, motion toward the Doppler is red and motion away from the Doppler is blue",
+        "Two ultrasound crystals are used: one for transmission of the ultrasound signal and one for reception of the returning wave"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "Color Doppler uses the BART acronym: Blue Away, Red Toward. This is the standard convention for displaying flow direction.",
+        "It is based on pulsed wave Doppler, which allows for sampling blood flow velocities from a specific, localized region.",
+        "Continuous wave Doppler uses two crystals but cannot spatially locate the source of a velocity signal."
+      ],
+      "explanation": "Continuous wave Doppler uses two dedicated ultrasound crystals, one for continuous transmission and a second for continuous reception of ultrasound signals. This permits measurement of very high frequency Doppler shifts or velocities... Pulsed Doppler—In contrast to continuous wave Doppler, which records the signal along the entire length of the ultrasound beam, pulsed wave Doppler permits sampling of blood flow velocities from a specific region... If the velocity of interest exceeds the Nyquist limit, “wraparound” of the signal occurs, first into the reverse channel and then back to the forward channel; this is known as aliasing."
+    },
+    {
+      "question": "3. When the pressure gauge on a size “E” compressed-gas cylinder containing N2O begins to fall from its previous constant pressure of 750 psi, approximately how many liters of gas will remain in the cylinder?",
+      "options": [
+        "200 L",
+        "400 L",
+        "600 L",
+        "Cannot be calculated"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "An N2O cylinder contains both liquid and gas, maintaining a constant pressure of ~750 psi as long as liquid is present.",
+        "The pressure only begins to drop after all the liquid has vaporized and only gas remains.",
+        "This pressure drop occurs when approximately 400 L of gaseous N2O is left in a full 1590 L E-cylinder."
+      ],
+      "explanation": "The pressure gauge on a size “E” compressed-gas cylinder containing liquid N2O shows 750 psi when it is full and will continue to register 750 psi until approximately three fourths of the N2O has left the cylinder (i.e., liquid N2O has all been vaporized). A full cylinder of N2O contains 1590 L. Therefore, when 400 L of gas remain in the cylinder, the pressure within the cylinder will begin to fall."
+    },
+    {
+      "question": "4. What percent desflurane is present in the vaporizing chamber of a desflurane vaporizer (pressurized to 1500 mm Hg and heated to 23° C)?",
+      "options": [
+        "Nearly 100%",
+        "85%",
+        "65%",
+        "45%"
+      ],
+      "answer": 3,
+      "examPoints": [
+        "Desflurane has a very high vapor pressure (664 mm Hg at 20°C), close to atmospheric pressure, requiring a special vaporizer.",
+        "The Tec 6 vaporizer heats desflurane to create a consistent vapor pressure and pressurizes the chamber to 1500 mm Hg.",
+        "The concentration inside the chamber is calculated by dividing the agent's vapor pressure by the chamber pressure: 664 mm Hg / 1500 mm Hg ≈ 44%."
+      ],
+      "explanation": "Desflurane is unique among the current commonly used volatile anesthetics because of its high vapor pressure of 664 mm Hg. Because of the high vapor pressure, the vaporizer is pressurized to 1500 mm Hg and electrically heated to 23° C to give more predicable concentrations: 664/1500 = about 44%. If desflurane were used at 1 atmosphere, the concentration would be about 88%."
+    },
+    {
+      "question": "5. If the internal diameter of an intravenous catheter were doubled, flow through the catheter would be",
+      "options": [
+        "Decreased by a factor of 2",
+        "Decreased by a factor of 4",
+        "Increased by a factor of 8",
+        "Increased by a factor of 16"
+      ],
+      "answer": 3,
+      "examPoints": [
+        "Fluid flow is described by the Hagen-Poiseuille law.",
+        "The law states that for laminar flow, the flow rate is directly proportional to the radius to the fourth power (r⁴).",
+        "If the diameter is doubled, the radius is also doubled. Therefore, the flow increases by a factor of 2⁴, which equals 16."
+      ],
+      "explanation": "Factors that influence the rate of laminar flow of a substance through a tube are described by the Hagen-Poiseuille law of friction. The mathematic expression of the Hagen-Poiseuille law of friction is as follows: V̇ = (ΔP)πr⁴ / 8Lμ. Note that the rate of laminar flow is proportional to the radius of the tube to the fourth power. If the diameter of an intravenous catheter is doubled, flow would increase by a factor of two raised to the fourth power (i.e., a factor of 16)."
+    },
+    {
+      "question": "6. A size “E” compressed-gas cylinder completely filled with N2O contains how many liters?",
+      "options": [
+        "1160 L",
+        "1470 L",
+        "1590 L",
+        "1640 L"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "A full size 'E' cylinder of N2O contains approximately 1590 L of gas.",
+        "N2O is stored as a liquid/gas mixture under pressure.",
+        "The cylinder is color-coded blue in the United States."
+      ],
+      "explanation": "The World Health Organization requires that compressed-gas cylinders containing N2O for medical use be painted blue. Size “E” compressed-gas cylinders completely filled with liquid N2O contain approximately 1590 L of gas."
+    },
+    {
+      "question": "7. Which of the following methods can be used to detect all leaks in the low-pressure circuit of all contemporary anesthesia machines?",
+      "options": [
+        "Negative-pressure leak test",
+        "Common gas outlet occlusion test",
+        "Traditional positive-pressure leak test",
+        "None of the above"
+      ],
+      "answer": 3,
+      "examPoints": [
+        "The low-pressure circuit is a common site for leaks, which can lead to hypoxia or awareness.",
+        "A positive-pressure test may not detect leaks upstream of a check valve, a feature in many modern machines.",
+        "A negative-pressure leak test is effective for many machines but not all. Because machine designs vary, no single test is universally applicable for all contemporary models. Always follow the manufacturer's specific pre-use checklist."
+      ],
+      "explanation": "Because machines continue to be developed and to differ from one another, you should be familiar with each manufacturer’s machine preoperative checklist. For example, the negative-pressure leak test is recommended for Ohmeda... The Dräger Narkomed... require a positive-pressure leak test. The Fabius GS, Narkomed 6000, and Datex-Ohmeda S5/ADU have self-tests."
+    },
+    {
+      "question": "8. Which of the following valves prevents transfilling between compressed-gas cylinders?",
+      "options": [
+        "Fail-safe valve",
+        "Check valve",
+        "Pressure-sensor shutoff valve",
+        "Adjustable pressure-limiting valve"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "Check valves are unidirectional, permitting gas to flow in only one direction.",
+        "They are located at the yoke assembly for cylinders and in the pipeline inlet.",
+        "This one-way function prevents gas from a full cylinder (higher pressure) from flowing into and filling an empty cylinder (lower pressure) on a double yoke."
+      ],
+      "explanation": "Check valves permit only unidirectional flow of gases. These valves prevent retrograde flow of gases from the anesthesia machine or the transfer of gas from a compressed-gas cylinder at high pressure into a container at a lower pressure. Thus, these unidirectional valves will allow an empty compressed-gas cylinder to be exchanged for a full one during operation of the anesthesia machine with minimal loss of gas."
+    },
+    {
+      "question": "9. The expression that for a fixed mass of gas at constant temperature, the product of pressure and volume is constant is known as",
+      "options": [
+        "Graham’s law",
+        "Charles’ law",
+        "Boyle’s law",
+        "Dalton’s law"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "Boyle's law is expressed as P₁V₁ = P₂V₂ (at constant temperature).",
+        "This law is the fundamental principle used to estimate the remaining volume of a compressed gas (like oxygen) in a cylinder based on its pressure.",
+        "Charles' Law relates volume and temperature, while Dalton's Law concerns partial pressures."
+      ],
+      "explanation": "Boyle’s law states that for a fixed mass of gas at a constant temperature, the product of pressure and volume is constant. This concept can be used to estimate the volume of gas remaining in a compressed-gas cylinder by measuring the pressure within the cylinder."
+    },
+    {
+      "question": "10. The pressure gauge on a size “E” compressed-gas cylinder containing O2 reads 1600 psi. How long could O2 be delivered from this cylinder at a rate of 2 L/min?",
+      "options": [
+        "90 minutes",
+        "140 minutes",
+        "250 minutes",
+        "320 minutes"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "A full O2 E-cylinder has a pressure of ~2000 psi and contains ~625 L of gas.",
+        "The remaining volume is proportional to the pressure (Boyle's Law). Remaining volume = (Current Pressure / Full Pressure) × Full Volume.",
+        "Calculation: (1600 psi / 2000 psi) × 625 L = 500 L. Then, 500 L / 2 L/min = 250 minutes."
+      ],
+      "explanation": "A compressed-gas cylinder completely filled with O2 has a pressure of approximately 2000 psi and contains approximately 625 L of gas. According to Boyle’s law, the volume of gas remaining in a closed container can be estimated by measuring the pressure within the container. Therefore, when the pressure gauge on a compressed-gas cylinder containing O2 shows a pressure of 1600 psi, the cylinder contains 500 L of O2. At a gas flow of 2 L/min, O2 could be delivered from the cylinder for approximately 250 minutes."
+    },
+    {
+      "question": "11. During inspection of your anesthesia equipment, you notice that the bobbin in the O2 rotameter is not rotating. This most likely indicates",
+      "options": [
+        "Flow of O2 through the O2 rotameter",
+        "No flow of O2 through the O2 rotameter",
+        "A leak in the O2 rotameter below the bobbin",
+        "A leak in the O2 rotameter above the bobbin"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "Rotameters (flowmeters) use a bobbin or float inside a tapered Thorpe tube.",
+        "Gas flow causes the bobbin to rise and rotate due to fluted edges.",
+        "A rotating bobbin is a visual confirmation of gas flow. A non-rotating bobbin indicates either no flow or that the bobbin is stuck."
+      ],
+      "explanation": "In a normally functioning rotameter, gas flows between the rim of the bobbin and the wall of the Thorpe tube, causing the bobbin to rotate. If the bobbin is rotating, you can be certain that gas is flowing through the rotameter and that the bobbin is not stuck."
+    },
+    {
+      "question": "12. The O2 pressure-sensor shutoff valve requires what O2 pressure to remain open and allow N2O to flow into the N2O rotameter?",
+      "options": [
+        "10 psi",
+        "30 psi",
+        "50 psi",
+        "100 psi"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "The pressure-sensor shutoff valve is also known as the 'fail-safe' valve.",
+        "Its purpose is to prevent delivery of a hypoxic mixture in the event of O2 supply failure.",
+        "It cuts off or proportionally reduces N2O flow when O2 pressure drops below a threshold, typically 25-30 psi."
+      ],
+      "explanation": "Fail-safe valve is a synonym for pressure-sensor shutoff valve. The purpose of the fail-safe valve is to prevent the delivery of hypoxic gas mixtures from the anesthesia machine to the patient resulting from failure of the O2 supply. Most modern anesthesia machines, however, would not allow a hypoxic mixture, because the knob controlling the N2O is linked to the O2 knob. When the O2 pressure within the anesthesia machine decreases below 30 psi, this valve discontinues the flow of N2O or proportionally decreases the flow of all gases."
+    },
+    {
+      "question": "13. A 78-year-old patient is anesthetized for resection of a liver tumor. After induction and tracheal intubation, a 20-gauge arterial line is placed and connected to a transducer that is located 20 cm below the level of the heart. The system is zeroed at the stopcock located at the wrist while the patient’s arm is stretched out on an arm board. How will the arterial line pressure compare with the true blood pressure (BP)?",
+      "options": [
+        "It will be 20 mm Hg higher",
+        "It will be 15 mm Hg higher",
+        "It will be the same",
+        "It will be 15 mm Hg lower"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "The reference point for zeroing a transducer system should be at the level of the patient's heart (phlebostatic axis).",
+        "The system measures the pressure difference between the catheter tip and the transducer, plus any hydrostatic pressure from the fluid column.",
+        "Zeroing at the wrist (at heart level) correctly calibrates the system. As long as the patient's wrist and the transducer's relative positions don't change, the reading remains accurate even if the transducer is physically below the heart."
+      ],
+      "explanation": "It is important to zero the electromechanical transducer system with the reference point at the approximate level of the heart. This will eliminate the effect of the fluid column of the transducer system on the arterial BP reading of the system. In this question, the system was zeroed at the stopcock, which was located at the patient’s wrist (approximate level of the ventricle). The BP expressed by the arterial line will therefore be accurate, provided the stopcock remains at the wrist and the transducer is not moved once zeroed."
+    },
+    {
+      "question": "14. The second-stage O2 pressure regulator delivers a constant O2 pressure to the rotameters of",
+      "options": [
+        "4 psi",
+        "8 psi",
+        "16 psi",
+        "32 psi"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "Anesthesia machines use a two-stage pressure regulation system.",
+        "The first-stage regulator reduces high cylinder or pipeline pressures to an intermediate pressure of about 45 psi.",
+        "The second-stage regulator further reduces the pressure to a constant, lower level (around 14-16 psi) just before the gas enters the flow control valves and flowmeters (rotameters)."
+      ],
+      "explanation": "O2 and N2O enter the anesthesia machine from a central supply source or compressed-gas cylinders at pressures as high as 2200 psi (O2) and 750 psi (N2O). First-stage pressure regulators reduce these pressures to approximately 45 psi. Before entering the rotameters, second-stage O2 pressure regulators further reduce the pressure to approximately 14 to 16 psi."
+    },
+    {
+      "question": "15. The highest trace concentration of N2O allowed in the operating room (OR) atmosphere by the National Institute for Occupational Safety and Health (NIOSH) is",
+      "options": [
+        "1 part per million (ppm)",
+        "5 ppm",
+        "25 ppm",
+        "50 ppm"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "NIOSH sets exposure limits for waste anesthetic gases to protect healthcare workers.",
+        "For N2O used as a sole agent, the time-weighted average limit is 25 ppm.",
+        "For dental facilities, where scavenging may be less efficient, the limit is higher at 50 ppm."
+      ],
+      "explanation": "NIOSH sets guidelines and issues recommendations concerning the control of waste anesthetic gases. NIOSH mandates that the highest trace concentration of N2O contamination of the OR atmosphere should be less than 25 ppm. In dental facilities where N2O is used without volatile anesthetics, NIOSH permits up to 50 ppm."
+    },
+    {
+      "question": "16. A sevoflurane vaporizer will deliver an accurate concentration of an unknown volatile anesthetic if the latter shares which property with sevoflurane?",
+      "options": [
+        "Molecular weight",
+        "Oil/gas partition coefficient",
+        "Vapor pressure",
+        "Blood/gas partition coefficient"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "Modern variable-bypass vaporizers are agent-specific because they are calibrated for a single agent's physical properties.",
+        "The most critical property for this calibration is the saturated vapor pressure at a given temperature.",
+        "An agent with an identical vapor pressure to sevoflurane (160 mmHg at 20°C) could theoretically be used in a sevoflurane vaporizer and be delivered accurately. (Note: Isoflurane and Halothane have similar vapor pressures)."
+      ],
+      "explanation": "Agent-specific vaporizers, such as the Sevotec (sevoflurane) vaporizer, are designed for each volatile anesthetic. However, volatile anesthetics with identical saturated vapor pressures can be used interchangeably, with accurate delivery of the volatile anesthetic. Although halothane is no longer used in the United States, that vaporizer, for example, may still be used in developing countries for administration of isoflurane."
+    },
+    {
+      "question": "17. A 58-year-old patient has severe shortness of breath and “wheezing.” On examination, the patient is found to have inspiratory and expiratory stridor. Further evaluation reveals marked extrinsic compression of the midtrachea by a tumor. The type of airflow at the point of obstruction within the trachea is",
+      "options": [
+        "Laminar flow",
+        "Turbulent flow",
+        "Undulant flow",
+        "Stenotic flow"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "Laminar flow is smooth and orderly, occurring in parallel-sided tubes at low velocities.",
+        "When gas passes through a narrow constriction or orifice, its velocity increases dramatically, causing the flow to become chaotic and disordered. This is turbulent flow.",
+        "Turbulent flow significantly increases the resistance to breathing."
+      ],
+      "explanation": "Turbulent flow occurs when gas flows through a region of severe constriction such as that described in this question. Laminar flow occurs when gas flows down parallel-sided tubes at a rate less than critical velocity. When the gas flow exceeds the critical velocity, it becomes turbulent."
+    },
+    {
+      "question": "18. Concerning the patient in Question 17, administration of 70% helium in O2 instead of 100% O2 will decrease the resistance to airflow through the stenotic region within the trachea because",
+      "options": [
+        "Helium decreases the viscosity of the gas mixture",
+        "Helium decreases the friction coefficient of the gas mixture",
+        "Helium decreases the density of the gas mixture",
+        "Helium increases the Reynolds number of the gas mixture"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "In turbulent flow (as seen in airway obstruction), resistance is primarily dependent on the density of the gas.",
+        "Helium is significantly less dense than nitrogen (the main component of air) and oxygen.",
+        "By replacing nitrogen/oxygen with low-density helium (in a Heliox mixture), the overall density of the inspired gas decreases, reducing the work of breathing and improving flow through the obstruction."
+      ],
+      "explanation": "During turbulent flow, the resistance to gas flow is directly proportional to the density of the gas mixture. Substituting helium for oxygen will decrease the density of the gas mixture, thereby decreasing the resistance to gas flow (as much as threefold) through the region of constriction."
+    },
+    {
+      "question": "19. A 56-year-old patient is brought to the OR for elective replacement of a stenotic aortic valve. An awake 20-gauge arterial catheter is placed into the right radial artery and is then connected to a transducer located at the same level as the patient’s left ventricle. The entire system is zeroed at the transducer. Several seconds later, the patient raises both arms into the air until his right wrist is 20 cm above his heart. As he is doing this the BP on the monitor reads 120/80 mm Hg. What would this patient’s true BP be at this time?",
+      "options": [
+        "140/100 mm Hg",
+        "135/95 mm Hg",
+        "120/80 mm Hg",
+        "105/65 mm Hg"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "The arterial line transducer measures pressure at its own level.",
+        "The system is zeroed at the level of the heart (aortic root), establishing this as the 'zero' reference point.",
+        "As long as the transducer remains at heart level, it will accurately report the central aortic pressure, regardless of the patient's arm position. The hydrostatic effects in the patient's arm are not measured by the stationary transducer."
+      ],
+      "explanation": "Modern electronic BP monitors are designed to interface with electromechanical transducer systems... The system should be zeroed with the reference point of the transducer at the approximate level of the aortic root, eliminating the effect of the fluid column of the system on arterial BP readings."
+    },
+    {
+      "question": "20. An admixture of room air in the waste gas disposal system during an appendectomy in a paralyzed, mechanically ventilated patient under general volatile anesthesia can best be explained by which mechanism of entry?",
+      "options": [
+        "Positive-pressure relief valve",
+        "Negative-pressure relief valve",
+        "Soda lime canister",
+        "Ventilator bellows"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "Active scavenging systems use a vacuum to remove waste gases.",
+        "If the vacuum is too strong, it could potentially apply negative pressure to the patient's breathing circuit.",
+        "To prevent this, a negative-pressure relief valve is included. It opens to the atmosphere, allowing room air to be entrained into the scavenging system if the pressure becomes too negative (e.g., < -0.5 cm H2O)."
+      ],
+      "explanation": "Waste gas disposal systems, also called scavenging systems, are designed to decrease pollution in the OR by anesthetic gases... The negative-pressure relief valve is used in active systems and will entrap room air if the pressure in the system is less than −0.5 cm H2O."
+    },
+    {
+      "question": "21. The relationship between intra-alveolar pressure, surface tension, and the radius of an alveolus is described by",
+      "options": [
+        "Graham’s law",
+        "Beer’s law",
+        "Bernoulli’s law",
+        "Laplace’s law"
+      ],
+      "answer": 3,
+      "examPoints": [
+        "Laplace's Law for a sphere is T = (P × R) / 2, where T is wall tension, P is pressure, and R is radius.",
+        "In the alveoli, this law explains that smaller alveoli would require higher pressure to stay open due to surface tension, leading to a tendency to collapse.",
+        "Pulmonary surfactant reduces this surface tension, stabilizing alveoli of different sizes and preventing atelectasis."
+      ],
+      "explanation": "The relationship between intra-alveolar pressure, surface tension, and the radius of alveoli is described by Laplace’s law for a sphere, which states that the surface tension of the sphere is directly proportional to the radius of the sphere and pressure within the sphere... T = (1/2) PR"
+    },
+    {
+      "question": "22. Currently, the commonly used vaporizers (e.g., GE-Datex-Ohmeda Tec 4, Tec 5, Tec 7; Dräger Vapor 19.n and 2000 series) are described as having all of the following features EXCEPT",
+      "options": [
+        "Agent specificity",
+        "Variable bypass",
+        "Bubble through",
+        "Temperature compensated"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "Modern vaporizers are highly sophisticated to ensure precise delivery of volatile anesthetics.",
+        "They are agent-specific, temperature-compensated, and use a variable-bypass mechanism where fresh gas flows OVER the liquid anesthetic.",
+        "'Bubble through' describes an older, obsolete method (e.g., Copper Kettle) where a carrier gas was bubbled through the liquid agent, which is not a feature of contemporary vaporizers."
+      ],
+      "explanation": "Because volatile anesthetics have different vapor pressures, the vaporizers are agent specific. Vaporizers are described as having variable bypass, which means that some of the total fresh gas flow (usually less than 20%) is diverted into the vaporizing chamber, and the rest bypasses the vaporizer... The gas that enters the vaporizer flows over (does not bubble through) the volatile anesthetic... Because vaporization changes with temperature, modern vaporizers are designed to maintain a constant concentration over clinically used temperatures (20° C-35° C)."
+    },
+    {
+      "question": "23. For any given concentration of volatile anesthetic, the splitting ratio is dependent on which of the following characteristics of that volatile anesthetic?",
+      "options": [
+        "Vapor pressure",
+        "Molecular weight",
+        "Specific heat",
+        "Minimum alveolar concentration (MAC) at 1 atmosphere"
+      ],
+      "answer": 0,
+      "examPoints": [
+        "The 'splitting ratio' in a variable-bypass vaporizer determines the proportion of fresh gas that flows into the vaporizing chamber versus the proportion that bypasses it.",
+        "To deliver a specific output concentration, the vaporizer must know how much vapor the gas will pick up in the chamber.",
+        "This is entirely dependent on the agent's saturated vapor pressure at the current temperature. The vaporizer automatically adjusts the splitting ratio based on this property and the dial setting."
+      ],
+      "explanation": "In variable-bypass vaporizers, the total gas flow is split between a variable bypass and the vaporizer chamber containing the anesthetic agent. The ratio of these two flows is called the splitting ratio. The splitting ratio depends on the anesthetic agent, the temperature, the chosen vapor concentration set to be delivered to the patient, and the saturated vapor pressure of the anesthetic."
+    },
+    {
+      "question": "24. A mechanical ventilator (e.g., Ohmeda 7000) is set to deliver a tidal volume (VT) of 500 mL at a rate of 10 breaths/min and an inspiratory-to-expiratory (I:E) ratio of 1:2. The fresh gas flow into the breathing circuit is 6 L/min. In a patient with normal total pulmonary compliance, the actual VT delivered to the patient would be",
+      "options": [
+        "500 mL",
+        "600 mL",
+        "700 mL",
+        "800 mL"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "In many older ventilators, the fresh gas flow (FGF) from the machine continues to enter the circuit during inspiration, augmenting the set tidal volume.",
+        "Total breath cycle time = 60 sec / 10 breaths = 6 sec. With a 1:2 I:E ratio, inspiration time is 2 seconds.",
+        "FGF adds: (6000 mL/min / 60 sec/min) × 2 sec = 200 mL. The delivered VT is the set VT plus the FGF contribution: 500 mL + 200 mL = 700 mL."
+      ],
+      "explanation": "The contribution of the fresh gas flow from the anesthesia machine to the patient’s VT should be considered when setting the VT of a mechanical ventilator. Because the ventilator pressure-relief valve is closed during inspiration, both the gas from the ventilator bellows and the fresh gas flow will be delivered to the patient’s breathing circuit. In this question, the fresh gas flow is 6 L/min, or 100 mL/sec (6000 mL/60 sec). Each breath lasts 6 seconds (60 sec/10 breaths), with inspiration lasting 2 seconds (I:E ratio = 1:2). Under these conditions, the 500 VT delivered to the patient by the mechanical ventilator will be augmented by approximately 200 mL."
+    },
+    {
+      "question": "25. In reference to Question 24, if the ventilator rate were decreased from 10 to 6 breaths/min, the approximate VT delivered to the patient would be",
+      "options": [
+        "600 mL",
+        "700 mL",
+        "800 mL",
+        "900 mL"
+      ],
+      "answer": 2,
+      "examPoints": [
+        "The principle of fresh gas flow (FGF) coupling still applies.",
+        "New breath cycle time = 60 sec / 6 breaths = 10 sec. With a 1:2 I:E ratio, new inspiration time is 10 sec / 3 ≈ 3.33 sec.",
+        "New FGF contribution: (6000 mL/min / 60 sec/min) × 3.33 sec = 333 mL. The delivered VT is 500 mL + 333 mL = 833 mL. The closest answer is 800 mL."
+      ],
+      "explanation": "The ventilator rate is decreased from 10 to 6 breaths/min. Thus, each breath will last 10 seconds (60 sec/6 breaths), with inspiration lasting approximately 3.3 seconds (I:E ratio = 1:2) (i.e., 3.3 seconds × 100 mL/sec). Under these conditions, the actual VT delivered to the patient by the mechanical ventilator will be 830 mL (500 mL + 330 mL)."
+    },
+    {
+      "question": "26. How far should the suction catheter be inserted into the endotracheal tube for suctioning?",
+      "options": [
+        "To the midlevel of the endotracheal tube",
+        "To the tip of the endotracheal tube",
+        "Just proximal to the carina",
+        "Past the carina"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "Endotracheal suctioning carries risks, including mucosal trauma, hypoxia, and infection.",
+        "Inserting the catheter beyond the tip of the endotracheal tube can cause direct trauma to the tracheal or bronchial mucosa.",
+        "To minimize risk, the safest practice is to advance the suction catheter only to the distal tip of the ETT, not beyond it into the trachea."
+      ],
+      "explanation": "To reduce the possibility of colonization of the distal airway it is prudent to keep the suction catheter within the endotracheal tube during suctioning. Pushing the suctioning catheter beyond the distal limits of the endotracheal tube also may produce suctioning trauma to the tracheal tissue."
+    },
+    {
+      "question": "27. If the anesthesia machine is discovered Monday morning to have run with 5 L/min of oxygen all weekend long, the most reasonable course of action before administering the next anesthetic would be to",
+      "options": [
+        "Administer 100% oxygen for the first hour of the next case",
+        "Place humidifier in line with the expiratory limb",
+        "Avoid use of sevoflurane",
+        "Change the CO2 absorbent"
+      ],
+      "answer": 3,
+      "examPoints": [
+        "Prolonged high fresh gas flow will completely desiccate (dry out) the CO2 absorbent (e.g., soda lime).",
+        "When desiccated absorbent is exposed to volatile anesthetics (especially desflurane), it can produce dangerous levels of carbon monoxide (CO).",
+        "The only safe course of action is to assume the absorbent is desiccated and change it before the next case."
+      ],
+      "explanation": "CO can be generated when volatile anesthetics are exposed to CO2 absorbers that contain NaOH or KOH (e.g., soda lime) and have sometimes produced carboxyhemoglobin levels of 35%... (5) dry soda lime (dry granules produce more CO than do hydrated granules)... Whenever you are uncertain as to the dryness of the CO2 absorber, especially when the fresh gas flow was not turned off the anesthesia machine for an extended or indeterminate period of time, the CO2 absorber should be changed."
+    },
+    {
+      "question": "28. According to NIOSH regulations, the highest concentration of volatile anesthetic contamination allowed in the OR atmosphere when administered in conjunction with N2O is",
+      "options": [
+        "0.5 ppm",
+        "2 ppm",
+        "5 ppm",
+        "25 ppm"
+      ],
+      "answer": 0,
+      "examPoints": [
+        "NIOSH sets separate, stricter limits for waste gas exposure when a volatile agent and N2O are used concurrently.",
+        "The limit for the volatile anesthetic itself is 0.5 ppm.",
+        "The limit for N2O in this scenario remains 25 ppm."
+      ],
+      "explanation": "NIOSH mandates that the highest trace concentration of volatile anesthetic contamination of the OR atmosphere when administered in conjunction with N2O is 0.5 ppm."
+    },
+    {
+      "question": "29. The device on anesthesia machines that most reliably detects delivery of hypoxic gas mixtures is the",
+      "options": [
+        "Fail-safe valve",
+        "O2 analyzer",
+        "Second-stage O2 pressure regulator",
+        "Proportion-limiting control system"
+      ],
+      "answer": 1,
+      "examPoints": [
+        "The O2 analyzer is the ultimate safety monitor for preventing hypoxic gas delivery.",
+        "It directly measures the concentration of oxygen in the inspiratory limb of the breathing circuit, just before it reaches the patient.",
+        "Other safety features like the fail-safe valve or proportioning systems are mechanical and can fail or be bypassed; the O2 analyzer provides a direct measurement."
+      ],
+      "explanation": "The O2 analyzer is the last line of defense against the inadvertent delivery of hypoxic gas mixtures. It should be located in the inspiratory (not expiratory) limb of the patient’s breathing circuit to provide maximum safety."
+    },
+    {
+      "question": "30. A ventilator pressure-relief valve stuck in the closed position can result in",
+      "options": [
+        "Barotrauma",
+        "Hypoventilation",
+        "Hyperventilation",
+        "Low breathing circuit pressure"
+      ],
+      "answer": 0,
+      "examPoints": [
+        "The ventilator pressure-relief valve (spill valve) is designed to open during expiration to vent excess gas from the circuit.",
+        "If it remains stuck in the closed position, gas cannot escape the circuit.",
+        "This leads to a progressive buildup of pressure with each delivered breath, which can rapidly cause dangerously high airway pressures and result in pulmonary barotrauma."
+      ],
+      "explanation": "If the ventilator pressure-relief valve were to stick in the closed position, there would be a rapid buildup of pressure within the circle system that would be readily transmitted to the patient. Barotrauma to the patient’s lungs would result if this situation were to continue unrecognized."
+    },
+    {
+      "question": "31. A mixture of 1% isoflurane, 70% N2O, and 30% O2 is administered to a patient for 30 minutes. The expired isoflurane concentration measured is 1%. N2O is shut off, and a mixture of 30% O2 and 70% N2 with 1% isoflurane is administered. The expired isoflurane concentration measured 1 minute after the start of this new mixture is 2.3%. The best explanation for this observation is",
+      "options": [
+        "A. Intermittent back pressure (pumping effect)",
+        "B. Diffusion hypoxia",
+        "C. Concentration effect",
+        "D. Effect of N2O solubility in isoflurane"
+      ],
+      "answer": "D",
+      "explanation": "Vaporizer output can be affected by the composition of the carrier gas used to vaporize the volatile agent in the vaporizing chamber, especially when N2O is either initiated or discontinued. This observation can be explained by the solubility of N2O in the volatile agent. When N2O and oxygen enter the vaporizing chamber, a portion of the N2O dissolves in the liquid agent. Thus, the vaporizer output transiently decreases. Conversely, when N2O is withdrawn as part of the carrier gas, the N2O dissolved in the volatile agent comes out of solution, thereby transiently increasing the vaporizer output.",
+      "keyPoints": [
+        "Vaporizer output is influenced by the carrier gas composition.",
+        "N2O is soluble in volatile anesthetic agents.",
+        "When N2O is started, it dissolves into the liquid anesthetic, transiently *decreasing* vaporizer output.",
+        "When N2O is stopped (withdrawn), the dissolved N2O comes out of solution, transiently *increasing* vaporizer output."
+      ]
+    },
+    {
+      "question": "32. The capnogram waveform above represents which of the following situations?",
+      "options": [
+        "A. Kinked endotracheal tube",
+        "B. Bronchospasm",
+        "C. Incompetent inspiratory valve",
+        "D. Incompetent expiratory valve"
+      ],
+      "answer": "D",
+      "explanation": "The capnogram can provide a variety of information... If the inspiratory baseline is elevated above 0, there is rebreathing of CO2. If this occurs, the differential diagnosis should include an incompetent expiratory valve, exhausted CO2 absorbent, or gas channeling through the CO2 absorbent. However, the inspiratory baseline may be elevated when the inspiratory valve is incompetent (e.g., there may be a slanted inspiratory downstroke).",
+      "keyPoints": [
+        "An elevated inspiratory baseline on a capnogram (above 0) indicates rebreathing of CO2.",
+        "The primary differential diagnosis for CO2 rebreathing includes an incompetent expiratory valve.",
+        "Other causes for an elevated baseline are an exhausted CO2 absorbent or gas channeling.",
+        "An incompetent *inspiratory* valve typically causes a slanted inspiratory downstroke, not just a raised baseline."
+      ]
+    },
+    {
+      "question": "33. Select the FALSE statement.",
+      "options": [
+        "A. If a Magill forceps is used for a nasotracheal intubation, the right nares is preferable for insertion of the nasotracheal tube",
+        "B. Extension of the neck can convert an endotracheal intubation to an endobronchial intubation",
+        "C. Bucking signifies the return of the coughing reflex",
+        "D. Postintubation pharyngitis is more likely to occur in female patients"
+      ],
+      "answer": "B",
+      "explanation": "The most common complication that occurs while the endotracheal tube is in place is inadvertent endobronchial intubation. Flexion, not extension, of the neck or a change from the supine position to the head-down position can shift the carina upward, which may convert a midtracheal tube placement into a bronchial intubation. Extension of the neck can cause cephalad displacement of the tube into the pharynx.",
+      "keyPoints": [
+        "**Flexion** of the neck (chin to chest) can cause an endotracheal tube to advance into a mainstem bronchus.",
+        "**Extension** of the neck (chin up) can cause the tube to be pulled upwards, potentially out of the trachea into the pharynx.",
+        "Lateral head rotation can also displace the tube tip.",
+        "Therefore, the statement that *extension* leads to *endobronchial* intubation is false."
+      ]
+    },
+    {
+      "question": "34. Gas from an N2O compressed-gas cylinder enters the anesthesia machine through a pressure regulator that reduces the pressure to",
+      "options": [
+        "A. 60 psi",
+        "B. 45 psi",
+        "C. 30 psi",
+        "D. 15 psi"
+      ],
+      "answer": "B",
+      "explanation": "Gas leaving a compressed-gas cylinder is directed through a pressure-reducing valve, which lowers the pressure within the metal tubing of the anesthesia machine to 45 to 55 psi.",
+      "keyPoints": [
+        "Gases from high-pressure cylinders (like N2O) must be pressure-regulated before entering the anesthesia machine's internal circuits.",
+        "The pressure regulator reduces the high cylinder pressure to a safer, workable intermediate pressure.",
+        "This intermediate pressure is typically in the range of 45-55 psi.",
+        "The correct answer, 45 psi, falls within this standard range."
+      ]
+    },
+    {
+      "question": "35. Eye protection for OR staff is needed when laser surgery is performed. Clear wraparound goggles or glasses are adequate with which kind of laser?",
+      "options": [
+        "A. Argon laser",
+        "B. Nd:YAG (neodymium:yttrium-aluminum-garnet) laser",
+        "C. CO2 laser",
+        "D. None of the above"
+      ],
+      "answer": "C",
+      "explanation": "CO2 lasers can cause serious corneal injury, whereas argon, Nd:YAG, ruby, or potassium titanyl phosphate lasers can burn the retina. Use of the incorrect filter provides no protection! Clear glass or plastic lenses are opaque for CO2 laser light and are adequate protection for this beam (contact lenses are not adequate protection).",
+      "keyPoints": [
+        "Different lasers require specific types of filtered eye protection based on their wavelength.",
+        "CO2 laser light is in the far-infrared spectrum and is blocked by clear glass or plastic.",
+        "Therefore, clear goggles are sufficient protection for CO2 lasers.",
+        "Other lasers like Argon (amber-orange filters) and Nd:YAG (green-tinted filters) can penetrate clear lenses and require specific colored filters to protect the retina."
+      ]
+    },
+    {
+      "question": "36. Which of the following systems prevents attachment of gas-administering equipment to the wrong type of gas line?",
+      "options": [
+        "A. Pin index safety system",
+        "B. Diameter index safety system",
+        "C. Fail-safe system",
+        "D. Proportion-limiting control system"
+      ],
+      "answer": "B",
+      "explanation": "The diameter index safety system prevents incorrect connections of medical gas lines. This system consists of two concentric and specific bores in the body of one connection, which correspond to two concentric and specific shoulders on the nipple of the other connection.",
+      "keyPoints": [
+        "The **Diameter Index Safety System (DISS)** is used for low-pressure gas connections, like the hoses from the wall outlet to the anesthesia machine.",
+        "It uses non-interchangeable, diameter-specific threaded fittings for each gas.",
+        "This physically prevents connecting a gas hose (e.g., Oxygen) to the wrong inlet on the machine (e.g., Nitrous Oxide).",
+        "The Pin Index Safety System (PISS) serves a similar purpose but for high-pressure gas cylinders."
+      ]
+    },
+    {
+      "question": "37. A patient with aortic stenosis is scheduled for laparoscopic cholecystectomy. Preoperative echocardiography demonstrated a peak velocity of 4 m/sec across the aortic valve. If her BP was 130/80 mm Hg, what was the peak pressure in the left ventricle?",
+      "options": [
+        "A. 145 mm Hg",
+        "B. 160 mm Hg",
+        "C. 194 mm Hg",
+        "D. 225 mm Hg"
+      ],
+      "answer": "C",
+      "explanation": "The modified Bernoulli equation defines the pressure drop (or gradient) across an obstruction, narrowing, or stenosis as follows: ΔP = 4V² Where ΔP is the pressure gradient; V is the measured velocity across the stenosis using Doppler echocardiography. In this example, ΔP = 4 × 4² = 64. The peak pressure in the left ventricle is 130 + 64 = 194 mm Hg.",
+      "keyPoints": [
+        "The pressure gradient (ΔP) across a stenotic valve is calculated using the modified Bernoulli equation: **ΔP = 4V²**.",
+        "V is the peak velocity measured by Doppler echo (in this case, 4 m/sec).",
+        "Calculation: ΔP = 4 * (4 * 4) = 4 * 16 = 64 mm Hg.",
+        "The peak LV pressure is the systemic systolic BP plus the pressure gradient: 130 mm Hg + 64 mm Hg = **194 mm Hg**."
+      ]
+    },
+    {
+      "question": "38. The dial of an isoflurane-specific, variable bypass, temperature-compensated, flowover, out-of-circuit vaporizer (i.e., modern vaporizer) is set on 2%, and the infrared spectrometer measures 2% isoflurane vapor from the common gas outlet. The flowmeter is set at a rate of 700 mL/min during this measurement. The output measurements are repeated with the flowmeter set at 100 mL/min and 15 L/min (vapor dial still set on 2%). How will these two measurements compare with the first measurement taken?",
+      "options": [
+        "A. Output will be less than 2% in both cases",
+        "B. Output will be greater than 2% in both cases",
+        "C. Output will be 2% at 100 mL/min O2 flow and less than 2% at 15 L/min flow",
+        "D. Output will be less than 2% at 100 mL/min and 2% at 15 L/min"
+      ],
+      "answer": "A",
+      "explanation": "The output of the vaporizer will be lower at flow rates less than 250 mL/min because there is insufficient pressure to advance the molecules of the volatile agent upward. At extremely high carrier gas flow rates (>15 L/min), there is insufficient mixing in the vaporizing chamber.",
+      "keyPoints": [
+        "Modern vaporizers are designed to be accurate within a specific range of fresh gas flows.",
+        "At very low flows (<250 mL/min), vaporizer output becomes less than the dialed concentration.",
+        "At very high flows (>15 L/min), insufficient mixing time in the vaporizing chamber also leads to an output that is less than the dialed concentration.",
+        "Therefore, both at 100 mL/min and 15 L/min, the output will be less than 2%."
+      ]
+    },
+    {
+      "question": "39. Which of the following would result in the greatest decrease in the arterial hemoglobin saturation (Spo2) value measured by the dual-wavelength pulse oximeter?",
+      "options": [
+        "A. Intravenous injection of indigo carmine",
+        "B. Intravenous injection of indocyanine green",
+        "C. Intravenous injection of methylene blue",
+        "D. Elevation of bilirubin"
+      ],
+      "answer": "C",
+      "explanation": "Pulse oximeters can function accurately when only two hemoglobin species, oxyhemoglobin and reduced hemoglobin, are present. If any light-absorbing species other than oxyhemoglobin and reduced hemoglobin are present, the pulse oximeter measurements will be inaccurate... These dyes include methylene blue and indigo carmine. Methylene blue has the greatest effect on Sao2 measurements because the extinction coefficient is so similar to that of oxyhemoglobin.",
+      "keyPoints": [
+        "Pulse oximeters work by measuring light absorbance at two wavelengths (660nm and 940nm).",
+        "Intravenous dyes that absorb light at these wavelengths interfere with SpO2 readings.",
+        "Methylene blue absorbs light at the 660 nm wavelength, similar to deoxygenated hemoglobin.",
+        "This interference causes a significant, transient, and false decrease in the SpO2 reading, making it the dye with the greatest effect."
+      ]
+    },
+    {
+      "question": "40. Each of the following statements concerning nonelectronic conventional flowmeters (also called rotameters) is true EXCEPT",
+      "options": [
+        "A. Rotation of the bobbin within the Thorpe tube is important for accurate function",
+        "B. The Thorpe tube increases in diameter from bottom to top",
+        "C. Its accuracy is affected by changes in temperature and atmospheric pressure",
+        "D. The rotameters for N2O and CO2 are interchangeable"
+      ],
+      "answer": "D",
+      "explanation": "The rate of gas flow through the tube depends on the pressure drop along the length of the tube, the resistance to gas flow through the tube, and the physical properties (density and viscosity) of the gas. Because few gases have the same density and viscosity, rotameters cannot be used interchangeably.",
+      "keyPoints": [
+        "Rotameters (flowmeters) are calibrated for a specific gas.",
+        "The accuracy of a rotameter depends on the unique physical properties (density and viscosity) of the gas it measures.",
+        "N2O and CO2 have different densities and viscosities.",
+        "Therefore, their rotameters are not interchangeable; using one for the other gas would result in an inaccurate flow reading."
+      ]
+    },
+    {
+      "question": "41. Which of the following combinations would result in delivery of a lower-than-expected concentration of volatile anesthetic to the patient?",
+      "options": [
+        "A. Sevoflurane vaporizer filled with desflurane",
+        "B. Isoflurane vaporizer filled with sevoflurane",
+        "C. Sevoflurane vaporizer filled with isoflurane",
+        "D. All of the above would result in less than the dialed concentration"
+      ],
+      "answer": "B",
+      "explanation": "Because the bypass flow is adjusted for each vaporizer, putting a volatile anesthetic with a higher saturated vapor pressure would lead to a higher-than-expected concentration of anesthetic delivered from the vaporizer, whereas putting a drug with a lower saturated vapor pressure would lead to a lower-than-expected concentration of drug delivered from the vaporizer.",
+      "keyPoints": [
+        "Vaporizer output depends on the agent's saturated vapor pressure (SVP).",
+        "Isoflurane SVP at 20°C is ~240 mmHg.",
+        "Sevoflurane SVP at 20°C is ~160 mmHg.",
+        "Placing a lower SVP agent (Sevoflurane) into a vaporizer calibrated for a higher SVP agent (Isoflurane) will result in a lower-than-dialed output concentration."
+      ]
+    },
+    {
+      "question": "42. At high altitudes, the flow of a gas through a rotameter will be",
+      "options": [
+        "A. Greater than expected",
+        "B. Less than expected",
+        "C. Less than expected at high flows but greater than expected at low flows",
+        "D. Greater than expected at high flows but accurate at low flows"
+      ],
+      "answer": "D",
+      "explanation": "At low gas flows, the pattern of gas flow is laminar. Atmospheric pressure will have little effect on the accurate function of rotameters at low gas flows because laminar gas flow is influenced by gas viscosity (which is minimally affected by atmospheric pressure), not by gas density. However, at high gas flows, the gas flow pattern is turbulent and is influenced by gas density. At high altitudes (i.e., low atmospheric pressure), the gas flow through the rotameter will be greater than expected at high flows but accurate at low flows.",
+      "keyPoints": [
+        "At low flows, flow is laminar and depends on gas viscosity, which is unaffected by altitude.",
+        "At high flows, flow becomes turbulent and depends on gas density.",
+        "At high altitude, atmospheric pressure is lower, and thus gas density is lower.",
+        "Because the gas is less dense, more of it will flow past the bobbin at a given setting, so the actual flow will be **greater than expected** at high flow rates."
+      ]
+    },
+    {
+      "question": "43. A patient presents for knee arthroscopy and tells his anesthesiologist that he has a VDD pacemaker. Select the true statement regarding this pacemaker.",
+      "options": [
+        "A. It senses and paces only the ventricle",
+        "B. It paces only the ventricle",
+        "C. Its response to a sensed event is always inhibition",
+        "D. It is not useful in a patient with atrioventricular (AV) nodal block"
+      ],
+      "answer": "B",
+      "explanation": "Pacemakers have a three- to five-letter code... The first letter identifies the chamber(s) paced: A for atrial, V for ventricle, and D for dual chamber (A + V). The second letter identifies the chamber where endogenous current is sensed: A,V, D, and O for none sensed. The third letter describes the response to sensing: O for none, I for inhibited, T for triggered, and D for dual (I + T)... A VDD pacemaker is used for patients with AV node dysfunction but intact sinus node activity.",
+      "keyPoints": [
+        "The first letter of the pacemaker code indicates the chamber **Paced**.",
+        "The second letter indicates the chamber **Sensed**.",
+        "The third letter indicates the **Response** to sensing.",
+        "For a **VDD** pacemaker: V = Ventricle Paced, D = Dual (Atrium & Ventricle) Sensed, D = Dual (Inhibited & Triggered) Response. Therefore, it paces only the ventricle."
+      ]
+    },
+    {
+      "question": "44. All of the following would result in less trace gas pollution of the OR atmosphere EXCEPT",
+      "options": [
+        "A. Use of a high gas flow in a circular system",
+        "B. Tight mask seal during mask induction",
+        "C. Use of a scavenging system",
+        "D. Allow patient to breathe 100% O2 as long as possible before extubation"
+      ],
+      "answer": "A",
+      "explanation": "The use of high gas flows in a circle system will not reduce trace gas contamination of the OR atmosphere. In fact, this could contribute to the contamination if there is a leak in the circle system.",
+      "keyPoints": [
+        "Trace gas pollution is minimized by containing and removing waste anesthetic gases.",
+        "A scavenging system, tight mask seal, and flushing the circuit with O2 before extubation all reduce pollution.",
+        "Using high fresh gas flows increases the amount of excess gas that must be vented by the scavenging system.",
+        "If there is any leak in the system, high flows will exacerbate the amount of gas escaping into the OR atmosphere, increasing pollution."
+      ]
+    },
+    {
+      "question": "45. The greatest source for contamination of the OR atmosphere is leakage of volatile anesthetics",
+      "options": [
+        "A. Around the anesthesia mask",
+        "B. At the vaporizer",
+        "C. At the CO2 absorber",
+        "D. At the endotracheal tube"
+      ],
+      "answer": "A",
+      "explanation": "Although periodic equipment maintenance should be performed to make sure the anesthetic equipment is operating properly, leakage around an improperly sealed face mask as well as the face mask not applied to the face during airway manipulations (placement of an airway) poses the greatest risk of OR contamination from inhaled anesthetics.",
+      "keyPoints": [
+        "The anesthesia circuit is a low-pressure system.",
+        "The most common site for leaks in the low-pressure system is the patient interface.",
+        "An ill-fitting mask or a mask held away from the face during induction allows large volumes of anesthetic gas to escape directly into the room.",
+        "This is a far more significant source of pollution than minor leaks from well-maintained equipment components."
+      ]
+    },
+    {
+      "question": "46. Uptake of sevoflurane from the lungs during the first minute of general anesthesia is 50 mL. How much sevoflurane would be taken up from the lungs between the 16th and 36th minutes?",
+      "options": [
+        "A. 25 mL",
+        "B. 50 mL",
+        "C. 100 mL",
+        "D. 500 mL"
+      ],
+      "answer": "C",
+      "explanation": "The amount of volatile anesthetic taken up by the patient in the first minute is equal to the amount taken up between the squares of any two consecutive minutes (square root of time equation). Thus, if 50 mL is taken up in the first minute, 50 mL will be taken up between the first (1 squared) and fourth (2 squared) minutes... In this example, we are looking for the uptake between the 16th (4 squared) and 36th (6 squared) minutes, which would be 2 consecutive minutes squared, or 2 × 50 mL = 100 mL.",
+      "keyPoints": [
+        "Anesthetic uptake follows the 'square root of time' principle.",
+        "The uptake in the first minute (t=0 to t=1) is a baseline unit (50 mL).",
+        "The period from 16 min (4²) to 36 min (6²) covers two 'time squared' intervals: (4² to 5²) and (5² to 6²).",
+        "Each of these intervals accounts for an uptake of 50 mL.",
+        "Total uptake = 2 intervals * 50 mL/interval = 100 mL."
+      ]
+    },
+    {
+      "question": "47. Which of the drugs below would have the LEAST impact on somatosensory evoked potentials (SSEPs) monitoring in a 15-year-old patient undergoing scoliosis surgery?",
+      "options": [
+        "A. Midazolam",
+        "B. Propofol",
+        "C. Isoflurane",
+        "D. Vecuronium"
+      ],
+      "answer": "D",
+      "explanation": "In evaluating SSEPs, one looks at both the amplitude or voltage of the recorded response wave and the latency... All of the volatile anesthetics and the barbiturates cause a decrease in amplitude as well as an increase in latency. Propofol affects both latency and amplitude... Midazolam decreases the amplitude but has little effect on latency... Muscle relaxants have no effect on SSEPs.",
+      "keyPoints": [
+        "SSEPs monitor the integrity of the sensory pathway from a peripheral nerve to the cerebral cortex.",
+        "This pathway does not involve the neuromuscular junction.",
+        "Muscle relaxants (like Vecuronium) act at the neuromuscular junction to prevent muscle contraction.",
+        "Since they don't affect nerve conduction or cortical processing, muscle relaxants have no effect on SSEP signals."
+      ]
+    },
+    {
+      "question": "48. Which of the following is NOT found in the low-pressure circuit on an anesthesia machine?",
+      "options": [
+        "A. Oxygen supply failure alarm",
+        "B. Flowmeters",
+        "C. Vaporizers",
+        "D. Vaporizer check valve"
+      ],
+      "answer": "A",
+      "explanation": "The higher-pressure circuits consist of the gas supply from the pipelines and tanks... the oxygen pressure-sensor shutoff valve (also called the oxygen failure cutoff or fail-safe valve), the oxygen supply failure alarm... The low-pressure circuit starts with and includes the gas flow control valves, flowmeters, vaporizers, and vaporizer check valve and goes to the machine common gas outlet.",
+      "keyPoints": [
+        "The anesthesia machine is divided into high, intermediate, and low-pressure circuits.",
+        "The low-pressure circuit begins at the flow control valves (flowmeter knobs).",
+        "It includes the flowmeters, vaporizers, and check valves before the common gas outlet.",
+        "The oxygen supply failure alarm is a pressure-sensitive device located in the intermediate-pressure circuit, upstream of the flowmeters."
+      ]
+    },
+    {
+      "question": "49. Frost develops on the outside of an N2O compressed-gas cylinder during general anesthesia. This phenomenon indicates that",
+      "options": [
+        "A. The saturated vapor pressure of N2O within the cylinder is rapidly increasing",
+        "B. The cylinder is almost empty",
+        "C. There is a rapid transfer of heat to the cylinder",
+        "D. The flow of N2O from the cylinder into the anesthesia machine is rapid"
+      ],
+      "answer": "D",
+      "explanation": "Vaporization of a liquid requires the transfer of heat from the objects in contact with the liquid (e.g., the metal cylinder and surrounding atmosphere). For this reason, at high gas flows, atmospheric water will condense as frost on the outside of compressed-gas cylinders.",
+      "keyPoints": [
+        "N2O exists as a liquid under pressure in the cylinder.",
+        "For gas to flow out, the liquid N2O must vaporize (boil).",
+        "Vaporization is an endothermic process, meaning it requires energy in the form of heat.",
+        "Rapid flow causes rapid vaporization, which draws a large amount of heat from the metal cylinder, making it intensely cold and causing atmospheric water vapor to freeze on its surface."
+      ]
+    },
+    {
+      "question": "50. The LEAST reliable site for central temperature monitoring is the",
+      "options": [
+        "A. Pulmonary artery",
+        "B. Skin on the forehead",
+        "C. Distal third of the esophagus",
+        "D. Nasopharynx"
+      ],
+      "answer": "B",
+      "explanation": "Temperature measurements of the pulmonary artery, esophagus, axilla, nasopharynx, and tympanic membrane correlate with central temperature in patients undergoing noncardiac surgery. Skin temperature does not reflect central temperature and does not warn adequately of malignant hyperthermia or excessive hypothermia.",
+      "keyPoints": [
+        "Central (core) temperature is the temperature of the body's vital organs.",
+        "Pulmonary artery, distal esophagus, and nasopharynx are all sites that provide a good reflection of core temperature.",
+        "Skin temperature is highly influenced by ambient temperature, vasoconstriction, and local blood flow.",
+        "Because of this variability, skin temperature is not a reliable indicator of core body temperature."
+      ]
+    },
+    {
+      "question": "51. Of the following medical lasers, which laser light penetrates tissues the most?",
+      "options": [
+        "A. Argon laser",
+        "B. Helium–neon laser (He–Ne)",
+        "C. Nd:YAG (neodymium:yttrium-aluminum-garnet) laser",
+        "D. CO2 laser"
+      ],
+      "answer": "C",
+      "explanation": "Nd:YAG laser light is the most powerful medical laser and can penetrate tissues from 2 to 6 mm. Nd:YAG laser light is in the near infrared range, with a wavelength of 1064 nm... CO2 laser light is in the far infrared range, with a long wavelength of 10,600 nm. Because CO2 laser light penetrates tissues poorly, it can vaporize superficial tissues with little damage to underlying cells.",
+      "keyPoints": [
+        "Tissue penetration by laser light depends on its wavelength and absorption by tissue components.",
+        "The Nd:YAG laser (1064 nm) has the deepest tissue penetration (2-6 mm) among the options.",
+        "The CO2 laser (10,600 nm) has the shallowest penetration, making it ideal for precise superficial work.",
+        "The Argon laser (488-514 nm) has intermediate penetration (0.05-2.0 mm)."
+      ]
+    },
+    {
+      "question": "52. The reason Heliox (70% helium and 30% oxygen) is more desirable than a mixture of 70% nitrogen and 30% oxygen for a spontaneously breathing patient with tracheal stenosis is that",
+      "options": [
+        "A. Helium has a lower density than nitrogen",
+        "B. Helium is a smaller molecule than O2",
+        "C. Absorption atelectasis is decreased",
+        "D. Helium has a lower critical velocity for turbulent flow than does O2"
+      ],
+      "answer": "A",
+      "explanation": "Normal gas flow is laminar within the trachea, but with tracheal stenosis, airflow is more turbulent. Resistance during turbulent flow depends on gas density, and helium has a lower gas density than nitrogen. Thus, there is less work of breathing when helium is substituted for nitrogen.",
+      "keyPoints": [
+        "Flow through a stenosis (narrowing) tends to be turbulent, not laminar.",
+        "The primary determinant of resistance in turbulent flow is the **density** of the gas.",
+        "Helium is significantly less dense than nitrogen.",
+        "By replacing nitrogen with helium (in Heliox), the overall density of the inspired gas is reduced, which decreases the resistance to flow and the work of breathing."
+      ]
+    },
+    {
+      "question": "53. The maximum Fio2 that can be delivered by a nasal cannula is",
+      "options": [
+        "A. 0.30",
+        "B. 0.35",
+        "C. 0.40",
+        "D. 0.45"
+      ],
+      "answer": "D",
+      "explanation": "As a rule of thumb, assuming a normal breathing pattern, the Fio2 delivered by nasal prongs increases by approximately 0.04 for each L/min increase in O2 flow up to a maximal Fio2 of approximately 0.45 (at an O2 flow of 6 L/min).",
+      "keyPoints": [
+        "Nasal cannula is a low-flow oxygen delivery system.",
+        "The delivered FiO2 depends on O2 flow rate, the patient's respiratory rate, and tidal volume.",
+        "As a general rule, FiO2 increases by about 4% (0.04) for every 1 L/min of O2 flow.",
+        "The practical maximum flow for a standard nasal cannula is 6 L/min, which delivers a maximum FiO2 of approximately 45% (0.45)."
+      ]
+    },
+    {
+      "question": "54. General anesthesia is administered to an otherwise healthy 38-year-old patient undergoing repair of a right inguinal hernia. During mechanical ventilation, the anesthesiologist notices that the scavenging system reservoir bag is distended during inspiration. The most likely cause of this is",
+      "options": [
+        "A. An incompetent pressure-relief valve in the mechanical ventilator",
+        "B. An incompetent pressure-relief valve in the patient’s breathing circuit",
+        "C. An incompetent inspiratory unidirectional valve in the patient’s breathing circuit",
+        "D. An incompetent expiratory unidirectional valve in the patient’s breathing circuit"
+      ],
+      "answer": "A",
+      "explanation": "In a closed scavenging system interface, the reservoir bag should expand during expiration and contract during inspiration. During the inspiratory phase of mechanical ventilation, the ventilator pressure-relief valve closes, thereby directing the gas inside the ventilator bellows into the patient’s breathing circuit. If the ventilator pressure-relief valve is incompetent, there will be a direct communication between the patient’s breathing circuit and the scavenging circuit. This will result in delivery of part of the mechanical ventilator VT directly to the scavenging circuit, causing the reservoir bag to inflate during the inspiratory phase of the ventilator cycle.",
+      "keyPoints": [
+        "Normally, the scavenger bag fills during patient **expiration**.",
+        "During mechanical **inspiration**, the ventilator's pressure-relief valve should close, isolating the ventilator from the scavenger.",
+        "If this valve is incompetent (leaky), some of the inspiratory breath from the ventilator bellows is incorrectly diverted into the scavenging system.",
+        "This causes the scavenging reservoir bag to distend during the inspiratory phase."
+      ]
+    },
+    {
+      "question": "55. Which color of nail polish would have the greatest effect on the accuracy of dual-wavelength pulse oximeters?",
+      "options": [
+        "A. Red",
+        "B. Yellow",
+        "C. Blue",
+        "D. Green"
+      ],
+      "answer": "C",
+      "explanation": "The accurate function of dual-wavelength pulse oximeters is altered by nail polish. Because blue nail polish has a peak absorbance similar to that of adult deoxygenated hemoglobin (near 660 nm), it has the greatest effect on the Spo2 reading.",
+      "keyPoints": [
+        "Pulse oximeters use red light (660 nm) and infrared light (940 nm) to determine oxygen saturation.",
+        "The oximeter interprets light absorption at 660 nm as deoxygenated hemoglobin.",
+        "Blue nail polish absorbs light in the red spectrum (around 660 nm).",
+        "The oximeter mistakes this absorption for deoxygenated blood, leading to a falsely low SpO2 reading."
+      ]
+    },
+    {
+      "question": "56. The minimum macroshock current required to elicit ventricular fibrillation is",
+      "options": [
+        "A. 1 mA",
+        "B. 10 mA",
+        "C. 100 mA",
+        "D. 500 mA"
+      ],
+      "answer": "C",
+      "explanation": "Leakage electric currents less than 1 mA are imperceptible to touch. The minimal ventricular fibrillation threshold of current applied to the skin is about 100 mA. If the current bypasses the high resistance of the skin and is applied directly to the heart via pacemaker, central line, etc. (microshock), currents as low as 100 μA (0.1 mA) may be fatal.",
+      "keyPoints": [
+        "**Macroshock** refers to a large current applied to the body surface (e.g., through the skin).",
+        "The skin provides significant electrical resistance.",
+        "The threshold for causing ventricular fibrillation via macroshock is approximately 100 milliamperes (mA).",
+        "This is distinct from **microshock**, where a tiny current (as low as 100 microamperes, μA) applied directly to the heart can cause VF."
+      ]
+    },
+    {
+      "question": "57. The line isolation monitor",
+      "options": [
+        "A. Prevents microshock",
+        "B. Prevents macroshock",
+        "C. Provides electric isolation in the OR",
+        "D. Sounds an alarm when grounding occurs in the OR"
+      ],
+      "answer": "D",
+      "explanation": "The line isolation monitor gives an alarm when grounding occurs in the OR or when the maximum current that a short circuit could cause exceeds 2 to 5 mA. The line isolation monitor is purely a monitor and does not interrupt electric current. Therefore, the line isolation monitor will not prevent microshock or macroshock.",
+      "keyPoints": [
+        "ORs use isolated power systems to enhance electrical safety.",
+        "A Line Isolation Monitor (LIM) continuously monitors the integrity of this isolated system.",
+        "It does **not** prevent shock or interrupt power.",
+        "It sounds an alarm if a piece of equipment creates the *first* fault (a connection to ground), warning staff of a potentially hazardous situation before a shock can occur."
+      ]
+    },
+    {
+      "question": "58. Kinking or occlusion of the transfer tubing from the patient’s breathing circuit to the closed scavenging system interface can result in",
+      "options": [
+        "A. Barotrauma",
+        "B. Hypoventilation",
+        "C. Hypoxia",
+        "D. Hyperventilation"
+      ],
+      "answer": "A",
+      "explanation": "A scavenging system with a closed interface is one in which there is communication with the atmosphere through positive-pressure and negative-pressure relief valves... However, obstruction of the transfer tubing from the patient’s breathing circuit to the scavenging circuit is proximal to the interface. This will isolate the patient’s breathing circuit from the positive-pressure relief valve of the scavenging system interface. Should this occur, barotrauma to the patient’s lungs can result.",
+      "keyPoints": [
+        "The scavenging system removes excess gas from the breathing circuit's APL valve or ventilator relief valve.",
+        "If the transfer tubing to the scavenger is blocked, waste gas has no escape route.",
+        "Pressure will build up within the entire breathing circuit.",
+        "This high pressure is transmitted directly to the patient's lungs, potentially causing barotrauma."
+      ]
+    },
+    {
+      "question": "59. The reason a patient is not burned by the return of energy from the patient to the ESU (electrosurgical unit, Bovie) is that",
+      "options": [
+        "A. The coagulation side of this circuit is positive relative to the ground side",
+        "B. Resistance in the patient’s body attenuates the energy",
+        "C. The exit current density is much less",
+        "D. The overall energy delivered is too small to cause burns"
+      ],
+      "answer": "C",
+      "explanation": "Whenever a current passes through a resistance such as tissue, heat is generated and is inversely proportional to the surface area through which the current passes. At the point of entry to the body from the small active electrode or cautery tip, a fair amount of heat is generated. For the current to complete its circuit, the return electrode plate or dispersive pad... has a large surface area, where very little heat develops.",
+      "keyPoints": [
+        "Heat generation from electricity is proportional to current density (current per unit area).",
+        "The active ESU tip has a very small surface area, creating a high current density and intense heat for cutting/coagulation.",
+        "The return pad has a very large surface area.",
+        "This large area disperses the same amount of current, resulting in a very low current density at the exit point, which generates negligible heat and prevents a burn."
+      ]
+    },
+    {
+      "question": "60. Select the FALSE statement regarding noninvasive arterial BP monitoring devices.",
+      "options": [
+        "A. If the width of the BP cuff is too narrow, the measured BP will be falsely lowered",
+        "B. The width of the BP cuff should be 40% of the circumference of the patient’s arm",
+        "C. If the BP cuff is wrapped around the arm too loosely, the measured BP will be falsely elevated",
+        "D. Frequent cycling of automated BP monitoring devices can result in edema distal to the cuff"
+      ],
+      "answer": "A",
+      "explanation": "The width of the BP cuff should be approximately 40% of the circumference of the patient’s arm. If the BP cuff is too narrow or if the BP cuff is wrapped too loosely around the arm, the BP measurement by the device will be falsely elevated.",
+      "keyPoints": [
+        "A BP cuff that is too **narrow** for the arm requires more pressure to occlude the artery.",
+        "This results in a falsely **elevated** blood pressure reading.",
+        "Conversely, a cuff that is too wide can give a falsely low reading.",
+        "The statement that a narrow cuff causes a falsely *lowered* BP is therefore false."
+      ]
+    },
+    {
+      "qNumber": 61,
+      "question": "When electrocardiogram (EKG) electrodes are placed for a patient undergoing a magnetic resonance imaging (MRI) scan, which of the following is true?",
+      "options": [
+        "A. Electrodes should be as close as possible and in the periphery of the magnetic field",
+        "B. Electrodes should be as close as possible and in the center of the magnetic field",
+        "C. Placement of electrodes relative to field is not important as long as they are far apart",
+        "D. EKG cannot be monitored during an MRI scan"
+      ],
+      "answer": "B",
+      "keyPoints": "<li>Place EKG electrodes close together.</li><li>Position electrodes toward the center of the magnetic field.</li><li>Ensure wires are insulated and straight, not looped, to prevent burns.</li><li>Avoid using worn or frayed wires.</li>",
+      "explanation": "EKG monitoring is often not used during MRI scans because artifacts are very common (abnormalities in T waves and ST waves), and heating of the wires during the scan would potentially burn the patient. However, EKG can be used if the electrodes are placed close together and toward the center of the magnetic field and the wires are insulated from the patient’s skin and straight. In addition, the wires should not be wound together in loops (because this can induce heating of the wires), and worn or frayed wires should not be used."
+    },
+    {
+      "qNumber": 62,
+      "question": "The pressure gauge of a size “E” compressed-gas cylinder containing air shows a pressure of 1000 psi. Approximately how long could air be delivered from this cylinder at the rate of 10 L/min?",
+      "options": [
+        "A. 10 minutes",
+        "B. 20 minutes",
+        "C. 30 minutes",
+        "D. 40 minutes"
+      ],
+      "answer": "C",
+      "keyPoints": "<li>A full 'E' cylinder of air is 625 L at 2000 psi.</li><li>At 1000 psi, the cylinder is half-full, containing about 325 L.</li><li>At a flow rate of 10 L/min, the supply will last approximately 30-32 minutes.</li>",
+      "explanation": "A size “E” compressed-gas cylinder completely filled with air contains 625 L and will show a pressure gauge reading of 2000 psi. Therefore, a cylinder with a pressure gauge reading of 1000 psi is half-full, containing approximately 325 L of air. A half-full size “E” compressed-gas cylinder containing air can be used for approximately 30 minutes at a flow rate of 10 L/min."
+    },
+    {
+      "qNumber": 63,
+      "question": "The most frequent cause of mechanical failure of the anesthesia delivery system to deliver adequate O2 to the patient is",
+      "options": [
+        "A. Attachment of the wrong compressed-gas cylinder to the O2 yoke",
+        "B. Improperly assembled O2 rotameter",
+        "C. Fresh-gas line disconnection from the anesthesia machine to the in-line hosing",
+        "D. Disconnection of the O2 supply system from the patient"
+      ],
+      "answer": "D",
+      "keyPoints": "<li>Failure to oxygenate is a major cause of anesthesia-related morbidity.</li><li>The most common cause is a simple disconnection of the breathing circuit from the patient's endotracheal tube.</li><li>While other mechanical failures can occur, they are less frequent than patient-end disconnections.</li>",
+      "explanation": "Failure to oxygenate patients adequately is an important cause of anesthesia-related morbidity and mortality. All of the choices listed in this question are potential causes of inadequate delivery of O2 to the patient; however, the most frequent cause is inadvertent disconnection of the O2 supply system from the patient (e.g., disconnection of the patient’s breathing circuit from the endotracheal tube)."
+    },
+    {
+      "qNumber": 64,
+      "question": "The esophageal detector device",
+      "options": [
+        "A. Uses a negative-pressure bulb",
+        "B. Is especially useful in children younger than 1 year of age",
+        "C. Requires a cardiac output to function appropriately",
+        "D. Is reliable in morbidly obese patients and parturients"
+      ],
+      "answer": "A",
+      "keyPoints": "<li>The Esophageal Detector Device (EDD) uses a compressible bulb to create negative pressure.</li><li>If in the trachea, the bulb inflates with air from the lungs.</li><li>If in the esophagus, the esophagus collapses and the bulb does not inflate.</li><li>Its reliability can be reduced in certain patient populations like the morbidly obese or those with status asthmaticus.</li>",
+      "explanation": "The esophageal detector device (EDD) is essentially a bulb that is first compressed and then attached to the endotracheal tube after the tube is inserted into the patient. The pressure generated is about –40 cm of water. If the endotracheal tube is placed in the esophagus, then the negative pressure will collapse the esophagus, and the bulb will not inflate. If the endotracheal tube is in the trachea, then the air from the lung will enable the bulb to inflate (usually in a few seconds, but sometimes more than 30 seconds). A syringe that has a negative pressure applied to it has also been used. Although initial studies were very positive about the use of the EDD, more recent studies show that up to 30% of correctly placed endotracheal tubes in adults may be removed because the EDD has suggested esophageal placement. Misleading results have been noted in patients with morbid obesity, late pregnancy, status asthmaticus, and copious endotracheal secretion, wherein the trachea tends to collapse. Its use in children younger than 1 year of age has shown poor sensitivity and poor specificity. Although a cardiac output is needed to get CO2 to the lungs for a CO2 gas analyzer to function, a cardiac output is not needed for an EDD."
+    },
+    {
+      "qNumber": 65,
+      "question": "The reason CO2 measured by capnometer is less than the arterial Paco2 value measured simultaneously is",
+      "options": [
+        "A. Use of ion-specific electrode for blood gas determination",
+        "B. Alveolar capillary gradient",
+        "C. One-way values",
+        "D. Alveolar dead space"
+      ],
+      "answer": "D",
+      "keyPoints": "<li>The difference between end-tidal CO2 (EtCO2) and arterial CO2 (PaCO2) is typically 5-10 mm Hg.</li><li>This gradient is caused by alveolar dead space (ventilated but not perfused alveoli).</li><li>Conditions that increase dead space (e.g., pulmonary embolism, cardiac arrest) will widen this gradient.</li>",
+      "explanation": "The capnometer measures the CO2 concentration of respiratory gases. Today this is most commonly performed by infrared absorption using a sidestream gas sample. The sampling tube should be connected as close as possible to the patient’s airway. The difference between the end-tidal CO2 (Etco2) and the arterial CO2 (Paco2) is typically 5 to 10 mm Hg and is due to alveolar dead space ventilation. Because nonperfused alveoli do not contribute to gas exchange, any condition that increases alveolar dead space ventilation (i.e., reduces pulmonary blood flow, as by pulmonary embolism or cardiac arrest) will increase dead space ventilation and the Etco2-to-Paco2 difference. Conditions that increase pulmonary shunt result in minimal changes in the Paco2–Etco2 gradient. CO2 diffuses rapidly across the capillary-alveolar membrane."
+    },
+    {
+      "qNumber": 66,
+      "question": "Which of the following arrangements of rotameters on the anesthesia machine manifold is safest with left-to-right gas flow?",
+      "options": [
+        "A. O2, CO2, N2O, air",
+        "B. CO2, O2, N2O, air",
+        "C. Air, CO2, O2, N2O",
+        "D. Air, CO2, N2O, O2"
+      ],
+      "answer": "D",
+      "keyPoints": "<li>For safety, the oxygen (O2) flowmeter should be the last one in the sequence (most downstream).</li><li>This ensures that any leak in the flowmeters upstream of the O2 will not lead to a hypoxic mixture.</li><li>A leak distal to the O2 inflow would decrease total gas volume but not the FiO2.</li>",
+      "explanation": "The last gas added to a gas mixture should always be O2. This arrangement is the safest because it ensures that leaks proximal to the O2 inflow cannot result in the delivery of a hypoxic gas mixture to the patient. With this arrangement (O2 added last), leaks distal to the O2 inflow will result in a decreased volume of gas, but the Fio2 of anesthesia will not be reduced."
+    },
+    {
+      "qNumber": 67,
+      "question": "A Datex-Ohmeda Tec 4 vaporizer is tipped over while being attached to the anesthesia machine but is placed upright and installed. The soonest it can be safely used is",
+      "options": [
+        "A. After 30 minutes of flushing with dial set to “off”",
+        "B. After 6 hours of flushing with dial set to “off”",
+        "C. After 30 minutes with dial turned on",
+        "D. Immediately"
+      ],
+      "answer": "C",
+      "keyPoints": "<li>Tipping a vaporizer can cause liquid anesthetic to enter the bypass chamber.</li><li>This can lead to a dangerously high concentration of anesthetic delivery.</li><li>To fix this, flush the vaporizer with high gas flows while the dial is set to a low concentration.</li><li>This process typically takes 20-30 minutes.</li>",
+      "explanation": "Most modern Datex-Ohmeda Tec or North American Dräger Vapor vaporizers (except desflurane) are variable-bypass, flow-over vaporizers. This means that the gas that flows through the vaporizers is split into two parts, depending on the concentration selected. The gas goes through either the bypass chamber on the top of the vaporizer or the vaporizing chamber on the bottom of the vaporizer. If the vaporizer is tipped, which might happen when a filled vaporizer is switched out or moved from one machine to another machine, part of the anesthetic liquid in the vaporizing chamber may get into the bypass chamber. This could result in a much higher concentration of gas than that dialed. With the Datex-Ohmeda Tec 4 or the North American Dräger Vapor 19.1 series, it is recommended to flush the vaporizer at high flows with the vaporizer set at a low concentration until the output shows no excessive agent (this usually takes 20-30 minutes). The Dräger Vapor 2000 series has a transport (T) dial setting. This setting isolates the bypass from the vaporizer chamber. The Aladin cassette vaporizer does not have a bypass flow chamber and has no tipping hazard."
+    },
+    {
+      "qNumber": 68,
+      "question": "In the event of misfilling, what percent sevoflurane would be delivered from an isoflurane vaporizer set at 1%?",
+      "options": [
+        "A. 0.6%",
+        "B. 0.8%",
+        "C. 1.0%",
+        "D. 1.2%"
+      ],
+      "answer": "A",
+      "keyPoints": "<li>Vaporizers are agent-specific due to different vapor pressures.</li><li>Sevoflurane has a lower vapor pressure (160 mmHg) than isoflurane (240 mmHg).</li><li>Placing a lower vapor pressure agent (sevoflurane) into a vaporizer for a higher vapor pressure agent (isoflurane) results in a lower-than-dialed output.</li><li>The output is proportional to the ratio of their splitting ratios (or vapor pressures), approximately 27/47 or 0.6%.</li>",
+      "explanation": "Accurate delivery of volatile anesthetic concentration is dependent on filling the agent-specific vaporizer with the appropriate (volatile) agent. Differences in anesthetic potencies further necessitate this requirement. Each agent-specific vaporizer uses a splitting ratio that determines the portion of the fresh gas that is directed through the vaporizing chamber versus that which travels through the bypass chamber. The table shows the calculation (fraction) that when multiplied by the quantity of fresh gas traversing the vaporizing chamber (affluent fresh gas in mL/min) will yield the output (mL/min) of anesthetic vapor in the effluent gas. When this fraction is multiplied by 100, it equals the splitting ratio for 1% for the given volatile agent. For example, when the isoflurane vaporizer is set to deliver 1% isoflurane, one part of fresh gas is passed through the vaporizing chamber while 47 parts travel through the bypass chamber. One can determine on inspection that when a less soluble volatile agent like sevoflurane (or the obsolete volatile agent enflurane, for the sake of example) is placed into an isoflurane (or halothane) vaporizer, the output in volume percent will be less than expected; how much less can be determined by simply comparing their splitting ratios 27/47 or 0.6."
+    },
+    {
+      "qNumber": 69,
+      "question": "How long would a vaporizer (filled with 150 mL volatile) deliver 2% isoflurane if total flow is set at 4.0 L/min?",
+      "options": [
+        "A. 2 hours",
+        "B. 4 hours",
+        "C. 6 hours",
+        "D. 8 hours"
+      ],
+      "answer": "C",
+      "keyPoints": "<li>Calculate vapor usage per minute: 2% of 4000 mL/min = 80 mL/min of isoflurane vapor.</li><li>Calculate total vapor available: 1 mL of liquid isoflurane produces ~195 mL of vapor. So, 150 mL liquid * 195 = 29,250 mL total vapor.</li><li>Calculate duration: 29,250 mL / 80 mL/min = 365.6 minutes.</li><li>Convert to hours: 365.6 minutes / 60 min/hr ≈ 6 hours.</li>",
+      "explanation": "Two percent of 4 L/min will be 80 mL of isoflurane per minute. Given that 1 mL of isoflurane liquid yields 195 mL of anesthetic vapor and by applying the calculation (195 mL vapor/1 mL liquid isoflurane) × (150 mL isoflurane liquid) = 29,250 mL isoflurane vapor, it follows that (29,250 mL ÷ 80 mL/min = 365 minutes). Three hundred sixty-five minutes is around 6 hours."
+    },
+    {
+      "qNumber": 70,
+      "question": "Raising the frequency of an ultrasound transducer used for line placement or regional anesthesia (e.g., from 3 MHz to 10 MHz) will result in",
+      "options": [
+        "A. Higher penetration of tissue with lower resolution",
+        "B. Higher penetration of tissue with higher resolution",
+        "C. Lower penetration of tissue with higher resolution",
+        "D. Higher resolution with no change in tissue penetration"
+      ],
+      "answer": "C",
+      "keyPoints": "<li>Ultrasound frequency and resolution are directly proportional (higher frequency = higher resolution).</li><li>Ultrasound frequency and penetration are inversely proportional (higher frequency = lower penetration).</li><li>Therefore, increasing frequency from 3 MHz to 10 MHz improves image detail (resolution) but reduces the depth it can see into tissue.</li>",
+      "explanation": "The human ear can perceive sound in the range of 20 Hz to 20 kHz. Frequencies above 20 kHz, inaudible to humans, are ultrasonic frequencies (ultra = Latin for “beyond” or “on the far side of”). In regional anesthesia, ultrasound is used for imaging in the frequency range of 2.5 to 10 MHz. Wavelength is inversely proportional to frequency (i.e., λ = C/f [λ = wavelength, C = velocity of sound through tissue or 1540 m/sec, f = frequency]). Wavelength in millimeters can be calculated by dividing 1.54 by the Doppler frequency in megahertz. Penetration into tissue is 200 to 400 times wavelength, and resolution is twice the wavelength. Therefore, a frequency of 3 MHz (wavelength 0.51 mm) would have a resolution of 1 mm and a penetration of up to 100 to 200 mm (10-20 cm), whereas 10 MHz (wavelength 0.15 mm) corresponds to a resolution of 0.3 mm but a penetration depth of no more than 60 to 120 mm (6-12 cm)."
+    },
+    {
+      "qNumber": 71,
+      "question": "The fundamental difference between microshock and macroshock is related to",
+      "options": [
+        "A. Location of shock",
+        "B. Duration",
+        "C. Voltage",
+        "D. Lethality"
+      ],
+      "answer": "A",
+      "keyPoints": "<li>The key difference is the location where the electric current is applied.</li><li>Macroshock is current applied to the body surface.</li><li>Microshock is a much smaller current applied directly to or near the heart.</li><li>Microshock can cause ventricular fibrillation with currents as low as 100 μA, far below the threshold for macroshock.</li>",
+      "explanation": "Microshock refers to electric shock located in or near the heart. A current as low as 100 μA passing through the heart can produce ventricular fibrillation. Pacemaker electrodes, central venous catheters, pulmonary artery catheters, and other devices in the heart are necessary prerequisites for microshock. Because the line isolation monitor has a threshold of 2 mA (2000 μA) for alarming, it will not protect against microshock."
+    },
+    {
+      "qNumber": 72,
+      "question": "Intraoperative awareness under general anesthesia can be eliminated by closely monitoring",
+      "options": [
+        "A. Electroencephalogram",
+        "B. BP/heart rate",
+        "C. Bispectral index (BIS)",
+        "D. None of the above"
+      ],
+      "answer": "D",
+      "keyPoints": "<li>Intraoperative awareness is a rare but serious complication.</li><li>No single monitor, including EEG, BIS, or vital signs, can completely eliminate the risk of awareness.</li><li>While monitors like BIS can reduce the incidence, they are not foolproof.</li><li>Awareness is more common in high-risk surgeries like major trauma, cardiac, and obstetrics.</li>",
+      "explanation": "Intraoperative awareness or recall during general anesthesia is rare (overall incidence is 0.2%, for obstetrics 0.4%, for cardiac 1%-1.5%) except for major trauma, which has a reported incidence as high as 43%. With the electroencephalogram, trends can be identified with changes in the depth of anesthesia; however, the sensitivity and specificity of the available trends are such that none serve as a sole indicator of anesthesia depth. Although using the bispectral index monitor may reduce the risk of recall, it, like the other listed signs as well as patient movement, does not totally eliminate recall."
+    },
+    {
+      "qNumber": 73,
+      "question": "A mechanically ventilated patient is transported from the OR to the ICU using a portable ventilator that consumes 2 L/min of oxygen to run the mechanically controlled valves and drive the ventilator. The transport cart is equipped with an “E” cylinder with a gauge pressure of 2000 psi. The patient receives a VT of 500 mL at a rate of 10 breaths/min. If the ventilator requires 200 psi to operate, how long could the patient be mechanically ventilated?",
+      "options": [
+        "A. 20 minutes",
+        "B. 40 minutes",
+        "C. 60 minutes",
+        "D. 80 minutes"
+      ],
+      "answer": "D",
+      "keyPoints": "<li>Calculate patient's minute ventilation: 500 mL/breath * 10 breaths/min = 5 L/min.</li><li>Calculate total O2 consumption: 5 L/min (patient) + 2 L/min (ventilator) = 7 L/min.</li><li>A full 'E' cylinder (2000 psi) has 625 L. The ventilator stops at 200 psi, so usable volume is 90% of total, which is ~560 L.</li><li>Calculate duration: 560 L / 7 L/min = 80 minutes.</li>",
+      "explanation": "The minute ventilation is 5 L (0.5 L per breath at 10 breaths/min) and 2 L/min to drive the ventilator for a total O2 consumption of 7 L/min. A full oxygen “E” cylinder contains 625 L. Ninety percent of the volume of the cylinder (≈560 L) can be delivered before the ventilator can no longer be driven. At a rate of 7 L/min, this supply would last about 80 minutes."
+    },
+    {
+      "qNumber": 74,
+      "question": "A 135-kg man is ventilated at a rate of 14 breaths/min with a VT of 600 mL and positive end-expiratory pressure (PEEP) of 5 cm H2O during a laparoscopic banding procedure. Peak airway pressure is 50 cm H2O, and the patient is fully relaxed with a nondepolarizing neuromuscular blocking agent. How can peak airway pressure be reduced without a loss of alveolar ventilation?",
+      "options": [
+        "A. Increase the inspiratory flow rate",
+        "B. Take off PEEP",
+        "C. Reduce the I:E ratio (e.g., change from 1:3 to 1:2)",
+        "D. Decrease VT to 300 and increase rate to 28"
+      ],
+      "answer": "C",
+      "keyPoints": "<li>Peak airway pressure is the maximum pressure reached during inspiration.</li><li>Reducing the I:E ratio from 1:3 to 1:2 increases the inspiratory time.</li><li>A longer inspiratory time allows the tidal volume to be delivered more slowly, resulting in a lower peak airway pressure.</li><li>Decreasing tidal volume while increasing rate maintains minute ventilation but can reduce alveolar ventilation due to dead space.</li>",
+      "explanation": "After eliminating reversible causes of high peak airway pressures (e.g., occlusion of the endotracheal tube, mainstem intubation, or bronchospasm), adjusting the ventilator can reduce the peak airway pressure. Increasing the inspiratory flow rate would cause the airway pressures to go up faster and would produce higher peak airway pressures. Removing PEEP would lower peak pressure at the expense of alveolar ventilation. Changing the I:E ratio from 1:3 to 1:2 will permit 8% (25% inspiratory time to 33% inspiratory time) more time for the VT to be administered and will result in lower airway pressures. Decreasing the VT to 300 and increasing the rate to 28 would give the same minute ventilation but not the same alveolar ventilation. Recall that alveolar ventilation equals (frequency) times (VT minus dead space), and because dead space is the same (about 2 mL/kg ideal weight), alveolar ventilation would be reduced, in this case to a dangerously low level. Another option is to change from volume-cycled to pressure-cycled ventilation, which produces a more constant pressure over time instead of the peaked pressures seen with fixed VT ventilation."
+    },
+    {
+      "qNumber": 75,
+      "question": "The pressure and volume per minute delivered from the central hospital oxygen supply are",
+      "options": [
+        "A. 2100 psi and 650 L/min",
+        "B. 1600 psi and 100 L/min",
+        "C. 75 psi and 100 L/min",
+        "D. 50 psi and 50 L/min"
+      ],
+      "answer": "D",
+      "keyPoints": "<li>Central hospital pipeline supplies are regulated to a lower, safer pressure than cylinders.</li><li>The standard pipeline pressure for oxygen is approximately 50 psi.</li><li>This pressure is sufficient to power the anesthesia machine's flowmeter, ventilator, and the oxygen flush valve (which delivers 35-75 L/min).</li>",
+      "explanation": "The central hospital oxygen supply to the ORs is designed to give enough pressure and oxygen flow to run the three oxygen components of the anesthesia machine (patient fresh gas flow, anesthesia ventilator, and oxygen flush valve). The oxygen flowmeter on the anesthesia machine is designed to run at an oxygen pressure of 50 psi, and for emergency purposes the oxygen flush valve delivers oxygen at 35 to 75 L/min."
+    },
+    {
+      "qNumber": 76,
+      "question": "During normal laminar airflow, resistance is dependent on which characteristic of oxygen?",
+      "options": [
+        "A. Density",
+        "B. Viscosity",
+        "C. Molecular weight",
+        "D. Temperature"
+      ],
+      "answer": "B",
+      "keyPoints": "<li>Laminar flow is smooth, orderly, and occurs at low flow rates.</li><li>Resistance to laminar flow is primarily determined by the gas's viscosity (Poiseuille's Law).</li><li>Turbulent flow is chaotic, occurs at high flow rates, and its resistance is primarily determined by the gas's density.</li>",
+      "explanation": "Within the respiratory system, both laminar and turbulent flows exist. At low flow rates, the respiratory flow tends to be laminar, like a series of concentric tubes that slide over one another with the center tubes flowing faster than the more peripheral tubes. Laminar flow is usually inaudible and is dependent on gas viscosity. Turbulent flow tends to be faster, is audible, and is dependent on gas density. Gas density can be decreased by using a mixture of helium with oxygen."
+    },
+    {
+      "qNumber": 77,
+      "question": "If the oxygen cylinder were being used as the source of oxygen at a remote anesthetizing location and the oxygen flush valve on an anesthesia machine were pressed and held down, as during an emergency situation, each of the items below would be bypassed during 100% oxygen delivery EXCEPT",
+      "options": [
+        "A. O2 flowmeter",
+        "B. First-stage regulator",
+        "C. Vaporizer check valve",
+        "D. Vaporizers"
+      ],
+      "answer": "B",
+      "keyPoints": "<li>The O2 flush valve receives gas from the intermediate-pressure circuit.</li><li>The first-stage regulator reduces high cylinder pressure (e.g., 2200 psi) to the intermediate pressure (e.g., 45 psi).</li><li>Therefore, gas must pass through the first-stage regulator before reaching the flush valve.</li><li>The flush valve bypasses the flowmeters and vaporizers (the low-pressure circuit).</li>",
+      "explanation": "Anesthesia workstations have high-pressure, intermediate-pressure, and low-pressure circuits. The high-pressure circuit is from the oxygen cylinder to the oxygen pressure regulator (first-stage regulator), which takes the oxygen pressure from a high of 2200 psi to 45 psi. The intermediate-pressure circuit consists of the pipeline pressure of about 50 to 55 psi and goes to the second-stage regulator, which then lowers the pressure to 14 to 26 psi (depending on the machine). The low-pressure circuit then consists of the flow tubes, vaporizer manifold, vaporizers, and vaporizer check valve to the common gas outlet. The oxygen flush valve is in the intermediate-pressure circuit and bypasses the low-pressure circuit."
+    },
+    {
+      "qNumber": 78,
+      "question": "After induction and intubation with confirmation of tracheal placement, the O2 saturation begins to fall. The O2 analyzer shows 4% inspired oxygen. The oxygen line pressure is 65 psi. The O2 tank on the back of the anesthesia machine has a pressure of 2100 psi and is turned on. The oxygen saturation continues to fall. The next step should be to",
+      "options": [
+        "A. Exchange the tank",
+        "B. Replace pulse oximeter probe",
+        "C. Disconnect O2 line from hospital source",
+        "D. Extubate and start mask ventilation"
+      ],
+      "answer": "C",
+      "keyPoints": "<li>A pipeline pressure of 65 psi is abnormally high (normal is 50-55 psi).</li><li>The machine will preferentially use the source with the higher pressure (the pipeline).</li><li>The low inspired O2 (4%) indicates a crossover or contamination of the pipeline gas.</li><li>Disconnecting from the wall pipeline will force the machine to use the backup O2 tank, which is at a regulated pressure of 45 psi.</li>",
+      "explanation": "Two major problems should be noted in this case. The first obvious problem is the inspired oxygen concentration of 4%, a concentration that is not possible if the gases going to the machine are appropriate unless the oxygen analyzer is faulty. Given the dire consequences of a hypoxic gas mixture, one must assume the oxygen analyzer is correct and work on the premise that the O2 pipeline is supplying a gas other than oxygen. Second, the oxygen line pressure is 65 psi. The pipeline pressures are normally around 50 to 55 psi, whereas the pressure from the oxygen cylinder, if the cylinder is turned on, is reduced to 45 psi. For the oxygen tank to deliver oxygen to the patient, the pipeline pressure needs to be less than 45 psi, which in this case will occur only when the pipeline is disconnected. Although we rarely think of problems with hospital gas lines, a survey of more than 200 hospitals showed about 33% had problems with the pipelines. The most common pipeline problems were low pressure, followed by high pressure and, very rarely, crossed gas lines."
+    },
+    {
+      "qNumber": 79,
+      "question": "The correct location for placement of the V5 lead is",
+      "options": [
+        "A. Midclavicular line, third intercostal space",
+        "B. Anterior axillary line, fourth intercostal space",
+        "C. Midclavicular line, fifth intercostal space",
+        "D. Anterior axillary line, fifth intercostal space"
+      ],
+      "answer": "D",
+      "keyPoints": "<li>The V5 lead is a precordial (chest) lead in a standard 12-lead EKG.</li><li>Its correct placement is on the anterior axillary line.</li><li>This line is at the same horizontal level as V4, which is the fifth intercostal space.</li><li>V5 is highly sensitive for detecting myocardial ischemia.</li>",
+      "explanation": "There are many ways to monitor the electric activity of the heart. The five-electrode system using one lead for each limb and the fifth lead for the precordium is commonly used in the OR. The precordial lead placed in the V5 position (anterior axillary line in the fifth intercostal space) gives the V5 tracing, which, combined with the standard lead II, are the most common tracings used to look for myocardial ischemia."
+    },
+    {
+      "qNumber": 80,
+      "question": "The diameter index safety system refers to the interface between",
+      "options": [
+        "A. Pipeline source and anesthesia machine",
+        "B. Gas cylinders and anesthesia machine",
+        "C. Vaporizers and refilling connectors attached to bottles of volatile anesthetics",
+        "D. Both pipeline and gas cylinders interface with anesthesia machine"
+      ],
+      "answer": "A",
+      "keyPoints": "<li>The Diameter Index Safety System (DISS) uses specific-sized threaded connections.</li><li>It is designed to prevent incorrect gas line connections between the hospital's pipeline outlets and the anesthesia machine.</li><li>The Pin Index Safety System (PISS) is used for gas cylinders.</li><li>Keyed fillers are used for vaporizers.</li>",
+      "explanation": "The diameter index safety system provides threaded, noninterchangeable connections for medical gas pipelines through the hospital as well as to the anesthesia machine. The pin index safety system has two metal pins in different arrangements around the yoke on the back of anesthesia machines, with each arrangement for a specific gas cylinder. Vaporizers often have keyed fillers that attach to the bottle of anesthetic and the vaporizer. Vaporizers not equipped with keyed fillers occasionally have been misfilled with the wrong anesthetic liquid."
+    },
+    {
+      "qNumber": 81,
+      "question": "Each of the following is cited as an advantage of calcium hydroxide lime (Amsorb Plus, Drägersorb) over soda lime EXCEPT",
+      "options": [
+        "A. Compound A is not formed",
+        "B. CO is not formed",
+        "C. More absorptive capacity per 100 g of granules",
+        "D. It does not contain NaOH or KOH"
+      ],
+      "answer": "C",
+      "keyPoints": "<li>Calcium hydroxide lime lacks strong bases (NaOH, KOH), preventing formation of Compound A with sevoflurane and Carbon Monoxide (CO) with desiccated absorbent.</li><li>Its major disadvantage is a lower CO2 absorptive capacity compared to soda lime.</li><li>Soda lime absorbs ~26 L of CO2 per 100g, while calcium hydroxide lime absorbs only ~10.2 L.</li>",
+      "explanation": "Calcium hydroxide lime does not contain the monovalent hydroxide bases that are present in soda lime (namely, NaOH and KOH). Sevoflurane in the presence of NaOH or KOH is degraded to trace amounts of compound A, which is nephrotoxic to rats at high concentrations. Soda lime normally contains about 13% to 15% water, but if the soda lime is desiccated (water content <5%—which has occurred if the machine is not used for a while and the fresh gas flow is left on) and is exposed to current volatile anesthetics (isoflurane, sevoflurane, and especially desflurane), CO can be produced. Neither compound A nor CO is formed when calcium hydroxide lime is used. With soda lime and calcium hydroxide lime, the indicator dye changes from white to purple as the granules become exhausted. The two major disadvantages of calcium hydroxide lime are the expense and the fact that its absorptive capacity is about half that of soda lime (10.2 L of CO2/100 g of calcium hydroxide lime versus 26 L of CO2/100 g of soda lime)."
+    },
+    {
+      "qNumber": 82,
+      "question": "The arrows in the figure above indicate",
+      "options": [
+        "A. Respiratory variation",
+        "B. An underdamped signal",
+        "C. An overdamped signal",
+        "D. Atrial fibrillation"
+      ],
+      "answer": "B",
+      "keyPoints": "<li>The arterial line waveform shows an exaggerated systolic peak and a low diastolic trough, resulting in a wide pulse pressure.</li><li>This 'ringing' or overshoot is characteristic of an underdamped system.</li><li>An overdamped system would show a blunted waveform with a narrow pulse pressure.</li><li>The mean arterial pressure (MAP) often remains accurate in both underdamped and overdamped systems.</li>",
+      "explanation": "The aim of direct invasive monitoring is to give continuous arterial BPs that are similar to the intermittent noninvasive arterial BPs from a cuff, as well as to give a port for arterial blood samples. The displayed signal reflects the actual pressure and the distortions from the measuring system (i.e., the catheter, tubing, stopcocks, and amplifier). Although the signal is usually accurate, at times we see an underdamped or an overdamped signal. In an underdamped signal, as in this case, exaggerated readings are noted (widened pulse pressure). In an overdamped signal, readings are diminished (narrowed pulse pressure). However, the mean BP tends to be accurate in both underdamped and overdamped signals."
+    },
+    {
+      "qNumber": 83,
+      "question": "During a laparoscopic cholecystectomy, exhaled CO2 is 6%, but inhaled CO2 is 1%. Which explanation could NOT account for rebreathing CO2?",
+      "options": [
+        "A. Channeling through soda lime",
+        "B. Faulty expiratory valve",
+        "C. Exhausted soda lime",
+        "D. Absorption of CO2 through peritoneum"
+      ],
+      "answer": "D",
+      "keyPoints": "<li>Rebreathing CO2 is indicated by an inspired CO2 greater than zero on the capnogram.</li><li>Causes include exhausted absorbent, channeling, or incompetent unidirectional valves in the breathing circuit.</li><li>Absorption of CO2 from the peritoneum during laparoscopy increases the patient's total CO2 load and EtCO2, but it does not cause rebreathing of previously exhaled gas.</li>",
+      "explanation": "Rebreathing of expired gases (e.g., stuck open expiratory or inspiratory valves), faulty removal of CO2 from the CO2 absorber (e.g., exhausted CO2 absorber, channeling through a CO2 absorber, or having the CO2 absorber bypassed—an option in some older anesthetic machines), or addition of CO2 from a gas supply (rarely done with current anesthetic machines) can all increase inspired CO2. The absorption of CO2 during laparoscopic surgery when CO2 is used as the abdominal distending gas will increase absorption of CO2 but will not cause an increase in inspired CO2."
+    }
+  ]
+}

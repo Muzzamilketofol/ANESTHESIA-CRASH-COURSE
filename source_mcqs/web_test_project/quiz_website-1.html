@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICU Quiz Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+    <!-- Main Container -->
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8 min-h-screen flex items-center justify-center">
+
+        <!-- Login Page -->
+        <div id="loginPage" class="page active w-full max-w-md">
+            <div class="bg-white p-8 rounded-2xl shadow-lg fade-in">
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-extrabold text-slate-900">ICU Quiz Hub</h1>
+                    <p class="text-slate-500 mt-2">Please log in to access your dashboard.</p>
+                </div>
+                <form id="loginForm">
+                    <div class="space-y-6">
+                        <div>
+                            <label for="username" class="block text-sm font-medium text-slate-700">Username</label>
+                            <input type="text" id="username" name="username" required
+                                class="mt-1 block w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                        </div>
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
+                            <input type="password" id="password" name="password" required
+                                class="mt-1 block w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                        </div>
+                    </div>
+                    <p id="loginError" class="text-red-500 text-sm mt-4 text-center h-4"></p>
+                    <div class="mt-6">
+                        <button type="submit"
+                            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-transform transform hover:scale-105">
+                            Log In
+                        </button>
+                    </div>
+                </form>
+            </div>
+             <p class="text-center text-xs text-slate-400 mt-4">Default admin login - Username: <strong>admin</strong>, Password: <strong>password123</strong></p>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="adminDashboard" class="page w-full max-w-7xl">
+            <div class="bg-white p-8 rounded-2xl shadow-lg fade-in">
+                <header class="flex justify-between items-center mb-8 border-b pb-4">
+                    <div>
+                        <h1 class="text-3xl font-extrabold text-slate-900">Admin Dashboard</h1>
+                        <p class="text-slate-500">Manage user access and track progress.</p>
+                    </div>
+                    <button id="adminLogoutBtn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition-transform transform hover:scale-105">Logout</button>
+                </header>
+
+                <section class="mb-8">
+                    <h2 class="text-xl font-bold text-slate-800 mb-4">Create New User</h2>
+                    <form id="createUserForm" class="bg-slate-50 p-6 rounded-lg border grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                        <div class="flex-grow">
+                            <label for="newUsername" class="block text-sm font-medium text-slate-700">New Username</label>
+                            <input type="text" id="newUsername" required
+                                class="mt-1 block w-full px-3 py-2 bg-white border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                         <div class="flex-grow">
+                            <label for="newPassword" class="block text-sm font-medium text-slate-700">Password</label>
+                            <input type="password" id="newPassword" required
+                                class="mt-1 block w-full px-3 py-2 bg-white border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <button type="submit"
+                            class="py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                            Create User
+                        </button>
+                    </form>
+                    <p id="newUserFeedback" class="text-green-600 mt-4 h-6 font-medium text-center"></p>
+                </section>
+
+                <section>
+                    <h2 class="text-xl font-bold text-slate-800 mb-4">Registered Users & Access Control</h2>
+                    <div id="userListContainer" class="bg-slate-50 p-2 rounded-lg border max-h-[60vh] overflow-y-auto">
+                        <div id="userList" class="w-full">
+                            <!-- User list table will be populated by JS -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- User Dashboard -->
+        <div id="userDashboard" class="page w-full max-w-5xl">
+             <div class="bg-white p-8 rounded-2xl shadow-lg fade-in">
+                <header class="flex justify-between items-center mb-6 border-b pb-4">
+                    <div>
+                        <h1 class="text-3xl font-extrabold text-slate-900">Welcome, <span id="welcomeUsername"></span>!</h1>
+                        <p class="text-slate-500">Your available books and chapters.</p>
+                    </div>
+                    <button id="userLogoutBtn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition-transform transform hover:scale-105">Logout</button>
+                </header>
+
+                <section id="metricsSection" class="mb-8 p-6 bg-slate-50 rounded-lg border"></section>
+
+                <main id="booksContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Book cards will be populated here -->
+                </main>
+            </div>
+        </div>
+        
+        <!-- Chapter Page -->
+        <div id="chapterPage" class="page w-full max-w-5xl">
+             <div class="bg-white p-8 rounded-2xl shadow-lg fade-in">
+                 <header class="flex justify-between items-center mb-6 border-b pb-4">
+                    <div>
+                        <h1 id="chapterPageTitle" class="text-3xl font-extrabold text-slate-900"></h1>
+                        <p class="text-slate-500">Select a chapter to begin the quiz.</p>
+                    </div>
+                    <button id="backToDashboardBtn" class="bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 px-4 rounded-lg transition-transform transform hover:scale-105">
+                        &larr; Back to Dashboard
+                    </button>
+                </header>
+                <main id="chapterListContainer" class="space-y-3"></main>
+             </div>
+        </div>
+
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM ELEMENTS ---
+            const pages = document.querySelectorAll('.page');
+            const loginForm = document.getElementById('loginForm');
+            const loginError = document.getElementById('loginError');
+            const createUserForm = document.getElementById('createUserForm');
+            const newUserFeedback = document.getElementById('newUserFeedback');
+            const userList = document.getElementById('userList');
+            const welcomeUsername = document.getElementById('welcomeUsername');
+            const metricsSection = document.getElementById('metricsSection');
+            const booksContainer = document.getElementById('booksContainer');
+            const chapterPage = document.getElementById('chapterPage');
+            const chapterPageTitle = document.getElementById('chapterPageTitle');
+            const chapterListContainer = document.getElementById('chapterListContainer');
+            const backToDashboardBtn = document.getElementById('backToDashboardBtn');
+            const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+            const userLogoutBtn = document.getElementById('userLogoutBtn');
+
+            // --- DATA STRUCTURE ---
+             const bookData = [
+                { id: "benington", name: "Benington", chapters: [
+                    { name: "Vol 1 - A", path: "benington/vol 1 - A.html" },
+                    { name: "Vol 1 - B", path: "benington/vol 1 - B.html" },
+                    { name: "Vol 1 - C", path: "benington/vol 1 - C.html" },
+                    { name: "Vol 2 (green) - A", path: "benington/vol 2 (green) - A.html" },
+                    { name: "Vol 2 (green) - B", path: "benington/vol 2 (green) - B.html" },
+                    { name: "Vol 2 (green) - C", path: "benington/vol 2 (green) - c.html" },
+                ]},
+                { id: "brian", name: "Brian", chapters: [
+                    { name: "Ch 1 Equip and Physics - A", path: "brian/ch 1 equip and physics - a.html" },
+                    { name: "Ch 1 Equip and Physics - B", path: "brian/ch 1 equip and physics - b.html" },
+                    { name: "Ch 1 Equip and Physics - C", path: "brian/ch 1 equip and physics - c.html" },
+                    { name: "Ch 2 Resp and Ice - A", path: "brian/ch 2 resp and ice - a.html" },
+                    { name: "Ch 3 IV Pharma - A", path: "brian/ch 3 IV pharma - a.html" },
+                    { name: "Ch 3 IV Pharma - B", path: "brian/ch 3 IV pharma - b.html" },
+                    { name: "Ch 3 IV Pharma - C", path: "brian/ch 3 IV pharma - c.html" },
+                    { name: "Ch 4 Volatile Pharma 1", path: "brian/ch 4 volatile pharma 1.html" },
+                    { name: "Ch 4 Volatile Pharma 2", path: "brian/ch 4 volatile pharma 2.html" },
+                    { name: "Ch 5 Blood Prod and Transfusion", path: "brian/ch 5 blood prod and transfusion.html" },
+                    { name: "Ch 6 General Anesthesia - A", path: "brian/ch 6 General anesthesia - A.txt" },
+                    { name: "Ch 6 General Anesthesia - B", path: "brian/ch 6 General anesthesia - B.txt" },
+                    { name: "Ch 6 General Anesthesia - C", path: "brian/ch 6 General anesthesia - C.txt" },
+                    { name: "Ch 7 Peads - A", path: "brian/ch 7 peads - a.txt" },
+                    { name: "Ch 7 Peads - B", path: "brian/ch 7 peads - b.txt" },
+                    { name: "Ch 8 Obs - A", path: "brian/ch 8 obs - a.txt" },
+                    { name: "Ch 8 Obs - B", path: "brian/ch 8 obs - b.txt" },
+                    { name: "Ch 8 Obs - C", path: "brian/ch 8 obs - c.txt" },
+                    { name: "Ch 9 Neuro", path: "brian/ch 9 neuro.txt" },
+                    { name: "Ch 10 Anesth - A", path: "brian/ch 10 anesth - a.txt" },
+                    { name: "Ch 10 Anesth - B", path: "brian/ch 10 anesth - b.txt" },
+                    { name: "Ch 10 Anesth - C", path: "brian/ch 10 anesth - c.txt" },
+                    { name: "Ch 11 Clinical - A", path: "brian/ch 11 clinical - a.txt" },
+                    { name: "Ch 11 Clinical - B", path: "brian/ch 11 clinical - b.txt" },
+                ]},
+                { id: "bughdad", name: "Bughdad", chapters: [
+                    { name: "Ch 1", path: "bughdad/ch 1.html" }, { name: "Ch 2", path: "bughdad/ch 2.html" },
+                    { name: "Ch 3", path: "bughdad/ch 3.html" }, { name: "Ch 4", path: "bughdad/ch 4.html" },
+                    { name: "Ch 5", path: "bughdad/ch 5.html" }, { name: "Ch 6", path: "bughdad/ch 6.html" },
+                    { name: "Ch 7", path: "bughdad/ch 7.html" }, { name: "Ch 8", path: "bughdad/ch 8.html" },
+                    { name: "Ch 9", path: "bughdad/ch 9.html" }, { name: "Ch 10", path: "bughdad/ch 10.html" },
+                ]},
+                { id: "comprehensive", name: "Comprehensive", chapters: [
+                    { name: "1 - A", path: "comprehensive/1 - a.txt" }, { name: "1 - B", path: "comprehensive/1 - b.txt" },
+                    { name: "2 - A", path: "comprehensive/2 - a.txt" }, { name: "2 - B", path: "comprehensive/2 - b.txt" },
+                    { name: "5 - A", path: "comprehensive/5 - a.txt" }, { name: "6 - B", path: "comprehensive/6 - b.txt" },
+                    { name: "7 - A", path: "comprehensive/7 - a.txt" }, { name: "7 - B", path: "comprehensive/7 - b.txt" },
+                    { name: "7 - C", path: "comprehensive/7 - c.txt" }, { name: "8 - A", path: "comprehensive/8 - a.txt" },
+                    { name: "10 - A", path: "comprehensive/10 - a.txt" }, { name: "10 - B", path: "comprehensive/10 - b.txt" },
+                    { name: "10 - C", path: "comprehensive/10 - c.txt" }, { name: "11", path: "comprehensive/11 - .txt" },
+                    { name: "13 - C", path: "comprehensive/13 - c.txt" }, { name: "14 - A", path: "comprehensive/14 - a.txt" },
+                    { name: "14 - B", path: "comprehensive/14 - b.txt" }, { name: "15 - B", path: "comprehensive/15 - b.txt" },
+                    { name: "15", path: "comprehensive/15 - .txt" }, { name: "16 - A", path: "comprehensive/16 - a.txt" },
+                    { name: "16 - B", path: "comprehensive/16 - b.txt" }, { name: "17 - A", path: "comprehensive/17 - a.txt" },
+                    { name: "17 - B", path: "comprehensive/17 - b.txt" }, { name: "17 - C", path: "comprehensive/17 - c.txt" },
+                    { name: "17 - D", path: "comprehensive/17 - d.txt" },
+                ]},
+                { id: "cyprian", name: "Cyprian", chapters: [
+                    { name: "Vol 1 - 1", path: "cyprian/vol 1 - 1.txt" }, { name: "Vol 1 - 2", path: "cyprian/vol 1 - 2.txt" },
+                    { name: "Vol 1 - 3", path: "cyprian/vol 1 - 3.txt" }, { name: "Vol 1 - 4", path: "cyprian/vol 1 - 4.txt" },
+                    { name: "Vol 1 - 5", path: "cyprian/vol 1 - 5.txt" }, { name: "Vol 1 - 6", path: "cyprian/vol 1 - 6.txt" },
+                    { name: "Vol 2 - 1", path: "cyprian/vol 2 - 1.txt" }, { name: "Vol 2 - 2", path: "cyprian/vol 2 - 2.txt" },
+                    { name: "Vol 2 - 3", path: "cyprian/vol 2 - 3.txt" }, { name: "Vol 2 - 4", path: "cyprian/vol 2 - 4.txt" },
+                    { name: "Vol 2 - 5", path: "cyprian/vol 2 - 5.txt" }, { name: "Vol 2 - 6", path: "cyprian/vol 2 - 6.txt" },
+                ]},
+                { id: "hozefa", name: "Hozefa", chapters: [
+                    { name: "A", path: "hozefa/A.html" }, { name: "B", path: "hozefa/B.html" },
+                    { name: "C", path: "hozefa/C.html" }, { name: "D", path: "hozefa/D.html" },
+                    { name: "E", path: "hozefa/E.html" }, { name: "G", path: "hozefa/G.html" },
+                    { name: "H", path: "hozefa/H.html" }, { name: "I", path: "hozefa/I.html" },
+                    { name: "K", path: "hozefa/K.html" },
+                ]},
+                { id: "james", name: "James", chapters: [
+                    { name: "James A-1", path: "james/james a-1.txt" }, { name: "James A-2", path: "james/james a-2.txt" },
+                    { name: "James B-1", path: "james/james b-1.txt" }, { name: "James B-2", path: "james/james b-2.txt" },
+                    { name: "James C-1", path: "james/james c-1.txt" }, { name: "James C-2", path: "james/james c-2.txt" },
+                    { name: "James D-1", path: "james/james d-1.txt" }, { name: "James D-2", path: "james/james d-2.txt" },
+                ]},
+                { id: "rakesh", name: "Rakesh", chapters: [
+                    { name: "A", path: "rakesh/a.html" }, { name: "B", path: "rakesh/b.html" },
+                    { name: "C", path: "rakesh/c.html" }, { name: "Test 1", path: "rakesh/test 1.html" },
+                    { name: "Test 2", path: "rakesh/test 2.html" }, { name: "Test 3", path: "rakesh/test 3.html" },
+                ]},
+                { id: "ramsey", name: "Ramsey", chapters: [
+                    { name: "Cardiothorax", path: "ramsey/cardiothorax.html" }, { name: "Ch Pain", path: "ramsey/ch pain.html" },
+                    { name: "Day Care Gyn Plastic", path: "ramsey/day care gyn plastic.html" }, { name: "Ent Max Fac Opth", path: "ramsey/ent max fac opth.html" },
+                    { name: "ICU", path: "ramsey/icu.html" }, { name: "Mock Test", path: "ramsey/mock test.html" },
+                    { name: "Neurosurg", path: "ramsey/neurosurg.html" }, { name: "Obs", path: "ramsey/obs.html" },
+                    { name: "Ortho Trauma", path: "ramsey/ortho trauma.html" }, { name: "Peads", path: "ramsey/peads.html" },
+                    { name: "Pre Op", path: "ramsey/pre op.html" }, { name: "Resus", path: "ramsey/resus.html" },
+                    { name: "Vas and Gen", path: "ramsey/vas and gen.html" },
+                ]}
+            ];
+            let users = {};
+
+            // --- FUNCTIONS ---
+            function showPage(pageId) {
+                pages.forEach(page => page.classList.remove('active'));
+                const activePage = document.getElementById(pageId);
+                if (activePage) activePage.classList.add('active');
+            }
+
+            function loadUsers() {
+                const storedUsers = localStorage.getItem('quizUsersV4');
+                if (storedUsers) {
+                    users = JSON.parse(storedUsers);
+                } else {
+                    users = {
+                        admin: { password: 'password123', access: ['all'], progress: {} }
+                    };
+                    saveUsers();
+                }
+                Object.keys(users).forEach(username => {
+                    if (!users[username].progress) {
+                        users[username].progress = {};
+                    }
+                });
+                saveUsers();
+            }
+
+            function saveUsers() {
+                localStorage.setItem('quizUsersV4', JSON.stringify(users));
+            }
+            
+            function getTotalAccessibleChapters(userAccess) {
+                 const accessibleBooks = userAccess.includes('all') 
+                    ? bookData 
+                    : bookData.filter(book => userAccess.includes(book.id));
+                return accessibleBooks.reduce((total, book) => total + book.chapters.length, 0);
+            }
+
+            function renderUserList() {
+                userList.innerHTML = '';
+                const table = document.createElement('table');
+                table.className = 'w-full text-sm text-left';
+                table.innerHTML = `
+                    <thead class="bg-slate-200 text-slate-600 uppercase sticky top-0 z-10">
+                        <tr>
+                            <th class="p-3">Username</th>
+                            <th class="p-3">Password</th>
+                            <th class="p-3">Progress</th>
+                            <th class="p-3">Book Access</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                `;
+                const tbody = table.querySelector('tbody');
+
+                Object.entries(users).forEach(([username, userData]) => {
+                    if (username === 'admin') return;
+                    const row = tbody.insertRow();
+                    row.className = 'border-b border-slate-200 bg-white';
+                    row.insertCell().textContent = username;
+                    row.cells[0].className = 'p-3 font-medium';
+                    row.insertCell().textContent = userData.password;
+                    row.cells[1].className = 'p-3';
+                    const progressCell = row.insertCell();
+                    progressCell.className = 'p-3';
+                    const completedCount = Object.keys(userData.progress || {}).length;
+                    const totalCount = getTotalAccessibleChapters(userData.access);
+                    progressCell.textContent = `${completedCount} / ${totalCount} chapters`;
+                    const accessCell = row.insertCell();
+                    accessCell.className = 'p-3 flex flex-wrap gap-x-4 gap-y-2';
+                    bookData.forEach(book => {
+                        const label = document.createElement('label');
+                        label.className = 'flex items-center space-x-2 text-xs cursor-pointer';
+                        const checkbox = document.createElement('input');
+                        checkbox.type = 'checkbox';
+                        checkbox.value = book.id;
+                        checkbox.checked = userData.access.includes(book.id);
+                        checkbox.className = 'form-checkbox h-4 w-4 rounded text-blue-600 focus:ring-blue-500';
+                        checkbox.dataset.user = username;
+                        checkbox.addEventListener('change', (e) => {
+                            updateUserAccess(e.target.dataset.user, e.target.value, e.target.checked);
+                            renderUserList();
+                        });
+                        label.appendChild(checkbox);
+                        label.appendChild(document.createTextNode(book.name));
+                        accessCell.appendChild(label);
+                    });
+                });
+                userList.appendChild(table);
+            }
+
+            function updateUserAccess(username, bookId, hasAccess) {
+                const userAccess = users[username].access;
+                if (hasAccess) {
+                    if (!userAccess.includes(bookId)) userAccess.push(bookId);
+                } else {
+                    users[username].access = userAccess.filter(id => id !== bookId);
+                }
+                saveUsers();
+            }
+
+            function renderUserDashboard(username) {
+                welcomeUsername.textContent = username;
+                booksContainer.innerHTML = '';
+                const userData = users[username];
+                if (!userData) return;
+                const userAccess = userData.access || [];
+                const userProgress = userData.progress || {};
+                const accessibleBooks = userAccess.includes('all') 
+                    ? bookData 
+                    : bookData.filter(book => userAccess.includes(book.id));
+
+                const totalChapters = accessibleBooks.reduce((sum, book) => sum + book.chapters.length, 0);
+                const completedChapters = Object.keys(userProgress).filter(path => 
+                    accessibleBooks.some(book => book.chapters.some(ch => ch.path === path))
+                ).length;
+                const remainingChapters = totalChapters - completedChapters;
+                const overallProgress = totalChapters > 0 ? (completedChapters / totalChapters) * 100 : 0;
+
+                metricsSection.innerHTML = `
+                    <h2 class="text-xl font-bold text-slate-800 mb-4">Your Progress</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                        <div class="p-4 bg-white rounded-lg border"><p class="text-2xl font-bold text-blue-600">${completedChapters}</p><p class="text-sm text-slate-500">Completed</p></div>
+                        <div class="p-4 bg-white rounded-lg border"><p class="text-2xl font-bold text-amber-600">${remainingChapters}</p><p class="text-sm text-slate-500">Remaining</p></div>
+                        <div class="p-4 bg-white rounded-lg border"><p class="text-2xl font-bold text-slate-700">${totalChapters}</p><p class="text-sm text-slate-500">Total Quizzes</p></div>
+                        <div class="p-4 bg-white rounded-lg border"><p class="text-2xl font-bold text-green-600">${Math.round(overallProgress)}%</p><p class="text-sm text-slate-500">Completion</p></div>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-4 mt-4"><div class="bg-green-500 h-4 rounded-full text-white text-xs flex items-center justify-center" style="width: ${overallProgress}%">${Math.round(overallProgress)}%</div></div>`;
+
+                if (accessibleBooks.length === 0) {
+                    booksContainer.innerHTML = '<p class="text-center text-slate-500 mt-8">You have not been granted access to any books yet. Please contact the administrator.</p>';
+                    return;
+                }
+
+                accessibleBooks.forEach(book => {
+                    const bookCompletedChapters = book.chapters.filter(ch => userProgress[ch.path]).length;
+                    const bookTotalChapters = book.chapters.length;
+                    const bookProgress = bookTotalChapters > 0 ? (bookCompletedChapters / bookTotalChapters) * 100 : 0;
+
+                    const bookCard = document.createElement('button');
+                    bookCard.className = 'text-left p-6 bg-white border border-slate-200 rounded-lg shadow-sm hover:shadow-lg hover:border-blue-500 transition-all duration-300 transform hover:-translate-y-1';
+                    bookCard.dataset.bookId = book.id;
+                    bookCard.innerHTML = `
+                        <h3 class="font-bold text-lg text-slate-800">${book.name}</h3>
+                        <div class="w-full bg-slate-200 rounded-full h-2 my-2">
+                            <div class="bg-blue-600 h-2 rounded-full" style="width: ${bookProgress}%"></div>
+                        </div>
+                        <p class="text-xs text-slate-500">${bookCompletedChapters} / ${bookTotalChapters} Chapters Completed</p>
+                    `;
+                    bookCard.addEventListener('click', () => {
+                        renderChapterPage(username, book.id);
+                        showPage('chapterPage');
+                    });
+                    booksContainer.appendChild(bookCard);
+                });
+            }
+
+            function renderChapterPage(username, bookId) {
+                const book = bookData.find(b => b.id === bookId);
+                if (!book) return;
+
+                chapterPageTitle.textContent = book.name;
+                chapterListContainer.innerHTML = '';
+                const userProgress = users[username]?.progress || {};
+
+                book.chapters.forEach(chapter => {
+                    const isCompleted = userProgress[chapter.path];
+                    const listItem = document.createElement('div');
+                    listItem.className = 'flex items-center p-3 rounded-md transition ' + (isCompleted ? 'bg-green-50' : 'hover:bg-slate-50');
+
+                    const icon = isCompleted 
+                        ? '<svg class="w-5 h-5 text-green-500 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
+                        : '<svg class="w-5 h-5 text-slate-400 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>';
+                    
+                    listItem.innerHTML = `${icon} <a href="${chapter.path}" target="_blank" data-path="${chapter.path}" class="flex-grow ${isCompleted ? 'text-slate-500 line-through' : 'text-blue-600 hover:underline'}">${chapter.name}</a>`;
+                    
+                    listItem.querySelector('a').addEventListener('click', () => {
+                        trackCompletion(username, chapter.path);
+                    });
+
+                    chapterListContainer.appendChild(listItem);
+                });
+            }
+            
+            function trackCompletion(username, chapterPath) {
+                if (!users[username].progress) users[username].progress = {};
+                users[username].progress[chapterPath] = true;
+                saveUsers();
+                // No need to re-render immediately as the link click will open a new tab.
+                // The dashboard will be updated on next load/view.
+            }
+
+            function logout() {
+                sessionStorage.removeItem('loggedInUser');
+                showPage('loginPage');
+            }
+
+            // --- EVENT LISTENERS ---
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = e.target.username.value;
+                const password = e.target.password.value;
+                if (users[username] && users[username].password === password) {
+                    loginError.textContent = '';
+                    sessionStorage.setItem('loggedInUser', username);
+                    if (username === 'admin') {
+                        showPage('adminDashboard');
+                        renderUserList();
+                    } else {
+                        showPage('userDashboard');
+                        renderUserDashboard(username);
+                    }
+                } else {
+                    loginError.textContent = 'Invalid username or password.';
+                }
+            });
+
+            createUserForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const newUsername = document.getElementById('newUsername').value.trim();
+                const newPassword = document.getElementById('newPassword').value.trim();
+                
+                if (users[newUsername]) {
+                    newUserFeedback.textContent = 'Username already exists.';
+                } else if (!newUsername || !newPassword) {
+                     newUserFeedback.textContent = 'Username and password are required.';
+                } else {
+                    users[newUsername] = { password: newPassword, access: [], progress: {} };
+                    saveUsers();
+                    renderUserList();
+                    newUserFeedback.textContent = `User "${newUsername}" created successfully.`;
+                    createUserForm.reset();
+                }
+                setTimeout(() => newUserFeedback.textContent = '', 5000);
+            });
+
+            backToDashboardBtn.addEventListener('click', () => {
+                const username = sessionStorage.getItem('loggedInUser');
+                renderUserDashboard(username); // Re-render to update metrics
+                showPage('userDashboard');
+            });
+
+            adminLogoutBtn.addEventListener('click', logout);
+            userLogoutBtn.addEventListener('click', logout);
+
+            // --- INITIALIZATION ---
+            function init() {
+                loadUsers();
+                const loggedInUser = sessionStorage.getItem('loggedInUser');
+                if (loggedInUser && users[loggedInUser]) {
+                    if (loggedInUser === 'admin') {
+                        showPage('adminDashboard');
+                        renderUserList();
+                    } else {
+                        showPage('userDashboard');
+                        renderUserDashboard(loggedInUser);
+                    }
+                } else {
+                    showPage('loginPage');
+                }
+            }
+
+            init();
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final FRCA Practice Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #D1FAE5 !important; /* Green-100 */
+            border-color: #10B981 !important; /* Green-500 */
+            color: #065F46; /* Green-800 */
+        }
+        .incorrect {
+            background-color: #FEE2E2 !important; /* Red-100 */
+            border-color: #EF4444 !important; /* Red-500 */
+            color: #991B1B; /* Red-800 */
+        }
+        .disabled-pointer {
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto bg-white rounded-xl shadow-2xl p-6 md:p-10">
+        <!-- Quiz Header -->
+        <div id="quiz-header" class="mb-6">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 text-center mb-2">Final FRCA Practice Quiz</h1>
+            <p class="text-gray-500 text-center">Test your knowledge with these single best answer questions.</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="progress-section" class="mb-6">
+            <div class="flex justify-between mb-1">
+                <span class="text-base font-medium text-gray-700">Progress</span>
+                <span id="progress-text" class="text-sm font-medium text-gray-700">Question 1 of 30</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area" class="mb-6">
+            <p id="question-text" class="text-lg text-gray-800 leading-relaxed"></p>
+        </div>
+
+        <!-- Options Area -->
+        <div id="options-area" class="grid grid-cols-1 gap-4">
+            <!-- Options will be dynamically inserted here -->
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden">
+            <h3 id="feedback-title" class="text-xl font-bold mb-2"></h3>
+            <div id="feedback-content" class="text-gray-700 space-y-2"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 flex justify-end">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-300 hidden">Next Question</button>
+        </div>
+
+        <!-- Summary Screen -->
+        <div id="summary-screen" class="hidden">
+            <h2 class="text-3xl font-bold text-gray-800 text-center mb-4">Quiz Complete!</h2>
+            <div class="text-center bg-blue-50 border-l-4 border-blue-500 text-blue-700 p-4 rounded-lg mb-6">
+                <p class="text-xl">You answered <span id="score-correct" class="font-bold"></span> out of <span id="score-total" class="font-bold"></span> questions correctly.</p>
+            </div>
+            
+            <div id="wrong-answers-summary">
+                <h3 class="text-2xl font-semibold text-gray-800 mt-8 mb-4">Review Your Incorrect Answers</h3>
+                <p id="all-correct-msg" class="text-center text-green-600 font-semibold hidden">Congratulations! You answered all questions correctly.</p>
+                <div id="wrong-questions-list" class="space-y-6">
+                    <!-- Incorrect questions will be listed here -->
+                </div>
+                 <div class="mt-6">
+                    <h4 class="text-xl font-semibold text-gray-700 mb-2">Incorrect Question Numbers:</h4>
+                    <p id="wrong-serial-numbers" class="text-red-600 font-mono p-3 bg-red-50 rounded-md"></p>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                <button id="restart-btn" class="bg-gray-700 text-white font-bold py-3 px-8 rounded-lg hover:bg-gray-800 transition duration-300">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "A 40-year-old female who is intubated and ventilated following a subarachnoid haemorrhage (SAH) 7 days previously has a serum sodium concentration of 128mmol/l and serum osmolality of 270 mOsm/kg. Which of the following statements is true?",
+                options: [
+                    "Cerebral salt-wasting syndrome (CSWS) is rarely associated with SAH",
+                    "Cerebral salt-wasting syndrome is associated with a reduced serum osmolality",
+                    "To diagnose SIADH, the patient must be clinically dehydrated",
+                    "SIADH almost always requires pharmacological treatment",
+                    "To diagnose SIADH urine osmolality must be greater than serum osmolality"
+                ],
+                answer: "e",
+                keyPoints: [
+                    "**SIADH Diagnostic Criteria:** Requires hypotonic hyponatraemia (serum Na+ < 135mmol/l and serum osmolality < 280 mOsm/l).",
+                    "**Urine vs. Serum Osmolality:** A key diagnostic feature of SIADH is that urine osmolality is inappropriately high compared to the serum (urine osmolality > serum osmolality).",
+                    "**Volume Status:** Patients with SIADH are clinically euvolaemic (not dehydrated), which distinguishes it from CSWS where patients are hypovolaemic.",
+                    "**Urine Sodium:** In SIADH, urine sodium concentration is typically > 18mmol/l.",
+                    "**Other Functions:** Diagnosis also requires normal thyroid, adrenal, and renal function."
+                ],
+                explanation: "The diagnostic criteria for SIADH are: \n- Hypotonic hyponatraemia (serum sodium < 135mmol/l and serum osmolality < 280 mOsm/l)\n- Urine osmolality > serum osmolality\n- Urine sodium concentration > 18mmol/l\n- Normal thyroid, adrenal and renal function\n- Clinical euvolaemia\nSIADH is often a self-limiting disease.\nCerebral salt-wasting syndrome (CSWS) is characterized by renal loss of sodium resulting in polyuria, natriuresis, hyponatraemia and hypovolaemia. It is the clinical signs of dehydration that differentiate it from SIADH. CSWS is predominantly associated with SAH and traumatic brain injury. The biochemical criteria for CSWS are:\n- Low or normal serum sodium\n- High or normal serum osmolality\n- High or normal urine osmolality\n- Increased haematocrit, urea, bicarbonate and albumin as a consequence of hypovolaemia."
+            },
+            {
+                question: "An 82-year-old female undergoes total hip replacement under general anaesthesia. She receives an intravenous induction and volatile maintenance, with propofol and isoflurane, respectively. In recovery she becomes extremely agitated and appears to be hallucinating, in association with a sinus tachycardia at a rate of 110 bpm. Which of the following drugs, if administered during the procedure, is most likely to be responsible for her current clinical state?",
+                options: [
+                    "Atropine 0.6 mg",
+                    "Morphine 5 mg",
+                    "Ephedrine 6 mg",
+                    "Isoflurane 1.1%",
+                    "Cyclizine 50 mg"
+                ],
+                answer: "a",
+                keyPoints: [
+                    "**Central Anticholinergic Syndrome (CAS):** This is a likely diagnosis, characterized by central excitation (agitation, delirium) or depression.",
+                    "**Causative Drugs:** Caused by antimuscarinic drugs that cross the blood-brain barrier, such as atropine and hyoscine.",
+                    "**Peripheral Signs:** CAS is often accompanied by peripheral anticholinergic effects like tachycardia, dry mouth, and blurred vision.",
+                    "**Other Implicated Drugs:** Other drugs with anticholinergic activity like some antihistamines, antipsychotics, and tricyclic antidepressants can also cause CAS.",
+                    "**Diagnosis/Treatment:** The anticholinesterase drug physostigmine can help diagnose and treat CAS."
+                ],
+                explanation: "This patient is most likely to be suffering from the central anticholinergic syndrome (CAS). This is a disorder caused by cerebral penetration of antimuscarinic drugs, leading to a syndrome of central excitation or depression. It may thus be characterized by emergence delirium and agitation or by reduced consciousness level and coma.\nCAS is frequently associated with peripheral anticholinergic side effects including dry mouth, tachycardia, blurred vision and urinary retention. Any anticholinergic drug able to cross the blood–brain barrier may be implicated, including atropine and hyoscine. Other candidate drugs include antihistamines, antipsychotics, and tricyclic antidepressants, some of which demonstrate anticholinergic activity.\nThe diagnosis and treatment of CAS may be assisted by the anticholinesterase drug physostigmine, though symptoms may recur after its effect ceases."
+            },
+            {
+                question: "The commonest source of airborne micro-particles in the operating theatre is:",
+                options: [
+                    "Staff failing to wear facemasks",
+                    "Foot traffic into and out of theatre",
+                    "Staff wearing home-laundered theatre clothing",
+                    "Intraoperative use of a forced air warmer (e.g. Bair Hugger®)",
+                    "Staff failing to wear footwear covers"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "**Primary Source:** The most significant source of airborne micro-particles in the OR is foot traffic into and out of the theatre.",
+                    "**Minimizing Risk:** Traffic should be minimized, especially while surgical incisions are open, to reduce contamination.",
+                    "**Facemasks:** Facemasks are primarily required for staff within the sterile surgical field, not all staff in the theatre.",
+                    "**Footwear Covers:** Footwear covers do not significantly reduce particle counts and can contaminate hands during application/removal.",
+                    "**Air Warmers:** Appropriately maintained forced air warmers use filtered air and are not a major source of particles."
+                ],
+                explanation: "This question illustrates an important point with respect to infection control. Facemasks are only required for staff within the sterile surgical field. Home laundering of theatre clothing is acceptable as long as the clothing is not worn outside theatre. Forced air warmers that are appropriately maintained provide filtered air without particles. Footwear covers do not reduce particles, but reliably contaminate the hands of those using them! Traffic through the theatre is the most significant source of microparticles and should be minimized, particularly while the incision is open."
+            },
+            {
+                question: "The introduction of the agent Suggamadex has drastically changed the management of aminosteroid-induced neuromuscular blockade. Which of the following facts concerning its use is most accurate?",
+                options: [
+                    "It can be used to rapidly reverse blockade induced by vecuronium, rocuronium and pancuronium",
+                    "A deep block, characterized by no train of four (TOF) twitches, but a post-tetanic count (PTC) of 1–2 can be successfully reversed using a dose of 2 mg/kg",
+                    "If rocuronium is used in a dose of 1.2 mg/kg for a RSI, it can be completely reversed after 3 minutes using a dose of 12 mg/kg",
+                    "The activity of the oral contraceptive pill may be reduced by Suggamadex",
+                    "The speed of reversal of neuromuscular blockade is slower if a volatile anaesthetic has been used to maintain anaesthesia"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "**Hormonal Contraception Interaction:** Suggamadex can reduce the efficacy of hormonal contraceptives. This effect is considered equivalent to missing a dose.",
+                    "**Mechanism of Action:** Suggamadex works by directly binding (encapsulating) aminosteroid neuromuscular blockers.",
+                    "**Specificity:** It is effective for reversing rocuronium and vecuronium, but NOT pancuronium.",
+                    "**Dosing for Deep Block:** Reversal of a deep block (PTC 1-2) requires a dose of 4 mg/kg, not 2 mg/kg.",
+                    "**Dosing for Rescue Reversal:** Immediate reversal of a 1.2 mg/kg rocuronium dose requires 16 mg/kg of Suggamadex."
+                ],
+                explanation: "Suggamadex is a gamma-cyclodextrin molecule that is indicated for the rapid reversal of aminosteroid-induced neuromuscular blockade. It is effective when rocuronium or vecuronium have been used (but not pancuronium), the speed of action being slightly slower with vecuronium. Its rapid and complete reversal of rocuronium-induced blockade may provide a viable alternative to the use of suxamethonium. It works by binding the neuromuscular blocker directly and therefore has minimal side effects.\nSeveral dose-finding studies have been performed, and the recommended doses for use are as follows:\n- For reversal of shallow neuromuscular blockade (presence of two twitches on TOF monitor) – 2 mg/kg\n- For reversal of deep neuromuscular blockade (presence of no TOF twitches but a PTC of 1–2) – 4 mg/kg\n- For rescue reversal following rocuronium 1.2 mg/kg – after 3 minutes – 16 mg/kg\nSub-therapeutic doses will result in either incomplete reversal or recurrence of the block. There is no evidence to suggest a difference in reversal time if volatile maintenance has been used, as is the case with neostigmine. The drug may reduce the activity of hormonal contraceptive agents. The effect is thought to be equivalent to taking the pill 12 hours too late."
+            },
+            {
+                question: "Anaesthesia provided for electroconvulsive therapy (ECT) is frequently provided in remote locations and the conduct of anaesthesia may influence the efficacy of treatment. Which of the following statements is most correct?",
+                options: [
+                    "It is recommended that anaesthesia must be provided by a consultant anaesthetist",
+                    "The presence of an anaesthetic machine is mandatory",
+                    "Pipeline oxygen must be available",
+                    "Propofol should be avoided as it prevents the induction of an adequate seizure",
+                    "Suxamethonium is used primarily to prevent musculoskeletal injury"
+                ],
+                answer: "e",
+                keyPoints: [
+                    "**Suxamethonium's Role:** Suxamethonium is administered to induce muscle paralysis, which prevents musculoskeletal injuries (e.g., fractures, dislocations) from the forceful muscle contractions during the induced seizure.",
+                    "**Anaesthetist Provision:** A consultant must be responsible for the service, but a trained post-fellowship trainee can provide the anaesthesia.",
+                    "**Equipment:** An anaesthetic machine and pipeline oxygen are not mandatory, but a flow-controlled oxygen supply with a backup is required.",
+                    "**Propofol Use:** Propofol is commonly used for anaesthesia in ECT. Although it is an anticonvulsant, it provides good haemodynamic stability.",
+                    "**Monitoring:** Full AAGBI standard monitoring is mandatory for all ECT procedures."
+                ],
+                explanation: "Anaesthesia for ECT presents a challenge in a remote site. The recommendations from the AAGBI and RCoA are that a consultant should be responsible for the provision of anaesthetic services in this area, but a post-fellowship trainee may undertake the lists as long as they have been trained appropriately and achieved all competencies relating to anaesthesia in this area. They must have access to a fixed telephone line for immediate advice and a consultant must be available to provide assistance if needed. An anaesthetic machine and pipeline oxygen are not mandatory, but there must be a flow-controlled oxygen supply with a reserve supply immediately available. Full monitoring to AAGBI standards is mandatory.\nPropofol is anticonvulsant and raises the seizure threshold, but is widely used since the withdrawal of methohexitone (which lowered the seizure threshold). Propofol provides good haemodynamic stability following the surge of sympathetic activity that is produced. Etomidate is sometimes used for resistant cases, but results in less cardiovascular stability.\nSuxamethonium in a dose of 0.25–1.0 mg/kg is widely used to prevent injury from sudden and forceful muscular contraction produced as a result of the seizure."
+            },
+            {
+                question: "The provision of general anaesthesia in the MRI scanner has many equipment considerations. Which of the following statements is most accurate?",
+                options: [
+                    "Equipment designated as magnetic resonance (MR) safe will function normally and not interfere with the correct operation of the MR imaging equipment",
+                    "MR compatible equipment should pose no safety threat to either patients or staff",
+                    "MR conditional equipment has been shown to demonstrate no known hazards in a specified MR environment",
+                    "3-tesla (T) MRI scanners are quicker, more efficient and cause fewer problems with monitoring than 1.5-T scanners",
+                    "The use of temperature probes should be avoided"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "**MR Conditional:** This term means an item poses no known hazards *in a specified MR environment with specified conditions of use*. It's the most precise and common safety designation.",
+                    "**MR Safe:** This term means the item presents no safety hazard, but gives *no guarantee* it will function correctly or not interfere with imaging.",
+                    "**'MR Compatible' is Obsolete:** This term is no longer used due to ambiguity and past safety incidents.",
+                    "**3-T vs 1.5-T Scanners:** 3-T scanners offer better image quality but cause *more* interference with monitoring and have greater heating effects.",
+                    "**Temperature Probes:** Standard probes can cause thermal injury, but specific MR conditional probes are available and can be used safely."
+                ],
+                explanation: "The increasing demand for the provision of anaesthetic services in the MRI scanner requires the anaesthetist to have a thorough knowledge of the equipment specifications that are required according to the type and strength of the scanner being used.\nTo avoid ambiguity, the term MRI compatible is no longer used as there have been numerous reports of injuries to patients and staff even with equipment that has been certified as compatible. Two terms are now used as standard to describe the safety of equipment in this environment:\nMR conditional refers to an item that has been demonstrated to pose no known hazards in a specified environment with specified conditions of use.\nMR safe designated equipment presents no safety hazard to patients or personnel when taken into the MR room providing that instructions concerning its use are correctly followed. There is, however, no guarantee that it will function correctly or not interfere with the image quality produced.\nThe majority of scanners in the UK generate a field strength of 1.5 tesla (T) but, increasingly, 3-T scanners are being installed and in many cases replacing the older 1.5-T machines. It must not be assumed that equipment conditional at 1.5 T is also conditional at 3 T as this is usually not the case. The main advantage of 3 T systems is improved image quality, but the claims of increased speed and efficiency are debatable. The higher field strength causes more interference with monitoring and the heating effect is much more evident, making them unsuitable for children less than 2 years of age.\nTemperature probes can risk conducting heat and causing thermal injury but MR conditional probes are now available."
+            },
+            {
+                question: "A 62-year-old male admitted to the ICU following emergency repair of ruptured abdominal aortic aneurysm repair has developed multisystem organ failure and thrombocytopenia. He is prescribed continuous haemofiltration with an ultrafiltrate of 35 ml/kg per hour. The lifespan of the filter is short due to problems attributed to clot formation despite using unfractionated heparin. You have just been informed that the patient has heparin-induced thrombotic thrombocytopenia. What first-line strategy would you employ to improve the lifespan of the filter?",
+                options: [
+                    "Change the unfractionated heparin to LMWH",
+                    "Prescribe warfarin to maintain INR 1.5–2.5",
+                    "Use epoprostenol instead of heparin",
+                    "Administer the replacement fluid pre-filter",
+                    "Administer danaparoid"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "**Pre-dilution:** Administering the replacement fluid pre-filter (pre-dilution) dilutes the blood entering the filter, reducing haematocrit and protein concentration.",
+                    "**Effect of Pre-dilution:** This haemodilution decreases the viscosity of blood within the filter, which can reduce the likelihood of clot formation and improve filter lifespan.",
+                    "**HITT Management:** Heparin-Induced Thrombotic Thrombocytopenia (HITT) is a prothrombotic state. Simply stopping heparin is insufficient; an alternative anticoagulant (like danaparoid) is needed, but improving filter life mechanically is a key first step.",
+                    "**Contraindicated Options:** LMWH should be avoided due to cross-reactivity. Warfarin is not for acute use in HITT due to risk of skin necrosis.",
+                    "**Alternative Anticoagulation:** While alternative anticoagulants like epoprostenol or danaparoid are used in HITT, pre-dilution is a non-pharmacological, first-line strategy to address the filter clotting problem itself."
+                ],
+                explanation: "Heparin-induced thrombocytopenia is the development of thrombocytopenia due to the administration of heparin, an anticoagulant. When thrombosis is identified, the condition is called heparin-induced thrombotic thrombocytopenia (HITT).\nThere are two problems to consider in this question. Firstly, there is the problem of HITT. Secondly, the patient requires renal replacement therapy but has clot formation on the filter membrane reducing its efficiency. As HITT is a prothrombotic condition, it is insufficient to simply stop heparin administration. An alternative anticoagulant should be prescribed, but the first-line strategy would be to administer the fluid pre-filter.\nAspirin is not an option and warfarin should not be administered in the acute setting as there is a risk of skin necrosis. LMWH has less risk of HITT formation than unfractionated heparins but should still be avoided. Alternative anticoagulants include lepirudin and danaparoid.\nDanaparoid is an anticoagulant that works by inhibiting activated factor Xa. It is used as a heparinoid substitute in HIT. It can be administered intravenously and may cause thrombocytopenia. It should be used with caution in asthmatics."
+            },
+            {
+                question: "Analgesia for upper limb procedures can be provided by means of a brachial plexus block. For operations on the proximal part of the upper limb, a relatively high approach is required and an interscalene block is used. Which of the following is true?",
+                options: [
+                    "Diaphragmatic paralysis occurs commonly after bilateral stellate ganglion block",
+                    "An interscalene block commonly misses the roots of the ulnar nerve",
+                    "There is significant risk of intrathecal injection at this level",
+                    "2% of interscalene blocks result in recurrent laryngeal nerve palsy",
+                    "60% of interscalene blocks result in a phrenic nerve block"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "**Ulnar Sparing:** The interscalene block targets the upper roots (C5, C6, C7) of the brachial plexus and commonly fails to adequately block the lower roots (C8, T1), which form the ulnar nerve. This makes it unsuitable for hand surgery.",
+                    "**Phrenic Nerve Block:** Phrenic nerve block is an almost universal side effect (nearly 100%) of an interscalene block, not 60%. This causes ipsilateral diaphragmatic paralysis, so bilateral blocks are contraindicated.",
+                    "**Stellate Ganglion Block:** This can occur in up to 25% of cases, causing Horner's syndrome.",
+                    "**Recurrent Laryngeal Nerve Palsy:** This occurs in 5-10% of cases, causing hoarseness.",
+                    "**Target Area:** It is the ideal block for surgery on the shoulder, humerus, and elbow."
+                ],
+                explanation: "The interscalene approach to the brachial plexus can be used to provide analgesia for the shoulder, humerus and elbow. It commonly fails to block C8 and T1 and is therefore known as an ‘ulnar sparing’ block and cannot be used reliably for surgery on the forearm or hand.\nThe phrenic nerve is blocked in almost all interscalene blocks, so the block should only ever be used on one side at a time. Even one-sided blocks have been shown to have a measurable effect on respiratory mechanics and this should be taken into account when assessing patients and deciding how to proceed.\nThe stellate ganglion can be blocked in up to 25% of cases. This would result in Horner’s syndrome. Five to ten per cent of interscalene blocks result in recurrent laryngeal nerve palsy."
+            },
+            {
+                question: "A 27-year-old man on the ICU underwent decompressive craniectomy 7 days following an acute subdural haematoma. He remains intubated and ventilated and has become agitated with a heart rate of 120 bpm and a BP of 80/40mmHg. His urine output is 200 ml/h. Further serum and urinalysis reveals the following results:\nSerum osmolality 300 mOsm/l; Na+ 120 mmol/l\nUrine osmolality 300 mOsm/l; Na+ 40 mEq/l\nWhich of the following would be the most appropriate next step in your management?",
+                options: [
+                    "Fluid restriction",
+                    "Fluid resuscitation with 0.9% NaCl",
+                    "Demeclocycline",
+                    "Fludrocortisone",
+                    "Desmopressin"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "**Diagnosis is CSWS:** The clinical picture (hypotension, tachycardia) points to hypovolaemia. Combined with hyponatraemia and significant natriuresis post-brain injury, this strongly suggests Cerebral Salt-Wasting Syndrome (CSWS).",
+                    "**CSWS vs SIADH:** CSWS is a state of volume depletion due to renal salt loss. In contrast, SIADH is a state of euvolaemia or mild hypervolaemia.",
+                    "**Correct Management:** The primary treatment for CSWS is to restore plasma volume and sodium. Initial management involves fluid resuscitation with isotonic saline (0.9% NaCl).",
+                    "**Incorrect Management:** Fluid restriction (treatment for SIADH) would worsen the hypovolaemia and hypotension in this patient.",
+                    "**Other Drugs:** Fludrocortisone can be used in resistant CSWS. Demeclocycline is used for SIADH. Desmopressin is for diabetes insipidus."
+                ],
+                explanation: "The main cause of the agitation in this ventilated patient is hyponatraemia. Hyponatraemia is a common complication post brain injury and it is essential to find out the underlying cause in order to guide further treatment. The two most important differential diagnoses in a patient with a brain injury are syndrome of inappropriate ADH (SIADH) and cerebral saltwasting syndrome (CSWS). Both are characterized by low serum sodium and raised urinary sodium and urine osmolality, but there are some important distinctions between the two.\nThe patient with CSWS produces large volumes of urine which results in plasma volume depletion. They will appear dehydrated and show signs of hypovolaemia (which may explain the tachycardia and hypotension in this case). In SIADH, low volumes of concentrated urine are produced, and patients tend to be euvolaemic.\nAs a result, the management of the two is extremely different. Whilst SIADH is treated with fluid restriction and demeclocycline 600–1200 mg/day to inhibit the renal response of ADH, CSWS requires restoration of plasma volume and sodium levels. This can be initially done with 0.9% NaCl, although hypertonic saline can be considered. Fludrocortisone 0.1–0.4 mg/day is given in resistant cases for postural hypotension.\nDesmopressin is synthetic vasopressin and is used in the treatment of cranial diabetes insipidus and von Willebrand’s disease."
+            },
+            {
+                question: "A patient with a known history of migraine presents to the emergency department with a severe migraine, which has failed to respond to his usual treatment of paracetamol and ibuprofen. Which of the following is most likely to help him with his acute pain?",
+                options: [
+                    "Sumitriptan",
+                    "Amitriptyline",
+                    "Codeine",
+                    "Propanolol",
+                    "Pizotifen"
+                ],
+                answer: "a",
+                keyPoints: [
+                    "**Acute Migraine Treatment:** Triptans (e.g., sumatriptan) are a first-line treatment for acute migraine attacks, especially when simple analgesics fail.",
+                    "**Prophylactic Treatments:** Amitriptyline, propranolol, and pizotifen are used for the *prophylaxis* (prevention) of migraines, not for treating an acute attack.",
+                    "**Opioids (Codeine):** Narcotics like codeine are generally not recommended for the emergency treatment of migraine as they can be associated with delayed recovery and medication-overuse headache.",
+                    "**Mechanism of Triptans:** Triptans are serotonin (5-HT1B/1D) receptor agonists that cause vasoconstriction of cranial blood vessels and inhibit pain pathways.",
+                    "**Administration:** For rapid effect in an emergency setting, sumatriptan can be given subcutaneously."
+                ],
+                explanation: "Migraine occurs in 15% of the UK adult population. It is estimated that 190 000 attacks are experienced every day, with three-quarters of those affected reporting disability. Those who suffer migraine attacks typically give an account of recurrent episodic moderate or severe headaches lasting part of a day or up to 3 days and that can be associated with gastrointestinal symptoms. Migraine can also occur with or without an aura with its principal differential diagnosis being tension-type headache.\nThe evidence for many acute anti-migraine drugs is lacking. For aspirin/metoclopramide in combination, the evidence is better, and for the ‘triptans’ it is generally good. Recommended analgesic doses for acute migraine are typically greater than standard doses to achieve rapid therapeutic levels against a background of gastric stasis. These drugs should be used without codeine or dihydrocodeine. In fact, narcotics are not recommended for the emergency treatment of migraine as their use can be associated with delayed recovery.\nIn this question a rapid response is required and sumatriptan subcutaneously is the triptan of choice as only sumatriptan offers this option. However, some specialists favour diclofenac 75 mg intramuscularly, which can be given alone or in combination with an antiemetic. In addition, rehydration with intravenous saline is advisable.\nThe other options b, d and e are all used in the prophylactic treatment of migraine."
+            },
+            {
+                question: "A 19-year-old female presents to the emergency department stating that she took an overdose of 50 × 500 milligram paracetamol tablets 30 minutes ago. It is decided to attempt gastrointestinal decontamination. Which of the following regimens would be the most appropriate in order to reduce paracetamol absorption in this patient?",
+                options: [
+                    "30 millilitres of ipecacuanha administered by mouth to induce vomiting",
+                    "Whole bowel irrigation with 1.5 litres/hour polyethylene glycol via nasogastric tube until the effluent runs clear",
+                    "Whole bowel irrigation with 2 litres/hour polyethylene glycol via nasogastric tube until the effluent runs clear",
+                    "Gastric lavage via a 30 F orogastric tube",
+                    "Activated charcoal 50 grams administered by mouth"
+                ],
+                answer: "e",
+                keyPoints: [
+                    "**First-line Treatment:** Single-dose activated charcoal is the most appropriate method for gastrointestinal decontamination if the patient presents within 1 hour of ingestion.",
+                    "**Dosage:** The standard dose for an adult is 50 grams (or 1 g/kg).",
+                    "**Mechanism:** Activated charcoal adsorbs the drug in the gut, preventing its absorption into the bloodstream.",
+                    "**Ineffective/Outdated Methods:** Gastric lavage, ipecacuanha (syrup of ipecac), and whole bowel irrigation are no longer recommended for routine use in poisoning due to lack of evidence of benefit and potential for harm.",
+                    "**Time is Critical:** The effectiveness of activated charcoal decreases significantly as time from ingestion increases. It is most effective within 30-60 minutes."
+                ],
+                explanation: "Gastrointestinal decontamination is not recommended for routine use in patients subjected to oral poisoning since it may be associated with unpleasant and potentially hazardous side effects. Furthermore, it is very unlikely to be effective beyond 1 hour after poison ingestion.\nThe most appropriate method for this patient is activated charcoal. Activated charcoal weakly binds most drugs and allows their elimination without absorption. If a dose of 1 g/kg is administered 30 minutes after poisoning, it reduces drug absorption by 90%, reducing to 30% at 1 hour. It should not be administered after 1 hour, nor should it be used in poisoning with the following drugs:\n- Iron\n- Ethylene glycol\n- Lithium\n- Methanol\n- Acids\n- Alkalis\n- Corrosive drugs\nRepeated doses of activated charcoal at 6-hourly intervals may be of benefit in cases of poisoning with enteric-coated drugs. Ipecacuanha is an emetogenic drug which induces vomiting within 20 minutes of administration. Its use is not recommended by the European Association of Poisons Centres and Clinical Toxicologists.\nWhole bowel irrigation with 1.5 to 2 litres/hour of polyethylene glycol is not recommended for routine use in poisoning, though it may be effective when used to treat ingestion of sustained-release preparations.\nGastric lavage has been used to clear the stomach of drug fragments within one hour of drug ingestion, though its use is unsupported by evidence of clinical effectiveness. It may be associated with significant complications such as pulmonary aspiration."
+            },
+            {
+                question: "A 26-year-old male weighing 70 kg has presented to the emergency department following a house fire. He is estimated to have full thickness burns to the chest, abdomen, back and right arm. He has partial thickness burns to the right leg. Using the Parkland formula, you estimate that the amount of replacement fluid the patient requires in the first 8 hours is:",
+                options: [
+                    "8820 ml Hartmann’s solution",
+                    "8820 ml 4.5% human serum albumin solution",
+                    "6300 ml Hartmann’s solution",
+                    "6300 ml 4.5% human serum albumin solution",
+                    "17640 ml Hartmann’s solution"
+                ],
+                answer: "a",
+                keyPoints: [
+                    "**Rule of Nines:** Calculate Total Body Surface Area (TBSA) burned. Chest (9%) + Abdomen (9%) + Back (18%) + Right Arm (9%) + Right Leg (18%) = 63% TBSA.",
+                    "**Parkland Formula:** Total fluid in 24h = 4ml x Body Weight (kg) x TBSA (%).",
+                    "**Calculation:** 4ml x 70kg x 63% = 17,640 ml.",
+                    "**First 8 Hours:** Half of the total fluid is given in the first 8 hours from the time of the burn.",
+                    "**Final Answer:** 17,640 ml / 2 = 8,820 ml. The fluid of choice is a crystalloid like Hartmann's solution."
+                ],
+                explanation: "The Parkland formula for resuscitation of burns patients is:\n- Fluid requirements = TBSA burned(%) x wt (kg) x 4 ml\n- (Give half of total requirements in first 8 hours, then give second half over next 16 hours.)\n- The fluid administered is Hartmann’s solution.\nFor the purposes of this question you need to estimate the fluid requirements based on total body surface area (TBSA) burned and not just full thickness burn surface area.\nUsing the rule of 9s the TBSA burned can be calculated:\nChest 9%\nAbdomen 9%\nBack 18%\nRight arm 9%\nRight leg 18%\nTBSA = 63%\nTherefore, estimated fluid requirements are:\n63 × 70 × 4 = 17 640 ml of Hartmann’s solution\n8820 ml (i.e. half) should be given in the first 8 hours"
+            },
+            {
+                question: "An understanding of hypoplastic left heart syndrome (HLHS) can aid understanding of the fetal heart, and can demonstrate how ventilatory strategies can be used to manipulate physiology. Which statement is correct regarding HLHS?",
+                options: [
+                    "It is the most frequently occurring duct-dependent cardiac malformation, and may initially be managed with a prostaglandin infusion to maintain duct patency and systemic circulation, until the child reaches 3 kg in weight",
+                    "Children should have SpO2 in the normal, or near normal range following repair in the neonatal period (Norwood procedure)",
+                    "If the SpO2 is 88% following Norwood procedure, a sensible first option would be to decrease the FiO2",
+                    "Rising lactate and hypotension following initial surgery can be an indication to start vasopressors",
+                    "Patients with a Fontan circulation benefit from a low circulating volume as this offloads the single ventricle, and reduces cardiac work"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "**Balanced Circulation:** After a Norwood procedure, the goal is a balanced circulation between the pulmonary (PBF) and systemic (SBF) circuits. A typical target SpO2 is 75-85%.",
+                    "**High SpO2 is a Problem:** An SpO2 of 88% is too high, indicating excessive PBF at the expense of SBF ('pulmonary steal'). This can lead to systemic hypoperfusion, metabolic acidosis, and shock.",
+                    "**Manipulating PVR:** To correct this imbalance, pulmonary vascular resistance (PVR) needs to be increased. Decreasing the FiO2 (e.g., by adding nitrogen to the inspired gas or even allowing mild hypoventilation to increase PaCO2) will increase PVR, reduce PBF, and improve SBF.",
+                    "**Fontan Circulation:** Patients with a Fontan circulation are highly preload-dependent and require a high circulating volume to maintain pulmonary blood flow, which is passive.",
+                    "**HLHS is Duct-Dependent:** HLHS is a duct-dependent circulation where systemic flow relies on the patent ductus arteriosus (PDA). Prostaglandin infusion is used to keep the duct open before surgery."
+                ],
+                explanation: "Knowledge of specialized paediatric cardiac surgery is not required for the diploma of the FRCA. However, it does require understanding of the fetal circulation.\nHLHS is a rare congenital cardiac lesion characterized by underdevelopment of the left ventricle, outflow tract, mitral valve and aortic valve. The right ventricle receives venous return and ejects into the pulmonary circulation in the normal manner, but the only route for blood to take into the systemic circulation is via the ductus arteriosus (an example of a ductdependent circulation). The duct can be kept open for the first few days with a prostaglandin infusion, but surgical correction is always required.\nSurgical repair occurs in three stages:\n1. (Modified) Norwood procedure (neonatal period);\n2. Cavopulmonary shunt;\n3. Total cavopulmonary connection (usually around 4 years old).\nIf these patients require critical care or anaesthesia for surgery at a future date, a key aspect of management is to maintain a high circulating volume and central venous pressure as pulmonary blood flow is now dependent on venous pressure and venous return rather than ventricular function."
+            },
+            {
+                question: "Fibromyalgia is part of a spectrum of chronic pain disorders. Progress has been made in the treatment of chronic pain, but reliable long-term treatment is still problematic. In the treatment of fibromyalgia, which of the following is most correct?",
+                options: [
+                    "Tricyclic antidepressants reduce pain by increasing 5-HT release",
+                    "SSRIs improve mood but have little effect on pain",
+                    "MAOIs have no role in chronic pain",
+                    "Lidocaine infusions of 5–8 mg/kg over 2 hours reduce daily pain scores",
+                    "The ‘Magill’ scale describes patient responses to TENS therapy"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "**SSRIs Role:** Selective Serotonin Reuptake Inhibitors (SSRIs) are effective at improving mood and co-morbid depression in fibromyalgia patients, but have not been shown to have a significant direct effect on pain scores.",
+                    "**TCAs Mechanism:** Tricyclic Antidepressants (TCAs), like amitriptyline, are beneficial for pain and sleep in fibromyalgia. They work by reducing the *reuptake* of serotonin (5-HT) and noradrenaline, not by increasing its release.",
+                    "**MAOIs Role:** Monoamine Oxidase Inhibitors (MAOIs) can be beneficial in fibromyalgia, helping with pain, mood, and sleep.",
+                    "**Lidocaine Infusion Dose:** Intravenous lidocaine infusions are used for some chronic pain states, but the typical dose is lower, around 3-5 mg/kg over 1-2 hours.",
+                    "**Pain Scales:** The Magill Pain Questionnaire is a comprehensive tool for assessing pain, but it is not specific to TENS therapy responses."
+                ],
+                explanation: "Fibromyalgia is a chronic pain condition, which is extremely difficult to treat effectively. Treatment in chronic pain clinics has varying success between patients and may be focused more on coping strategies, rather than on analgesia.\nA variety of drugs have been trialled with mixed results. TCAs have been shown to be beneficial in some cases. They work by reducing 5-HT reuptake and improve pain as well as sleep in some patients. SSRIs do indeed improve mood. This may have some beneficial effect on the patient’s coping skills, but has not been shown to have any benefit in terms of reported pain scores. MAOIs have a wide range of benefits including reduced pain, improved mood and sleeping patterns and reduced daytime fatigue.\nLidocaine infusions are sometimes used but in lower doses than this. Generally, 3–5 mg/kg is used over 1–2 hours. ECG monitoring and trained assistance are recommended if IV lidocaine is to be used. TENS therapy is a potentially useful form of pain control."
+            },
+            {
+                question: "Intra-aortic balloon pump (IABP) increases the oxygen delivery to the myocardium and decreases the myocardial oxygen demand thereby improving its function, especially in heart failure. Which of the following physiological effects are not seen with a well-functioning IABP?",
+                options: [
+                    "↑ Aortic diastolic pressure",
+                    "↓ Left ventricle end-diastolic pressure",
+                    "↑ Coronary blood flow",
+                    "↓ Renal blood flow",
+                    "↓ Haemoglobin levels by up to 5%"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "**Renal Blood Flow:** A correctly functioning IABP *increases* cardiac output, which should lead to an *increase* in renal blood flow (by up to 25%), not a decrease. A decrease may suggest balloon malposition.",
+                    "**Diastolic Augmentation:** The primary effect of balloon inflation in diastole is to increase aortic diastolic pressure, which directly increases coronary artery perfusion and myocardial oxygen supply.",
+                    "**Afterload Reduction:** Balloon deflation just before systole rapidly decreases aortic pressure, reducing the afterload the left ventricle must pump against. This decreases myocardial oxygen demand.",
+                    "**Haemodynamic Effects:** The combination of afterload reduction and improved cardiac function leads to a decrease in left ventricular end-diastolic pressure (LVEDP).",
+                    "**Haemolysis:** Mechanical trauma to red blood cells by the balloon can cause mild haemolysis, leading to a small drop in haemoglobin and haematocrit."
+                ],
+                explanation: "IABP not only improves the function of the left ventricle, but also has a favourable effect on the right ventricle. The pressure gradient between the aorta and the left ventricle increases when the IABP balloon inflates during diastole. This increases the coronary blood flow, hence improving the oxygen delivery to the myocardium. During systole, the balloon deflates, which decreases the afterload of the left ventricle. The coronary blood flow, in patients suffering from severe coronary artery disease depends directly on the diastolic perfusion pressure. Since the IABP increases the diastolic pressure, the coronary blood flow increases in these patients. The increased cardiac output improves the renal blood flow, which may increase up to 25%. The urine output occasionally decreases after initiating the IABP, which may be due to inappropriate placement of the balloon. Haemolysis may decrease the haemoglobin levels and the haematocrit by up to 5%."
+            },
+            {
+                question: "A 12-year-old boy with moderate learning difficulties requires multiple dental extractions due to poor dentition and previous dental abscesses. He is crying, appears terrified and is refusing to have topical local anaesthetic cream applied or to co-operate. What is the best initial approach to this child?",
+                options: [
+                    "Decline to anaesthetize the child on this occasion until he is calm",
+                    "Manually restrain him in the anaesthetic room with the consent of his carers, and attempt a gas induction",
+                    "Manually restrain the child on the ward to give parenteral sedation",
+                    "Offer oral midazolam, starting at 0.1 mg/kg, with a maximum dose of 15 mg. If that does not work, re-book the case for another day",
+                    "Offer oral midazolam, starting at 0.1 mg/kg, with maximum dose of 15 mg. Repeat the dose if the first does not work"
+                ],
+                answer: "e",
+                keyPoints: [
+                    "**Pharmacological Premedication:** For a terrified, uncooperative child, especially one with learning difficulties, pharmacological premedication is the best initial approach to reduce anxiety and facilitate a smooth induction.",
+                    "**Oral Midazolam:** Oral midazolam is a common and effective choice. A typical starting dose is 0.5 mg/kg (note: the question states 0.1mg/kg, but the explanation supports a higher dose like 0.5mg/kg, and repeating is the key concept).",
+                    "**Dose Titration:** It is appropriate to repeat the dose if the initial one is ineffective, titrating to effect within safe limits, rather than immediately cancelling the procedure.",
+                    "**Physical Restraint:** Restraint should only be a last resort, after other methods have failed, and requires full consent and agreement from the parents/carers.",
+                    "**Building Rapport:** While building rapport is important, it may be insufficient in a child who is already highly distressed and has learning difficulties."
+                ],
+                explanation: "Managing an uncooperative child is a major challenge and requires forethought, particularly if the child has learning difficulties.\nThe preoperative assessment is a time when reassurance can be offered to both the child and the parents or carers. It is important to adopt a relaxed tone, to use language appropriate for the child’s age and to avoid using jargon. In children with mental disorders, establishing a rapport can be difficult. Predictive factors for children who may be distressed at induction include:\n- Age between 1 and 3\n- Shy, withdrawn behaviour\n- Anxious parents\n- Previous negative hospital experiences\nManagement strategies can be psychological and/or pharmacological. Psychological interventions include prehospital visits and play therapy. The presence of a parent at induction is commonplace, though this may be more of benefit to the parent than the child.\nThe most common sedative used in the UK is midazolam. Following an oral dose of 0.5 mg/kg, a peak effect is seen within 20–30 minutes. It is suitable for both in-patient and day-case surgery. Midazolam can also be given as an intranasal and sublingual preparation.\nKetamine is highly lipid soluble and rapidly absorbed. An oral dose of 5–8 mg/kg will produce a peak effect in 20–25 min. However, this dose can be associated with emergence reactions, particularly after short procedures, and the child will require careful postoperative observation and a quiet environment to recover in.\nThe physical restraint of children should only be used as an option of last resort and requires the prior agreement of the child’s parents. The parents may wish to be involved and minimal force should be used by all involved."
+            },
+            {
+                question: "Pleural effusions are caused by a number of pathologies. Which of the following statements regarding pleural effusions is true:",
+                options: [
+                    "The pH of normal pleural fluid is 7.2",
+                    "Congestive heart failure is a common cause of an exudative pleural effusion",
+                    "Liver cirrhosis can cause an transudative pleural effusion",
+                    "A transudative pleural effusion is characterized by a protein content of >30 g/l",
+                    "According to Light’s criteria, an exudative pleural effusion has a pleural fluid/serum LDH ratio of <0.6"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "**Cirrhosis and Transudates:** Liver cirrhosis with ascites is a classic cause of a transudative pleural effusion, often due to the movement of ascitic fluid across the diaphragm (hepatic hydrothorax).",
+                    "**Transudate vs. Exudate:** Transudates are caused by systemic factors altering hydrostatic or oncotic pressure (e.g., heart failure, cirrhosis, nephrotic syndrome), while exudates are caused by local inflammation or disease of the pleura (e.g., infection, malignancy).",
+                    "**Protein Content:** Transudates have a low protein content (<30 g/l), whereas exudates have a high protein content (>30 g/l).",
+                    "**Light's Criteria:** For an exudate, the pleural fluid/serum LDH ratio must be >0.6 (and/or the protein ratio >0.5).",
+                    "**Normal Pleural Fluid:** Normal pleural fluid is alkaline, with a pH of approximately 7.6."
+                ],
+                explanation: "The pleural space typically contains a small amount of alkaline fluid, pH 7.6, which has a low amount of protein, <1.5 g/l.\nTransudates have a protein concentration of <30 g/l and causes include congestive heart failure, nephrotic syndrome, cirrhosis with ascites and peritoneal dialysis.\nExudates have a protein concentration of >30 g/l and causes include malignancy, parapneumonic effusions, PE, connective tissue diseases and subphrenic abscess. Exudative effusions meet at least one of Light’s criteria, transudative effusions meet none:\n(i) The ratio of pleural fluid protein to serum protein is >0.5;\n(ii) The ratio of pleural fluid LDH and serum LDH is >0.6;\n(iii) Pleural fluid LDH is more than two-thirds normal upper limit for serum"
+            },
+            {
+                question: "A 75-year-old patient with type 2 diabetes had a below-knee amputation under a combined spinal–epidural block. Three months later he is still complaining of phantom limb pain despite simple analgesics. Which treatment has the best evidence to support its use in this scenario?",
+                options: [
+                    "Mirror-box therapy",
+                    "Oxycodone",
+                    "Spinal cord stimulation",
+                    "Ketamine",
+                    "Gabapentin"
+                ],
+                answer: "e",
+                keyPoints: [
+                    "**First-line Neuropathic Agents:** Anticonvulsants, particularly gabapentin and pregabalin, have the best evidence base for treating neuropathic pain, including phantom limb pain.",
+                    "**Other Pharmacological Options:** Tricyclic antidepressants (e.g., amitriptyline) also have good evidence. Ketamine shows some promise but requires more research.",
+                    "**Role of Opioids:** Opioids like oxycodone are generally considered second or third-line agents for chronic neuropathic pain due to concerns about tolerance, side effects, and addiction.",
+                    "**Non-pharmacological Therapies:** Mirror-box therapy is a recognized treatment, but its evidence is less robust than for gabapentinoids. Spinal cord stimulation is an invasive option for refractory cases.",
+                    "**Mechanism:** Phantom limb pain is a complex central and peripheral neuropathic pain state. Gabapentinoids work by modulating calcium channels in the central nervous system, reducing neuronal hyperexcitability."
+                ],
+                explanation: "Patients undergoing amputation are almost certainly going to be left with some persistent phantom phenomena after the procedure. It is thought that changes at the level of both the peripheral and central nervous systems are involved in inducing and maintaining phantom pain. Predictors of phantom pain include lower limb procedures, bilateral amputations, pre-existing pain and adulthood. Though pre-emptive regional anaesthesia might be thought to reduce the risk of persistent phantom pain developing, this has been refuted in the literature. If pre-amputation pain has been existing for some time, a preoperative epidural is unlikely to eradicate the ‘memory’ of this pain in the central nervous system. The use of tricyclic antidepressants such as amitriptyline and anticonvulsants, namely gabapentin, have the best level of evidence for efficacy in the literature. Ketamine does have some evidence to support its use, though more trials are needed. The benefits of mirror-box therapy and spinal cord stimulation remain unproven. Treatment of phantom limb pain is difficult and combinations of therapies are usually required."
+            },
+            {
+                question: "A 75-year-old female who is being treated with broad-spectrum antibiotics for ventilator-associated pneumonia develops abdominal distension and diarrhoea. Her white cell count is 20 × 109 and her temperature is 38.9 °C. You suspect that she has Clostridium difficile infection. The most appropriate first-line treatment would be:",
+                options: [
+                    "enteral vancomycin 125 mg qds",
+                    "enteral metronidazole 400 mg tds",
+                    "intravenous metronidazole 400 mg tds",
+                    "enteral vancomycin 125 mg qds and intravenous metronidazole 500 mg tds",
+                    "enteral vancomycin 500 mg qds"
+                ],
+                answer: "a",
+                keyPoints: [
+                    "**Severity Assessment:** This patient has severe C. difficile infection (CDI). Markers of severity include WCC >15 x 10^9/l, creatinine rise >50%, or temperature >38.5°C.",
+                    "**Treatment for Severe CDI:** The recommended first-line treatment for severe CDI is oral (enteral) vancomycin 125 mg four times a day (qds).",
+                    "**Treatment for Mild/Moderate CDI:** Oral metronidazole is the first-line treatment for mild to moderate CDI.",
+                    "**Rationale for Vancomycin in Severe Disease:** Oral vancomycin is preferred for severe cases due to higher failure rates and slower response with metronidazole.",
+                    "**IV Metronidazole Role:** IV metronidazole is added to high-dose oral vancomycin in complicated or non-responsive severe cases, but is not the initial first-line choice."
+                ],
+                explanation: "Patients with mild disease may not require specific Clostridium difficile antibiotic treatment. If treatment is required, oral metronidazole is recommended (dose: 400–500 mg tds for 10–14 days), as it has been shown to be as effective as oral vancomycin in mild to moderate CDI. For patients with moderate disease, a 10- to 14-day course of oral metronidazole is the recommended treatment (dose: 400–500 mg tds). This is because it is cheaper than oral vancomycin and there is concern that overuse of vancomycin may result in the selection of vancomycin-resistant enterococci. For patients with severe CDI, oral vancomycin is preferable (dose: 125 mg qds for 10–14 days). This is because of relatively high failure rates of metronidazole and a slower clinical response to metronidazole compared with oral vancomycin treatment. No single parameter alone is highly predictive of severe CDI. Current recommendations use any of the following to indicate severe CDI and so to use oral vancomycin in preference to metronidazole:\n- WCC >15 × 10^9/l;\n- Acutely rising blood creatinine (e.g. >50% increase above baseline)\n- Temperature >38.5 °C\n- Evidence of severe colitis (abdominal signs, radiology)\nIn severe CDI cases not responding to oral vancomycin 125 mg qds, high-dose oral vancomycin (up to 500 mg qds) plus intravenous (iv) metronidazole 500 mg tds are recommended."
+            },
+            {
+                question: "After the 2007 CEMACH report, the Royal College of Obstetricians and Gynaecologists published guidance on thromboprophylaxis during pregnancy. In which of the following clinical scenarios should thromboprophylaxis be continued for at least 7 days postnatally?",
+                options: [
+                    "Age >35",
+                    "Obesity (BMI >30)",
+                    "Patient requiring antenatal thromboprophylaxis",
+                    "Previous venous thromboembolism",
+                    "Caesarean section in labour"
+                ],
+                answer: "e",
+                keyPoints: [
+                    "**Intermediate Risk Factor:** A caesarean section performed in labour is considered an intermediate risk factor for venous thromboembolism (VTE).",
+                    "**Duration for Intermediate Risk:** Patients with one intermediate risk factor should receive thromboprophylaxis for at least 7-10 days postnatally.",
+                    "**High Risk Factors:** A previous VTE or a condition requiring antenatal thromboprophylaxis are high-risk factors, mandating at least 6 weeks of postnatal prophylaxis.",
+                    "**Low Risk Factors:** Age >35 and BMI >30 are low-risk factors. Two or more low-risk factors would be needed to qualify for 7-10 days of prophylaxis.",
+                    "**Risk Stratification:** The RCOG guidelines stratify patients into low, intermediate, and high-risk categories to guide the duration of postnatal thromboprophylaxis."
+                ],
+                explanation: "a. and b. are single low-risk factors for VTE. Fewer than two low-risk factors is not an indication for postnatal thromboprophylaxis. Other low-risk factors include: parity ≥3, smoker, elective C-section, any surgical procedure in the puerperium, gross varicose veins, current systemic infection, immobility, pre-eclampsia, mid-cavity rotational operative delivery, prolonged labour, PPH >1 litre or blood transfusion.\nc. and d. are high-risk factors for VTE. Either of these alone would mandate at least 6 weeks postnatal thromboprophylaxis.\ne. is an intermediate-risk factor for VTE. Thromboprophylaxis should be continued for at least 7 days postnatally. Other intermediate-risk factors include: asymptomatic thrombophilia, BMI >40, prolonged hospital admission, medical comorbidities, e.g. heart or lung disease, SLE, cancer, IV drug user, two or more low-risk factors."
+            },
+            {
+                question: "A 10-year-old boy with appendicitis has been listed for an urgent appendicectomy. He has some mild learning disabilities and is on sodium valproate for his epilepsy. His seizures are generally well controlled but his mum reports that his last grand-mal seizure was 2 days ago. In anaesthetizing the child with epilepsy, which of the following is true?",
+                options: [
+                    "Regional blockade or local anaesthetic infiltration should be avoided, since local anaesthetic toxicity can present with tonic–clonic seizures",
+                    "Sevoflurane is preferable to isoflurane for maintenance of anaesthesia",
+                    "Fentanyl is a preferable opioid to alfentanil",
+                    "Atracurium infusion is preferable to rocuronium boluses since higher doses of neuromuscular blockers are required",
+                    "Pethidine is a preferable opioid to morphine"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "**Opioid Choice:** Alfentanil is known to be epileptogenic and should be avoided in patients with epilepsy. Fentanyl is a safer choice.",
+                    "**Other Pro-convulsant Drugs:** Pethidine (due to its metabolite norpethidine) and atracurium (due to its metabolite laudanosine) also have epileptogenic potential and should be used with caution or avoided.",
+                    "**Inhalational Agents:** Sevoflurane can cause epileptiform EEG changes, especially at high concentrations or with hypocarbia. Isoflurane is a better choice as it suppresses epileptiform activity.",
+                    "**Regional Anaesthesia:** Regional techniques are not contraindicated. While LA toxicity can cause seizures, this is a risk in any patient and careful technique minimizes it.",
+                    "**Enzyme Induction:** Patients on long-term anti-epileptic drugs may have hepatic enzyme induction, leading to resistance to non-depolarizing muscle relaxants, requiring higher or more frequent doses."
+                ],
+                explanation: "In assessing a child with epilepsy it is important to elucidate the cause and nature of the disease in that patient (frequency of seizures, date of last seizure and medication regime). Preoperatively the child may be very anxious and since hyperventilation (hypocarbia) reduces the seizure threshold consideration of benzodiazepine premedication for elective surgery could be made. Clearly intraoperatively normocarbia should also be achieved.\nInduction with sevoflurane, nitrous oxide and oxygen in the uncooperative child is not contraindicated; however, the preferable induction technique would be intravenous induction. Sevoflurane may cause epileptiform EEG changes, particularly in higher concentrations or with hypocarbia. Isoflurane is a good choice for maintenance since it suppresses epileptiform EEG activity particularly at >1 MAC and causes isoelectric EEG at >2 MAC.\nHepatic enzyme induction secondary to medication leads to resistance to nondepolarizing neuromuscular blockers, and their dose and frequency may need to be increased. Large doses or prolonged infusions of atracurium should be avoided since the metabolite, laudanosine, has epileptogenic potential.\nThere have been concerns that regional blockade may reduce the seizure threshold or confuse the clinical picture by risking convulsions from toxicity. They are not contraindicated, however. Alfentanil and the metabolites of pethidine are epileptogenic and should be avoided.\nIntraoperatively, the anaesthetist should be vigilant to the possibility of masked or nonconvulsive seizure activity. Signs may be ambiguous, such as sudden unexplained increases in end-tidal carbon dioxide, tachycardia, hypertension, increased muscle tone, pupil dilatation and increased oxygen consumption. Treatment involves administering 100% oxygen, deepening anaesthesia (+/- administration of an anticonvulsant such as propofol, thiopentone or benzodiazepine) and correcting precipitant factors (hypoxia, hypocarbia or hypoglycaemia)."
+            },
+            {
+                question: "A 60-year-old man is referred to your pain management clinic via his GP. He gives a 6-month history of worsening lumbar back pain that is not eased with rest or simple analgesics. He suffers from ulcerative colitis, which is well controlled with mesalazine. On examination, he has a good range of lumbar spine movement, normal power and reflexes but reduced sensation in the L5 dermatome on the right. What would be the next step in his management?",
+                options: [
+                    "Arrange a lumbar epidural",
+                    "Prescribe a strong opioid and review in 3 months",
+                    "Refer for a neurological opinion",
+                    "Refer for a course of physiotherapy",
+                    "Request an MRI scan"
+                ],
+                answer: "e",
+                keyPoints: [
+                    "**Identify Red Flags:** This patient presents with several 'red flags' suggestive of serious underlying pathology rather than simple mechanical back pain.",
+                    "**The Red Flags are:** Age > 55 years, pain not eased by rest (rest pain/night pain), and a history of immunosuppression (mesalazine for ulcerative colitis). The new neurological deficit (L5 sensory loss) is also a significant finding.",
+                    "**Indication for Imaging:** The presence of red flags mandates urgent investigation to rule out serious causes like malignancy, infection (e.g., discitis, epidural abscess), or significant spinal stenosis.",
+                    "**Next Appropriate Step:** An MRI scan is the investigation of choice to visualize the spinal cord, nerve roots, and surrounding structures.",
+                    "**Why Other Options are Incorrect:** Treating empirically with an epidural, opioids, or physiotherapy without a diagnosis would be inappropriate and could delay the diagnosis of a serious condition."
+                ],
+                explanation: "The peril of chronic pain management is to fail to recognize an organic cause for pain, such as a malignancy or cauda equina syndrome. ‘Red flags’ are elements of a patient history or examination that are suggestive of a serious underlying pathology. The red flags in the given scenario are his age, his sensory disturbance and his use of mesalazine, a mild immunosuppressant.\nRed flag conditions and the symptoms associated with them are given below:\nCauda equina syndrome: Saddle anaesthesia, Sphincter disturbance, Progressive motor/sensory disturbance\nTumour/infection: Presentation <20 or >55 years, Rest pain/night pain/thoracic pain, Systemically unwell/fever, Unexplained weight loss, Immunosuppression, HIV, iv drug use\nFracture: Trauma, Osteoporosis"
+            },
+            {
+                question: "Pharmacokinetics of anaesthetic drugs in the morbidly obese patient changes significantly. Which of the following statements with regard to anaesthetic drug dosing in the morbidly obese is true?",
+                options: [
+                    "Thiopentone sodium dose for induction is calculated according to total body weight",
+                    "The dose of suxamethonium is calculated on the basis of lean body weight",
+                    "The dose of hyperbaric bupivacaine 0.5% for subarachnoid block should be halved",
+                    "Rocuronium dose depends on total body weight",
+                    "Propofol used as infusion for total intravenous anaesthesia should be based upon total body weight"
+                ],
+                answer: "e",
+                keyPoints: [
+                    "**Propofol Infusions (TIVA):** Maintenance infusions of propofol should be based on Total Body Weight (TBW). This is because its clearance and volume of distribution at steady state are proportional to TBW.",
+                    "**Lipophilic Induction Agents (e.g., Thiopentone):** Induction doses for highly fat-soluble drugs should be based on Ideal Body Weight (IBW) or Lean Body Weight (LBW), as their initial distribution is to the central compartment, which is not significantly larger in obesity.",
+                    "**Suxamethonium:** For reliable intubating conditions during a rapid sequence induction, the dose of suxamethonium should be based on TBW.",
+                    "**Non-depolarizing NMBs (e.g., Rocuronium):** These are water-soluble, so their doses are more accurately calculated based on LBW (IBW + 20%).",
+                    "**Neuraxial Anaesthesia:** The dose of local anaesthetic for spinal/epidural blocks should be *reduced* by about 25% due to a smaller epidural space volume."
+                ],
+                explanation: "In obese patients, the volume of the central compartment is unchanged, but the volume of distribution of the highly fat-soluble drugs such as barbiturates increases greatly. For such drugs, the induction dose should be based on ideal body weight (IBW), as their peak plasma concentration is the same as when the dose is adjusted according to the patient’s cardiac output.\nPropofol, despite being a highly fat-soluble drug is not dosed according to the IBW but as per total body weight (TBW), as it has a very high clearance. At a steady state, its volume of distribution and clearance are relative to TBW. The same is true when using propofol infusions for TIVA.\nNeuromuscular blocking drugs are water soluble and have a negligible change in the volume of distribution. Dosing by lean body weight (LBW) is more accurate (LBW = IBW + 20%). Suxamethonium doses, when used for rapid sequence induction should be calculated according to the TBW as it ensures good conditions for intubation.\nLocal anaesthetics should be calculated as per the IBW due to the risk of toxicity at higher doses. When used neuraxially, the dose should be decreased by 25%. This is because the volume of the epidural space in the obese is reduced due to presence of excess fat and engorged veins. The appropriate dosing scale for most anaesthetic drugs including opioids in the obese is usually LBW."
+            },
+            {
+                question: "Haemorrhage is one of the top five most common causes of maternal death according to the 2010 CMACE report. Which of the following is correct regarding blood transfusion in the pregnant state?",
+                options: [
+                    "Red cell alloimmunization is most likely to occur in the second trimester",
+                    "Only Kell-negative blood should be used for transfusion in women of child-bearing age",
+                    "Massive blood loss may be defined as the loss of one blood volume within a 24-hour period",
+                    "Anti-D prophylaxis is required if a Rh D negative woman receives Rh D positive FFP or cryoprecipitate",
+                    "The platelet count should not be allowed to fall below 75 × 109/l in the acutely bleeding patient"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "**Definition of Massive Haemorrhage:** One standard definition of massive blood loss is the loss of one entire blood volume within 24 hours. Other definitions include loss of 50% of blood volume in 3 hours or a bleeding rate of 150 ml/min.",
+                    "**Platelet Transfusion Trigger:** In an actively bleeding obstetric patient, the platelet count should be maintained above 50 x 10^9/l. A higher trigger of 75 x 10^9/l is often used to provide a safety margin.",
+                    "**Kell-Negative Blood:** It is standard practice to transfuse Kell-negative red cells to women of child-bearing potential to prevent Kell alloimmunization, unless the patient is already known to be Kell-positive.",
+                    "**Alloimmunization Timing:** The risk of red cell alloimmunization is highest in the third trimester.",
+                    "**Anti-D for FFP/Cryo:** Anti-D prophylaxis is not required after transfusion of Rh-positive FFP or cryoprecipitate because they contain negligible amounts of red cell stroma, which is poorly immunogenic."
+                ],
+                explanation: "Red cell alloimmunization is most likely to occur in the third trimester. Accordingly, no pretransfusion blood sample should be more than 7 days old and ideally, should be fresh. Kell-negative blood should be used for transfusion in women of child-bearing age, unless that woman is already Kell-positive. FFP or cryoprecipitate may contain small amounts of red cell stroma, but sensitization is most unlikely as stroma is less immunogenic than intact red cells, therefore anti-D prophylaxis is not required following Rh-positive FFP or cryoprecipitate transfusion. The platelet count should not be allowed to fall below 50 × 109/l in the acutely bleeding patient; however, a transfusion trigger of 75 × 109/l is recommended to provide a safety margin."
+            },
+            {
+                question: "Cardiac resynchronization therapy (CRT) has a role to play in the management of patients. It is indicated for:",
+                options: [
+                    "Moderate aortic stenosis",
+                    "Paroxysmal atrial fibrillation",
+                    "Recurrent ventricular tachycardia",
+                    "Restrictive cardiomyopathy",
+                    "LBBB"
+                ],
+                answer: "e",
+                keyPoints: [
+                    "**Primary Indication:** CRT is indicated for patients with symptomatic heart failure, a reduced ejection fraction (e.g., <35%), and evidence of ventricular dyssynchrony on ECG.",
+                    "**LBBB as a Marker:** A left bundle branch block (LBBB) with a wide QRS complex (e.g., >130-150 ms) is the most common ECG marker for the ventricular dyssynchrony that CRT aims to correct.",
+                    "**Mechanism of CRT:** By pacing both the right and left ventricles simultaneously (biventricular pacing), CRT resynchronizes their contraction, improving cardiac efficiency, reducing mitral regurgitation, and promoting favorable ventricular remodeling.",
+                    "**Inappropriate Indications:** CRT does not treat the underlying cause of aortic stenosis, atrial fibrillation, or restrictive cardiomyopathy. While some patients with recurrent VT may benefit if they also meet criteria, an ICD (implantable cardioverter-defibrillator) is the primary therapy for VT.",
+                    "**CRT-D:** Many patients who receive CRT also receive an ICD in the same device (a CRT-D) for primary or secondary prevention of sudden cardiac death."
+                ],
+                explanation: "CRT (biventricular pacing) may have a role to play in patients with LBBB. Restrictive cardiomyopathy does not usually require manipulation of the coordinated electrical activity of the heart. In some situations it may become appropriate, but there is simply not enough information in option d. to justify it as single best answer. CRT is of no specific benefit in the patient with valvular heart disease or supraventricular dysrhythmias. An automated internal cardiac defibrillator (AICD) would be more appropriate in the patient with recurrent VT."
+            },
+            {
+                question: "Postoperative cognitive dysfunction (POCD) is increasingly recognized as a cause of postoperative morbidity. With regard to its predisposing factors, which of the following statements is true?",
+                options: [
+                    "There appears to be a genetic predisposition",
+                    "Early POCD is more likely in patients with lower levels of education",
+                    "Prolonged POCD is associated with significant periods of intraoperative hypoxaemia",
+                    "Prolonged POCD is associated with increased duration of anaesthesia",
+                    "Prolonged POCD affects 1% of patients of more than 60 years of age after major surgery"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "**Risk Factor for Early POCD:** Lower level of education is a recognized predisposing factor for developing *early* postoperative cognitive dysfunction.",
+                    "**Risk Factors for Prolonged POCD:** The only clearly established risk factor for *prolonged* POCD is increasing age.",
+                    "**Factors NOT Associated with Prolonged POCD:** Surprisingly, factors like duration of anaesthesia, intraoperative hypoxaemia, and type of anaesthesia (general vs. regional) have not been consistently shown to be risk factors for *prolonged* POCD.",
+                    "**Incidence of Prolonged POCD:** The incidence of prolonged POCD (lasting months) after major surgery in patients over 60 is approximately 10%, not 1%.",
+                    "**Aetiology:** The exact cause of POCD is unclear but is thought to be multifactorial, potentially involving neuroinflammation."
+                ],
+                explanation: "The simple definition of postoperative cognitive dysfunction (POCD) would be a long-term, possibly permanent, disabling deterioration in cognitive function following surgery. The risk of prolonged POCD is approximately 10% following major surgery in patients over 60 years of age and the incidence may be as high as one in three in patients over 80 years of age. The aetiology of POCD is unclear. Mechanisms such as perioperative hypoxaemia and ischaemia have been suggested but, surprisingly, this is not supported by evidence. Also, regional anaesthesia (in the place of general anaesthesia) probably reduces early POCD but not prolonged POCD. Increased inflammatory activity may play a role in early POCD – elevated C-reactive protein is associated with cognitive dysfunction in hip fracture patients.\nPredisposing factors for POCD:\nEarly POCD: Increasing age, GA rather than RA, Duration of anaesthesia, Lower level of education, Reoperation, Postoperative infection\nProlonged POCD: Increasing age only"
+            },
+            {
+                question: "Diabetes is the most common endocrine disorder affecting UK patients. It is a complex disorder and can have multi-systemic effects, many of which are relevant to anaesthetic practice. When managing these patients, which is the greatest consideration?",
+                options: [
+                    "Polydipsia results from a direct effect of increased plasma glucose concentration on the supraoptic nucleus",
+                    "Patients with autonomic neuropathy have increased variability of their heart rate on inspiration as they are unable to increase their stroke volume",
+                    "Regional blocks are useful in diabetic patients, and adrenaline should be used to increase the duration of block",
+                    "Pain in diabetic patients may increase insulin requirements by as much as 20%",
+                    "Undiagnosed infections are present in 4% of diabetic patients"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "**Stress Response and Insulin:** Pain, like surgery and infection, triggers a significant stress response involving the release of catecholamines, cortisol, and glucagon. These counter-regulatory hormones cause insulin resistance.",
+                    "**Increased Insulin Requirement:** Due to this stress-induced insulin resistance, a diabetic patient's insulin requirements can increase substantially. The figure of 20% is a conservative estimate; it can be much higher.",
+                    "**Autonomic Neuropathy:** Autonomic neuropathy leads to a *reduced* heart rate variability, not increased. The heart rate becomes fixed and unresponsive to physiological changes like inspiration.",
+                    "**Polydipsia Mechanism:** Polydipsia is a response to dehydration caused by the osmotic diuresis from hyperglycaemia, not a direct effect on the brain.",
+                    "**Occult Infection:** The prevalence of undiagnosed infections in diabetic patients is significantly higher, around 15% or more."
+                ],
+                explanation: "Polydipsia in diabetics results from fluid loss due to the osmotic diuretic effect of raised glucose. This is also the mechanism by which DKA produces dehydration and leads to acidosis. As treatment is introduced, plasma glucose falls below the renal threshold. Polyuria resolves as glucose no longer exerts an osmotic effect from within the renal tubules. As polyuria decreases and fluids are replaced, thirst, and therefore polydipsia, also resolve.\nPatients may have sympathetic or parasympathetic autonomic neuropathy, or both. In those with parasympathetic neuropathy, the normal sinus arrhythmia associated with inspiration is reduced.\nRegional blocks are useful in diabetic patients as they reduce the stress response and can aid postoperative glucose control. There is debate whether adrenaline should be used, as blood supply may already be compromised to the periphery.\nPain is associated with a stress response. In diabetic patients the stress response can increase insulin requirements. This is one reason for placing patients on a ‘sliding scale’ infusion if they are undergoing major surgery.\nOccult infections are present in over 15% of diabetic patients."
+            },
+            {
+                question: "A broncho-pleural fistula is an abnormal communication or a passage between the bronchial tree and the pleural space, causing a persistent leak. If these patients are mechanically ventilated, the management strategy should be:",
+                options: [
+                    "Low tidal volumes and high respiratory rate",
+                    "Reduced inspiratory pressures",
+                    "High tidal volumes and low respiratory rate",
+                    "Low inspiratory times and high PEEP",
+                    "High inspiratory times and low PEEP"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "**Primary Goal:** The main goal of ventilating a patient with a bronchopleural fistula (BPF) is to minimize the air leak through the fistula while maintaining adequate oxygenation and ventilation.",
+                    "**Reduce Driving Pressure:** Air leak is driven by the pressure gradient between the airway and the pleural space. Therefore, the key strategy is to reduce all factors that increase airway pressure, especially peak and mean inspiratory pressures.",
+                    "**Ventilation Settings:** This is achieved by using low tidal volumes, low PEEP, low inspiratory times, and a low respiratory rate. The aim is to use the lowest possible pressures that achieve acceptable gas exchange.",
+                    "**Permissive Hypercapnia:** To achieve these low pressures, it is often necessary to accept a higher than normal PaCO2 (permissive hypercapnia) and lower than normal oxygen saturations.",
+                    "**High Pressures are Harmful:** High tidal volumes, high PEEP, and high inspiratory pressures will all increase the air leak, worsen lung collapse, and prevent the fistula from healing."
+                ],
+                explanation: "Patients with bronchopleural fistulas have a persistent leak, which interferes with re-expansion of the lung in spite of a chest drain. The mainstay of treatment in these patients is maintaining oxygenation and ventilation and decreasing the air leak through the fistula. Most fistulae heal spontaneously with time, over a few days. The ventilation strategy includes using low tidal volumes and respiratory rate along with low inspiratory pressures, inspiratory times and low PEEP. In these patients, one should accept permissive hypercapnia and low oxygen saturations."
+            },
+            {
+                question: "You are asked to review a 68-year-old woman with shortness of breath and hypotension on the surgical HDU, 24 hours after an anterior resection for bowel cancer. Which of the following statements regarding venous thromboembolism (VTE) in this patient is most true?",
+                options: [
+                    "In high-risk patients d-Dimer tests should be taken before subjecting patients to the radiation load of a CTPA",
+                    "Around 25% of PTE present with haemodynamic instability",
+                    "Caval filters may increase rates of VTE",
+                    "A high d-dimer result is highly suggestive of PTE",
+                    "Patients with suspected PTE should be treated with anticoagulants immediately even if no imaging is available"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "**Caval Filter Paradox:** While inferior vena cava (IVC) filters are placed to prevent pulmonary embolism (PTE), studies have shown they can increase the long-term risk of deep vein thrombosis (DVT) and do not improve overall survival. They are reserved for cases where anticoagulation is absolutely contraindicated.",
+                    "**D-dimer in Post-op Patients:** A D-dimer test is useless in a postoperative patient as surgery itself causes it to be elevated. Its value is in *ruling out* VTE in low-risk, non-surgical patients.",
+                    "**Haemodynamic Instability in PTE:** Massive PTE causing haemodynamic instability (shock) is relatively uncommon, accounting for only about 5% of cases.",
+                    "**Immediate Anticoagulation:** While treatment should not be delayed, anticoagulation should be started *after* the diagnosis is confirmed by imaging (e.g., CTPA), unless the patient is too unstable for imaging and has high clinical suspicion.",
+                    "**Thrombolysis:** For the rare patient with massive PTE and shock, thrombolysis is considered, not just anticoagulation."
+                ],
+                explanation: "The total incidence including perioperative cases is between one and two per thousand population per year. Pulmonary embolism is under-diagnosed in the perioperative period. The value of the d-dimer test is in exclusion rather than confirmation of the diagnosis. A low d-dimer makes thromboembolism an unlikely diagnosis. High d-dimers can be caused by a range of pathologies (such as surgery itself) and are not necessarily proof of thromboembolism. CTPA is now the investigation of choice in suspected PTE. Most departments will be able to organize them fairly rapidly, but anti-coagulation should not be delayed as the condition has a mortality of around 30%, with around 10% dying acutely within the first hour after the embolism. Patients who are too unstable to have a CTPA should have bedside echocardiography and, if PTE or right heart failure is detected, they should be considered for thrombolysis on this basis. Haemodynamic instability is uncommon except in massive PTE, which accounts for around 5% of the total number of cases.\nPatients with large but not total occlusion (around 25% of cases) may be haemodynamically stable, but will often show signs such as right heart strain on echocardiograms. Vena cava filters have been shown in some studies to increase VTE. They are used in cases where interim prophylaxis is required and anticoagulant therapy would be hazardous."
+            },
+            {
+                question: "Which is the most important consideration that should be observed when performing laser airway surgery with an endotracheal tube (ETT) in place:",
+                options: [
+                    "Inspired oxygen concentration should be kept as low as possible",
+                    "Nitrous oxide may help maintain a low FiO2, which will help avoid airway burns",
+                    "Saline-soaked gauze or pledgets should be placed around the ETT, to eliminate the risk of ignition",
+                    "The ETT cuff should be filled with a mixture of methylene blue and saline, to dissipate heat and make cuff rupture obvious",
+                    "Efficient smoke evacuation is mandatory near the operating site to protect the surgeon from smoke plumes"
+                ],
+                answer: "a",
+                keyPoints: [
+                    "**The Fire Triad:** An airway fire requires three components: an ignition source (laser), a fuel (ETT, tissue), and an oxidizer (oxygen, nitrous oxide).",
+                    "**Controlling the Oxidizer:** The most critical and controllable factor for the anaesthetist is the concentration of the oxidizing agent. The inspired oxygen concentration (FiO2) must be kept as low as possible (ideally < 30%) to prevent combustion.",
+                    "**Nitrous Oxide Risk:** Nitrous oxide supports combustion as effectively as oxygen and must be avoided. Air should be used as the carrier gas.",
+                    "**Other Safety Measures:** While filling the cuff with methylene blue-dyed saline and placing wet gauze are important safety measures, they are secondary to minimizing the FiO2.",
+                    "**Smoke Evacuation:** Smoke evacuation is important for visibility and protecting personnel from the plume, but it does not prevent the initial ignition."
+                ],
+                explanation: "Saline-soaked gauze will reduce, but not eliminate the risk of fire. Smoke evacuation is to reduce the risk of combustion, not to protect the surgeon. Maintaining a low FiO2 to reduce the risk of combustion is more important than using methylene blue to signal cuff rupture. Double cuff laser tubes are also available."
+            }
+        ];
+
+        // DOM Elements
+        const quizContainer = document.getElementById('quiz-container');
+        const quizHeader = document.getElementById('quiz-header');
+        const progressSection = document.getElementById('progress-section');
+        const questionArea = document.getElementById('question-area');
+        const optionsArea = document.getElementById('options-area');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+        const summaryScreen = document.getElementById('summary-screen');
+        const restartBtn = document.getElementById('restart-btn');
+
+        const questionText = document.getElementById('question-text');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+
+        const scoreCorrect = document.getElementById('score-correct');
+        const scoreTotal = document.getElementById('score-total');
+        const wrongAnswersSummary = document.getElementById('wrong-answers-summary');
+        const allCorrectMsg = document.getElementById('all-correct-msg');
+        const wrongQuestionsList = document.getElementById('wrong-questions-list');
+        const wrongSerialNumbers = document.getElementById('wrong-serial-numbers');
+        
+        // State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryScreen.classList.add('hidden');
+            quizHeader.classList.remove('hidden');
+            progressSection.classList.remove('hidden');
+            questionArea.classList.remove('hidden');
+            optionsArea.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            wrongQuestionsList.innerHTML = '';
+            wrongSerialNumbers.textContent = '';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            // Reset state from previous question
+            optionsArea.innerHTML = '';
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            // Get current question data
+            const question = quizData[currentQuestionIndex];
+            questionText.innerHTML = `<strong>Q${currentQuestionIndex + 1}:</strong> ${question.question}`;
+
+            // Update progress
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+
+            // Create option buttons
+            question.options.forEach((option, index) => {
+                const optionChar = String.fromCharCode(97 + index); // a, b, c, ...
+                const button = document.createElement('button');
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-gray-300', 'rounded-lg', 'hover:bg-gray-100', 'hover:border-blue-500');
+                button.innerHTML = `<span class="font-bold mr-3">${optionChar.toUpperCase()}.</span> ${option}`;
+                button.dataset.answer = optionChar;
+                button.addEventListener('click', selectAnswer);
+                optionsArea.appendChild(button);
+            });
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.currentTarget;
+            const selectedAnswer = selectedBtn.dataset.answer;
+            const correctAnswer = quizData[currentQuestionIndex].answer;
+            
+            // Disable all option buttons
+            const allOptions = optionsArea.querySelectorAll('.option-btn');
+            allOptions.forEach(btn => {
+                btn.classList.add('disabled-pointer');
+                // Highlight the correct answer
+                if (btn.dataset.answer === correctAnswer) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            // Check if selected answer is correct
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                selectedBtn.classList.add('correct');
+                showFeedback(true);
+            } else {
+                selectedBtn.classList.add('incorrect');
+                wrongAnswers.push(quizData[currentQuestionIndex]);
+                showFeedback(false);
+            }
+            
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect) {
+            const question = quizData[currentQuestionIndex];
+            feedbackArea.classList.remove('hidden');
+            
+            if (isCorrect) {
+                feedbackArea.classList.remove('bg-red-50', 'border-red-500');
+                feedbackArea.classList.add('bg-green-50', 'border-green-500');
+                feedbackTitle.textContent = 'Correct!';
+                feedbackTitle.classList.remove('text-red-700');
+                feedbackTitle.classList.add('text-green-700');
+                feedbackContent.innerHTML = '<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2 space-y-1">' + 
+                    question.keyPoints.map(p => `<li>${p}</li>`).join('') + '</ul>';
+            } else {
+                feedbackArea.classList.remove('bg-green-50', 'border-green-500');
+                feedbackArea.classList.add('bg-red-50', 'border-red-500');
+                feedbackTitle.textContent = 'Incorrect';
+                feedbackTitle.classList.remove('text-green-700');
+                feedbackTitle.classList.add('text-red-700');
+                const correctAnswerText = question.options[question.answer.charCodeAt(0) - 97];
+                feedbackContent.innerHTML = `<p class="mb-2">The correct answer was: <strong>${question.answer.toUpperCase()}. ${correctAnswerText}</strong></p>
+                                             <strong>Explanation:</strong><p class="whitespace-pre-wrap mt-1">${question.explanation}</p>`;
+            }
+        }
+
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            // Hide quiz elements
+            quizHeader.classList.add('hidden');
+            progressSection.classList.add('hidden');
+            questionArea.classList.add('hidden');
+            optionsArea.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            // Show summary screen
+            summaryScreen.classList.remove('hidden');
+            scoreCorrect.textContent = score;
+            scoreTotal.textContent = quizData.length;
+
+            if (wrongAnswers.length === 0) {
+                allCorrectMsg.classList.remove('hidden');
+                wrongAnswersSummary.classList.add('hidden');
+            } else {
+                allCorrectMsg.classList.add('hidden');
+                wrongAnswersSummary.classList.remove('hidden');
+                wrongAnswers.forEach(q => {
+                    const questionIndex = quizData.findIndex(item => item.question === q.question);
+                    const correctAnswerText = q.options[q.answer.charCodeAt(0) - 97];
+                    const questionElement = document.createElement('div');
+                    questionElement.classList.add('p-4', 'border', 'border-gray-200', 'rounded-lg', 'bg-gray-50');
+                    questionElement.innerHTML = `
+                        <p class="font-semibold text-gray-800 mb-2">Q${questionIndex + 1}: ${q.question}</p>
+                        <p class="text-green-700 bg-green-100 p-2 rounded-md mb-3"><strong>Correct Answer:</strong> ${q.answer.toUpperCase()}. ${correctAnswerText}</p>
+                        <div>
+                            <h4 class="font-semibold text-gray-700">Explanation:</h4>
+                            <p class="text-gray-600 whitespace-pre-wrap mt-1">${q.explanation}</p>
+                        </div>
+                    `;
+                    wrongQuestionsList.appendChild(questionElement);
+                });
+                const wrongSerials = wrongAnswers.map(q => quizData.findIndex(item => item.question === q.question) + 1).join(', ');
+                wrongSerialNumbers.textContent = wrongSerials;
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', handleNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial call
+        startQuiz();
+    </script>
+</body>
+</html>

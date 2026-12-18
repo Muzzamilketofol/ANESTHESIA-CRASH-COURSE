@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regional Anesthesia Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #22c55e !important; /* Tailwind green-500 */
+            color: white !important;
+            border-color: #16a34a !important; /* Tailwind green-600 */
+        }
+        .incorrect {
+            background-color: #ef4444 !important; /* Tailwind red-500 */
+            color: white !important;
+            border-color: #dc2626 !important; /* Tailwind red-600 */
+        }
+        .disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-700 mb-2">Regional Anesthesia Review</h1>
+            <p class="text-slate-500 mb-4">Test your knowledge with the following questions.</p>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 mb-4">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <p id="progress-text" class="text-sm text-slate-600 text-right">Question 0 / 0</p>
+        </div>
+
+        <!-- Question and Options -->
+        <div id="question-area" class="mt-6">
+            <h2 id="question-text" class="text-lg sm:text-xl font-semibold mb-6 min-h-[60px]"></h2>
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 p-4 rounded-lg bg-slate-50 border border-slate-200 hidden">
+            <h3 id="feedback-title" class="text-lg font-bold mb-2"></h3>
+            <div id="feedback-content" class="text-slate-700 space-y-2"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-blue-700 transition-colors duration-200 hidden">Next Question</button>
+        </div>
+
+        <!-- Final Summary -->
+        <div id="summary-container" class="hidden">
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-700 mb-4">Quiz Complete!</h2>
+            <p class="text-lg text-slate-600">Your score: <span id="final-score" class="font-bold"></span></p>
+            
+            <div id="wrong-answers-summary" class="mt-8">
+                <h3 class="text-xl font-bold text-red-600 mb-4">Review of Incorrect Answers</h3>
+                <p id="no-wrong-answers" class="text-slate-500 hidden">Congratulations! You answered all questions correctly.</p>
+                <div id="wrong-answers-list" class="space-y-6">
+                    <!-- Incorrect questions will be dynamically inserted here -->
+                </div>
+                 <div id="wrong-questions-serial-numbers" class="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <h4 class="font-semibold text-red-700">Serial numbers of questions answered wrong:</h4>
+                    <p id="serial-numbers-list" class="text-red-600 font-mono"></p>
+                </div>
+            </div>
+             <div class="mt-8 text-center">
+                <button id="restart-btn" class="bg-blue-600 text-white font-semibold py-2 px-8 rounded-lg shadow-md hover:bg-blue-700 transition-colors duration-200">Try Again</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: 51,
+                question: "Which of the following statements is CORRECT?",
+                options: {
+                    A: "A prodrome of dermatomal pain usually precedes the appearance of a rash.",
+                    B: "The majority of patients with herpes zoster will develop postherpetic neuralgia (PHN).",
+                    C: "Symphathetic nerve blocks can reliably reduce pain in patients with herpes zoster and PHN.",
+                    D: "Antiviral agents such as acyclovir can reliably reduce pain in patients with herpes zoster and PHN.",
+                    E: "Amitriptyline is eff ective for treatment of acute herpes zoster pain."
+                },
+                correctAnswer: "A",
+                explanation: "Acute herpes zoster represents reactivation of the varicella-zoster virus. The virus infects dorsal root ganglia, where it remains latent until reactivation. A prodrome of dermatomal pain usually precedes the appearance of a rash. Antiviral agents can reduce the duration of the rash and accelerate healing. Oral analgesics are adjunctive measures to treat pain associated with acute zoster. The majority of adults do not develop PHN. However, immunocompromised patients and the elderly are more likely to develop PHN. Sympathetic nerve blocks are said to be eff ective in reducing pain in patients with acute zoster, and may even reduce the incidence of PHN, but evidence for its use in established PHN is less convincing. Antidepressants such as amitriptyline, as well as anticonvulsants, opioids, TENS, and transdermal lidocaine, can provide analgesia for PHN."
+            },
+            {
+                id: 52,
+                question: "Regional anesthesia at which of the following locations would provide adequate analgesia for surgery at the ankle?",
+                options: {
+                    A: "Injection lateral to the femoral artery, and injection inferolateral to the pubic symphysis",
+                    B: "Injection in the fascial plane between the vastus medialus and sartorius, and injection at the popliteal fossa",
+                    C: "Injections in the intermuscular fascial planes between the adductor brevis and adductor longus, and between the adductor brevis and adductor magnus",
+                    D: "Injection medial to the femoral artery, and injection at the popliteal fossa",
+                    E: "Injection in the psoas compartment, and injection between the vastus medialis and sartorius"
+                },
+                correctAnswer: "B",
+                explanation: "For surgeries at the ankle, the femoral nerve (lateral to the femoral artery) and the sciatic nerve need to be blocked. Commonly, the saphenous nerve, which is a distal branch of the femoral nerve and provides sensory to the medial aspect of the lower leg and foot, can be blocked in the distal medial thigh in the fascial plane between the vastus medialis and sartorius muscles. Ultrasound-guided imaging can enable visualization of the fascial plane. The sciatic nerve can be blocked at the gluteal region, or more distally at the popliteal fossa using ultrasound-guided techniques. At the popliteal fossa, the sciatic nerve divides into the common peroneal and tibial nerves. Blockade of the femoral and obturator nerves (choice A) would not provide adequate coverage of the ankle. The obturator nerve passes through the obturator foramen to the medial aspect of the thigh, and divides into anterior and posterior branches. The anterior branch of the obturator nerve lies in the fascial plane between the adductor brevis and adductor longus. The posterior branch lies between the adductor brevis and adductor magnus. Choice D is incorrect because the femoral nerve lies lateral to the femoral artery. Injection in the psoas compartment (choice E) will result in blockade of the lumbar plexus, but will miss the sciatic nerve, which lies in the sacral plexus."
+            },
+            {
+                id: 53,
+                question: "Regional anesthesia at which of the following locations would provide adequate analgesia for surgery at the elbow?",
+                options: {
+                    A: "Injection lateral to the subclavian artery above the first rib",
+                    B: "Injection medial to the subclavian artery above the first rib",
+                    C: "Injection between the sternocleidomastoid and anterior scalene at the level of the cricoid cartilage",
+                    D: "Injection beneath the middle scalene muscle at the level of the cricoid cartilage",
+                    E: "Injection around the axillary vein and beneath the pectoralis major and minor muscles using the infraclavicular approach"
+                },
+                correctAnswer: "A",
+                explanation: "The brachial plexus can be blocked for surgeries at the elbow, usually at the infraclavicular, supraclavicular, or interscalene level. The brachial plexus is formed from C5–T1, with nerve roots exiting the neural foramen to enter the interscalene groove between the anterior and middle scalene muscles, posterior to the sternocleidomastoid muscle. The primary ventral rami of C5 and C6 form the upper trunk above the subclavian artery. C7 forms the middle trunk, and C8–T1 form the lower trunk. At the supraclavicular level, the brachial plexus and subclavian artery lie over the first rib. Nerves in the supraclavicular region appear hypoechoic and lie lateral to the subclavian artery. At the infraclavicular level, the cords of the brachial plexus are located around the axillary artery. The lateral cord lies superior and lateral, the posterior cord lies posterior, and the medial cord lies posterior and medial to the axillary artery. The axillary vein typically lies caudad and medial to the axillary artery, and the pectoralis major and minor muscles lie anterior to the brachial plexus at this level."
+            },
+            {
+                id: 54,
+                question: "Which of the following blocks would NOT be expected to provide adequate analgesia during the first stage of labor?",
+                options: {
+                    A: "Paracervical block",
+                    B: "Pudendal block",
+                    C: "Caudal block",
+                    D: "Paravertebral lumbar sympathetic block",
+                    E: "Continuous spinal block"
+                },
+                correctAnswer: "B",
+                explanation: "During the first stage of labor, pain is primarily referred through the T10–L1 dermatomes. In the second stage of labor, the lower sacral segments S2–4 (pudendal nerve) are involved also due to the distention of the vaginal vault and perineum. Analgesia for the first stage of labor can be provided by epidural, spinal, combined epidural and spinal, continuous spinal, paracervical, caudal, and paravertebral lumbar sympathetic blocks. Paracervical blocks are not commonly performed, however, due to a higher incidence of poor neonatal outcome from uterine artery constriction and fetal asphyxia. A paravertebral lumbar sympathetic block carries less risk of fetal bradycardia than a paracervical block, but technical difficulties and risk of intravascular injection also make this technique less favorable than central neuraxial blocks (epidural or spinal)."
+            },
+            {
+                id: 55,
+                question: "After placement of a retrobulbar block by an ophthalmologist, you notice that the patient has lost consciousness, is unarousable, and is not making any respiratory effort. Which of the following is most likely to account for this situation?",
+                options: {
+                    A: "Inadvertent intra-arterial injection",
+                    B: "Stimulation of the oculocardiac reflex (OCR)",
+                    C: "Retrobulbar hemorrhage",
+                    D: "Brainstem anesthesia",
+                    E: "Too much intravenous sedation was administered prior to block placement"
+                },
+                correctAnswer: "D",
+                explanation: "A variety of anesthetic options are available for ophthalmologic procedures, including general anesthesia, retrobulbar block, peribulbar block, sub-Tenon’s block, and topical anesthesia. Up until the mid-1990s, retrobulbar blocks were the most commonly used regional anesthetic technique. Due to a better safety profile, peribulbar blocks and topical anesthesia have become more commonly used since that time. There are several potential complications involved with performing a retrobulbar block. The OCR can be elicited, resulting in bradycardia and even cardiac arrest. Intra-arterial injection can result in seizures and other signs of local anesthetic CNS toxicity. Retrobulbar hemorrhage can result in profuse bleeding, proptosis, and a rapid increase in intraocular pressure that can quickly compromise the globe’s vascular supply. Inadvertent intrathecal injection can lead to brainstem anesthesia, resulting in loss of consciousness and respiratory effort."
+            },
+            {
+                id: 56,
+                question: "To perform a sciatic nerve block via a posterior approach, which of the following structures need to be identified?",
+                options: {
+                    A: "Greater trochanter, sacral hiatus, posterior superior iliac spine",
+                    B: "Greater trochanter, sacral hiatus, iliac crest",
+                    C: "Greater trochanter, sacral hiatus, anterior superior iliac spine",
+                    D: "Greater trochanter, ischial tuberosity, sacral hiatus",
+                    E: "Anterior superior iliac spine, pubic tubercle"
+                },
+                correctAnswer: "A",
+                explanation: "To perform a sciatic nerve block using a classical posterior approach, the patient should be positioned laterally, with the side to be blocked uppermost. The superior aspect of the greater trochanter of the hip is identified, and a line is drawn from here to the posterior superior iliac spine. At the midpoint of this line, a perpendicular line is drawn toward the caudad direction. A third line is then drawn between the greater trochanter and sacral hiatus. The point where the second and third lines intersect (usually approximately 5 cm caudad to the first line) will be the point of needle entry, perpendicular to the skin, to elicit nerve responses of the lower leg."
+            },
+            {
+                id: 57,
+                question: "Which of the following nerves provides sensory innervation to the lateral forearm?",
+                options: {
+                    A: "The radial nerve",
+                    B: "The median nerve",
+                    C: "The medial cutaneous nerve of the forearm",
+                    D: "The lateral cutaneous nerve of the forearm",
+                    E: "The intercostobrachial nerve"
+                },
+                correctAnswer: "D",
+                explanation: "The radial nerve arises from the C5–T1 nerve roots. It supplies motor to the triceps, brachialis, brachioradialis, supinator, extrinsic extensors of the wrist and hands, and abductor pollicis longus. The radial nerve provides sensory to the dorsal aspect of the forearm, back of the thumb, and proximal index and middle fingers. The median nerve arises from the C6–T1 nerve roots. It supplies motor to all of the flexors of the forearm except the flexor carpi ulnaris and the part of the flexor digitorum profundus that supplies the medial two fingers (supplied by the ulnar nerve). Forearm muscles innervated by the median nerve include pronator teres, flexor carpi radialis, palmaris longus, flexor digitorum superficialis, flexor pollicis longus, flexor digitorum profundus (lateral half ), and pronator quadratus. In the hand, the nerve supplies the first and second lumbricals, opponens pollicis, abductor pollicis brevis, and flexor pollicis brevis. Sensory innervation by the median nerve supplies the lateral aspect of the palm, as well as the palmar side of the thumb, index finger, middle finger, and half of the ring finger. The median nerve also provides sensory innervation to the back of the distal index finger, middle finger, and half of the ring finger. The medial cutaneous nerve of the arm is purely sensory and innervates the area on the medial (ulnar) side of the forearm. The lateral cutaneous nerve of the forearm is a continuation of the musculocutaneous nerve and is purely sensory to the lateral (radial) side of the forearm. The intercostobrachial nerve is the lateral cutaneous branch of the second intercostal nerve. It supplies the skin of the upper half of the medial and posterior aspect of the arm."
+            },
+            {
+                id: 58,
+                question: "Which cord(s) of the brachial plexus is responsible for sensory innervation of the skin over the extensor surface of the forearm to the wrist?",
+                options: {
+                    A: "Anterior cord",
+                    B: "Lateral cord",
+                    C: "Medial cord",
+                    D: "Posterior cord",
+                    E: "Lateral and posterior cords"
+                },
+                correctAnswer: "D",
+                explanation: "The lateral cord is formed from the anterior divisions of the superior and middle trunks of the brachial plexus. The musculocutaneous nerve, the lateral head of the median nerve, and the lateral pectoral nerves originate from this cord. The anterior division of the inferior trunk forms the medial cord. Nerves arising from the medial cord are the medial pectoral nerves, the medial brachial nerve, the antebrachial cutaneous nerve, the ulnar nerve, and the medial head of the median nerve. The posterior divisions of all three trunks (superior, middle, inferior) of the brachial plexus form the posterior cord. Nerves arising from the posterior cord are the radial nerve, the subscapular nerves, the thoracodorsal nerves, and the axillary nerve. There is no anterior cord. The radial nerve (arising from the posterior cord) is responsible for sensory innervation of the skin over the extensor surface of the forearm to the wrist."
+            },
+            {
+                id: 59,
+                question: "Spinal anesthesia can have all of the following expected effects on cardiovascular physiology EXCEPT",
+                options: {
+                    A: "Hypotension",
+                    B: "Bradycardia",
+                    C: "Decreased right-sided filling pressures",
+                    D: "Decrease in total peripheral resistance",
+                    E: "An increase in preload"
+                },
+                correctAnswer: "E",
+                explanation: "Spinal anesthesia results in both arterial and venodilation. Venodilation leads to a greater volume in capacitance vessels, and a decrease in preload and right-sided filling pressures. This, as well as a decrease in total peripheral resistance, contributes to hypotension. Although heart rate does not change significantly in the majority of patients receiving spinal anesthesia, significant bradycardia can be seen in 10% to 15% of patients. Blockade of the sympathetic cardioaccelerator fibers at the T1–T4 level accounts for this."
+            },
+            {
+                id: 60,
+                question: "Which of the following statements is FALSE concerning postdural puncture headaches (PDPH)?",
+                options: {
+                    A: "It happens more commonly in patients with increased age.",
+                    B: "It usually resolves spontaneously for most patients.",
+                    C: "Bedrest, analgesics, and caffeine can produce relief of symptoms.",
+                    D: "It is more common in parturients.",
+                    E: "The headache is usually worsened by head elevation and occurs in a fronto-occipital distribution."
+                },
+                correctAnswer: "A",
+                explanation: "PDPH occurs more commonly after spinal anesthesia than epidural anesthesia. The headache is usually absent when the patient is supine, and occurs when the patient assumes a sitting or standing position. The headache is typically in a fronto-occipital distribution. PDPH occurs more often in parturients, and younger rather than older patients, and usually resolves spontaneously. If conservative measures such as bedrest, analgesics, and caffeine do not relieve severe symptoms, an epidural blood patch can be done with approximately a 60% to 90% success rate within 1 to 24 hours of performing the blood patch. Of the patients who fail to respond to an initial blood patch, 90% will respond to a second patch."
+            },
+            {
+                id: 61,
+                question: "Spinal anesthesia to a T4 level would be expected to cause",
+                options: {
+                    A: "A decrease in dead space",
+                    B: "An increase in Pa co2",
+                    C: "Dyspnea due to hypoxemia",
+                    D: "A decrement in active exhalation",
+                    E: "Impairment in diaphragmatic function"
+                },
+                correctAnswer: "D",
+                explanation: "Spinal anesthesia has a relatively small effect on pulmonary function in patients with normal lung mechanics, although it can cause increased dead space due to a decline in cardiac output and increase of the Zone 1 area in the lungs. Even with high spinal anesthesia, arterial blood gas measurements are mostly unchanged. In addition, the phrenic nerve would be spared in a high thoracic spinal, so diaphragmatic function is not impaired. Dyspnea is usually due to the inability to feel the chest wall move during respiration, and ventilation is usually normal if patients are able to speak in a normal voice. The main respiratory effect is that with paralysis of the abdominal and intercostal muscles, forced expiratory maneuvers may be limited."
+            },
+            {
+                id: 62,
+                question: "A patient receives a spinal dose of 2 cc of 0.75% bupivacaine in dextrose at the L3–4 level and then lies supine. 5 minutes later, his heart rate decreases from 80 bpm to 45 bpm, and his BP decreases from 120/80 to 70/45. Appropriate therapeutic maneuvers at this point would include any of the following EXCEPT",
+                options: {
+                    A: "Ephedrine 10 mg IV",
+                    B: "Phenylephrine 100 mcg IV",
+                    C: "Intravenous fluid bolus and Trendelenburg position",
+                    D: "Epinephrine 5 mcg IV",
+                    E: "Epinephrine 10 mcg IV"
+                },
+                correctAnswer: "C",
+                explanation: "Spinal anesthesia leads to both arterial and venodilation, leading to hypotension. If the sympathetic cardiac accelerator fibers at the T1–T4 spinal segments are also blocked, bradycardia can also ensue. Preload depends on patient positioning after spinal anesthesia. Given the propensity for venodilation, elevating the patient’s legs above the heart and avoiding the reverse Trendelenburg position can attenuate the decrease in preload and cardiac output. Prehydration or intraoperative rehydration with intravenous fluids may also help attenuate hypotension. Alpha- and beta-adrenergic agonists can also be used to treat hypotension and bradycardia. Although the Trendelenburg position can improve preload and venous return, patients should NOT be placed head-down within 30 minutes of receiving a hyperbaric spinal anesthetic due to the likelihood of a higher spread toward the cervical levels and above. Further, Trendelenburg positions exceeding 20 degrees can also lead to a decrease in cerebral perfusion due to increases in jugular venous pressure."
+            },
+            {
+                id: 63,
+                question: "While performing a stellate ganglion block, which of the following potential complications is most likely to happen?",
+                options: {
+                    A: "Injection into the basilar artery",
+                    B: "Injection into the vertebral artery",
+                    C: "Injection into the carotid artery",
+                    D: "Injection into the internal jugular vein",
+                    E: "Injection into the subclavian artery"
+                },
+                correctAnswer: "B",
+                explanation: "A stellate ganglion block provides sympatholysis of the upper extremity and can be used for relief of sympathetic dystrophies involving the upper arm and pain from acute herpes zoster infection of the head and neck. The stellate ganglion is a fusion of the lower cervical ganglion with the first thoracic sympathetic ganglion, and it lies lateral to the C7 vertebral body. Potential complications include intravascular injection of local anesthetics, pleural puncture resulting in pneumothorax, subarachnoid injection, signs associated with Horner syndrome, cardiovascular changes, and hoarseness from recurrent laryngeal nerve blockade. Due to its proximity to the stellate ganglion, the vertebral artery is the most likely site of an inadvertent vascular injection while performing this block. A small test dose is prudent before injecting larger volumes of local anesthetic."
+            },
+            {
+                id: 64,
+                question: "Which of the following is TRUE regarding a paramedian approach to neuraxial block?",
+                options: {
+                    A: "A paramedian approach is generally less painful compared to a midline approach.",
+                    B: "The needle insertion point is approximately 3 to 5 cm lateral to midline.",
+                    C: "A paramedian approach requires less patient cooperation to reduce lumbar lordosis.",
+                    D: "The L4–5 has the largest interlaminar space in the lumbosacral region and is used in the Taylor variation of the paramedian technique.",
+                    E: "The paramedian approach is generally more diffi cult because a smaller opening is available to access the epidural and intrathecal space."
+                },
+                correctAnswer: "C",
+                explanation: "A paramedian approach is useful because it allows access to the epidural and intrathecal space in difficult cases. This approach does not require the patient to fully reduce the lumbar lordosis, so less patient positioning is necessary. This approach also exploits a larger target that is available when needle is inserted in the paramedian approach. The difficulty with the paramedian approach is that it requires the mental image of the anatomy in three planes (vs. two plane in the midline approach). The needle insertion is generally 1 cm lateral and 1 cm caudad to the cephalad spinous process. The needle is then direct toward midline with a 10- to 15-degree angle. The paramedian approach is more painful and requires more local anesthetic infiltration beyond the skin and subcutaneous tissue. The Taylor approach is a variation of the paramedian approach; it uses the L5–S1 interspace, which has the largest interlaminar space in the lumbosacral region."
+            },
+            {
+                id: 65,
+                question: "A 67-year-old man is 4 hours status post bilateral hip replacement. The procedure was done with a combined spinal and epidural technique. The epidural catheter remains in place and was bolused with 15 mL of bupivacaine 0.25%. Within 2 minutes the patient becomes hypotensive and becomes unresponsive. Which of the following maneuver is NOT appropriate in this setting?",
+                options: {
+                    A: "Place patient in Trendelenburg position.",
+                    B: "Administer Intralipid.",
+                    C: "Administer ephedrine.",
+                    D: "Endotracheal intubation",
+                    E: "Administer epinephrine."
+                },
+                correctAnswer: "B",
+                explanation: "The presumed diagnosis here is intrathecal administration of epidural-dose local anesthetic, which leads to a high spinal. The treatment is supportive to correct blood pressure and heart rate, as well as securing the airway (remember the ABCs). The Trendelenburg position improves preload, which may improve cardiac output and blood pressure. Administration of Intralipid is the treatment for intravascular injection of local anesthetic. Although intravascular administration is in the differential diagnosis here, other answers are better choices in this setting."
+            },
+            {
+                id: 66,
+                question: "After administration of an uneventful spinal anesthetic for a total knee replacement, the patient is positioned and draped. The patient denies pain with the surgical test but expresses pain upon surgical incision. Which of the following would NOT be an appropriate next step in the management of this patient?",
+                options: {
+                    A: "Administration of 60% nitrous oxide with oxygen through a mask",
+                    B: "Administration of incremental intravenous ketamine 0.1 to 0.25 mg/kg",
+                    C: "Conversion to general anesthesia",
+                    D: "Reassurance of the patient that analgesia is adequate since it was tested before the incision",
+                    E: "Small boluses of intravenous fentanyl"
+                },
+                correctAnswer: "D",
+                explanation: "A failed spinal can occur from maldistribution of local anesthetic, or movement of the spinal needle during injection. The visualization of CSF coming back while pulling on the plunger at the end of injection is a reasonable test to verify that the injection was indeed intrathecal. Small doses of fentanyl or ketamine may provide analgesia until enough time has passed for the spinal to be effective. Inhalation of nitrous oxide may also be beneficial. It is always safe to convert to general anesthesia if a regional technique has failed. It is not appropriate to ignore the patient’s reporting of pain."
+            },
+            {
+                id: 67,
+                question: "An intrathecal injection of bupivacaine 15 mg in dextrose is likely to result in a higher-than-expected level of anesthesia for all of the following patients EXCEPT",
+                options: {
+                    A: "A 30-year-old term parturient",
+                    B: "A 24-year-old woman with a BMI of 40",
+                    C: "A 50-year-old man with a large abdominal tumor",
+                    D: "A 45-year-old woman with significant abdominal ascites",
+                    E: "A 35-year-old man with myasthenia gravis"
+                },
+                correctAnswer: "E",
+                explanation: "The volume of CSF is inversely correlated with the level of anesthesia achieved with a subarachnoid block. Conditions in which CSF volume is low can result in a block higher than one would normally see. For example, patients with increased intra-abdominal pressure from ascites or large tumors, parturients, and obese patients can all have decreased CSF volume and experience a higher-than-expected level of subarachnoid block."
+            },
+            {
+                id: 68,
+                question: "Which of the following statements is FALSE?",
+                options: {
+                    A: "The adult subarachnoid space extends from the foramen magnum to S2.",
+                    B: "Injection of local anesthetic below the L1 level in adults should avoid direct trauma to the cord.",
+                    C: "Injection of local anesthetic below the L2 level in children should avoid direct trauma to the cord.",
+                    D: "Injection of local anesthetic below the L3 level in children should avoid direct trauma to the cord.",
+                    E: "The subarachnoid space extends from the foramen magnum to S3 in children."
+                },
+                correctAnswer: "C",
+                explanation: "The subarachnoid space extends from the foramen magnum to S2 in adults, and from the foramen magnum to S3 in children. Injection below L1 in adults avoids direct trauma to the spinal cord, whereas injection below L3 in children serves the same purpose."
+            },
+            {
+                id: 69,
+                question: "You are performing a spinal for a cesarean delivery through a midline approach. The needle should pass through all of the following structures prior to visualizing CSF EXCEPT",
+                options: {
+                    A: "Posterior longitudinal ligament",
+                    B: "Ligamentum flavum",
+                    C: "Supraspinous ligament",
+                    D: "Intraspinous ligament",
+                    E: "Dura mater"
+                },
+                correctAnswer: "A",
+                explanation: "The posterior longitudinal ligament lies posterior to the vertebral bodies but anterior to the dural sac. The needle should pass through these structure in the order listed: skin, subcutaneous tissue/fat, supraspinous ligament, intraspinous ligament, ligamentum flavum, (epidural space), dura mater, and subarachnoid membrane. If the subarachnoid membrane is not penetrated, injection will result in a subdural block."
+            },
+            {
+                id: 70,
+                question: "When performing a subarachnoid block using the midline technique, which of the following is the most correct sequence of structures encountered with the spinal needle before finding CSF?",
+                options: {
+                    A: "Skin, subcutaneous tissue, intraspinous ligament, epidural space, ligamentum flavum, dura",
+                    B: "Skin, subcutaneous tissue, supraspinous ligament, intraspinous ligament, ligamentum flavum, epidural space, dura, pia",
+                    C: "Skin, subcutaneous tissue, intraspinous ligament, ligamentum flavum, epidural space, dura, pia",
+                    D: "Skin, subcutaneous tissue, supraspinous ligament, intraspinous ligament, ligamentum flavum, epidural space, dura, arachnoid",
+                    E: "Skin, subcutaneous tissue, supraspinous ligament, intraspinous ligament, ligamentum flavum, epidural space, dura, pia, arachnoid"
+                },
+                correctAnswer: "D",
+                explanation: "The pia mater, a thin layer of connective tissue interspersed with collagen, adheres to the spinal cord and would not be encountered when performing a subarachnoid block."
+            },
+            {
+                id: 71,
+                question: "A patient undergoes transurethral surgery of the prostate under spinal anesthesia with lidocaine. The patient recovers well in the postoperative period, with return of sensory and motor responses, and is then discharged home 3 hours after his surgery. The next morning, he notices significant pain in his buttocks and bilateral legs down to the knee. Which of the following conditions is he most likely to have?",
+                options: {
+                    A: "Meralgia paresthetica",
+                    B: "An intrathecal hematoma",
+                    C: "Cauda equina syndrome",
+                    D: "Transient neurologic symptoms",
+                    E: "An abscess is developing near the subarachnoid space due to inadequate sterile precautions prior to block placement."
+                },
+                correctAnswer: "D",
+                explanation: "This patient has transient neurologic symptoms (TNS). This condition involves pain originating in the gluteal region extending to the lower extremities after a subarachnoid block. The intensity of pain varies from mild to severe. It occurs more often when lidocaine is used for the block than other local anesthetics. In some studies, approximately 1 in 7 patients who received lidocaine for an intrathecal block developed TNS. A patient can develop symptoms even after full recovery of sensory and motor responses in the postoperative period. The onset of symptoms is usually within a couple of hours to a day after the block is performed. Symptoms are transient and usually resolve by 5 to 7 days. There is no evidence to show any involvement of neurologic pathology. The dose of lidocaine is more important in causing TNS than the volume used. Meralgia paresthetica refers to paresthesias in the anterolateral thigh resulting from nerve entrapment, typically involving the lateral femoral cutaneous nerve as it courses under the inguinal ligament. Cauda equina syndrome would involve motor weakness as well as bowel and bladder dysfunction."
+            },
+            {
+                id: 72,
+                question: "While you are performing an awake fiberoptic intubation, the patient starts coughing when your bronchoscope contacts the posterior side of the epiglottis. Which of the following maneuvers will most likely correct this problem?",
+                options: {
+                    A: "Bilateral injections of 2 mL of 1% lidocaine into the base of the anterior tonsillar pillar",
+                    B: "An injection of 4 mL of 4% lidocaine through the cricothyroid membrane into the trachea",
+                    C: "Bilateral injections of 2 mL of 1% lidocaine at the level of the thyrohyoid membrane just below the greater cornu of the thyroid cartilage",
+                    D: "Placing local anesthetic-soaked swabs against the inferior aspects of the palatoglossal folds",
+                    E: "Bilateral injections of 10 mL of 1% lidocaine at the posterior border of the sternocleidomastoid at and near the level of C4"
+                },
+                correctAnswer: "C",
+                explanation: "The superior laryngeal nerve (SLN) is a branch of the vagus nerve. The internal branch of the SLN provides sensory innervation to the base of the tongue, epiglottis, arytenoids, and vocal cords. It originates from the SLN lateral to the cornu of the hyoid bone. The external branch of the SLN supplies motor innervation to the cricothyroid muscle. Other muscles of the trachea, as well as sensation along the trachea, are innervated by the recurrent laryngeal nerve, which can be blocked by a transtracheal injection of local anesthetic through the cricothyroid membrane. The gag reflex is innervated by the glossopharyngeal nerve, which can be blocked at the base of the anterior tonsillar pillar by a local anesthetic injection. Placing anesthetic-soaked swabs at the palatoglossal folds can also be used to block the glossopharyngeal nerve. For surgeries at the neck, the superficial cervical plexus can be blocked at the posterior border of the sternocleidomastoid at C4 with infiltration cephalad and caudally."
+            },
+            {
+                id: 73,
+                question: "Tourniquet use during total knee arthroplasty can result in which of the following?",
+                options: {
+                    A: "A decreased incidence of wound complications",
+                    B: "Decreased pain in the postoperative period",
+                    C: "Acute pulmonary edema upon tourniquet release",
+                    D: "Quicker recovery of muscle power postoperatively",
+                    E: "Lack of electromyographic changes postoperatively"
+                },
+                correctAnswer: "C",
+                explanation: "Although a tourniquet is commonly used for extremity surgeries due to the advantage of a bloodless field, it is not without potential problems. Postoperative swelling, delay in recovery of muscle strength, pain, limb hyperemia and increased circulatory volume on tourniquet release, and possibly a higher rate of deep venous thrombosis have all been reported in the literature. Some studies have shown an increased or unchanged incidence of wound complications. Electromyographic changes for up to several months has also been shown."
+            },
+            {
+                id: 74,
+                question: "Which of the following statements is TRUE regarding ultrasound and resolution of the image?",
+                options: {
+                    A: "Increasing the gain will lead to improved resolution.",
+                    B: "Increasing the frequency will lead to improved resolution.",
+                    C: "Decreasing the frequency will lead to improved resolution.",
+                    D: "Decreasing the gain will lead to improved resolution.",
+                    E: "Neither gain nor frequency has any effect on the resolution of the image."
+                },
+                correctAnswer: "B",
+                explanation: "Higher frequency generally leads to better axial resolution because higher frequency leads to shorter wavelength, and the shorter wavelength will allow for better two-point discrimination but lower penetration. Lower frequency leads to a larger wavelength, which will lead to poorer resolution but better penetration."
+            },
+            {
+                id: 75,
+                question: "Which of the following statements is FALSE when comparing ultrasound-guided nerve block with the nerve stimulation technique?",
+                options: {
+                    A: "Identification of the nerves and other anatomic structures provides an advantage for using ultrasound.",
+                    B: "Observation of the needle and the spread of local anesthetic is possible using ultrasound.",
+                    C: "Studies have shown that a decreased volume of injected local anesthetic is needed if using an ultrasound technique compared to a nerve stimulator technique.",
+                    D: "Randomized clinical trials have shown that complication rates are lower with the use of an ultrasound technique.",
+                    E: "Performing a nerve block with a nerve stimulator can be more painful for patients compared to an ultrasound technique."
+                },
+                correctAnswer: "D",
+                explanation: "Unfortunately, there are no randomized clinical trials showing decreased complication rates of regional anesthesia with the use of ultrasound. Studies have shown that a smaller volume is necessary to achieve a block. Identification of nerves and vasculature is possible with ultrasound, which would provide an advantage. Direct visualization of needle and local anesthetic as it is being injected allows the operator to redirect the needle and optimize the site of injection. Use of a nerve stimulator to perform a block in patients with joint dislocation or fractures is particularly painful."
+            },
+            {
+                id: 76,
+                question: "When performing an interscalene block with an ultrasound with an in-plane posterior approach, the needle can be visualized going through which of the following structures?",
+                options: {
+                    A: "Middle scalene muscle",
+                    B: "Anterior scalene muscle",
+                    C: "Adjacent to the phrenic nerve",
+                    D: "Sternocleidomastoid muscle",
+                    E: "Adjacent to the internal jugular vein"
+                },
+                correctAnswer: "A",
+                explanation: "In an ultrasound-guided posterior approach to the interscalene block, the needle goes through the middle scalene muscle. The trunks of the brachial plexus are located between the anterior and the middle scalene muscles. The anterior scalene muscle lies anterior to the trunks. The internal jugular vein, the carotid artery, and the phrenic nerve are further anterior to the anterior scalene muscle. The sternocleidomastoid muscle lies anterior and more superficial to the nerve trunks."
+            },
+            {
+                id: 77,
+                question: "A 23-year-old woman just had a stat cesarean section under general anesthesia for fetal bradycardia. She is having severe incisional pain despite intravenous opiates and she is concerned about opiates and breastfeeding. Injection of a local anesthetic in which of the following spaces will lead to reliable analgesia for this patient?",
+                options: {
+                    A: "Injection deep to the transversus abdominis muscle",
+                    B: "Injection just superficial to the external oblique muscle",
+                    C: "Injection in the plane between the external oblique and internal oblique muscles",
+                    D: "Injection in the midline just cephalad to the incision",
+                    E: "Injection between the transversus abdominis muscle and the internal oblique muscle"
+                },
+                correctAnswer: "E",
+                explanation: "The transversus abdominis plane block can be done blindly or with the use of ultrasound. The injection is done deep to the internal oblique muscle and superficial to the transversus abdominis muscle. The block can be done in the midaxillary line between the lower costal margin and the iliac crest. It can provide analgesia for appendectomy, cesarean section, hernia repair, and abdominal hysterectomy."
+            },
+            {
+                id: 78,
+                question: "Indications for a neurolytic block include all of the following EXCEPT",
+                options: {
+                    A: "Pain is severe and intractable",
+                    B: "Intolerable side effects of parenteral analgesics",
+                    C: "Pain mechanism is primarily neuropathic in nature",
+                    D: "Pain must be relieved by a diagnostic block",
+                    E: "Pain is limited to one or two dermatomes"
+                },
+                correctAnswer: "C",
+                explanation: "Neurolytic blocks are generally reserved for patients with intractable pain that can’t be controlled by other conventional methods. It works best for pain that is somatic in origin. Neuropathic pain is not as responsive to neurolytic blocks. A diagnostic block with a local anesthetic solution is generally used first to ensure pain relief before a neurolytic block is done."
+            },
+            {
+                id: 79,
+                question: "Which of the following choices is correct regarding intrathecal neurolytic injection?",
+                options: {
+                    A: "Both ethanol and phenol are hyperbaric relative to CSF.",
+                    B: "Both ethanol and phenol are hypobaric relative to CSF.",
+                    C: "Both ethanol and phenol are isobaric relative to CSF.",
+                    D: "Ethanol is hypobaric and phenol is hyperbaric relative to CSF.",
+                    E: "Ethanol is hyperbaric and phenol is hypobaric relative to CSF."
+                },
+                correctAnswer: "D",
+                explanation: "Ethanol is hypobaric while phenol is hyperbaric relative to CSF. This allows preferential neurolysis of posterior roots and rootlets with either agent depending on patient position."
+            },
+            {
+                id: 80,
+                question: "Which statement about intrathecal neurolytic blocks is INCORRECT?",
+                options: {
+                    A: "This block is very useful for extensive and poorly localized pain.",
+                    B: "Major side effects are skeletal muscle weakness as well as rectal and bladder sphincter dysfunction.",
+                    C: "Analgesia can last for weeks to months.",
+                    D: "Neurolytic agents destroy axons through Wallerian degeneration.",
+                    E: "Intrathecal neurolysis can be repeated as necessary if the pain returns."
+                },
+                correctAnswer: "A",
+                explanation: "This block is actually contraindicated for extensive and poorly localized pain. Typically motor function is preserved, but muscle weakness and sphincter dysfunction may occur as complications. Analgesia can last for weeks to months, as the axon grows back. Since the destruction is through Wallerian degeneration, the axons can grow back (pain comes back as well), so repeated injections may be necessary."
+            },
+            {
+                id: 81,
+                question: "Which order of systemic local anesthetic toxicity is correct?",
+                options: {
+                    A: "Intercostal > caudal > epidural > sciatic > brachial plexus",
+                    B: "Epidural > caudal > intercostal > brachial plexus > sciatic",
+                    C: "Intercostal > caudal > epidural > brachial plexus > sciatic",
+                    D: "Caudal > intercostal > brachial plexus > epidural > sciatic",
+                    E: "Intercostal > caudal > epidural > sciatic > brachial plexus"
+                },
+                correctAnswer: "C",
+                explanation: "The absorption of local anesthetics varies based on the site of injection. The highest systemic local anesthetic concentrations are found with intercostal nerve blocks, followed by caudal blocks, epidurals, brachial plexus blocks, and sciatic nerve blocks."
+            }
+        ];
+
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        // DOM Elements
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryContainer = document.getElementById('summary-container');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function startQuiz() {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            
+            // Show quiz, hide summary
+            document.getElementById('quiz-header').style.display = 'block';
+            document.getElementById('question-area').style.display = 'block';
+            summaryContainer.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+
+            // Load first question
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset feedback and next button
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+            optionsContainer.classList.remove('disabled');
+
+            // Get current question data
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update question text
+            questionText.textContent = `${currentQuestion.id}. ${currentQuestion.question}`;
+
+            // Create and append option buttons
+            for (const key in currentQuestion.options) {
+                const optionBtn = document.createElement('button');
+                optionBtn.className = 'option-btn w-full text-left p-4 bg-slate-50 border-2 border-slate-200 rounded-lg hover:bg-slate-100 hover:border-blue-500';
+                optionBtn.innerHTML = `<span class="font-bold mr-2">${key}.</span> ${currentQuestion.options[key]}`;
+                optionBtn.dataset.answer = key;
+                optionBtn.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(optionBtn);
+            }
+
+            // Update progress
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.currentTarget;
+            const selectedAnswer = selectedBtn.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const correctAnswer = currentQuestion.correctAnswer;
+
+            // Disable all option buttons
+            optionsContainer.classList.add('disabled');
+
+            // Check if answer is correct
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                selectedBtn.classList.add('correct');
+                showFeedback(true, currentQuestion.explanation);
+            } else {
+                selectedBtn.classList.add('incorrect');
+                // Highlight the correct answer
+                const correctBtn = optionsContainer.querySelector(`[data-answer="${correctAnswer}"]`);
+                correctBtn.classList.add('correct');
+                wrongAnswers.push(currentQuestion);
+                showFeedback(false, currentQuestion.explanation);
+            }
+
+            // Show the next button
+            if (currentQuestionIndex < quizData.length - 1) {
+                nextBtn.textContent = "Next Question";
+            } else {
+                nextBtn.textContent = "Show Results";
+            }
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, explanation) {
+            feedbackArea.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackTitle.textContent = "✅ Correct!";
+                feedbackTitle.className = "text-lg font-bold mb-2 text-green-600";
+                
+                // Extract 3-5 key points (first few sentences)
+                const sentences = explanation.split('. ').slice(0, 4);
+                let keyPointsHTML = '<ul class="list-disc list-inside space-y-1">';
+                sentences.forEach(sentence => {
+                    if (sentence.trim()) {
+                       keyPointsHTML += `<li>${sentence.trim()}.</li>`;
+                    }
+                });
+                keyPointsHTML += '</ul>';
+                feedbackContent.innerHTML = `<strong>Key Points:</strong>${keyPointsHTML}`;
+
+            } else {
+                feedbackTitle.textContent = "❌ Incorrect";
+                feedbackTitle.className = "text-lg font-bold mb-2 text-red-600";
+                feedbackContent.innerHTML = `<strong>Explanation:</strong><p>${explanation}</p>`;
+            }
+        }
+
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            // Hide quiz elements
+            document.getElementById('quiz-header').style.display = 'none';
+            document.getElementById('question-area').style.display = 'none';
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            // Show summary container
+            summaryContainer.classList.remove('hidden');
+
+            // Display final score
+            const finalScoreEl = document.getElementById('final-score');
+            finalScoreEl.textContent = `${score} / ${quizData.length}`;
+            finalScoreEl.className = score > quizData.length / 2 ? 'font-bold text-green-600' : 'font-bold text-red-600';
+
+            // Populate wrong answers
+            const wrongAnswersList = document.getElementById('wrong-answers-list');
+            const noWrongAnswersMsg = document.getElementById('no-wrong-answers');
+            const serialNumbersList = document.getElementById('serial-numbers-list');
+            const wrongSerialsContainer = document.getElementById('wrong-questions-serial-numbers');
+
+            wrongAnswersList.innerHTML = '';
+            
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersMsg.classList.remove('hidden');
+                wrongSerialsContainer.classList.add('hidden');
+            } else {
+                noWrongAnswersMsg.classList.add('hidden');
+                wrongSerialsContainer.classList.remove('hidden');
+                const serials = wrongAnswers.map(q => q.id).join(', ');
+                serialNumbersList.textContent = serials;
+
+                wrongAnswers.forEach(q => {
+                    const item = document.createElement('div');
+                    item.className = 'p-4 border border-slate-200 rounded-lg bg-slate-50';
+                    item.innerHTML = `
+                        <p class="font-semibold text-slate-800 mb-2">${q.id}. ${q.question}</p>
+                        <p class="text-green-600 font-medium mb-2"><strong>Correct Answer: ${q.correctAnswer}.</strong> ${q.options[q.correctAnswer]}</p>
+                        <p class="text-sm text-slate-600"><strong>Explanation:</strong> ${q.explanation}</p>
+                    `;
+                    wrongAnswersList.appendChild(item);
+                });
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', handleNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial load
+        startQuiz();
+    </script>
+</body>
+</html>

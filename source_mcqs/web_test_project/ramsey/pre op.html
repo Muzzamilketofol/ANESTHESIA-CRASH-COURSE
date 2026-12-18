@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perioperative Medicine Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #D1FAE5 !important; /* green-100 */
+            border-color: #10B981 !important; /* green-500 */
+            color: #065F46; /* green-800 */
+        }
+        .incorrect {
+            background-color: #FEE2E2 !important; /* red-100 */
+            border-color: #EF4444 !important; /* red-500 */
+            color: #991B1B; /* red-800 */
+        }
+        #feedback-modal {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Progress Bar and Header -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2 text-slate-600">
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-800">Perioperative Medicine Quiz</h1>
+                <span id="question-counter" class="text-sm font-medium"></span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500 ease-in-out"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-lg font-semibold mb-6 leading-relaxed"></h2>
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+        
+        <!-- Feedback Modal -->
+        <div id="feedback-modal" class="hidden mt-6 p-5 rounded-lg border-l-4">
+            <h3 id="feedback-title" class="text-xl font-bold mb-2"></h3>
+            <div id="feedback-content" class="text-sm sm:text-base leading-relaxed"></div>
+            <button id="next-btn" class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors">Next Question</button>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-container" class="hidden">
+            <h2 class="text-3xl font-bold text-center text-slate-800 mb-2">Quiz Complete!</h2>
+            <p id="score-text" class="text-xl text-center text-slate-600 mb-8"></p>
+            
+            <div id="wrong-answers-summary">
+                <h3 class="text-2xl font-semibold border-b pb-2 mb-4">Review Your Mistakes</h3>
+                <p id="no-mistakes-text" class="hidden text-center text-lg text-green-600 font-medium p-4 bg-green-50 rounded-lg">Congratulations! You answered all questions correctly!</p>
+                <p id="wrong-questions-list" class="mb-6 font-medium text-slate-700"></p>
+                <div id="wrong-answers-details" class="space-y-6">
+                    <!-- Incorrectly answered questions will be detailed here -->
+                </div>
+            </div>
+            
+            <button id="restart-btn" class="mt-8 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: 1,
+                question: "Which of the options is most characteristic of a perioperative myocardial infarction?",
+                options: [
+                    "A. Occurs intraoperatively",
+                    "B. Is associated with ST elevation",
+                    "C. The patient complains of shortness of breath and chest pain",
+                    "D. Has a mortality of up to 25%",
+                    "E. Occurs secondary to mismatched oxygen supply and demand"
+                ],
+                correctAnswer: "E",
+                explanation: "Perioperative myocardial infarction (MI) can be difficult to diagnose as it usually presents without the typical symptoms associated with myocardial ischaemia. Further, the abnormal physiological signs are common and can occur non-specifically in the perioperative setting.\nTwo types of MI can occur. Type 1 is due to rupture or fissuring of plaques in response to tachycardia and hypertension and is compounded by the surgery-conferred pro-coagulant prothrombotic state. Type 2 is associated with oxygen demand outstripping supply and pathological changes associated with both types are commonly found at post-mortem. Less than 2% of perioperative MIs are associated with ST elevation. The vast majority are preceded by a period of ST depression. Early mortality is high (as high as 25%) partly as there is no certainty over the best treatment in the perioperative phase. Beta-blockers are known to further increase mortality and the risks of antiplatelet and antithrombotic therapies are greater at this time. Proceeding to PCI is a complex decision in this period due to the requirement of dual antiplatelet therapy afterwards.",
+                keyPoints: [
+                    "Perioperative MI is often a Type 2 MI, caused by oxygen supply-demand mismatch.",
+                    "It typically presents without classic symptoms like chest pain.",
+                    "The vast majority are preceded by ST depression, not ST elevation.",
+                    "Early mortality can be as high as 25%.",
+                    "Treatment is complex due to the increased risks of standard therapies in the perioperative period."
+                ]
+            },
+            {
+                id: 2,
+                question: "Regarding the minimum standards of monitoring during anaesthesia and recovery, which of the following statements best reflects the most recent guidance?",
+                options: [
+                    "A. The minimum standard of monitoring recommended varies with the seniority of the anaesthetist",
+                    "B. A processed electroencephalography (EEG) monitor is recommended when total intravenous anaesthesia (TIVA) with neuromuscular blockade is employed",
+                    "C. Temperature must be monitored during all cases",
+                    "D. The minimum standard of monitoring recommended varies depending on the clinical area",
+                    "E. If the minimum standards of monitoring cannot be met then anaesthesia should be postponed or cancelled"
+                ],
+                correctAnswer: "B",
+                explanation: "The guidelines published by the AAGBI in December 2015 state that the minimum standards of monitoring apply whenever and wherever general anaesthesia, regional anaesthesia, or sedation is given. If any required element is not available, it is up to the anaesthetist in charge to decide whether to proceed without it. If so, they must document why it was not available for use. Temperature should be monitored in cases lasting more than 30 min. It is recommended that the processed EEG should be used alongside TIVA and neuromuscular blockade. Data derived from it provide an additional source of information about the patient’s condition but their efficacy in predicting awareness or predicting an adequate level of anaesthesia remains inconsistent and much debated.",
+                keyPoints: [
+                    "Minimum monitoring standards apply wherever general/regional anaesthesia or sedation is given.",
+                    "A processed EEG is recommended for patients under TIVA with neuromuscular blockade.",
+                    "Temperature monitoring is required for cases lasting longer than 30 minutes.",
+                    "The anaesthetist has the final decision to proceed if a monitor is unavailable, but must document the reason."
+                ]
+            },
+            {
+                id: 3,
+                question: "A 78- year- old woman is listed for emergency laparotomy. She has presented with acute upper abdominal pain and a pneumoperitoneum is evident on chest X- ray. Her medical history includes early Alzheimer’s disease and osteoarthritis. Drug history includes galantamine and diclofenac. The best plan regarding muscle relaxant use is:",
+                options: [
+                    "A. Atracurium and wait for spontaneous inactivation",
+                    "B. Atracurium and neostigmine",
+                    "C. Rocuronium and sugammadex",
+                    "D. Rocuronium and neostigmine",
+                    "E. Suxamethonium"
+                ],
+                correctAnswer: "C",
+                explanation: "Alzheimer’s disease is associated with a loss of cholinergic neurons resulting in profound memory disturbances and irreversible impairment of cognitive function. Specific dementia treatment largely comprises the use of acetylcholinesterase inhibitors. Galantamine is one such drug. The anaesthetist should therefore be aware of the potential for interactions and consider avoiding neuromuscular blocking agents altogether. However, if muscle relaxation is required it should be noted that suxamethonium paralysis may be prolonged. Larger doses of non-depolarizing neuromuscular blocking agents may be required to achieve sufficient paralysis. Neostigmine may be relatively ineffective (due to already present cholinesterase inhibition). Larger doses of rocuronium can be given safely in the knowledge that reversal can be achieved predictably with sugammadex.",
+                keyPoints: [
+                    "Patients with Alzheimer's often take acetylcholinesterase inhibitors like galantamine.",
+                    "These drugs can prolong suxamethonium and render neostigmine ineffective.",
+                    "Larger doses of non-depolarizing blockers may be required for adequate paralysis.",
+                    "Rocuronium combined with sugammadex provides reliable and predictable reversal in this context."
+                ]
+            },
+            {
+                id: 4,
+                question: "A 65- year- old man presents to preoperative assessment before elective inguinal hernia repair. He has no medical history and good exercise capacity. You are asked to review his electrocardiogram (ECG), which shows progressive prolongation of the PR interval culminating in a nonconducted P- wave on a repeating four- beat cycle. The most correct action now is:",
+                options: [
+                    "A. 24- hour ECG",
+                    "B. Echocardiography",
+                    "C. Check electrolytes",
+                    "D. Cardiopulmonary exercise testing",
+                    "E. No further investigation required"
+                ],
+                correctAnswer: "E",
+                explanation: "The ECG finding is second-degree atrioventricular (AV) block, Mobitz type 1 (Wenckebach phenomenon). A serial lengthening of the PR interval occurs with consecutive beats culminating in a P-wave without a subsequent QRS before the cycle repeats itself. Mobitz type I is usually a benign rhythm, causing minimal haemodynamic disturbance and with low risk of progression to third degree (or complete) heart block. Asymptomatic patients with Mobitz type 1 rarely require treatment. Symptomatic patients usually respond to atropine. Permanent pacing is rarely required. The patient reports no specific cardiac symptoms and is having peripheral surgery. They can progress to surgery without delay for further investigation which is likely to be of low yield. Mobitz type 2 is another form of second degree AV block which is at risk of deterioration to complete heart block. It describes intermittent non-conducted P-waves without progressive prolongation of the PR interval.",
+                keyPoints: [
+                    "The ECG shows Mobitz type 1 (Wenckebach) second-degree AV block.",
+                    "This is characterized by progressive PR interval prolongation before a dropped beat.",
+                    "In an asymptomatic patient, Mobitz type 1 is generally benign with a low risk of progressing to complete heart block.",
+                    "No further investigation is required for this asymptomatic patient undergoing minor surgery."
+                ]
+            },
+            {
+                id: 5,
+                question: "You are asked to review a postoperative patient in recovery. He is complaining of severe central crushing chest pain radiating down his left arm. He appears grey and clammy and is very distressed. Bedside ECG reveals 4- mm horizontal ST segment depression in leads V1– V3, upright T- waves, and a dominant R wave in V2. The coronary artery most likely to be implicated is:",
+                options: [
+                    "A. Posterior descending artery",
+                    "B. Right marginal artery",
+                    "C. Circumflex artery",
+                    "D. Left anterior descending",
+                    "E. Left marginal artery"
+                ],
+                correctAnswer: "A",
+                explanation: "The clinical presentation and ECG findings are consistent with a posterior myocardial infarction. The posterior wall is usually supplied by the posterior descending artery, a branch of the right coronary artery in 80% of individuals. The ECG findings provide a mirror/opposite of an anterior wall MI pattern. Thus, the lack of ST elevation in this condition means the diagnosis is often missed as ST elevation becomes ST depression, Q waves become R waves, and T waves remain upright. The posterior MI ECG is often held up to a light by the observer with the sheet turned back to front and upside down to reveal a classic ST elevation pattern through the paper, almost as if the ECG electrodes had been placed on the posterior chest.",
+                keyPoints: [
+                    "The ECG findings are characteristic of a posterior myocardial infarction.",
+                    "Posterior MIs present with ST depression in V1-V3, dominant R waves, and upright T waves.",
+                    "This is a 'mirror image' of a typical anterior ST-elevation MI.",
+                    "The posterior descending artery, usually a branch of the right coronary artery, is the vessel most often implicated."
+                ]
+            },
+            {
+                id: 6,
+                question: "You have used a bronchoscope during a difficult intubation. The best means of reprocessing the bronchoscope for use in another patient is:",
+                options: [
+                    "A. Pasteurization",
+                    "B. Chemical disinfection",
+                    "C. Decontamination",
+                    "D. Steam sterilization",
+                    "E. Chemical sterilization"
+                ],
+                correctAnswer: "B",
+                explanation: "Decontamination is removal of contaminants prior to disinfection or sterilization. Pasteurization uses hot water at 77 degrees for 30 min to achieve intermediate level disinfection. Sterilization processes render an object completely free of all microbial life but is a harsh enough process to damage various reusable medical equipment such as bronchoscopes. Chemical disinfection with 2% glutaraldehyde is commonly used to disinfect scopes after decontamination.",
+                keyPoints: [
+                    "Sterilization is too harsh and can damage delicate equipment like bronchoscopes.",
+                    "Decontamination is the initial cleaning step, but not sufficient on its own.",
+                    "Chemical disinfection is the appropriate level of reprocessing for reusable bronchoscopes.",
+                    "A common agent used for this is 2% glutaraldehyde."
+                ]
+            },
+            {
+                id: 7,
+                question: "You assess a 60- year- old man for umbilical hernia repair as a day case. His wife volunteers that he snores a lot during sleep. The most discriminating sole predictor of obstructive sleep apnoea (OSA) is:",
+                options: [
+                    "A. BMI >35",
+                    "B. Age >50",
+                    "C. Neck circumference ≥43 cm (17 inches)",
+                    "D. Hypertension",
+                    "E. Smoking"
+                ],
+                correctAnswer: "C",
+                explanation: "All the answers represent criteria often assessed during obstructive sleep apnoea (OSA) risk scoring such as in the STOP-BANG criteria. This is a mixture of patient questions and demographics as follows:\n· Snoring?— do you snore loudly, e.g. to be heard through closed doors?\n· Tired?— do you often feel tired or sleepy during daytime?\n· Observed— has anyone observed you stopping breathing, choking, or gasping during sleep?\n· Pressure— do you have high blood pressure?\n· BMI >35\n· Age >50 years\n· Neck circumference >43 cm (male) or >41 cm (female)\n· Gender = male?\nEach question scores a point and grades risk of OSA as low (0–2), intermediate (3–4), or high (5–8). Increased scoring during STOP-BANG should prompt consideration of further screening tools such as the Epworth Sleepiness Scale (ESS) or indeed investigation with sleep studies. While the most common risk factor for OSA is obesity, the OSA tendency correlates best with increased neck circumference.",
+                keyPoints: [
+                    "While obesity (high BMI) is a major risk factor for OSA, it is not the best sole predictor.",
+                    "The STOP-BANG criteria use multiple factors to assess OSA risk.",
+                    "Increased neck circumference shows the strongest correlation as a single predictor for OSA.",
+                    "A neck circumference of ≥43 cm (17 inches) in males is a key indicator."
+                ]
+            },
+            {
+                id: 8,
+                question: "A 75- year- old man presents for elective total knee replacement. He has well- controlled atrial fibrillation and is stable on rivaroxaban. His U&E are normal. He experienced significant postoperative nausea and vomiting after his last general anaesthetic and requests regional anaesthesia. What is the best course of action regarding his anticoagulation?",
+                options: [
+                    "A. Continue rivaroxaban and proceed with general anaesthesia",
+                    "B. Stop rivaroxaban seven days before surgery",
+                    "C. Stop rivaroxaban the day before allowing 24 hours before spinal is performed",
+                    "D. Allow 36 hours between last rivaroxaban dose and performance of spinal anaesthesia",
+                    "E. Continue rivaroxaban and proceed with spinal anaesthesia"
+                ],
+                correctAnswer: "C",
+                explanation: "Rivaroxaban inhibits platelet aggregation induced by Factor Xa. It is used alone and in combination with other drugs to prevent thrombus formation in those at risk of embolic stroke and as treatment for VTE. There is no reversal agent available. Such newer anticoagulants have led to adjustments in the interval between discontinuation of the drugs and performance of neuraxial procedures, based on the degree of risk of thrombosis. Research has focussed on the pharmacokinetics of the drug and its effect on anticoagulant parameters by laboratory monitoring. It is recommended that waiting for at least two half-lives to elapse is an adequate balance between the coagulation risks of stopping treatment and the bleeding risk of developing a spinal haematoma. Half-life is commonly prolonged in the elderly and for rivaroxaban is 7–11 hours so double would be 22 hours. Platelet count is unchanged with this drug and coagulation studies may not be helpful. Risk is further minimized by avoiding multiple injection attempts, avoiding epidural catheter placement, and waiting for a period of one half-life minus time to peak plasma concentration before restarting treatment.",
+                keyPoints: [
+                    "Neuraxial anaesthesia (spinal/epidural) carries a risk of spinal haematoma in anticoagulated patients.",
+                    "For DOACs like rivaroxaban, a safe interval is needed before performing a neuraxial block.",
+                    "The recommended interval is at least two half-lives of the drug.",
+                    "The half-life of rivaroxaban is 7-11 hours, so ~24 hours is an adequate waiting period to balance risks."
+                ]
+            },
+            {
+                id: 9,
+                question: "A 36- year- old man requires laparoscopic colectomy for ulcerative colitis. He is to be managed in accordance with local enhanced recovery practices. The best way to provide postoperative analgesia to enhance recovery for this patient is:",
+                options: [
+                    "A. Patient- controlled analgesia (PCA) morphine",
+                    "B. Thoracic epidural (local anaesthetic and fentanyl)",
+                    "C. Spinal (local anaesthetic and diamorphine)",
+                    "D. Wound catheter with lidocaine infusion",
+                    "E. Bilateral transabdominal plane (TAP) blocks"
+                ],
+                correctAnswer: "C",
+                explanation: "Enhanced recovery after surgery (ERAS) is a multidisciplinary and multimodal treatment package delivered in the perioperative period to reduce postoperative morbidity and length of stay in hospital by expediting return to normal physiology and function. One aspect of this is providing effective analgesia with minimal detrimental effects. Systemic opioids should be minimised where possible as this slows return of gut function and necessitates the patient being connected to an intravenous line. Epidural analgesia, particularly thoracic, is the preferred analgesia regimen for open abdominal surgery but the risk/benefit ratio for laparoscopic surgery is different and epidural analgesia is generally not required. Wound catheters work well in open surgery but their role is limited in laparoscopic surgery. TAP blocks are useful adjuncts but will not attenuate the stress response intraoperatively and are unlikely to provide sufficient analgesia alone.",
+                keyPoints: [
+                    "ERAS protocols aim to minimize systemic opioids to speed up recovery and return of gut function.",
+                    "For laparoscopic surgery, the risk/benefit of an epidural is less favorable than for open surgery.",
+                    "Spinal analgesia with local anaesthetic and diamorphine provides excellent, long-lasting pain relief with minimal systemic effects.",
+                    "TAP blocks and wound catheters are useful adjuncts but may not provide sufficient analgesia alone."
+                ]
+            },
+            {
+                id: 10,
+                question: "A 60- year- old man presents for a right total hip replacement. He has Parkinson’s disease for which he takes levodopa and ropinirole. Which of the following would be the best management plan perioperatively?",
+                options: [
+                    "A. Stop his ropinirole but continue levodopa",
+                    "B. Continue both his medications until induction and recommence as soon as possible",
+                    "C. Withhold both his medications before surgery",
+                    "D. Convert oral regimen to a subcutaneous apomorphine infusion prior to surgery",
+                    "E. Convert oral regimen to transdermal rotigoline prior to surgery"
+                ],
+                correctAnswer: "B",
+                explanation: "Although antiparkinsonian medications can interfere with many anaesthetic drugs their withdrawal can result in severe relapse of symptoms therefore it is very important that the usual antiparkinsonian medications continue with minimum disruption. This patient should have all their usual preoperative doses and should be able to eat and drink very soon after surgery. There would be no need to add in anything else. They should be able to resume their oral regimen quickly so careful assessment and management of postoperative nausea and vomiting is recommended. Avoidance of dopamine antagonist antiemetic drugs (e.g. metoclopramide) is of paramount importance given the directly opposing action on the dopamine agonist Parkinsonian treatments. For patients who may not be able to manage anything orally or via the nasogastric route, e.g. if requiring emergency intra-abdominal surgery, conversion to apomorphine or rotigotine may be considered.",
+                keyPoints: [
+                    "Withdrawing antiparkinsonian medication can cause a severe relapse of symptoms.",
+                    "Medications should be continued with minimal disruption, including on the day of surgery.",
+                    "The goal is to recommence the oral regimen as soon as possible postoperatively.",
+                    "Dopamine antagonist antiemetics (e.g., metoclopramide) must be avoided.",
+                    "Conversion to other forms (transdermal, infusion) is only considered if oral intake is impossible."
+                ]
+            },
+            {
+                id: 11,
+                question: "A 64- year- old man presents for renal stone fragmentation surgery under general anaesthesia. He has a pacemaker in situ for sick sinus syndrome. Which statement is the most accurate regarding pacemaker management perioperatively?",
+                options: [
+                    "A. Lithotripsy is contraindicated",
+                    "B. Peripheral nerve stimulation should be avoided",
+                    "C. A magnet should be placed over the pacemaker during surgery",
+                    "D. Monopolar diathermy should be used in preference to bipolar diathermy",
+                    "E. Rate modulator function should be deactivated prior to surgery"
+                ],
+                correctAnswer: "E",
+                explanation: "If a pacemaker has a rate modulator function this should be deactivated prior to surgery. Lithotripsy is safe provided the lithotripter is >6 inches away from the pacemaker device. Peripheral nerve stimulators are again considered safe provided they are used a safe distance from the pacemaker and not in a parallel axis with the pacemaker. A magnet should not now be placed over a pacemaker during surgery. They have unpredictable effects on the programming in modern pacemakers. Bipolar is the preferred diathermy used.",
+                keyPoints: [
+                    "Rate modulator functions on pacemakers can be affected by surgical stimuli and should be deactivated.",
+                    "Using magnets on modern pacemakers is not recommended due to unpredictable effects.",
+                    "Bipolar diathermy is preferred over monopolar to minimize electromagnetic interference.",
+                    "Lithotripsy and peripheral nerve stimulators are safe if used with precautions (e.g., distance from device)."
+                ]
+            },
+            {
+                id: 12,
+                question: "A 55- year- old man is day 2 post operation following repair of a large epigastric hernia. He is a smoker, has type 2 diabetes and chronic renal failure stage 3. He is using a morphine PCA and has good pain relief but complains of severe nausea. You decide to stop his morphine PCA and replace it with oral oxycodone. When compared with oral morphine, the benefit of oral oxycodone in this patient is:",
+                options: [
+                    "A. It has more affinity for central mu receptors than peripheral",
+                    "B. It is safer in renal failure",
+                    "C. It does not require metabolism by cytochrome p450 CYP2D6",
+                    "D. It has a second mechanism of action by increasing noradrenaline (norepinephrine) and serotonin",
+                    "E. It is more potent than morphine"
+                ],
+                correctAnswer: "B",
+                explanation: "Oxycodone is a semi synthetic opioid that is commonly used in the postoperative period due to its superior side effect profile when compared with morphine. It has a potency twice that of morphine and hence increased affinity for all receptors. This is relevant when converting from one to the other and to be aware that the potential for addiction to opioid drugs is greater with those of higher potency and faster onset. Hence answer E is true but does not confer any benefit as pain is well controlled, so it is not the best answer. There is no central versus peripheral preference to its receptor binding but in the central nervous system (CNS) its action is greatest at supraspinal levels; hence oxycodone is not suited to intrathecal or epidural use.\nOxycodone works only at opioid receptors mu, kappa, and delta. It does not influence noradrenergic or seretonergic pathways. This is a feature of tramadol and tapentadol.\nWhen taken orally its absorption and distribution kinetics are similar to morphine however the bioavailability is almost double: 70–80% compared with 30%. It is metabolized by hepatic enzymes, and phase 1 metabolism is dependent upon the cytochrome p450 pathway. The main enzyme responsible for metabolism of oxycodone is cytochrome P450 3A4. This enzyme is inhibited by many drugs including other opioids but is not subject to the pharmacogenetic variability of CYP2D6. This enzyme is important in the metabolism and conversion of codeine to its active form, norcodeine.\nThe metabolites of oxycodone have only a fraction of the activity of the parent compound and do not accumulate in renal failure as is a significant risk with morphine and its metabolite M6G.",
+                keyPoints: [
+                    "Morphine has an active metabolite (M6G) that accumulates in renal failure, increasing the risk of toxicity.",
+                    "Oxycodone's metabolites have minimal activity and do not accumulate in renal failure.",
+                    "This makes oxycodone a safer opioid choice for patients with chronic renal failure.",
+                    "While more potent than morphine, the key benefit in this specific patient is its safety profile in renal impairment."
+                ]
+
+            },
+            {
+                id: 13,
+                question: "A 60- year- old woman presents with a carcinoid tumour in her terminal ileum. She has been experiencing weight loss, flushing, sweating, and hypertension in the last six months. She is to have the tumour surgically removed. What would be the best medication to treat her symptoms preoperatively?",
+                options: [
+                    "A. Phenoxybenzamine",
+                    "B. Doxazosin",
+                    "C. Methysergide",
+                    "D. Octreotide",
+                    "E. Aprotinin"
+                ],
+                correctAnswer: "D",
+                explanation: "Carcinoid syndrome, although rare, can create serious problems to the anaesthetist, both by the nature and variability of clinical manifestations and by the complications that can occur perioperatively. Carcinoid tumours are rare, slow-growing neoplasms of neuroendocrine tissues. The classification of carcinoid tumours is based on the histological characteristics and site of origin which includes lung, stomach, and small and large intestine. As a group, carcinoid tumours represent a wide spectrum of neuroendocrine cell types including enterochromaffin or Kulchitsky cells, which have the potential to metastasize. The cells typically contain numerous membranebound neurosecretory granules composed of hormones and amines. The most familiar of these is serotonin, which is metabolized from its precursor, 5-hydroxytryptophan by a decarboxylase enzyme. The mediators released from these tumours when bypassing the hepatic metabolism, can lead to the possible development of carcinoid syndrome. This is a life-threatening complication potentially seen as a carcinoid crisis, which can lead to profound haemodynamic instability, flushing, and bronchospasm especially in a perioperative period. The use of octreotide, a synthetic analogue of somatostatin, has significantly reduced the perioperative morbidity and mortality. All these agents in the question answer are potential treatments but octreotide is considered the first-line agent.",
+                keyPoints: [
+                    "Carcinoid syndrome is caused by hormone and amine release from neuroendocrine tumours.",
+                    "Perioperative manipulation can trigger a life-threatening carcinoid crisis (severe haemodynamic instability, flushing, bronchospasm).",
+                    "Octreotide is a synthetic analogue of somatostatin.",
+                    "It is the first-line agent to control symptoms and prevent carcinoid crisis perioperatively."
+                ]
+            },
+            {
+                id: 14,
+                question: "You assess a 71- year- old lady requiring a primary total hip replacement. She has a past medical history of hypertension. On examination you hear a loud ejection systolic murmur and arrange further investigation. What echocardiogram finding is most suggestive of severe aortic stenosis?",
+                options: [
+                    "A. Mean gradient across aortic valve of 35 mmHg",
+                    "B. Peak gradient across aortic valve of 60 mmHg",
+                    "C. Aortic jet velocity of 3 m/s",
+                    "D. Valve area of 0.9 cm2",
+                    "E. Presence of bicuspid aortic valve"
+                ],
+                correctAnswer: "D",
+                explanation: "The presence of a bicuspid valve is not one of the criteria included in grading of aortic stenosis. All the other measurements indicate moderate aortic stenosis except for a valve area of 0.9 cm squared. Peak gradient across the valve would be >65 mmHg, and mean gradient would be >40 mmHg in severe stenosis. Guidance on echocardiography-based quantification of aortic stenosis can be found in the ACA/AHA guidelines (and Bonow et al.).",
+                keyPoints: [
+                    "Aortic stenosis severity is graded using specific echocardiogram measurements.",
+                    "Severe aortic stenosis is defined by a valve area of <1.0 cm².",
+                    "Other criteria for severe AS include a mean gradient >40 mmHg or a peak velocity >4.0 m/s.",
+                    "The value of 0.9 cm² falls into the severe category."
+                ]
+            },
+            {
+                id: 15,
+                question: "A 65- year- old lady presents for a total knee replacement. She has polymyalgia rheumatica and has been on 15 mg of prednisolone for the last nine months. What is the most appropriate perioperative management of her steroid use?",
+                options: [
+                    "A. Continue usual oral dose of 15 mg daily",
+                    "B. Withhold oral dose and give 25 mg hydrocortisone intravenously (IV) at induction",
+                    "C. Give usual oral dose and 25 mg IV hydrocortisone at induction",
+                    "D. Give usual oral dose with 25 mg IV hydrocortisone at induction and continue 25 mg IV once daily for 48 hours postoperatively",
+                    "E. Give usual oral dose with 25 mg IV hydrocortisone at induction with 25 mg IV three to four times daily for 48 hours postoperatively"
+                ],
+                correctAnswer: "E",
+                explanation: "Most hospitals and trusts have guidelines for supplementation with hydrocortisone for patients on long-term corticosteroid therapy based on whether surgery is minor, moderate, or major. If the patient has been on more than 10 mg of prednisolone a day for more than three months they require their usual dose plus 100 mg/day for two to three days after major surgery.",
+                keyPoints: [
+                    "Long-term steroid use (>10mg prednisolone for >3 months) can cause adrenal suppression.",
+                    "These patients require supplemental 'stress dose' steroids to cope with major surgery.",
+                    "A total knee replacement is considered major surgery.",
+                    "The patient should receive their usual oral dose plus supplemental IV hydrocortisone.",
+                    "A typical regimen for major surgery is ~100mg of hydrocortisone per day (e.g., 25mg QDS) for 2-3 days."
+                ]
+            },
+            {
+                id: 16,
+                question: "An 89- year- old man is scheduled for laparoscopic sigmoid colectomy in two days’ time. He has no cardiovascular or respiratory comorbidities. He does not smoke and denies drinking any alcohol. He weighs 54 kg, lives alone, and walks with the assistance of a stick. The best way to minimize the risk of postoperative delirium is:",
+                options: [
+                    "A. Ensuring that his hearing and visual aids are worn at all times",
+                    "B. Sedation on the intensive treatment unit (ITU) postoperatively",
+                    "C. Haloperidol 0.5– 1 mg intramuscularly (IM) as required",
+                    "D. Starting diazepam 2 mg orally as required preoperatively",
+                    "E. Encourage naps during the day as required"
+                ],
+                correctAnswer: "A",
+                explanation: "Good basic care is the most important way to reduce the incidence of postoperative delirium. This includes glasses being worn, hearing aids being worn and working, being orientated to surroundings, visits from friends and family. Ensuring a regular diurnal sleep–wake pattern to allow a long, uninterrupted nocturnal sleep is preferable and short daytime naps should be avoided. Long hospital stays and admission to ITU worsen the condition. Haloperidol is seen as a last resort for rescue rather than prevention. Diazepam may be indicated if regular alcohol excess is suspected but should not be used routinely.",
+                keyPoints: [
+                    "Prevention of postoperative delirium focuses on non-pharmacological, basic care interventions.",
+                    "Maintaining orientation is key; this includes ensuring the patient can see and hear properly.",
+                    "Promoting a normal sleep-wake cycle (avoiding daytime naps) is crucial.",
+                    "Pharmacological interventions like haloperidol or benzodiazepines are for treatment, not routine prevention, and can worsen delirium."
+                ]
+            },
+            {
+                id: 17,
+                question: "A 48- year- old man with a body mass index (BMI) of 51 is having bariatric surgery. You elected to perform an awake fibreoptic intubation. At the end of the procedure he is fully reversed using sugammadex with good tidal volumes and you have pre- oxygenated with 100% oxygen. He is cardiovascularly stable. What is the most appropriate plan for extubation?",
+                options: [
+                    "A. Deep extubation",
+                    "B. Elective tracheostomy",
+                    "C. Delay extubation and take to ICU for prolonged recovery",
+                    "D. Awake extubation once obeying commands",
+                    "E. Place an airway exchange catheter before extubating"
+                ],
+                correctAnswer: "D",
+                explanation: "All are possible extubation plans, but D is the most appropriate as the patient is fully reversed, stable, and pre-oxygenated.",
+                keyPoints: [
+                    "Patients with morbid obesity are at high risk for airway complications during extubation.",
+                    "The safest strategy is to ensure the patient is fully awake, alert, and protecting their own airway.",
+                    "Criteria for safe extubation include being fully reversed from neuromuscular blockade, cardiovascularly stable, and able to obey commands.",
+                    "Deep extubation or delayed extubation are not the primary plan if the patient meets awake criteria."
+                ]
+            },
+            {
+                id: 18,
+                question: "A 64- year- old man with chronic liver disease requires a right hemicolectomy for adenocarcinoma. Which is the best test to assess the synthetic function of his liver?",
+                options: [
+                    "A. Serum albumin",
+                    "B. Serum bilirubin",
+                    "C. Prothrombin time",
+                    "D. Aspartate aminotransferase (AST)",
+                    "E. Alanine aminotransferase (ALT)"
+                ],
+                correctAnswer: "C",
+                explanation: "Synthetic liver function is best assessed by prothrombin time and it is used as a prognostic indicator in acute liver failure and after surgery in patients with chronic liver disease. The prothrombin time produced is a result of the appropriate synthesis of multiple clotting factors by the liver at different levels of the coagulation cascade. Albumin levels can also be a useful indicator in addition to the prothrombin time. Bilirubin levels are often elevated and the pattern of AST and ALT enzyme rise varies with the aetiology.",
+                keyPoints: [
+                    "Liver function tests can assess synthetic function, excretory function, or hepatocellular injury.",
+                    "AST and ALT are markers of liver cell injury, not function.",
+                    "Prothrombin time (PT/INR) directly measures the liver's ability to synthesize clotting factors.",
+                    "Because clotting factors have short half-lives, PT is a sensitive and timely indicator of synthetic function."
+                ]
+            },
+            {
+                id: 19,
+                question: "Which option best describes the information available on the label of packaged sterilized devices?",
+                options: [
+                    "A. Date of sterilization, sterilizer used, and identification of person who carried out sterilization",
+                    "B. Date instruments used, cycle or load number (from sterilizer), expiration date of sterilization",
+                    "C. Location of sterilizing service, sterilizer used, identification of person who carried out sterilization",
+                    "D. Type of device, date of sterilization, log of number of times sterilized",
+                    "E. Sterilizer used, cycle or load number (from sterilizer), date of sterilization"
+                ],
+                correctAnswer: "E",
+                explanation: "The sterilizer and load number is important in case a problem is detected and other potentially contaminated items need to be identified. The date the instruments were used is not relevant. Only some pieces of equipment have an expiry date on their sterilization status.",
+                keyPoints: [
+                    "Sterilization labels are for traceability.",
+                    "Key information allows for tracking items in case of a sterilization failure.",
+                    "The essential data points are which sterilizer was used, the specific cycle/load number, and the date of sterilization.",
+                    "This allows for a recall of all items from that specific batch if a problem is identified."
+                ]
+            },
+            {
+                id: 20,
+                question: "The Cochrane Collaboration provides guidance on the evidence base for medical practices. Which of the following best describes their approach to assessment of published research?",
+                options: [
+                    "A. A six-point scale is used",
+                    "B. Level 1 evidence is the least acceptable level of evidence",
+                    "C. Case reports count as Level 5 evidence",
+                    "D. The strongest evidence requires a published review of many well-designed randomized controlled trials",
+                    "E. Opinions of respected authorities are Level 4 evidence"
+                ],
+                correctAnswer: "D",
+                explanation: "A five-point scale with Levels I–V is used where I is the strongest evidence and V is the weakest level of evidence considered. This includes reports from expert committees and opinions of respected authorities. Case reports are not robust enough to enter the assessment process.",
+                keyPoints: [
+                    "The hierarchy of evidence places systematic reviews and meta-analyses of RCTs at the top (Level I).",
+                    "This represents the strongest form of evidence.",
+                    "A five-point scale (I-V) is typically used, where Level I is the strongest.",
+                    "Expert opinion is considered the weakest form of evidence (Level V).",
+                    "Case reports are generally not included in this formal grading system."
+                ]
+            },
+            {
+                id: 21,
+                question: "Which of the following is the most likely to result in persistent contamination of a medical device following attempted sterilization?",
+                options: [
+                    "A. The use of steam as the method of sterilization",
+                    "B. The use of low-temperature sterilization",
+                    "C. Device being made of plastic",
+                    "D. Poor decontamination of device",
+                    "E. Poor disinfection of device"
+                ],
+                correctAnswer: "D",
+                explanation: "Decontamination is the initial process required to remove the particulate matter from any device. Failure to do so prevents the sterilizing method making contact with the whole of the instrument and therefore cannot be sterilized entirely.",
+                keyPoints: [
+                    "Sterilization can only be effective on a clean surface.",
+                    "Decontamination is the crucial first step to remove visible soil, blood, and particulate matter.",
+                    "If a device is not properly decontaminated, this bioburden can shield microorganisms from the sterilizing agent.",
+                    "This results in sterilization failure, regardless of the method used."
+                ]
+            },
+            {
+                id: 22,
+                question: "You review a 68- year- old man with weight loss and dyspnoea. You note he has a sodium level of 119 mmol/L. His medications are aspirin and amlodipine. He has no peripheral oedema. The results of his tests are as follows: potassium 4.3 mml/L, Urea 6.7 mmol/L, creatinine 74 μmol/L, serum osmolality 26 mOsmol/kg, urinary sodium 43 mmol/L, urine osmolality 230 mOsmol/kg. The most likely diagnosis is:",
+                options: [
+                    "A. Severe dehydration",
+                    "B. Syndrome of inappropriate antidiuretic hormone secretion (SIADH)",
+                    "C. Renal failure",
+                    "D. Water overload",
+                    "E. Heart failure"
+                ],
+                correctAnswer: "B",
+                explanation: "SIADH fits the biochemical and clinical picture. Criteria for diagnosing SIADH include clinical euvolaemia, serum osmolality <275 mOmol/L, urine osmolality >100 mOsmol/L, urinary sodium >30 mmol/L, normal thyroid and adrenal function, and no recent diuretic use. In this case, the symptoms suggest SIADH secondary to bronchial carcinoma.",
+                keyPoints: [
+                    "The key features are hyponatremia with euvolemia (no oedema).",
+                    "Lab results show low serum osmolality with inappropriately concentrated urine (high urine osmolality and sodium).",
+                    "This indicates the kidneys are retaining water despite low serum osmolality, the hallmark of SIADH.",
+                    "In a patient with weight loss and dyspnoea, this is highly suggestive of SIADH secondary to a lung malignancy."
+                ]
+            },
+            {
+                id: 23,
+                question: "You anaesthetize a 56- year- old woman for rigid oesophagoscopy. She has no significant medical history. You extubate her awake and then notice that her upper front incisor has been completely avulsed. She has good dentition, no gum disease, and otherwise good oral hygiene. The best initial response is:",
+                options: [
+                    "A. Push the tooth back into the socket and hold for several minutes",
+                    "B. Discard the tooth",
+                    "C. Discuss with dentist",
+                    "D. Place the avulsed tooth in milk",
+                    "E. Place the avulsed tooth in sterile saline"
+                ],
+                correctAnswer: "A",
+                explanation: "The root surfaces should not be touched before pushing it back into the socket. It should be expedited so that the dental ligament does not become dehydrated. Only replace an adult tooth from a healthy mouth, in a patient who is not immunocompromised. Risks and benefits of replacing a loose tooth in an asleep anaesthetized patient should be considered, as it could potentially behave as a foreign body in the airway. This patient is awake however. The injury should then be referred to a dentist for splinting. If the anaesthetist does not feel comfortable replacing the tooth, it can be stored in saline or milk pending dental review.",
+                keyPoints: [
+                    "Time is critical for the survival of an avulsed tooth.",
+                    "The best immediate action is to gently rinse the tooth (without touching the root) and reimplant it in the socket.",
+                    "This helps keep the periodontal ligament viable.",
+                    "If reimplantation is not possible, the tooth should be stored in a suitable medium like milk or saline until a dentist can be seen."
+                ]
+            },
+            {
+                id: 24,
+                question: "A 68- year- old man is scheduled for laparoscopic upper gastrointestinal surgery for carcinoma in two weeks time. His haemoglobin is 110 g/L and his ferritin is 25 μg/L. The best means of preoperative optimization is:",
+                options: [
+                    "A. Give oral iron therapy",
+                    "B. Give intravenous iron",
+                    "C. Give two units of allogenic blood the night before surgery",
+                    "D. Give erythropoietin (EPO)",
+                    "E. Arrange pre-donation of autologous blood"
+                ],
+                correctAnswer: "B",
+                explanation: "Haemoglobin levels below 130 g/L in a man, or 120 g/L in a women (WHO 1968), should be improved preoperatively. A ferritin of <30 μg/L indicates severe iron deficiency. Oral iron is indicated if the surgery is non-urgent but treatment of gastric carcinoma should not be delayed for this reason. Intravenous iron is indicated to increase haemoglobin in the short term and reduce the risk of perioperative allogenic transfusion and the associated poorer outcomes in cancer surgery.",
+                keyPoints: [
+                    "The patient has iron-deficiency anaemia (low Hb, low ferritin).",
+                    "Oral iron takes too long to be effective when surgery is only two weeks away.",
+                    "IV iron works much faster to replenish iron stores and stimulate erythropoiesis.",
+                    "Optimizing Hb preoperatively with IV iron can reduce the need for blood transfusion, which is associated with poorer outcomes in cancer surgery."
+                ]
+            },
+            {
+                id: 25,
+                question: "A 20- year- old male on an opioid substitution programme requires acute appendicectomy. He currently takes 30 mg of methadone each day. The best way to manage his acute pain in the perioperative period would be:",
+                options: [
+                    "A. Continue usual 30 mg of methadone and give only non-opioid analgesics adjuncts",
+                    "B. Continue usual 30 mg of methadone and give additional short-acting parenteral opioids and non-opioid adjuncts",
+                    "C. Continue usual 30 mg of methadone and give PCA morphine postoperatively",
+                    "D. Stop methadone on day of surgery and give PCA morphine with background infusion postoperatively",
+                    "E. Stop methadone and convert to equivalent dose of MST, give sevredol in addition for acute pain"
+                ],
+                correctAnswer: "B",
+                explanation: "Patients on daily doses of methadone can present a challenge when managing their acute pain in the perioperative period. They have tolerance to opioids and are relatively resistant to them meaning they may require seemingly large doses to achieve any effect. Their dependence on these drugs mean they are frightened and anxious about the continued supply of their methadone while in hospital. Some fear having additional opioid analgesia will rekindle their addictive tendency and cause them to default from their substitution therapy programme. Further, there can be a reluctance by medical and nursing staff to provide additional opioid analgesia. Best practice is to continue the usual dose of methadone throughout the perioperative period (assuming the gut is working) and to treat acute pain with fast acting, short duration parenteral opioids as required. Paracetamol and non-steroidal analgesics should be prescribed regularly.",
+                keyPoints: [
+                    "The patient's maintenance dose of methadone must be continued to prevent withdrawal.",
+                    "The maintenance dose only covers their baseline tolerance and does not provide analgesia for acute surgical pain.",
+                    "Acute pain must be treated on top of the maintenance dose.",
+                    "This is best done with short-acting opioids (e.g., parenteral opioids or a PCA) and multimodal non-opioid adjuncts."
+                ]
+            }
+        ];
+
+        // DOM Elements
+        const quizContainer = document.getElementById('quiz-container');
+        const questionArea = document.getElementById('question-area');
+        const resultsContainer = document.getElementById('results-container');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackModal = document.getElementById('feedback-modal');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const scoreText = document.getElementById('score-text');
+        const wrongAnswersSummary = document.getElementById('wrong-answers-summary');
+        const wrongAnswersDetails = document.getElementById('wrong-answers-details');
+        const wrongQuestionsList = document.getElementById('wrong-questions-list');
+        const noMistakesText = document.getElementById('no-mistakes-text');
+
+        // State variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            questionArea.style.display = 'block';
+            resultsContainer.style.display = 'none';
+            feedbackModal.style.display = 'none';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            // Reset feedback modal
+            feedbackModal.style.display = 'none';
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update progress
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            // Display question and options
+            questionText.textContent = `${currentQuestion.id}. ${currentQuestion.question}`;
+            optionsContainer.innerHTML = '';
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-slate-200', 'rounded-lg', 'hover:bg-slate-100', 'hover:border-blue-400', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400');
+                button.onclick = () => selectAnswer(option, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedOption, button) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const selectedAnswerLetter = selectedOption.split('.')[0];
+            const isCorrect = selectedAnswerLetter === currentQuestion.correctAnswer;
+
+            // Disable all option buttons
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                // Highlight correct answer
+                if (btn.textContent.startsWith(currentQuestion.correctAnswer + '.')) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                button.classList.add('correct');
+                feedbackTitle.textContent = 'Correct!';
+                feedbackTitle.className = 'text-xl font-bold mb-2 text-green-700';
+                feedbackModal.className = 'mt-6 p-5 rounded-lg border-l-4 border-green-500 bg-green-50';
+                feedbackContent.innerHTML = `
+                    <p class="font-semibold mb-2">Key Exam Points:</p>
+                    <ul class="list-disc list-inside space-y-1 text-green-800">
+                        ${currentQuestion.keyPoints.map(point => `<li>${point}</li>`).join('')}
+                    </ul>
+                `;
+            } else {
+                button.classList.add('incorrect');
+                wrongAnswers.push(currentQuestion);
+                feedbackTitle.textContent = 'Incorrect';
+                feedbackTitle.className = 'text-xl font-bold mb-2 text-red-700';
+                feedbackModal.className = 'mt-6 p-5 rounded-lg border-l-4 border-red-500 bg-red-50';
+                feedbackContent.innerHTML = `
+                    <p class="font-semibold mb-2">Correct Answer: ${currentQuestion.correctAnswer}</p>
+                    <p class="font-semibold mb-2">Explanation:</p>
+                    <p class="text-red-800 whitespace-pre-line">${currentQuestion.explanation}</p>
+                `;
+            }
+
+            feedbackModal.style.display = 'block';
+
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = 'Show Results';
+            } else {
+                nextBtn.textContent = 'Next Question';
+            }
+        }
+
+        function handleNext() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            // Final progress bar update
+            progressBar.style.width = '100%';
+
+            questionArea.style.display = 'none';
+            feedbackModal.style.display = 'none';
+            resultsContainer.style.display = 'block';
+
+            const percentageScore = Math.round((score / quizData.length) * 100);
+            scoreText.textContent = `You scored ${score} out of ${quizData.length} (${percentageScore}%)`;
+
+            if (wrongAnswers.length === 0) {
+                noMistakesText.style.display = 'block';
+                wrongQuestionsList.style.display = 'none';
+                wrongAnswersDetails.innerHTML = '';
+            } else {
+                noMistakesText.style.display = 'none';
+                wrongQuestionsList.style.display = 'block';
+                const wrongIds = wrongAnswers.map(q => q.id).join(', ');
+                wrongQuestionsList.innerHTML = `Questions answered incorrectly: <span class="text-red-600">${wrongIds}</span>`;
+
+                wrongAnswersDetails.innerHTML = wrongAnswers.map(q => `
+                    <div class="p-4 border border-slate-200 rounded-lg bg-slate-50">
+                        <p class="font-bold text-slate-700 mb-2">${q.id}. ${q.question}</p>
+                        <p class="font-semibold text-green-600 mb-2">Correct Answer: ${q.correctAnswer}</p>
+                        <p class="font-semibold text-slate-600 mb-1">Explanation:</p>
+                        <p class="text-sm text-slate-600 whitespace-pre-line">${q.explanation}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', handleNext);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial call
+        startQuiz();
+    </script>
+</body>
+</html>

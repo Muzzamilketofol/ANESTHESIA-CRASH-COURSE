@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacology Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .feedback-correct {
+            border-left: 5px solid #22c55e; /* green-500 */
+        }
+        .feedback-incorrect {
+            border-left: 5px solid #ef4444; /* red-500 */
+        }
+        /* Custom transition for progress bar */
+        .progress-bar-transition {
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        
+        <!-- Progress Bar and Counter -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2 text-sm text-slate-600">
+                <p>Question <span id="question-counter">1</span> of <span id="total-questions"></span></p>
+                <p id="score-display" class="font-semibold">Score: 0</p>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full progress-bar-transition" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-xl md:text-2xl font-semibold mb-6 leading-tight">Loading question...</h2>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="hidden mt-6 p-5 rounded-lg bg-slate-50">
+            <h3 id="feedback-title" class="text-xl font-bold mb-3"></h3>
+            <div id="feedback-content" class="text-slate-700 space-y-2"></div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="mt-8 flex justify-end">
+            <button id="submit-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all duration-300 disabled:bg-slate-400 disabled:cursor-not-allowed">Submit</button>
+            <button id="next-btn" class="hidden bg-green-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-300 transition-all duration-300">Next Question</button>
+        </div>
+
+    </div>
+
+    <!-- Summary Screen -->
+    <div id="summary-container" class="hidden w-full max-w-4xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <h2 class="text-3xl font-bold text-center mb-4">Quiz Complete!</h2>
+        <p class="text-center text-lg text-slate-600 mb-2">You scored <span id="final-score" class="font-bold"></span> out of <span id="summary-total-questions" class="font-bold"></span>.</p>
+        <p class="text-center text-slate-500 mb-8">Here's a review of the questions you answered incorrectly.</p>
+        
+        <div id="wrong-questions-summary-list" class="mb-8 p-4 bg-red-50 border border-red-200 rounded-lg">
+             <h3 class="text-lg font-semibold text-red-800 mb-2">Incorrect Questions (by number):</h3>
+             <p id="wrong-serial-numbers" class="text-red-700 font-mono"></p>
+        </div>
+
+        <div id="wrong-answers-container" class="space-y-6">
+            <!-- Incorrect answers will be dynamically inserted here -->
+        </div>
+        <div class="mt-10 text-center">
+            <button onclick="location.reload()" class="bg-blue-600 text-white font-bold py-3 px-10 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all">Try Again</button>
+        </div>
+    </div>
+
+<script>
+    // --- QUIZ DATA ---
+    // All questions, options, answers, and explanations are sourced directly from the provided text.
+    const quizData = [
+        {
+            id: 207,
+            question: "The most important reason for the more rapid onset and shorter duration of action of fentanyl with single dose compared with morphine is the difference in",
+            options: {
+                A: "Volume of distribution",
+                B: "Hepatic clearance",
+                C: "Protein binding",
+                D: "Lipid solubility"
+            },
+            answer: "D",
+            keyPoints: [
+                "<strong>High Lipid Solubility:</strong> Fentanyl's high lipid solubility allows it to cross the blood-brain barrier rapidly, resulting in a fast onset of action.",
+                "<strong>Rapid Redistribution:</strong> The short duration of a single, small dose is due to fentanyl's quick redistribution from the brain to inactive tissue sites like fat and muscle.",
+                "<strong>Dose-Dependent Duration:</strong> In larger or repeated doses, these inactive tissue sites can become saturated, which significantly prolongs fentanyl's duration of action.",
+            ],
+            explanation: "Fentanyl is more lipid soluble than morphine, so it passes through the blood-brain barrier more easily and has a faster onset of action. Fentanyl also has a larger volume of distribution, slower plasma clearance, and longer elimination half-life than morphine. However, the duration of action of fentanyl (when given in small doses) is much shorter than that of morphine because fentanyl is rapidly redistributed from the brain to inactive tissue sites (e.g., lipid sites). In larger doses, these tissue sites can become saturated, and the pharmacologic action of fentanyl becomes considerably prolonged."
+        },
+        {
+            id: 208,
+            question: "A narcotic infusion is initiated in a patient without a bolus (loading dose). Of the following drugs, which would reach steady state after 2 hours or less of continuous infusion (fentanyl, remifentanil, alfentanil, and morphine)?",
+            options: {
+                A: "All of these",
+                B: "Remifentanil and alfentanil",
+                C: "Alfentanil only",
+                D: "Remifentanil only"
+            },
+            answer: "D",
+            keyPoints: [
+                "<strong>Infusion Front-End Kinetics:</strong> This concept describes how quickly a drug reaches a steady state during a continuous infusion.",
+                "<strong>Remifentanil's Speed:</strong> Remifentanil is unique in its ability to reach steady-state concentration in less than 1 hour of continuous infusion without a loading dose.",
+                "<strong>Slower Opioids:</strong> Alfentanil takes about 8 hours to reach steady state, while fentanyl and morphine require over 10 hours.",
+            ],
+            explanation: "This question illustrates the concept of infusion front-end kinetics. This concept is useful for comparing the kinetics of various intravenous agents used in anesthesia. Remifentanil reaches the steady state in less than 1 hour of continuous infusion. Approximately 8 hours are required to reach the steady state with alfentanil and sufentanil, whereas fentanyl and morphine have not achieved the steady state concentration even after 10 hours of continuous infusion."
+        },
+        {
+            id: 209,
+            question: "The period of vulnerability after three courses of bleomycin for testicular cancer is",
+            options: {
+                A: "1 month",
+                B: "1 year",
+                C: "Lifelong",
+                D: "No vulnerability with just three courses"
+            },
+            answer: "C",
+            keyPoints: [
+                "<strong>Bleomycin-Induced Pulmonary Toxicity:</strong> Bleomycin can cause dose-related pulmonary toxicity, which is its most serious side effect.",
+                "<strong>Lifelong Risk:</strong> The risk of pulmonary toxicity from bleomycin is considered lifelong.",
+                "<strong>Oxygen Caution:</strong> Patients with a history of bleomycin exposure should receive the lowest possible concentration of oxygen during anesthesia to minimize the risk of pulmonary injury.",
+                "<strong>Risk Factors:</strong> Risk increases with total dose (>250 mg), age >40, impaired renal function, and prior chest radiation."
+            ],
+            explanation: "Bleomycin is used primarily in the treatment of Hodgkin lymphoma and testicular tumors. Bleomycin causes oxidative damage to nucleotides, which leads to breaks in DNA. Although the more common side effects of bleomycin use are mucocutaneous, dose-related pulmonary toxicity is the most serious side effect. Early signs and symptoms of pulmonary toxicity include dry cough, fine rales, and diffuse infiltrates on x-ray. Approximately 5% to 10% of patients will develop pulmonary toxicity, and about 1% will die from this complication. Most believe that the risk of pulmonary toxicity increases with dose (especially total dose >250 mg), in patients older than 40 years of age, in patients with a creatinine clearance (CrCl) of less than 80 mL/min, and in patients with prior chest radiation or preexisting pulmonary disease. Although a relationship appears to exist between the use of bleomycin and the use of high concentrations of oxygen, the details are unclear. Currently, it has been suggested to use the lowest concentration of oxygen consistent with patient safety with a careful evaluation of oxygen saturation with pulse oximetry in any patient who has received bleomycin."
+        },
+        {
+            id: 210,
+            question: "The unique advantage of rocuronium over other muscle relaxants is its",
+            options: {
+                A: "Short duration of action",
+                B: "Metabolism by pseudocholinesterase",
+                C: "Onset of action",
+                D: "Lack of need for reversal"
+            },
+            answer: "C",
+            keyPoints: [
+                "<strong>Rapid Onset:</strong> Rocuronium's primary advantage is its rapid onset of action, the fastest among currently available nondepolarizing muscle relaxants.",
+                "<strong>Dose-Dependent Onset:</strong> At a standard dose (0.6 mg/kg), onset is about 1 to 1.5 minutes, making it a suitable alternative to succinylcholine for rapid sequence intubation.",
+                "<strong>Intermediate Duration:</strong> Despite its fast onset, rocuronium has an intermediate duration of action, similar to vecuronium and atracurium.",
+            ],
+            explanation: "The first two letters of the word “rocuronium” stand for “rapid onset.” Of the nondepolarizing muscle relaxants currently available, rocuronium has the most rapid onset of action at clinically useful dosages. Rocuronium is a nondepolarizing neuromuscular relaxant with an intermediate duration of action similar to vecuronium, atracurium, and cisatracurium. At an ED95 dose (0.3 mg/kg), the onset time is 1.5 to 3 minutes, whereas with the other intermediate nondepolarizing muscle relaxants, the onset time is 3 to 7 minutes. At larger doses (i.e., 2 × ED95 or 0.6 mg/kg), onset time can be reduced to 1 to 1.5 minutes."
+        },
+        {
+            id: 211,
+            question: "Which of the following statements regarding the efficacy of neuromuscular blockade in the setting of acute hypokalemia is correct?",
+            options: {
+                A: "There is no effect with depolarizing or nondepolarizing muscle relaxants",
+                B: "There is resistance to effects of both depolarizing and nondepolarizing muscle relaxants",
+                C: "There is increased sensitivity to effects of both depolarizing and nondepolarizing muscle relaxants",
+                D: "There is resistance to depolarizing muscle relaxants and increased sensitivity to nondepolarizing muscle relaxants"
+            },
+            answer: "D",
+            keyPoints: [
+                "<strong>Membrane Hyperpolarization:</strong> Acute hypokalemia (low potassium) causes hyperpolarization of the cell membrane, making it harder to depolarize.",
+                "<strong>Resistance to Depolarizers:</strong> This hyperpolarized state makes the muscle resistant to depolarizing agents like succinylcholine.",
+                "<strong>Sensitivity to Nondepolarizers:</strong> Conversely, the hyperpolarized state increases the muscle's sensitivity to nondepolarizing agents (e.g., rocuronium, vecuronium).",
+            ],
+            explanation: "An acute decrease in serum potassium causes hyperpolarization of cell membranes. This causes resistance to depolarizing neuromuscular blockers and an increased sensitivity to nondepolarizing neuromuscular blockers."
+        },
+        {
+            id: 212,
+            question: "A patient undergoing which of the following operations would be at highest risk for operative recall?",
+            options: {
+                A: "Laparoscopic cholecystectomy with total intravenous anesthesia (no volatile)",
+                B: "Cervical spine fusion with MEP (motor evoked potentials) monitoring",
+                C: "Pneumonectomy with one-lung ventilation",
+                D: "Emergency splenectomy after falling from a ladder"
+            },
+            answer: "D",
+            keyPoints: [
+                "<strong>Awareness Definition:</strong> Awareness during general anesthesia is the postoperative recall of events that occurred during the procedure.",
+                "<strong>High-Risk Surgeries:</strong> Procedures with an increased risk of awareness include cardiac surgery, cesarean sections, and major trauma surgery.",
+                "<strong>Trauma as a Risk Factor:</strong> Emergency surgery for trauma often involves hemodynamic instability, requiring lower doses of anesthetic agents, which increases the risk of recall.",
+            ],
+            explanation: "Awareness during general anesthesia is the postoperative recall of events that happened during the anesthetic. Overall incidence has decreased from about 1% 50 years ago to about 0.1% today (with some variations from study to study). Patients at increased risk include patients undergoing cardiac surgery, endoscopic airway surgery, cesarean sections, and trauma surgery."
+        },
+        {
+            id: 213,
+            question: "A 58-year-old patient is brought to the emergency room with the following symptoms: miosis, abdominal cramping, salivation, loss of bowel and bladder control, bradycardia, ataxia, and skeletal muscle weakness. The most likely diagnosis is",
+            options: {
+                A: "Central anticholinergic syndrome",
+                B: "Malignant neuroleptic syndrome",
+                C: "Anticholinesterase poisoning",
+                D: "Serotonin syndrome"
+            },
+            answer: "C",
+            keyPoints: [
+                "<strong>Cholinergic Crisis:</strong> The symptoms describe a cholinergic crisis, caused by excessive acetylcholine stimulation.",
+                "<strong>Anticholinesterase Poisoning:</strong> This is typically caused by poisoning with anticholinesterase agents (e.g., organophosphates), which prevent the breakdown of acetylcholine.",
+                "<strong>Muscarinic vs. Nicotinic Effects:</strong> Symptoms like miosis, salivation, bradycardia, and cramping are muscarinic effects. Skeletal muscle weakness is a nicotinic effect.",
+                "<strong>Treatment:</strong> Treatment involves atropine for muscarinic symptoms and pralidoxime for nicotinic symptoms, along with supportive care.",
+            ],
+            explanation: "The symptoms described in this patient are consistent with cholinergic stimulation or increased levels of acetylcholine that occur with anticholinesterase poisoning. Stimulation of the parasympathetic nervous system produces miosis, abdominal cramping, excess salivation, loss of bowel and bladder control, bradycardia, and bronchoconstriction. These symptoms are treated with atropine. The acetylcholinesterase reactivator pralidoxime sometimes is added to treat the nicotinic effects of elevation of acetylcholine at the neuromuscular junction of skeletal muscle (i.e., skeletal muscle weakness, apnea). CNS effects of elevated acetylcholine levels can include confusion, ataxia, and coma. In addition, supportive therapy (the ABCs of resuscitation [Airway, Breathing, Circulation, etc.]) is provided as needed."
+        },
+        {
+            id: 214,
+            question: "Flumazenil",
+            options: {
+                A: "Is contraindicated in narcotic addicts",
+                B: "Can be given orally as well as intravenously",
+                C: "Can produce seizures in chronic benzodiazepine users",
+                D: "Has a longer elimination half-life compared to midazolam"
+            },
+            answer: "C",
+            keyPoints: [
+                "<strong>Specific Antagonist:</strong> Flumazenil is a specific competitive antagonist for benzodiazepine receptors.",
+                "<strong>Seizure Risk:</strong> Its most significant risk is precipitating seizures in patients with chronic benzodiazepine dependence or in cases of cyclic antidepressant overdose.",
+                "<strong>Short Half-Life:</strong> Flumazenil has a very short elimination half-life (about 1 hour), which is shorter than most benzodiazepines (e.g., midazolam), meaning re-sedation can occur.",
+                "<strong>IV Administration:</strong> It is administered intravenously due to poor oral absorption.",
+            ],
+            explanation: "Flumazenil is a benzodiazepine antagonist used to antagonize the benzodiazepine effects on the CNS. It does not reverse the effects of barbiturates, opiates, or alcohol. Seizures can be precipitated in patients who have been on benzodiazepines for long-term sedation or patients showing signs of serious cyclic antidepressant overdosage (e.g., twitching, rigidity, widened QRS complex, hypotension). Flumazenil has a shorter elimination half-life (0.7-1.3 hours) compared with midazolam (2-2.5 hours). Flumazenil is poorly absorbed orally."
+        },
+        {
+            id: 215,
+            question: "What percentage of neuromuscular receptors could be blocked and still allow patients to carry out a 5-second head lift?",
+            options: {
+                A: "5%",
+                B: "15%",
+                C: "25%",
+                D: "50%"
+            },
+            answer: "D",
+            keyPoints: [
+                "<strong>Assessing Recovery:</strong> The 5-second sustained head lift is a clinical gold standard for assessing adequate recovery from neuromuscular blockade.",
+                "<strong>Receptor Occupancy:</strong> A patient can perform a sustained head lift when 50% or fewer of the acetylcholine receptors at the neuromuscular junction are occupied by a muscle relaxant.",
+                "<strong>Clinical Significance:</strong> This indicates sufficient muscle function to maintain a patent airway and adequate ventilation.",
+            ],
+            explanation: "Adequate recovery from neuromuscular blockade is believed to occur when 50% or less of receptors are occupied with muscle relaxants. This can be measured with sustained tetanus at 100 Hz, but this test is very painful. Another method requires patient cooperation and consists of a sustained head lift for 5 seconds in the supine position. The “head lift” test is the standard test to determine adequate muscular function."
+        },
+        {
+            id: 216,
+            question: "A 25-year-old woman undergoes thyroidectomy under general anesthesia. Ondansetron 4 mg IV is administered as nausea prophylaxis. She complains of nausea in the recovery room. Which of the follow agents is LEAST likely to be of benefit to her for treatment (rescue) of postoperative nausea and vomiting (PONV)?",
+            options: {
+                A: "Aprepitant",
+                B: "Granisetron",
+                C: "Promethazine",
+                D: "Droperidol"
+            },
+            answer: "B",
+            keyPoints: [
+                "<strong>Mechanism of Action:</strong> Ondansetron and granisetron are both serotonin (5-HT3) receptor antagonists.",
+                "<strong>Rescue Therapy Principle:</strong> If a prophylactic antiemetic from one class fails, rescue therapy should be with an agent from a different drug class.",
+                "<strong>Ineffective Rescue:</strong> Giving another drug from the same class (granisetron after ondansetron) is unlikely to be effective.",
+                "<strong>Alternative Classes:</strong> Promethazine (dopamine/histamine antagonist), droperidol (dopamine antagonist), and aprepitant (NK-1 antagonist) are all from different classes and would be better choices.",
+            ],
+            explanation: "PONV is the second-most common complaint reported in the perioperative period (pain is the number one complaint). Many drugs have been used to both prevent (prophylaxis) and to treat (rescue) PONV. Antiemetics were often administered alone, but now combination therapy of two or more drugs such as dopamine antagonists (e.g., droperidol, metoclopramide), histamine antagonists (e.g., diphenhydramine, promazine), anticholinergics (e.g., scopolamine), steroids (e.g., dexamethasone), neurokinin antagonists (e.g., aprepitant), and serotonin antagonist (e.g., ondansetron, dolasetron, granisetron, and palonosetron) are commonly used. Once a serotonin antagonist is given for prophylaxis, adding more of a serotonin antagonist in the PACU does not seem to help. It is better to use an antiemetic from another class of drugs."
+        },
+        {
+            id: 217,
+            question: "Which of the following drugs can prevent tachyarrhythmias in patients with Wolff-Parkinson-White (WPW) syndrome?",
+            options: {
+                A: "Droperidol",
+                B: "Pancuronium",
+                C: "Ketamine",
+                D: "Verapamil"
+            },
+            answer: "A",
+            keyPoints: [
+                "<strong>WPW Pathophysiology:</strong> WPW syndrome involves an accessory pathway that can lead to reentrant tachyarrhythmias.",
+                "<strong>Dangerous Drugs in WPW:</strong> Drugs that slow AV nodal conduction without affecting the accessory pathway (like verapamil) can paradoxically increase the heart rate.",
+                "<strong>Droperidol's Effect:</strong> Droperidol has antidysrhythmic properties and, in large doses, can reduce impulse transmission through the accessory pathways responsible for tachyarrhythmias in WPW.",
+            ],
+            explanation: "Patients with WPW syndrome are predisposed to develop supraventricular arrhythmias. Sympathetic stimulation (e.g., anxiety, hypovolemia), as well as many drugs (e.g., pancuronium, meperidine, ketamine, ephedrine, digoxin, verapamil), can induce tachyarrhythmias, often by enhancing conduction through accessory atrial pathways. Although verapamil is used to treat supraventricular tachyarrhythmias because of its depressant effects on alveolar nodal conduction, it actually may increase the heart rate in patients with WPW syndrome because it can increase conduction of the accessory pathways. Droperidol, in addition to its antidopaminergic properties, has antidysrhythmic properties that protect against epinephrine-induced dysrhythmias. Proposed mechanisms include α-adrenergic receptor blockade and mild local anesthetic effects. Large doses of droperidol (0.2-0.6 mg/kg) can reduce impulse transmission via the accessory pathways responsible for the tachyarrhythmias that occur in patients with WPW syndrome."
+        },
+        {
+            id: 218,
+            question: "The half-life of pseudocholinesterase is",
+            options: {
+                A: "1 hour",
+                B: "12 hours",
+                C: "1 week",
+                D: "2 weeks"
+            },
+            answer: "B",
+            keyPoints: [
+                "<strong>Enzyme Function:</strong> Pseudocholinesterase (or plasma cholinesterase) is an enzyme that metabolizes drugs like succinylcholine and mivacurium.",
+                "<strong>Synthesis and Half-Life:</strong> It is synthesized in the liver and has a plasma half-life of approximately 8 to 16 hours, making 12 hours the best answer.",
+                "<strong>Clinical Relevance:</strong> A significant decrease (>75%) in enzyme levels, such as in severe liver disease or genetic deficiency, is required to clinically prolong the effects of succinylcholine.",
+            ],
+            explanation: "Pseudocholinesterase (also called plasma cholinesterase) is an enzyme found in plasma and most other tissues (except erythrocytes). Pseudocholinesterase metabolizes the acetylcholine released at the neuromuscular junction, as well as certain drugs such as succinylcholine, mivacurium, and ester-type local anesthetics. It is produced in the liver and has a half-life of approximately 8 to 16 hours. Pseudocholinesterase levels may be reduced in patients with advanced liver disease. The decrease must be greater than 75% before significant prolongation of neuromuscular blockade occurs with succinylcholine."
+        },
+        {
+            id: 219,
+            question: "Some COX-2 inhibitors (e.g., rofecoxib [Vioxx]) have been withdrawn from the U.S. pharmaceutical market because of serious complications involving",
+            options: {
+                A: "Platelet inhibition and gastrointestinal (GI) hemorrhage",
+                B: "Renal failure",
+                C: "Hypertension",
+                D: "Promotion of thrombotic state"
+            },
+            answer: "D",
+            keyPoints: [
+                "<strong>COX-2 Selectivity:</strong> Selective COX-2 inhibitors were designed to reduce the GI side effects associated with non-selective NSAIDs.",
+                "<strong>Thrombotic Risk:</strong> The major reason for the withdrawal of rofecoxib (Vioxx) and valdecoxib was an increased risk of serious thromboembolic events, such as myocardial infarction and stroke.",
+                "<strong>Mechanism:</strong> This is thought to be due to an imbalance between the inhibition of prostacyclin (a vasodilator and platelet inhibitor, produced via COX-2) and the unopposed action of thromboxane A2 (a vasoconstrictor and platelet aggregator, produced via COX-1).",
+            ],
+            explanation: "COX inhibitors are useful analgesics for mild-to-moderate pain. There are three types of COX inhibitors: cyclooxygenase-1 (COX-1), cyclooxygenase-2 (COX-2), and cyclooxygenase-3 (COX-3). COX-3 is a variant of COX-1, and there is some controversy as to its existence in humans. COX inhibitors block prostaglandin synthesis in the periphery and in the CNS. COX-1 has GI mucosal protecting properties and stimulates platelet aggregation. Drugs with COX-1 inhibiting properties can cause gastric and duodenal ulcers and can interfere with platelet aggregation. COX-2 is involved in inflammation. NSAIDs are nonspecific COX-1 and COX-2 inhibitors. Selective COX-2 inhibitors such as celecoxib, valdecoxib, and rofecoxib are effective analgesics with anti-inflammatory effects. They have a lower risk of GI complications and antiplatelet properties than the nonspecific COX-1 and COX-2 inhibitors. Because of an increase in serious thromboembolic events (i.e., strokes and myocardial infarctions), both valdecoxib and rofecoxib have been withdrawn from the market. Currently, celecoxib is the only selective COX-2 inhibitor available in the United States. In addition, both the NSAIDs and selective COX-2 inhibitors can transiently decrease renal function, especially in patients with preexisting renal disease and in patients who are hypovolemic. These renal effects can lead to hypertension, edema, and acute renal failure."
+        },
+        {
+            id: 220,
+            question: "Which of the following equals the anti-inflammatory activity of 50 mg of prednisone (Deltasone)?",
+            options: {
+                A: "100 mg cortisol (Solu-Cortef)",
+                B: "80 mg methylprednisolone (Solu-Medrol)",
+                C: "7.5 mg dexamethasone (Decadron)",
+                D: "4 mg betamethasone (Celestone)"
+            },
+            answer: "C",
+            keyPoints: [
+                "<strong>Corticosteroid Potency:</strong> Different corticosteroids have different equivalent anti-inflammatory potencies.",
+                "<strong>Key Equivalencies:</strong> The standard equivalencies are: 20 mg hydrocortisone = 5 mg prednisone = 4 mg methylprednisolone = 0.75 mg dexamethasone.",
+                "<strong>Calculation:</strong> Since 5 mg of prednisone is equivalent to 0.75 mg of dexamethasone, then 50 mg of prednisone (10 times more) is equivalent to 7.5 mg of dexamethasone (0.75 mg x 10).",
+            ],
+            explanation: "The adrenal cortex secretes two classes of steroids, the corticosteroids (glucocorticoids and mineralocorticoids) and the androgens. The main glucocorticoid is hydrocortisone, also called cortisol. The glucocorticoids are used primarily for their anti-inflammatory and immunosuppressive effects, but they also have mineralocorticoid activity (i.e., sodium-retaining effects). These drugs differ in potency, amount of mineralocorticoid effect, and duration of action. The normal amount of cortisol produced daily is about 10 mg, but under stress, the level can increase tenfold. The main mineralocorticoid is aldosterone. The normal amount of aldosterone produced daily is about 0.125 mg. Because fludrocortisone has such significant mineralocorticoid activity, it is used only for this. The following table compares several corticosteroids. In this case, 50 mg of prednisone is equivalent in glucocorticoid activity to 7.5 mg of dexamethasone and 200 mg of hydrocortisone."
+        },
+        {
+            id: 221,
+            question: "The recovery index (RI) of which of the following nondepolarizing muscle relaxants is NOT altered by aging?",
+            options: {
+                A: "Atracurium",
+                B: "Vecuronium",
+                C: "Rocuronium",
+                D: "Pancuronium"
+            },
+            answer: "A",
+            keyPoints: [
+                "<strong>Recovery Index (RI):</strong> The RI is the time for twitch height to recover from 25% to 75% of baseline, indicating the speed of recovery.",
+                "<strong>Organ-Dependent Elimination:</strong> Vecuronium, rocuronium, and pancuronium rely on hepatic and/or renal function for elimination, which are often reduced in the elderly, thus prolonging their RI.",
+                "<strong>Organ-Independent Elimination:</strong> Atracurium (and cisatracurium) are broken down in the plasma by Hofmann elimination and ester hydrolysis, processes that are independent of liver/kidney function and age.",
+            ],
+            explanation: "The RI of neuromuscular blocking drugs is the time needed for spontaneous recovery of a twitch height from 25% to 75% of the baseline height. The elderly, who tend to have reduced renal and hepatic function, have a prolonged RI for nondepolarizing muscle relaxants that are dependent upon renal or hepatic elimination (e.g., vecuronium, d-tubocurarine, pancuronium, rocuronium). The RI for atracurium and cisatracurium, which are broken down in the plasma, are not prolonged in the elderly."
+        },
+        {
+            id: 222,
+            question: "Side effects associated with cyclosporine therapy include each of the following EXCEPT",
+            options: {
+                A: "Nephrotoxicity",
+                B: "Pulmonary toxicity",
+                C: "Seizures",
+                D: "Limb paresthesias"
+            },
+            answer: "B",
+            keyPoints: [
+                "<strong>Cyclosporine Use:</strong> An immunosuppressant used primarily to prevent organ rejection.",
+                "<strong>Common Side Effects:</strong> Major side effects include nephrotoxicity (kidney damage), neurotoxicity (seizures, confusion, paresthesias), hypertension, and gum hyperplasia.",
+                "<strong>No Pulmonary Toxicity:</strong> Pulmonary toxicity is not a recognized side effect of cyclosporine therapy.",
+            ],
+            explanation: "Cyclosporine is a drug that selectively inhibits helper T-lymphocyte-mediated but not B-lymphocyte–mediated immune responses. It is mainly used alone or in combination with corticosteroids to prevent or treat organ rejection. Other uses include the treatment of Crohn disease, uveitis, psoriasis, and rheumatoid arthritis. Side effects that may accompany the administration of cyclosporine include nephrotoxicity (25%-38%), hypertension, limb paresthesias (50%), headaches, confusion, somnolence, seizures, elevation of liver enzymes, allergic reactions, gum hyperplasia, hirsutism, and hyperglycemia. There appears to be no pulmonary toxicity associated with cyclosporine therapy."
+        },
+        {
+            id: 223,
+            question: "What is the predominant mechanism for succinylcholine-induced tachycardia in adults?",
+            options: {
+                A: "Direct sympathomimetic effect at postjunctional muscarinic receptors",
+                B: "Stimulation of nicotinic receptors at autonomic ganglia",
+                C: "Blockade of nicotinic receptors at autonomic ganglia",
+                D: "Direct vagolytic effect at postjunctional muscarinic receptors"
+            },
+            answer: "B",
+            keyPoints: [
+                "<strong>Dual Stimulation:</strong> Succinylcholine stimulates both nicotinic and muscarinic cholinergic receptors.",
+                "<strong>Ganglionic Stimulation:</strong> Tachycardia in adults is primarily caused by the stimulation of nicotinic receptors in the autonomic (sympathetic) ganglia, leading to a release of catecholamines.",
+                "<strong>Variable Heart Rate:</strong> The overall effect on heart rate is variable. While tachycardia can occur in adults, bradycardia is more common in children due to dominant muscarinic stimulation at the sinus node.",
+            ],
+            explanation: "Succinylcholine is basically two acetylcholine molecules hooked together. Succinylcholine may exert cardiovascular effects by: (1) inducing histamine release from mast cells; (2) stimulating autonomic ganglia, which increases neurotransmission at both the sympathetic and parasympathetic nervous systems; and (3) directly stimulating postjunctional cardiac muscarinic receptors. The effect of succinylcholine on heart rate is variable, with both bradycardia and tachycardia possible. The final heart rate depends upon many factors, including the amount of nicotinic stimulation of the sympathetic and parasympathetic ganglia, which is greater for the nondominant autonomic nervous system. For example, when sympathetic nervous system tone is high (as in children), bradycardia is more likely to develop when succinylcholine is administered. When parasympathetic nervous system tone is high (as in many adults), tachycardia, although not common, is more likely to occur when succinylcholine is administered. Bradycardia is more likely to occur when a second intravenous dose of succinylcholine is administered 4 to 5 minutes after the first dose, especially when difficult laryngoscopy (e.g., intense vagal stimulation) is being performed."
+        },
+        {
+            id: 224,
+            question: "Bradycardia observed after administration of succinylcholine to children is attributable to which mechanism?",
+            options: {
+                A: "Nicotinic stimulation at the autonomic ganglia",
+                B: "Stimulation of the vagus nerve centrally",
+                C: "Muscarinic stimulation at the sinus node",
+                D: "Muscarinic blockade at the sinus node"
+            },
+            answer: "C",
+            keyPoints: [
+                "<strong>Succinylcholine's Structure:</strong> Succinylcholine resembles two acetylcholine molecules and stimulates all cholinergic receptors.",
+                "<strong>Dominant Effect in Children:</strong> In children, the dominant cardiovascular effect is stimulation of muscarinic receptors directly at the sinus node of the heart, leading to bradycardia.",
+                "<strong>Contrast with Adults:</strong> This is in contrast to adults, where stimulation of nicotinic receptors at the autonomic ganglia can sometimes lead to tachycardia.",
+            ],
+            explanation: "Chemically, succinylcholine is two acetylcholine molecules hooked together and has many effects similar to acetylcholine. In addition to causing neuromuscular blockade, succinylcholine stimulates all cholinergic autonomic receptors, including the nicotinic receptors of the sympathetic and parasympathetic ganglia, as well as the muscarinic receptors in the sinus node of the heart. It is this muscarinic effect that causes the bradycardia that can be seen after the administration of succinylcholine in children. Also see explanation to Question 223."
+        },
+        {
+            id: 225,
+            question: "Which of commonly used drugs below is NOT metabolized by nonspecific esterases?",
+            options: {
+                A: "Propofol",
+                B: "Esmolol",
+                C: "Atracurium",
+                D: "Remifentanil"
+            },
+            answer: "A",
+            keyPoints: [
+                "<strong>Esterase Metabolism:</strong> Nonspecific esterases in the blood and tissues rapidly break down drugs with ester linkages, leading to a short duration of action.",
+                "<strong>Drugs with Ester Linkages:</strong> Esmolol, atracurium, and remifentanil all contain ester bonds and are metabolized by esterases.",
+                "<strong>Propofol's Metabolism:</strong> Propofol is a phenol derivative (2,6-diisopropylphenol), not an ester. It is metabolized primarily by the liver through conjugation.",
+            ],
+            explanation: "Propofol’s chemical structure is 2,6-diisopropylphenol (i.e., is not an ester) and thus is not metabolized by esterases. Propofol is rapidly metabolized by the liver to more water-soluble compounds that are then renally excreted. Esmolol is an ester compound and is rapidly metabolized by RBC esterases (short half-life of 9-10 minutes). Atracurium and cisatracurium primarily undergo Hofmann elimination, which is a chemical reaction. Atracurium has a second metabolic route: metabolism by nonspecific plasma esterases. Interestingly, cisatracurium, which is an isolated form of atracurium (1 of the 10 stereoisomers), does not undergo metabolism by nonspecific plasma esterases. The short duration of action of remifentanil is due to its ester structure, which is metabolized by blood and tissue nonspecific esterases. Because of the nonspecific metabolism, its duration of action is not prolonged in patients with pseudocholinesterase deficiency."
+        },
+        {
+            id: 226,
+            question: "Succinylcholine is contraindicated for routine tracheal intubation in children because of an increased incidence of which of the following side effects?",
+            options: {
+                A: "Hyperkalemia",
+                B: "Malignant hyperthermia",
+                C: "Masseter spasm",
+                D: "Sinus bradycardia"
+            },
+            answer: "A",
+            keyPoints: [
+                "<strong>Undiagnosed Muscular Dystrophy:</strong> The primary concern is the risk of life-threatening hyperkalemia in children with undiagnosed myopathies, particularly Duchenne muscular dystrophy.",
+                "<strong>Rhabdomyolysis:</strong> In these susceptible children, succinylcholine can trigger massive rhabdomyolysis (muscle breakdown), leading to a rapid and fatal increase in serum potassium.",
+                "<strong>FDA Black Box Warning:</strong> Due to reports of intractable cardiac arrest, succinylcholine is no longer recommended for routine intubation in children, only for emergency situations like laryngospasm or a full stomach.",
+            ],
+            explanation: "Hyperkalemia, malignant hyperthermia, masseter spasm, sinus bradycardia, nodal rhythms, and myalgias are side effects that can be seen after the administration of succinylcholine. In recent years, there have been several case reports of intractable cardiac arrest in apparently healthy children after the administration of succinylcholine. In these cases, hyperkalemia, rhabdomyolysis, and acidosis were documented. Later, muscle biopsy samples demonstrated that many of these cases were subclinical cases of Duchenne muscular dystrophy. For this reason of occasional severe hyperkalemia, succinylcholine is contraindicated for routine tracheal intubation in children."
+        },
+        {
+            id: 227,
+            question: "From MOST to LEAST rapid, select the correct temporal sequence of neuromuscular blockade in the adductor of the thumb, the orbicularis oculi, and the diaphragm after administration of an intubating dose of vecuronium to an otherwise healthy patient.",
+            options: {
+                A: "Diaphragm, orbicularis oculi, thumb",
+                B: "Orbicularis oculi, diaphragm, thumb",
+                C: "Orbicularis oculi, thumb, diaphragm",
+                D: "Orbicularis oculi same as diaphragm, thumb"
+            },
+            answer: "D",
+            keyPoints: [
+                "<strong>Central vs. Peripheral Muscles:</strong> Central muscles (larynx, diaphragm, facial muscles) have a faster onset and recovery from neuromuscular blockade than peripheral muscles (e.g., adductor pollicis of the thumb).",
+                "<strong>Clinical Monitoring:</strong> The orbicularis oculi (monitored via the facial nerve) shows a pattern of blockade similar to the diaphragm and laryngeal muscles.",
+                "<strong>Intubation Timing:</strong> This makes monitoring the orbicularis oculi a good indicator of when conditions are optimal for intubation.",
+                "<strong>Sequence:</strong> Therefore, the onset of blockade is fastest and simultaneous in the orbicularis oculi and diaphragm, followed later by the thumb.",
+            ],
+            explanation: "To make intubation easier, it is important to know when the muscles of the airway are maximally relaxed after administration of a neuromuscular relaxant. This often is done with neuromuscular monitoring. However, which muscles one monitors is important because neuromuscular blockade develops faster, lasts a shorter time, and recovers more quickly in the central muscles of the airway (i.e., the larynx, jaw, and diaphragm) than in the more peripheral abductor muscles of the thumb (e.g., ulnar nerve monitoring). Also important is the observation that the pattern of blockade in the orbicularis oculi (e.g., facial nerve monitoring) is similar to that of the laryngeal muscles and the diaphragm. Therefore, when the orbicular oculi muscles are maximally relaxed, intubation would be optimal. When adductor function of the thumb returns to normal, the diaphragm and laryngeal muscles will have recovered."
+        },
+        {
+            id: 228,
+            question: "Select the TRUE statement regarding interaction of nondepolarizing neuromuscular blocking drugs when durations of action are dissimilar.",
+            options: {
+                A: "If a long-acting drug is administered after an intermediate-acting drug, the duration of the long-acting drug will be longer than normal",
+                B: "If a long-acting drug is administered after an intermediate-acting drug, the duration of the longacting drug will be about the same as expected",
+                C: "If an intermediate-acting drug is administered after a long-acting drug, the duration of the intermediate-acting drug will be about the same as expected",
+                D: "If an intermediate-acting drug is administered after a long-acting drug, the duration of action of the intermediate-acting drug will be longer than expected"
+            },
+            answer: "D",
+            keyPoints: [
+                "<strong>Pharmacokinetic Interaction:</strong> When switching between nondepolarizing muscle relaxants of different durations, the properties of the first drug can influence the second.",
+                "<strong>Prolonged Effect:</strong> If an intermediate-acting drug (e.g., vecuronium) is given after a long-acting drug (e.g., pancuronium), the duration of the intermediate-acting drug will be prolonged.",
+                "<strong>Reasoning:</strong> This occurs because a significant number of receptors are still occupied by the long-acting agent, so a smaller amount of the new drug is needed to maintain blockade, and its effect appears to last longer.",
+                "<strong>Washout Period:</strong> It takes about three half-lives of the first drug for the block to take on the characteristics of the second drug.",
+            ],
+            explanation: "Rarely, it is necessary to change from one nondepolarizing drug to another. A general rule to determine the duration of action of a drug given after another drug of different duration is a matter of simple kinetics. Three half-lives will be required for a clinical changeover so that 95% of the first drug will have cleared for the block duration to begin to take on the characteristics of the second drug. For example, if an intermediate-acting muscle relaxant such as vecuronium is given after a long-acting agent such as pancuronium, the duration of action of vecuronium is prolonged after the first two maintenance doses of vecuronium. After the third maintenance dose the duration of vecuronium is not prolonged."
+        },
+        {
+            id: 229,
+            question: "Select the correct statement regarding the effects of volatile anesthetics on nondepolarizing neuromuscular blocking drugs and the reversal agents.",
+            options: {
+                A: "Volatile anesthetics potentiate neuromuscular blockade but retard reversal agents",
+                B: "Volatile anesthetics potentiate both neuromuscular blocking drugs and reversal agents",
+                C: "Volatile anesthetics retard both neuromuscular blocking drugs and reversal agents",
+                D: "Volatile anesthetics retard neuromuscular blocking drugs but potentiate reversal agents"
+            },
+            answer: "A",
+            keyPoints: [
+                "<strong>Potentiation of Blockade:</strong> Volatile anesthetics (e.g., sevoflurane, desflurane) enhance or potentiate the effects of nondepolarizing muscle relaxants in a dose-dependent manner.",
+                "<strong>Delayed Reversal:</strong> These same volatile agents slow down or retard the antagonism (reversal) of the neuromuscular block.",
+                "<strong>Clinical Implication:</strong> To ensure prompt reversal at the end of a case, the concentration of the volatile anesthetic should be reduced as much as possible before administering the reversal agent.",
+            ],
+            explanation: "Volatile anesthetics enhance neuromuscular blockade in a dose-dependent fashion. Recent studies have suggested that antagonism of neuromuscular block is slowed by volatile anesthetics; thus, volatile anesthetic vapor concentrations should be reduced as much as possible at the end of the case to help ensure that reversal will take place as promptly as possible."
+        },
+        {
+            id: 230,
+            question: "Meperidine is contraindicated in patients taking which of the following drugs for Parkinson disease?",
+            options: {
+                A: "Bromocriptine",
+                B: "Trihexyphenidyl (Artane)",
+                C: "Selegiline (Eldepryl)",
+                D: "Amantadine (Symmetrel)"
+            },
+            answer: "C",
+            keyPoints: [
+                "<strong>Drug Interaction:</strong> The combination of meperidine and monoamine oxidase inhibitors (MAOIs) is contraindicated.",
+                "<strong>Selegiline is an MAOI:</strong> Selegiline is an MAO-B inhibitor used in the treatment of Parkinson disease.",
+                "<strong>Serotonin Syndrome:</strong> This combination can lead to a life-threatening serotonin syndrome, characterized by agitation, muscle rigidity, and hyperpyrexia.",
+                "<strong>Other Opioids:</strong> Other opioids like methadone and tramadol also carry a risk of this interaction.",
+            ],
+            explanation: "Selegiline is an MAOI that is sometimes used in the treatment of Parkinson disease. Meperidine is the original phenylpiperidine from which a number of other congeners are derived (e.g., fentanyl, sufentanil, alfentanil, remifentanil). Meperidine is rarely used as an analgesic but rather as an anti-shivering drug. Meperidine (as well as methadone and tramadol) is contraindicated in patients taking MAOIs because of the possibility of serotonin syndrome (e.g., agitation, skeletal muscle rigidity, hyperpyrexia) or depression (e.g., hypotension, depressed ventilation, coma) that may result."
+        },
+        {
+            id: 231,
+            question: "Emergence delirium occurs most often with",
+            options: {
+                A: "Sevoflurane",
+                B: "Desflurane",
+                C: "Ketamine",
+                D: "Propofol"
+            },
+            answer: "A",
+            keyPoints: [
+                "<strong>Emergence Delirium (ED):</strong> A state of restlessness and inconsolable agitation seen in some patients, particularly children, during recovery from general anesthesia.",
+                "<strong>Highest Incidence with Sevoflurane:</strong> Among the volatile anesthetics, sevoflurane is associated with the highest frequency of ED.",
+                "<strong>Risk Factors:</strong> Other risk factors include young age (2-4 years), certain types of surgery (ENT, ophthalmology), and parental anxiety.",
+                "<strong>Ketamine:</strong> While ketamine can cause emergence reactions, sevoflurane is noted for the highest incidence of this specific type of delirium in the pediatric population.",
+            ],
+            explanation: "Some children awaken from general anesthesia and appear restless and inconsolable during the early recovery period from general anesthesia. This is called emergence “excitement” delirium (ED), and more intensive nursing will be needed to prevent such children from hurting themselves as well as prevent them from pulling out intravenous lines or surgical drains. This usually resolves quickly when the child awakens more fully. Although untreated pain is often considered an instigating factor, many children can be pain free and still develop ED. Risk factors include age younger than 5 years (peak incidence, 2-4 years of age), the use of volatile anesthetics (sevoflurane has the highest frequency of ED), otolaryngologic and ophthalmologic surgeries, and anxious parents. Prophylactic treatment with a single IV dose of fentanyl (2.5 μg/kg), clonidine (2 μg/kg), ketamine (0.25 mg/kg), nalbuphine (0.1 mg/kg), or dexmedetomidine (0.15 μg/kg) can decrease the incidence. Some have used IV propofol (1 mg/kg) after turning off sevoflurane at the conclusion of surgery to decrease the incidence of ED. Intranasal fentanyl (1 μg/kg) may be useful when the IV route is unavailable."
+        },
+        {
+            id: 232,
+            question: "The most common reason for patients to rate anesthesia with etomidate as unsatisfactory is",
+            options: {
+                A: "PONV",
+                B: "Pain on injection",
+                C: "Recall of intubation",
+                D: "Postoperative hiccups"
+            },
+            answer: "A",
+            keyPoints: [
+                "<strong>Etomidate's Profile:</strong> Etomidate is an induction agent known for its hemodynamic stability.",
+                "<strong>Major Drawback:</strong> Its primary disadvantage and the most common cause of patient dissatisfaction is a high incidence of postoperative nausea and vomiting (PONV).",
+                "<strong>Other Side Effects:</strong> Other adverse effects include pain on injection, myoclonus, and adrenal suppression, but PONV is the most frequent complaint.",
+            ],
+            explanation: "Etomidate, an imidazole derivative, is used most often for induction of general anesthesia, but it also can be used for maintenance of general anesthesia. Etomidate has a relatively short duration of action and provides very stable hemodynamics, even in patients with limited cardiovascular reserve. However, it is associated with several adverse effects. These adverse effects include a high incidence of nausea and vomiting (greater than after thiopental), pain on injection, thrombophlebitis, myoclonic movements, and, sometimes, hiccups. Nausea and vomiting constitute the most common reason patients rate anesthesia with etomidate as unsatisfactory. The addition of fentanyl to etomidate to decrease the pain of injection also increases the incidence of nausea and vomiting."
+        },
+        {
+            id: 233,
+            question: "Which of the following muscle relaxants inhibits the reuptake of norepinephrine by the adrenergic nerves?",
+            options: {
+                A: "Pancuronium",
+                B: "Vecuronium",
+                C: "Rocuronium",
+                D: "Atracurium"
+            },
+            answer: "A",
+            keyPoints: [
+                "<strong>Pancuronium's Cardiovascular Effects:</strong> Pancuronium is known to cause an increase in heart rate, blood pressure, and cardiac output.",
+                "<strong>Multiple Mechanisms:</strong> This is due to a combination of three mechanisms: a vagolytic (atropine-like) effect, direct release of norepinephrine, and inhibition of norepinephrine reuptake by adrenergic nerves.",
+                "<strong>Unique Property:</strong> This inhibition of norepinephrine reuptake is a property unique to pancuronium among the listed muscle relaxants.",
+            ],
+            explanation: "Pancuronium tends to increase the heart rate, mean arterial BP, and cardiac output. This may be related to several mechanisms, including a moderate vagolytic effect, norepinephrine release, and decreased reuptake of norepinephrine by adrenergic nerves. The other listed drugs rarely cause direct adrenergic stimulation and do not inhibit the uptake of norepinephrine by adrenergic nerves."
+        },
+        {
+            id: 234,
+            question: "The most common side effect of oral dantrolene used to prevent malignant hyperthermia is",
+            options: {
+                A: "Nausea and vomiting",
+                B: "Muscle weakness",
+                C: "Blurred vision",
+                D: "Tachycardia"
+            },
+            answer: "B",
+            keyPoints: [
+                "<strong>Dantrolene's Mechanism:</strong> Dantrolene is a direct-acting muscle relaxant that works by decreasing calcium release from the sarcoplasmic reticulum.",
+                "<strong>Primary Side Effect:</strong> Because of its mechanism of action, the most common and expected side effect is generalized muscle weakness.",
+                "<strong>Clinical Use:</strong> It is used to treat malignant hyperthermia (IV) and to manage chronic spasticity (oral).",
+            ],
+            explanation: "Dantrolene is a muscle relaxant used orally to help control skeletal muscle spasticity in patients with upper motor neuron lesions, and it can be used acutely in the prevention of malignant hyperthermia in patients undergoing anesthesia. It is given intravenously in the treatment of malignant hyperthermia. Dantrolene has little or no effect on smooth or cardiac muscle at clinical doses. Dantrolene works directly on skeletal muscle by decreasing the amount of calcium released from the sarcoplasmic reticulum. This decreases the excitation–contraction coupling needed for the muscle to contract. The most common side effect of dantrolene administration is skeletal muscle weakness. Other acute side effects include nausea, diarrhea, and blurred vision. When the drug is given intravenously, a brisk diuresis occurs and is related to the mannitol added to make the intravenous solution isotonic. With chronic oral use, patients may rarely develop hepatitis and pleural effusions."
+        },
+        {
+            id: 235,
+            question: "A 65-year-old patient is admitted for right upper quadrant pain. Acute cholecystitis is diagnosed and laparoscopic cholecystectomy planned. The patient has no major medical problems other than type 2 diabetes, for which she takes metformin, and depression, for which she takes paroxetine (SSRI inhibitor). Which of the following best describes the rationale for discontinuation of metformin 48 hours before surgery?",
+            options: {
+                A: "Risk of metabolic acidosis",
+                B: "Risk of hypoglycemia",
+                C: "Risk of serotonin syndrome",
+                D: "None of the above"
+            },
+            answer: "D",
+            keyPoints: [
+                "<strong>Metformin and Lactic Acidosis:</strong> The historical concern with metformin was the risk of lactic acidosis, but this is now understood to be a risk primarily in patients with significant renal or hepatic dysfunction.",
+                "<strong>No Hypoglycemia Risk:</strong> Metformin is an antihyperglycemic, not a hypoglycemic agent. It does not cause hypoglycemia, even with fasting.",
+                "<strong>Modern Guidelines:</strong> Current guidelines often recommend continuing metformin, or holding it only on the day of surgery, for patients with normal renal function, as there is no strong rationale for routine discontinuation 48 hours prior.",
+            ],
+            explanation: "(Please also see explanation to Question 435.) Diabetes mellitus is a disease characterized by altered metabolism of carbohydrates (usually manifested by hyperglycemia), lipids, and proteins. Ninety percent of diabetic patients in the United States have non–insulin-dependent diabetes mellitus (NIDDM) or type 2 diabetes and a relative deficiency in circulating insulin. Diabetic patients also can have a decreased tissue response to circulating insulin (insulin resistance). Oral hypoglycemic agents, most commonly of the sulfonylurea chemical class, can be used in patients with NIDDM. These sulfonylurea drugs have many metabolic effects, including the initial stimulation of the pancreas to release insulin (chronically, insulin secretion is not increased but the hypoglycemic effects are maintained). Tolbutamide (Orinase) and chlorpropamide (Diabinese) are first-generation analogs. The biguanides metformin (Glucophage) and phenformin work by increasing the action of circulating insulin on peripheral tissues and are called antihyperglycemic, not hypoglycemic, agents. There is no risk of hypoglycemia with metformin even with overnight fasting. Phenformin was withdrawn from the market because of an association with lactic acidosis. Metformin, long thought to cause metabolic acidosis, is now understood to do so only in patients who have abnormal kidney or liver function. SSRIs are drugs commonly used for depression. SSRIs have serious side effects, including hyperpyrexia. There have been reports of serotonin syndrome with SSRI and methylene blue, but not with metformin."
+        },
+        {
+            id: 236,
+            question: "A 37-year-old man is brought to the operating room for repair of a broken mandible sustained in a motor vehicle accident. No other injuries are significant. The patient has been in treatment for alcohol abuse and takes disulfiram and naltrexone. Which of the following would be the best technique for management of this patient’s postoperative pain?",
+            options: {
+                A: "Continue naltrexone with round-the-clock low-dose methadone",
+                B: "Continue naltrexone with small doses of morphine every 4 hours as needed",
+                C: "Continue naltrexone with small doses of nalbuphine every 4 hours as needed",
+                D: "Discontinue naltrexone and treat pain with morphine as needed"
+            },
+            answer: "D",
+            keyPoints: [
+                "<strong>Naltrexone's Mechanism:</strong> Naltrexone is a pure opioid antagonist used in addiction treatment.",
+                "<strong>Opioid Blockade:</strong> While a patient is taking naltrexone, standard opioid analgesics like morphine will be ineffective or require massive doses to overcome the blockade.",
+                "<strong>Effective Pain Management:</strong> To provide effective postoperative pain control with opioids, the antagonist (naltrexone) must be discontinued during the hospitalization.",
+                "<strong>Duration of Action:</strong> Naltrexone's antagonist effect lasts for about 24 hours.",
+            ],
+            explanation: "Disulfiram and naltrexone occasionally are administered orally in alcoholic rehabilitation programs. Disulfiram alters the metabolism of alcohol by irreversibly inactivating the enzyme aldehyde dehydrogenase. If the patient drinks alcohol, there is a buildup of acetaldehyde in the blood. This produces the unpleasant effects of flushing, headache, nausea, vomiting, chest pain, tachycardia, hypotension, and confusion. The alcohol sensitivity with disulfiram use may last up to 2 weeks after the drug is stopped. Naltrexone is used with disulfiram in the treatment of alcohol addiction. It appears to block some of the reinforcing properties of alcohol. Patients taking naltrexone with disulfiram have a lower rate of relapse for alcohol. Naltrexone is a pure opioid antagonist. Patients taking naltrexone at the time of surgery will have markedly elevated opioid requirements if opioids are chosen for pain relief. The duration of action of naltrexone is 24 hours, and the drug should be stopped during the hospitalization to allow better pain control with narcotics, as would be desirable in this major surgical procedure."
+        },
+        {
+            id: 237,
+            question: "Which of the following muscle relaxants is most suitable for rapid intubation in a patient in whom succinylcholine is contraindicated?",
+            options: {
+                A: "Atracurium",
+                B: "Rocuronium",
+                C: "Vecuronium",
+                D: "Cisatracurium"
+            },
+            answer: "B",
+            keyPoints: [
+                "<strong>Rapid Sequence Intubation (RSI):</strong> RSI requires a muscle relaxant with a very fast onset of action.",
+                "<strong>Succinylcholine Alternative:</strong> When succinylcholine (the fastest agent) is contraindicated, rocuronium is the best alternative among nondepolarizing agents.",
+                "<strong>Rocuronium's Rapid Onset:</strong> Rocuronium has the most rapid onset of the available nondepolarizing blockers, allowing for intubating conditions in about 60-90 seconds at appropriate doses.",
+            ],
+            explanation: "Rapid-sequence inductions are performed in cases where rapid control of the airway is needed. Usually this is performed to secure the airway in a patient who should be easily intubated and has a “full stomach.” In these cases, after adequate preoxygenation and suctioning of the airway can be readily performed, an intravenous induction of general anesthesia is performed with cricoid pressure, and a muscle relaxant with a short-onset time is administered. Succinylcholine has the fastest onset time of all neuromuscular relaxants and is the drug of choice. However, in some cases, succinylcholine is contraindicated and another neuromuscular blocker is chosen. Of the drugs listed, rocuronium is the best choice because of its rapid onset. Although the onset time of other nondepolarizing neuromuscular relaxants can be sped up with priming (a technique in which 10% of the intubating dose is followed 2 to 4 minutes later with an intravenous induction of general anesthesia and the remaining 90% of the relaxant), rocuronium is fast enough without priming and much simpler to use. In patients who may be difficult to intubate, even with adequate muscle relaxation, an awake intubation should be strongly considered. d-Tubocurare should never have an intubating dose bolused because it causes significant histamine release, and it should be given incrementally over several minutes if used to intubate."
+        },
+        {
+            id: 238,
+            question: "The neuromuscular effects of an intubation dose of vecuronium are terminated by",
+            options: {
+                A: "Diffusion from the neuromuscular junction back into the plasma",
+                B: "Nonspecific plasma cholinesterases",
+                C: "The kidneys",
+                D: "The liver"
+            },
+            answer: "A",
+            keyPoints: [
+                "<strong>Termination of Action vs. Elimination:</strong> It's crucial to distinguish between how a drug's effect ends at the receptor and how the drug is cleared from the body.",
+                "<strong>Redistribution:</strong> The clinical effect of a single bolus dose of a nondepolarizing muscle relaxant like vecuronium is terminated by its diffusion away from the neuromuscular junction back into the plasma, down its concentration gradient.",
+                "<strong>Metabolism and Excretion:</strong> This redistribution happens long before the drug is actually metabolized by the liver and eliminated by the kidneys.",
+            ],
+            explanation: "The effects of nondepolarizing neuromuscular drugs are based on the drug being at the receptor. After intravenous injection of a muscle relaxant, plasma drug concentration immediately starts to decrease. To produce paralysis, the drug must diffuse from the plasma to the neuromuscular junction after injection and bind to the receptors. The drug effect is later terminated by diffusion of drug back into the plasma. Recovery of neuromuscular function occurs when the muscle relaxant diffuses from the neuromuscular junction back into the plasma to be metabolized and/or eliminated from the body."
+        },
+        {
+            id: 239,
+            question: "Respiratory depression produced by which of the following analgesics is not readily reversed by administration of naloxone?",
+            options: {
+                A: "Meperidine",
+                B: "Methadone",
+                C: "Hydromorphone",
+                D: "Buprenorphine"
+            },
+            answer: "D",
+            keyPoints: [
+                "<strong>Buprenorphine's Receptor Affinity:</strong> Buprenorphine is a partial agonist at the mu-opioid receptor but has a very high binding affinity and slow dissociation from it.",
+                "<strong>Resistance to Reversal:</strong> This tight binding makes it difficult for naloxone, a competitive antagonist, to displace buprenorphine from the receptor.",
+                "<strong>Clinical Implication:</strong> As a result, respiratory depression caused by buprenorphine is resistant to reversal with standard doses of naloxone and may require supportive ventilation.",
+            ],
+            explanation: "Buprenorphine (Buprenex) is a mixed agonist-antagonist opioid with a very strong affinity for μ receptors. Because of its strong affinity (33 times greater than morphine) and slow dissociation from the receptors, it has a prolonged duration of effect (>8 hours) and shows resistance to reversal from naloxone. In rare cases of respiratory depression, reversal may not be achieved with high doses of naloxone."
+        },
+        {
+            id: 240,
+            question: "Which of the following intravenous anesthetic agents is associated with the highest incidence of nausea and vomiting?",
+            options: {
+                A: "Midazolam",
+                B: "Etomidate",
+                C: "Ketamine",
+                D: "Propofol"
+            },
+            answer: "B",
+            keyPoints: [
+                "<strong>Emetogenic Potential:</strong> Different IV anesthetics have different potentials to cause postoperative nausea and vomiting (PONV).",
+                "<strong>Etomidate's High Incidence:</strong> Etomidate is associated with the highest incidence of PONV, with rates reported as high as 40%.",
+                "<strong>Antiemetic Properties:</strong> In contrast, propofol has antiemetic properties and is often used to reduce the risk of PONV.",
+            ],
+            explanation: "Nausea and vomiting may be associated with any of the drugs listed. Propofol, and perhaps midazolam, may actually be protective in some patients. Of the listed drugs in this question, etomidate has the highest incidence of nausea and vomiting with some reporting an incidence as high as 40%."
+        },
+        {
+            id: 241,
+            question: "If naloxone were administered to a patient who is receiving ketorolac for postoperative pain, the most likely result would be",
+            options: {
+                A: "Bradycardia",
+                B: "Hypotension",
+                C: "Pain",
+                D: "None of the above"
+            },
+            answer: "D",
+            keyPoints: [
+                "<strong>Naloxone's Specificity:</strong> Naloxone is a pure opioid receptor antagonist. Its action is specific to reversing the effects of opioid drugs.",
+                "<strong>Ketorolac's Mechanism:</strong> Ketorolac is a non-steroidal anti-inflammatory drug (NSAID). It works by inhibiting cyclooxygenase (COX) enzymes, not by acting on opioid receptors.",
+                "<strong>No Interaction:</strong> Because the two drugs work on completely different receptor systems, naloxone has no effect on the analgesic action of ketorolac.",
+            ],
+            explanation: "Naloxone is a pure opioid antagonist (affinity but no intrinsic activity) at all opioid receptors. It mainly is used to reverse narcotic-induced toxicity. In large doses, naloxone may reverse the effects of endogenous opioids that are elevated in conditions of stress (e.g., shock or stroke). Naloxone has no effect on NSAIDs (e.g., ketorolac)."
+        },
+        {
+            id: 242,
+            question: "Which drug produces strong pulmonary arterial dilation with the least amount of systemic artery dilation?",
+            options: {
+                A: "Nitroprusside",
+                B: "Prostaglandin E1",
+                C: "Phentolamine",
+                D: "Nitric oxide"
+            },
+            answer: "D",
+            keyPoints: [
+                "<strong>Selective Pulmonary Vasodilator:</strong> The ideal agent for treating pulmonary hypertension would dilate the pulmonary arteries without causing systemic hypotension.",
+                "<strong>Inhaled Nitric Oxide:</strong> Inhaled nitric oxide (NO) is unique in its ability to be a potent and selective pulmonary vasodilator.",
+                "<strong>Mechanism of Selectivity:</strong> When inhaled, it acts locally on the pulmonary vasculature. Any NO that enters the systemic circulation is immediately inactivated by binding to hemoglobin, thus preventing systemic effects.",
+            ],
+            explanation: "Nitric oxide, nitroglycerin, nitroprusside, phentolamine, amrinone, milrinone, and prostaglandin E all have a vasodilatory effect on the pulmonary arterial tree. However, only nitric oxide has basically no effect on the systemic circulation."
+        },
+        {
+            id: 243,
+            question: "The action of succinylcholine at the neuromuscular junction is terminated by which mechanism?",
+            options: {
+                A: "Hydrolysis by pseudocholinesterase",
+                B: "Diffusion into extracellular fluid",
+                C: "Reuptake into nerve tissue",
+                D: "Reuptake into muscle tissue"
+            },
+            answer: "B",
+            keyPoints: [
+                "<strong>Termination of Action:</strong> A drug's action at its receptor site ends when its concentration at that site falls.",
+                "<strong>Diffusion Gradient:</strong> For succinylcholine, this occurs when it diffuses away from the neuromuscular junction back into the extracellular fluid and plasma, down its concentration gradient.",
+                "<strong>Role of Pseudocholinesterase:</strong> While pseudocholinesterase in the plasma is responsible for the rapid *metabolism* of succinylcholine (leading to its short duration), it is not present at the neuromuscular junction itself. Therefore, diffusion, not hydrolysis, terminates the action at the receptor.",
+            ],
+            explanation: "Succinylcholine is rapidly metabolized in the blood by pseudocholinesterase (plasma cholinesterase). This accounts for the large dose required to facilitate intubation. Because pseudocholinesterase is not present at the neuromuscular junction, succinylcholine’s action is terminated after it diffuses into the extracellular fluid."
+        },
+        {
+            id: 244,
+            question: "The LEAST likely side effect of dexmedetomidine in a healthy patient is",
+            options: {
+                A: "Respiratory arrest",
+                B: "Bradycardia",
+                C: "Sinus arrest",
+                D: "Hypotension"
+            },
+            answer: "A",
+            keyPoints: [
+                "<strong>Dexmedetomidine's Profile:</strong> A highly selective alpha-2 adrenergic agonist used for sedation.",
+                "<strong>Common Cardiovascular Effects:</strong> Its primary effects are cardiovascular, including bradycardia, hypotension, and occasionally, profound sinus bradycardia or sinus arrest due to its central sympatholytic action.",
+                "<strong>Minimal Respiratory Depression:</strong> A key feature of dexmedetomidine is its relative lack of respiratory depression. At clinical doses, it causes only a mild decrease in tidal volume with little to no change in respiratory rate, making respiratory arrest very unlikely (unless excessive sedation leads to airway obstruction).",
+            ],
+            explanation: "Dexmedetomidine is a highly selective α2-adrenergic agonist that is mainly used for sedation. It has a rapid onset of action (<5 minutes) and a peak effect in about 15 minutes. In normovolemic healthy patients, the cardiovascular effects include a decrease in heart rate and cardiac output. The heart-rate changes can be profound, and occasionally sinus arrest may develop. After an IV injection, the BP initially increases (due to peripheral α stimulation), then within 15 minutes returns to normal and is followed by an approximately 15% decrease in BP within an hour. This is related to its CNS α-adrenergic stimulation overriding the peripheral effects. Respiratory changes are minimal, provided that excessive sedation does not produce obstructive apnea. At clinical doses of 1 to 2 μg/kg/min only a mild decrease in tidal volume (Vt) is seen, with no change in respiratory rate. With high doses, the Paco2 may increase about 20% due to a decrease in Vt as the respiratory rate increases."
+        }
+    ];
+
+    // --- DOM ELEMENTS ---
+    const quizContainer = document.getElementById('quiz-container');
+    const summaryContainer = document.getElementById('summary-container');
+    const questionCounter = document.getElementById('question-counter');
+    const totalQuestions = document.getElementById('total-questions');
+    const progressBar = document.getElementById('progress-bar');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const submitBtn = document.getElementById('submit-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const feedbackArea = document.getElementById('feedback-area');
+    const feedbackTitle = document.getElementById('feedback-title');
+    const feedbackContent = document.getElementById('feedback-content');
+    const scoreDisplay = document.getElementById('score-display');
+
+    // --- QUIZ STATE ---
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let wrongAnswers = [];
+    let selectedOption = null;
+
+    // --- FUNCTIONS ---
+
+    function loadQuestion() {
+        // Reset state from previous question
+        selectedOption = null;
+        feedbackArea.classList.add('hidden');
+        submitBtn.classList.remove('hidden');
+        nextBtn.classList.add('hidden');
+        submitBtn.disabled = true;
+
+        const currentQuestion = quizData[currentQuestionIndex];
+        const questionNumber = currentQuestionIndex + 1;
+
+        // Update progress
+        questionCounter.textContent = questionNumber;
+        progressBar.style.width = `${(questionNumber / quizData.length) * 100}%`;
+
+        // Display question
+        questionText.innerHTML = `<span class="font-bold text-slate-500 mr-2">${currentQuestion.id}.</span> ${currentQuestion.question}`;
+        
+        // Clear old options and display new ones
+        optionsContainer.innerHTML = '';
+        Object.entries(currentQuestion.options).forEach(([key, value]) => {
+            const optionElement = document.createElement('div');
+            optionElement.innerHTML = `
+                <label for="option-${key}" class="flex items-center p-4 border-2 border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 hover:border-blue-400 transition-colors duration-200 has-[:checked]:bg-blue-50 has-[:checked]:border-blue-500">
+                    <input type="radio" id="option-${key}" name="option" value="${key}" class="hidden">
+                    <span class="flex-shrink-0 w-6 h-6 border-2 border-slate-300 rounded-full mr-4 flex items-center justify-center">
+                        <span class="w-3 h-3 bg-blue-600 rounded-full hidden"></span>
+                    </span>
+                    <span class="font-medium">${key}.</span>
+                    <span class="ml-2">${value}</span>
+                </label>
+            `;
+            optionsContainer.appendChild(optionElement);
+        });
+
+        // Add event listeners to new options
+        document.querySelectorAll('input[name="option"]').forEach(input => {
+            input.addEventListener('change', (event) => {
+                selectedOption = event.target.value;
+                submitBtn.disabled = false;
+                // Update visual selection state
+                document.querySelectorAll('label span span').forEach(dot => dot.classList.add('hidden'));
+                event.target.nextElementSibling.querySelector('span').classList.remove('hidden');
+            });
+        });
+    }
+
+    function handleSubmit() {
+        if (!selectedOption) return;
+
+        const currentQuestion = quizData[currentQuestionIndex];
+        const isCorrect = selectedOption === currentQuestion.answer;
+
+        // Disable options after submission
+        document.querySelectorAll('input[name="option"]').forEach(input => input.disabled = true);
+
+        feedbackArea.classList.remove('hidden');
+        submitBtn.classList.add('hidden');
+        nextBtn.classList.remove('hidden');
+
+        if (isCorrect) {
+            score++;
+            scoreDisplay.textContent = `Score: ${score}`;
+            feedbackTitle.textContent = '✅ Correct!';
+            feedbackTitle.className = 'text-xl font-bold mb-3 text-green-700';
+            feedbackArea.className = 'mt-6 p-5 rounded-lg bg-green-50 feedback-correct';
+            feedbackContent.innerHTML = `
+                <p class="font-semibold mb-2">Key Exam Points:</p>
+                <ul class="list-disc list-inside space-y-2 text-slate-700">
+                    ${currentQuestion.keyPoints.map(p => `<li>${p}</li>`).join('')}
+                </ul>
+            `;
+        } else {
+            feedbackTitle.textContent = '❌ Incorrect';
+            feedbackTitle.className = 'text-xl font-bold mb-3 text-red-700';
+            feedbackArea.className = 'mt-6 p-5 rounded-lg bg-red-50 feedback-incorrect';
+            feedbackContent.innerHTML = `
+                <p class="font-semibold">The correct answer is ${currentQuestion.answer}: ${currentQuestion.options[currentQuestion.answer]}</p>
+                <p class="font-semibold mt-3 mb-1">Explanation:</p>
+                <p>${currentQuestion.explanation}</p>
+            `;
+            wrongAnswers.push(currentQuestion);
+        }
+        
+        if (currentQuestionIndex === quizData.length - 1) {
+            nextBtn.textContent = 'Finish Quiz';
+        }
+    }
+
+    function handleNext() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showSummary();
+        }
+    }
+
+    function showSummary() {
+        quizContainer.classList.add('hidden');
+        summaryContainer.classList.remove('hidden');
+
+        document.getElementById('final-score').textContent = score;
+        document.getElementById('summary-total-questions').textContent = quizData.length;
+
+        const wrongAnswersContainer = document.getElementById('wrong-answers-container');
+        const wrongSerialNumbers = document.getElementById('wrong-serial-numbers');
+        
+        if (wrongAnswers.length === 0) {
+            wrongAnswersContainer.innerHTML = '<p class="text-center text-green-600 font-semibold text-lg">Congratulations! You answered all questions correctly!</p>';
+            document.getElementById('wrong-questions-summary-list').style.display = 'none';
+        } else {
+            wrongSerialNumbers.textContent = wrongAnswers.map(q => q.id).join(', ');
+            wrongAnswers.forEach(q => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'p-5 border border-slate-200 rounded-lg';
+                questionElement.innerHTML = `
+                    <p class="font-bold text-slate-600 mb-2">${q.id}. ${q.question}</p>
+                    <p class="text-red-600 mb-2">Your answer was incorrect.</p>
+                    <p class="text-green-700 font-semibold mb-3">Correct Answer: ${q.answer}. ${q.options[q.answer]}</p>
+                    <div class="mt-2 pt-3 border-t border-slate-200">
+                        <p class="font-semibold text-sm text-slate-500 mb-1">Explanation:</p>
+                        <p class="text-sm text-slate-600">${q.explanation}</p>
+                    </div>
+                `;
+                wrongAnswersContainer.appendChild(questionElement);
+            });
+        }
+    }
+
+    // --- INITIALIZATION ---
+    totalQuestions.textContent = quizData.length;
+    submitBtn.addEventListener('click', handleSubmit);
+    nextBtn.addEventListener('click', handleNext);
+    
+    // Start the quiz
+    loadQuestion();
+
+</script>
+</body>
+</html>

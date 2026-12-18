@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacology Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .correct {
+            background-color: #10B981 !important;
+            color: white !important;
+            border-color: #059669 !important;
+        }
+        .incorrect {
+            background-color: #EF4444 !important;
+            color: white !important;
+            border-color: #DC2626 !important;
+        }
+        .disabled-option {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-2xl shadow-lg p-6 md:p-8">
+        <!-- Progress Bar -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <span id="progress-text" class="text-sm font-medium text-slate-600">Question 1 of 20</span>
+                <span id="score-text" class="text-sm font-medium text-slate-600">Score: 0</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-number" class="text-xl font-bold text-slate-800 mb-2"></h2>
+            <p id="question-text" class="text-slate-700 text-lg leading-relaxed"></p>
+        </div>
+
+        <!-- Options Area -->
+        <div id="options-container" class="mt-6 space-y-3">
+            <!-- Options will be dynamically inserted here -->
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden">
+            <h3 id="feedback-title" class="text-lg font-bold mb-2"></h3>
+            <div id="feedback-content" class="text-sm text-slate-800 space-y-2"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 flex justify-end">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors duration-200 hidden">Next Question</button>
+        </div>
+        
+        <!-- Summary Screen -->
+        <div id="summary-screen" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-slate-800 mb-4">Quiz Complete!</h2>
+            <p id="final-score" class="text-xl text-slate-600 mb-6"></p>
+            <div id="wrong-questions-summary" class="text-left">
+                <h3 class="text-2xl font-semibold text-slate-800 mb-4 border-b pb-2">Review Incorrect Answers</h3>
+                <p id="wrong-serial-numbers" class="mb-4 font-medium text-red-600"></p>
+                <div id="wrong-questions-details" class="space-y-6"></div>
+            </div>
+            <button id="restart-btn" class="mt-8 bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors duration-200">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                questionNumber: 22,
+                question: "Which of the following phenomena is NOT an eff ect of opioid administration at clinical doses?",
+                options: {
+                    A: "Negative inotropy",
+                    B: "Histamine release",
+                    C: "Biliary colic",
+                    D: "Vasodilation",
+                    E: "Delayed gastric emptying"
+                },
+                answer: "A",
+                keyPoints: [
+                    "The μ opioids share most of their adverse eff ects.",
+                    "Conditions associated with increased risk of harm from respiratory depression are prematurity, obesity, chronic obstructive pulmonary disease, neuromuscular disease, sleep apnea, advanced age, and increased intracranial pressure.",
+                    "Other common eff ects are bradycardia, vasodilation, nausea and vomiting, constipation, smooth muscle spasm, and pruritus."
+                ],
+                explanation: "The μ-opioid agonists morphine, fentanyl, remifentanil, sufentanil, and alfentanil share most of their adverse eff ects. Bradycardia is caused by stimulation of the central vagal nuclei, and vasodilation by depression of the vasomotor centers in the medulla. These eff ects are dose-dependent and seen at clinical doses. Opioids do not sensitize the heart to arrhythmia and are not negative inotropes at clinical doses. In fact, opioid-based anesthetics are commonly considered cardiovascularly stable. Other effects include respiratory depression, nausea and vomiting, constipation, smooth muscle spasm, skeletal muscle rigidity, histamine release, and pruritus."
+            },
+            {
+                questionNumber: 23,
+                question: "Naloxone is not an appropriate choice to antagonize which opioid eff ect?",
+                options: {
+                    A: "Respiratory depression",
+                    B: "Skeletal muscle rigidity",
+                    C: "Pruritus",
+                    D: "Postoperative nausea and vomiting",
+                    E: "Sedation"
+                },
+                answer: "D",
+                keyPoints: [
+                    "The eff ect of naloxone is shorter than that of most opioids.",
+                    "Dose titration of naloxone may result in reversal of adverse eff ects before reversal of analgesia.",
+                    "Rapid administration of naloxone to opioid-dependent patients or patients in extreme pain may lead to dangerous catecholamine release.",
+                    "Selective treatment of opioid eff ects on the intestines can be achieved with alvimopan (oral) or methylnaltrexone (subcutaneous)."
+                ],
+                explanation: "Naloxone and naltrexone are potent antagonists at μ-, δ-, and κ-opioid receptors and can reverse most opioid eff ects, including analgesia, respiratory depression, skeletal muscle rigidity, pruritus, and sedation. While it can reverse the opioid contribution to nausea, it is not a primary antiemetic and its use can reverse desired analgesia, potentially worsening patient discomfort. Specific antiemetic drugs targeting receptors like 5-HT3, D2, or NK1 are the appropriate choice for PONV. When naloxone is administered as rapid bolus injections to patients previously experiencing severe stress or pain, hypotension, or hypovolemia, massive amounts of catecholamine may be released. This may lead to arrhythmia, vasoconstriction, convulsions, and pulmonary edema."
+            },
+            {
+                questionNumber: 24,
+                question: "Which statement about meperidine is correct?",
+                options: {
+                    A: "Meperidine is not likely to cause respiratory depression in neonates.",
+                    B: "Meperidine is the opioid of choice when spasm of the spincter of Oddi or increased biliary pressure is to be avoided.",
+                    C: "Naloxone eff ectively reverses symptoms of neurotoxicity caused by normeperidine accumulation.",
+                    D: "Active metabolite accumulation aft er repeated doses of meperidine is unlikely in patients with normal kidney function.",
+                    E: "Meperidine does not cause miosis."
+                },
+                answer: "E",
+                keyPoints: [
+                    "Meperidine is a phenylpiperidine opioid with additional antimuscarinergic and serotonin reuptake-inhibiting eff ects.",
+                    "Meperidine may produce intense euphoria, but not always sedation or anxiolysis. Its analgesic eff ect is not superior to that of morphine.",
+                    "Meperidine has a shorter T½β in neonates than morphine because its metabolic pathway is already available in the neonate.",
+                    "Meperidine should not be coadministered with MAO inhibitors."
+                ],
+                explanation: "The correct statement is that meperidine does not cause miosis. In fact, due to its antimuscarinergic effects, it can cause mydriasis (pupil dilation), which is unique among opioids that typically cause miosis (pupil constriction). The absence of pupillary constriction makes it a popular drug of abuse. Contrary to common belief, meperidine does cause respiratory depression in the neonate. It increases biliary pressure, though not as profoundly as morphine. Neurotoxicity from its metabolite, normeperidine, is a nonopioid effect and does not respond to naloxone. Normeperidine can accumulate even in patients with normal kidney function if dosed repeatedly."
+            },
+            {
+                questionNumber: 25,
+                question: "Tolerance is NOT eff ectively developed for which opioid side eff ect?",
+                options: {
+                    A: "Euphoria",
+                    B: "Miosis and constipation",
+                    C: "Nausea and vomiting",
+                    D: "Sedation",
+                    E: "Tolerance develops to all opioid eff ects."
+                },
+                answer: "B",
+                keyPoints: [
+                    "Tolerance means a decreased response to a repeat dose of the same drug.",
+                    "Tolerance develops to most opioid eff ects, but not to constipation and miosis.",
+                    "Chronic exposure to opioids reduces the pain threshold.",
+                    "Abrupt discontinuation of opioids in chronic users precipitates withdrawal, characterized by fever, sweating, nausea, diarrhea, insomnia, and aggression."
+                ],
+                explanation: "With opioid use, tolerance develops rapidly and aff ects analgesia, sedation, euphoria, nausea, and most other opioid eff ects. However, tolerance is not built up against miosis (pupil constriction) and constipation. Chronic opioid users will continuously experience these eff ects, which must be anticipated and managed."
+            },
+            {
+                questionNumber: 26,
+                question: "A 55-year-old man is seen in the preoperative anesthesiology clinic in preparation for a Commando procedure for gingival carcinoma. Not to your surprise, you fi nd out the patient consumes four vodka drinks and takes two or three oxazepam tablets every day. Select the most appropriate statement about the planning of this patient’s perioperative care.",
+                options: {
+                    A: "You plan to give this patient fewer opioids than you would without suspected alcohol dependence in an eff ort not to encourage a new addiction.",
+                    B: "You tell the patient to stop drinking any alcoholic beverages from 48 hours before the procedure to avoid any interference with anesthesia drugs.",
+                    C: "Th e perioperative hospital stay is an excellent opportunity for this patient to break the habit to treat his addiction.",
+                    D: "You advise the ENT surgeons to use long-acting local anesthetic infi ltration, premedicate with diazepam instead of midazolam, and organize postoperative observation for withdrawal.",
+                    E: "You prescribe buprenorphine and consult the psychiatrist to prevent delirium."
+                },
+                answer: "D",
+                keyPoints: [
+                    "Cross-tolerance develops between alcohol and benzodiazepines, but not between alcohol and opioids.",
+                    "Chronic substance abusers suff er from hyperalgesia and poor coping ability.",
+                    "Remifentanil, flumazenil, and naloxone should be avoided.",
+                    "Clonidine and ketamine can be used to spare opioids, ameliorate autonomic instability, and prevent hyperalgesia."
+                ],
+                explanation: "The most appropriate plan involves a multimodal approach to manage tolerance and prevent withdrawal. Using long-acting local anesthetics helps manage pain and reduce systemic opioid requirements. Premedicating with a long-acting benzodiazepine like diazepam helps manage the cross-tolerance to both alcohol and his daily oxazepam, preventing withdrawal. Close postoperative observation is crucial to detect and treat withdrawal symptoms (tremors, seizures, delirium tremens) early. Withholding adequate analgesia (A) is counterproductive and unethical. Abruptly stopping alcohol (B) without a substitution plan is dangerous and can precipitate severe withdrawal. While the hospital stay can be a starting point for treatment (C), it's not the primary goal of the acute perioperative period. Buprenorphine (E) is for opioid dependence, not alcohol/benzodiazepine dependence."
+            },
+            {
+                questionNumber: 27,
+                question: "Which of the following opioids causes the LEAST increase in biliary pressure?",
+                options: {
+                    A: "Morphine",
+                    B: "Fentanyl",
+                    C: "Meperidine",
+                    D: "Pentazocine",
+                    E: "Buprenorphine"
+                },
+                answer: "E",
+                keyPoints: [
+                    "All μ-opioids may induce spasm of the sphincter of Oddi, which potentially produces the cholangiographic image of an impacted stone.",
+                    "Spasm can also be induced by duct manipulation or by cholinergic drugs.",
+                    "Actual spasm solely attributable to opioids seems to be rare, but can be treated with naloxone or glucagon.",
+                    "Tramadol and buprenorphine seem the least likely to induce sphincter spasm."
+                ],
+                explanation: "Spasm of the sphincter of Oddi is an adverse effect of most μ-opioid agonists, leading to increased intrabiliary pressure. Biliary pressure increases significantly after the administration of morphine, the fentanyl congeners, and meperidine. Pentazocine seems to cause a smaller pressure increase. The partial opioid agonists tramadol and buprenorphine do not seem to affect the sphincter of Oddi, making buprenorphine the best choice among the options to minimize this effect."
+            },
+             {
+                questionNumber: 28,
+                question: "Which statement applies to patients with end-stage renal dysfunction?",
+                options: {
+                    A: "Accumulated morphine-3-glucuronide may compromise analgesia due to antagonism at the μ-opioid receptor.",
+                    B: "The accumulation of morphine is a particular hazard for the patient with end-stage renal dysfunction.",
+                    C: "In an adult male patient, neurotoxicity after meperidine administration is not likely to occur when the dose is limited to 600 mg/day.",
+                    D: "The duration of action of a single dose of alfentanil is likely to be increased.",
+                    E: "The duration of action of remifentanil is usually not significantly changed, because the offset of its effect depends largely on rapid intercompartmental redistribution."
+                },
+                answer: "A",
+                keyPoints: [
+                    "Liver failure may result in increased T½β, increased bioavailability, increased free fractions, and reduced metabolite formation of opioids.",
+                    "The metabolites of meperidine and morphine may accumulate in patients with kidney failure.",
+                    "The kinetics of remifentanil is largely unaffected by liver or kidney disease."
+                ],
+                explanation: "In patients with kidney failure, the active metabolites of morphine, which depend on renal excretion, accumulate. Morphine-6-glucuronide has potent analgesic activity, leading to prolonged opioid effect. Morphine-3-glucuronide (M3G) is possibly an opioid antagonist and may be neurotoxic; its accumulation can antagonize the analgesic effects of morphine and M6G. It is the metabolites, not morphine itself (B), that are the primary hazard. Neurotoxicity from meperidine's metabolite, normeperidine, can occur even at clinical doses in renal failure (C). The duration of a single dose of most opioids depends on redistribution, not metabolism (D, E), but for remifentanil, it's rapid metabolism by esterases, not redistribution, that terminates its effect, and this is unaffected by renal disease."
+            },
+            {
+                questionNumber: 29,
+                question: "Which receptor is NOT a target of the currently marketed antiemetic drugs?",
+                options: {
+                    A: "Opioid receptor (μ)",
+                    B: "Dopamine receptor (D2)",
+                    C: "Neurokinin receptor (NK1)",
+                    D: "Muscarinic acetylcholine receptor (mAChR)",
+                    E: "5-hydroxytriptamine receptor (5-HT3)"
+                },
+                answer: "A",
+                keyPoints: [
+                    "The pathophysiology of PONV involves multiple receptors: D2 (dopamine), 5-HT3 (serotonin), H1 (histamine), muscarinic (acetylcholine), and NK1 (neurokinin).",
+                    "Antiemetic drugs are designed to block these specific receptors to prevent nausea and vomiting.",
+                    "Opioid receptors are associated with causing nausea and vomiting, not treating it."
+                ],
+                explanation: "The pathophysiology of postoperative nausea and vomiting (PONV) involves several neurotransmitter pathways and their receptors. Currently marketed antiemetic drugs target these receptors. Examples include: Dopamine (D2) antagonists (e.g., droperidol), 5-HT3 antagonists (e.g., ondansetron), Neurokinin (NK1) antagonists (e.g., aprepitant), and Muscarinic antagonists (e.g., scopolamine). Histamine (H1) receptors are also a target. Opioid (μ) receptors are agonized by opioids, which is a common cause of PONV; they are not a target for antiemetic therapy."
+            },
+            {
+                questionNumber: 30,
+                question: "A 58-year-old patient is scheduled to undergo a right upper lobectomy for severe sarcoidosis. As far as she can remember, she has never had any other surgeries. Which of the questions below would help you best estimate her risk of postoperative nausea and vomiting (PONV)?",
+                options: {
+                    A: "Have you ever been nauseated, or have you vomited, after a surgical procedure?",
+                    B: "Do you get nauseated when you travel as a car passenger?",
+                    C: "What is your height and weight?",
+                    D: "Did any of your parents, brothers, or sisters ever experience nausea after anesthesia?",
+                    E: "Do you experience dizziness or lightheadedness when you stand up quickly?"
+                },
+                answer: "B",
+                keyPoints: [
+                    "The simplified Apfel score reliably predicts PONV risk.",
+                    "Risk factors include female sex, nonsmoking status, history of PONV or motion sickness, and postoperative opioid use.",
+                    "The baseline risk of PONV is ~10%, but can be up to 80% with four or more risk factors."
+                ],
+                explanation: "Since the patient has never had surgery before, asking about a history of PONV (A) is not helpful. A key risk factor in the Apfel score for predicting PONV is a history of motion sickness. Therefore, asking if she gets nauseated when traveling as a car passenger is the best way to assess this risk factor. While family history (D) is a risk factor for children, a personal history of motion sickness is a stronger predictor in adults. BMI (C) and orthostatic symptoms (E) are not considered primary risk factors for PONV."
+            },
+            {
+                questionNumber: 31,
+                question: "A 7-year-old boy is scheduled to undergo general anesthesia for laparoscopic abdominal surgery. You inform his mother about your plan to use a 5-HT3 antagonist to prevent PONV. The mother has never heard of these drugs and asks for more information before she consents to the procedure. Which information would be INCORRECT to give to the mother?",
+                options: {
+                    A: "“I plan to use ondansetron, as its safety and effi cacy has been evaluated for use in children.”",
+                    B: "“Aft er granisetron administration, your son may experience some dizziness.”",
+                    C: "“Your son is likely to benefi t from palonosetron for 12 to 24 hours.”",
+                    D: "“Th e 5-HT3 antagonists are a group of agents that work on only one specifi c receptor, found in the brain and gut. Th ey are therefore less likely to cause major adverse eff ects compared to metoclopramide or droperidol.”",
+                    E: "“Th e risk of postoperative nausea and vomiting will be signifi cantly reduced when he is given ondansetron during the procedure.”"
+                },
+                answer: "C",
+                keyPoints: [
+                    "5-HT3 receptor antagonists (5-HT3 RAs) are generally safe, well tolerated, and highly effective for PONV.",
+                    "They differ mostly in their duration of action. Ondansetron has the shortest and palonosetron the longest T½β.",
+                    "A rapid metabolizing genetic variation exists in humans, which significantly reduces 5-HT3 RA effectiveness."
+                ],
+                explanation: "The incorrect statement is about palonosetron. While it has the longest half-life (40 hours) and provides extended benefit, its use in children has not yet been fully evaluated, and therefore it would be incorrect to definitively state its benefit in a 7-year-old. Ondansetron (A) is well-studied and safe in children. Dizziness (B) is a known mild side effect. The mechanism of action (D) and efficacy (E) described are correct."
+            },
+            {
+                questionNumber: 32,
+                question: "Droperidol is contraindicated in",
+                options: {
+                    A: "Patients with Parkinson’s disease",
+                    B: "Children",
+                    C: "Patients with kidney failure",
+                    D: "Patients at very high risk of PONV",
+                    E: "Patients with hepatitis C"
+                },
+                answer: "A",
+                keyPoints: [
+                    "Droperidol is a highly effective antiemetic drug, but its use is limited by its risk of adverse effects, such as sedation, dysphoria, and extrapyramidal symptoms.",
+                    "Droperidol has a clinical duration of action that exceeds its T½β.",
+                    "Droperidol is relatively contraindicated in patients with Parkinson’s disease because their symptoms may worsen.",
+                    "There is a black box warning by the FDA due to the QT-prolonging effect of droperidol."
+                ],
+                explanation: "Droperidol is a dopamine (D2) antagonist. Parkinson’s disease is caused by a loss of dopaminergic neurons in the substantia nigra. Blocking the remaining dopamine receptors with droperidol can worsen the symptoms of Parkinson's disease (e.g., rigidity, tremor). Therefore, it is relatively contraindicated in these patients. It can be used in children (B), is metabolized by the liver so it's safe in kidney failure (C), is effective for high-risk patients (D), and is not contraindicated in hepatitis C (E)."
+            },
+            {
+                questionNumber: 33,
+                question: "Which statement about neurokinin-1 receptor antagonists and PONV is INCORRECT?",
+                options: {
+                    A: "Oral aprepitant is equally eff ective compared to ondansetron when used as single-drug prophylaxis strategy for PONV.",
+                    B: "NK-1 receptor antagonists do not signifi cantly increase the QT interval.",
+                    C: "Th e serum half-life of aprepitant is only 4 hours, so it is not likely to be eff ective beyond 20 hours aft er administration (±5 times serum half-life).",
+                    D: "Aprepitant, like other antiemetic strategies, does not prevent PONV in 100% of patients, due to the complex, multireceptor etiology of PONV.",
+                    E: "Aprepitant may reduce the eff ectiveness of oral contraceptives, and women receiving aprepitant should be counseled to use additional contraceptive measures to prevent unwanted pregnancy."
+                },
+                answer: "C",
+                keyPoints: [
+                    "The neurokinin-1 receptor antagonists are a new class of antiemetics, currently represented by (fos)aprepitant.",
+                    "Aprepitant’s clinical duration of action is 24 to 48 hours, much longer than its T½β of ±4 hours.",
+                    "Oral aprepitant is given ±3 hours prior to anesthesia. The IV formulation transforms into the active component within ±30 minutes after administration.",
+                    "Aprepitant is a substrate of CYP 3A4."
+                ],
+                explanation: "The incorrect statement is C. Despite having a relatively short serum half-life of about 4 hours, aprepitant's clinical duration of action is much longer, lasting 24 to 48 hours. This is likely due to strong and persistent binding to the NK-1 receptor. Therefore, it is effective well beyond 20 hours. Clinical studies show aprepitant is slightly superior to ondansetron (A). It does not affect the QT interval (B). It is not 100% effective due to the multifactorial nature of PONV (D). As a CYP3A4 substrate, it can interact with other drugs, including oral contraceptives (E)."
+            },
+            {
+                questionNumber: 34,
+                question: "Which of the following statements about propofol is INCORRECT?",
+                options: {
+                    A: "Propofol aff ects the baroreceptor refl ex setpoint.",
+                    B: "Propofol decreases cerebral metabolic rate of oxygen (CMRO2).",
+                    C: "Propofol sensitizes the heart to catecholamines.",
+                    D: "Propofol accumulates in adipose tissue during continuous infusion.",
+                    E: "Propofol eff ectively relieves pruritus associated with neuraxial opioid administration at subanesthetic doses."
+                },
+                answer: "C",
+                keyPoints: [
+                    "Propofol reduces blood pressure, heart rate, myocardial contractility, systemic vascular resistance, and respiratory drive.",
+                    "The effects are more pronounced in the elderly.",
+                    "Propofol also has antiemetic and antipruritic effects at subanesthetic doses.",
+                    "A water-soluble prodrug, fospropofol, is now available for use in monitored anesthesia care."
+                ],
+                explanation: "The incorrect statement is that propofol sensitizes the heart to catecholamines. Propofol does not sensitize the heart and is not generally arrhythmogenic, unlike some volatile anesthetics. It does reset the baroreceptor reflex, leading to a slower heart rate for a given blood pressure (A). It is a potent cerebral vasoconstrictor, decreasing CMRO2, cerebral blood flow, and intracranial pressure (B). As a highly lipid-soluble drug, it accumulates in fat tissue during prolonged infusions (D). It also has known antipruritic effects at low doses (E)."
+            },
+            {
+                questionNumber: 35,
+                question: "Which statement about total intravenous anesthesia (TIVA) with propofol, combined with remifentanil, is INCORRECT?",
+                options: {
+                    A: "Th is combination is safe when jet ventilation is used during laryngeal laser surgery.",
+                    B: "Th is combination is ideal for eye surgery, as it lowers intraocular pressure (IOP).",
+                    C: "Th is strategy is ideal when a member of the operating room staff is pregnant.",
+                    D: "Th is combination is contraindicated in patients with acute intermittent porphyria.",
+                    E: "Th is strategy results in lower incidences of PONV compared to balanced anesthesia with volatiles."
+                },
+                answer: "D",
+                keyPoints: [
+                    "Propofol is a CYP450 substrate but has few significant metabolic interactions.",
+                    "Synergistic effects occur between propofol and benzodiazepines, opioids, and other general anesthetics, but not neuromuscular blocking agents.",
+                    "Propofol is not suitable for patients with egg or soy intolerance.",
+                    "The propofol formulation is a great bacterial culture medium."
+                ],
+                explanation: "The incorrect statement is D. Propofol has been safely used in patients with acute intermittent porphyria and is not considered a trigger for a porphyric crisis. TIVA is ideal for procedures with an open airway like jet ventilation (A) as there are no waste anesthetic gases. Propofol reduces IOP, making it suitable for eye surgery (B). The absence of volatile agents makes the environment safer for pregnant staff (C). Propofol-based anesthesia is associated with a significantly lower incidence of PONV compared to volatile anesthetics (E)."
+            },
+            {
+                questionNumber: 36,
+                question: "A 6-year-old boy is diagnosed with laryngotracheobronchitis (croup) and requires mechanical ventilation in the pediatric intensive care unit. He is being sedated with a continuous infusion of propofol, combined with remifentanil. On day 3 of admission, he develops bradycardia, right bundle branch block, metabolic acidosis, and hyperlipidemia. Despite maximum supportive therapy, a fatal cardiac arrest follows, 18 hours aft er the fi rst episode of bradycardia. What is the most likely cause of death?",
+                options: {
+                    A: "Delayed-type hypersensitivity reaction to propofol",
+                    B: "Propofol-induced refeeding syndrome",
+                    C: "Decompensated Wolff -Parkinson-White syndrome",
+                    D: "Propofol-related infusion syndrome",
+                    E: "Septic shock"
+                },
+                answer: "D",
+                keyPoints: [
+                    "Propofol–opioid TIVA does not increase intracranial or intraocular pressure, involves no gases, and is generally safe for those susceptible to malignant hyperthermia or porphyria.",
+                    "The extremely rare but disastrous propofol-related infusion syndrome occurs mostly in young, critically ill patients or those with mitochondrial disease.",
+                    "Long-term infusion of propofol should not exceed 4 mg/kg/h."
+                ],
+                explanation: "The clinical presentation of acute refractory bradycardia, metabolic acidosis, rhabdomyolysis, hyperlipidemia, and heart failure is characteristic of Propofol-Related Infusion Syndrome (PRIS). This rare but often fatal syndrome is associated with high-dose (>4 mg/kg/h) and long-duration (>48 hours) propofol infusions. Risk factors include young age and critical illness. The other options do not fit the specific constellation of symptoms described."
+            },
+            {
+                questionNumber: 37,
+                question: "Aft er a single intravenous dose of midazolam, which eff ect is most likely to persist the longest?",
+                options: {
+                    A: "Respiratory depression",
+                    B: "Amnesia",
+                    C: "Hypotension",
+                    D: "Sedation",
+                    E: "Inhibition of cytochrome P450, subtype 3A4"
+                },
+                answer: "B",
+                keyPoints: [
+                    "IV benzodiazepines induce anterograde amnesia and potentially also retrograde amnesia.",
+                    "Benzodiazepines induce sedation, hypnosis, and muscle relaxation.",
+                    "Amnesia is the longest-lasting effect.",
+                    "The risk of respiratory depression is higher in the elderly, in those with chronic obstructive pulmonary disease, and during coadministration of opioids and general anesthetics."
+                ],
+                explanation: "Benzodiazepines are known for their potent amnesic effects. After a single dose, the sedative, respiratory, and hemodynamic effects are relatively transient and resolve as the drug is redistributed from the central nervous system. However, the amnesic effect, particularly anterograde amnesia (inability to form new memories), typically outlasts all other clinical effects and may persist for a significant period after the patient appears awake and alert."
+            },
+            {
+                questionNumber: 38,
+                question: "Select the correct statement about benzodiazepines.",
+                options: {
+                    A: "Benzodiazepines reduce the ventilatory response to carbon dioxide.",
+                    B: "Benzodiazepines selectively block the GABAA receptor.",
+                    C: "Benzodiazepines inhibit opioid analgesic eff ects.",
+                    D: "Benzodiazepines induce sleep characterized by overrepresentation of rapid eye movement (REM) cycles.",
+                    E: "Benzodiazepines cause anterograde but not retrograde amnesia."
+                },
+                answer: "C",
+                keyPoints: [
+                    "Benzodiazepines may produce paradoxical effects in children.",
+                    "Flumazenil is titrated in steps of 0.2 mg, with a maximum of 3 mg/hr.",
+                    "Benzodiazepines inhibit the analgesic effects of opioids."
+                ],
+                explanation: "The correct statement is that benzodiazepines inhibit the analgesic effects of opioids. They do reduce the ventilatory response to CO2, but also to hypoxia, so A is incomplete. They do not block the GABAA receptor; they are positive allosteric modulators, increasing the receptor's affinity for GABA (B). They suppress, not overrepresent, REM sleep (D). They are well-known for causing anterograde amnesia, and some studies suggest they can also cause retrograde amnesia (E)."
+            },
+            {
+                questionNumber: 39,
+                question: "Which statement about midazolam is INCORRECT?",
+                options: {
+                    A: "Midazolam molecules are lipid-soluble.",
+                    B: "Midazolam is water-soluble.",
+                    C: "Midazolam’s active metabolites have weak benzodiazepine activity.",
+                    D: "Midazolam is a cytochrome P450 inhibitor.",
+                    E: "Midazolam is a cytochrome P450 substrate."
+                },
+                answer: "C",
+                keyPoints: [
+                    "Midazolam is water-soluble at low pH but becomes lipid-soluble at blood pH.",
+                    "The hepatic midazolam metabolite 1-hydroxymidazolam glucuronide has potent benzodiazepine properties and may accumulate in patients with kidney failure.",
+                    "The sedative effect of a single midazolam dose may last up to 80 minutes.",
+                    "Midazolam is a CYP450 substrate and also a weak CYP450 inhibitor."
+                ],
+                explanation: "The incorrect statement is C. Midazolam is metabolized to active metabolites, particularly 1-hydroxymidazolam, which is then conjugated to 1-hydroxymidazolam glucuronide. This glucuronide metabolite has potent benzodiazepine properties and can accumulate in patients with kidney failure, leading to prolonged sedation. Statements A and B are both correct due to midazolam's unique pH-dependent ring structure: it's water-soluble in the vial (acidic pH) and becomes lipid-soluble in the blood (physiologic pH). It is both a substrate for and a weak inhibitor of the CYP450 system (D and E)."
+            },
+            {
+                questionNumber: 40,
+                question: "Which of these eff ects is commonly seen aft er oral clonidine but not aft er oral midazolam premedication in children?",
+                options: {
+                    A: "Amnesia",
+                    B: "Synergism with general anesthetics (reduced MAC)",
+                    C: "Anxiolysis",
+                    D: "Reduced incidence of PONV",
+                    E: "Behavioral disturbance"
+                },
+                answer: "D",
+                keyPoints: [
+                    "Premedication goals for children are adequate anxiolysis and sedation to avoid the adverse outcomes associated with anxiety and agitation.",
+                    "Midazolam is used most commonly worldwide, but clonidine may be a suitable alternative because of its lack of respiratory effects, reduced risk of PONV, and superior pain control.",
+                    "Potential adverse effects of clonidine are hypotension and bradycardia."
+                ],
+                explanation: "Both clonidine and midazolam provide anxiolysis (C) and have synergistic effects with general anesthetics (B). Midazolam is known for causing amnesia (A) and can sometimes cause paradoxical behavioral disturbances (E). A distinct advantage of clonidine is that it has antiemetic properties and is associated with a reduced incidence of postoperative nausea and vomiting (PONV), an effect not seen with midazolam."
+            },
+            {
+                questionNumber: 41,
+                question: "A 52-year-old stockbroker... is admitted to the intensive care unit... He requires light sedation with IV lorazepam... After three days, his lung condition has improved signifi cantly, and the lorazepam infusion is discontinued. Assuming no other agents have been used, how long it would take for this patient to emerge from the sedation?",
+                options: {
+                    A: "1.5 hours",
+                    B: "6 hours",
+                    C: "13 hours",
+                    D: "19 hours",
+                    E: "32 hours"
+                },
+                answer: "E",
+                keyPoints: [
+                    "IV diazepam has a fast onset and a long duration of action. Its T½β is 20 to 50 hours.",
+                    "The T½β of diazepam increases dramatically in patients with liver cirrhosis.",
+                    "Unlike diazepam, lorazepam is not a CYP450 substrate and has no active metabolites. Its clearance also depends less on age and organ function.",
+                    "IV lorazepam has relatively slow onset (1 to 2 minutes)."
+                ],
+                explanation: "Lorazepam has a long elimination half-life (10-20 hours) and a large volume of distribution. During a continuous infusion over several days, the peripheral tissues (like fat) become saturated with the drug. After stopping the infusion, emergence depends on the slow metabolic clearance of the drug rather than rapid redistribution. This leads to a very prolonged sedative effect. The text explicitly states, 'the time to emergence after 3 days of sedation with lorazepam may be as long as 32 hours.'"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const questionArea = document.getElementById('question-area');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackTitleEl = document.getElementById('feedback-title');
+        const feedbackContentEl = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const scoreText = document.getElementById('score-text');
+        const summaryScreen = document.getElementById('summary-screen');
+        
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryScreen.classList.add('hidden');
+            questionArea.classList.remove('hidden');
+            optionsContainer.classList.remove('hidden');
+            document.querySelector('.mb-6').classList.remove('hidden'); // Show progress bar container
+            nextBtn.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            showQuestion();
+            updateProgress();
+        }
+
+        function showQuestion() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionNumberEl.textContent = `Question ${currentQuestion.questionNumber}`;
+            questionTextEl.innerHTML = currentQuestion.question;
+            optionsContainer.innerHTML = '';
+
+            for (const key in currentQuestion.options) {
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-2">${key}.</span> ${currentQuestion.options[key]}`;
+                button.classList.add('w-full', 'text-left', 'p-4', 'border-2', 'border-slate-300', 'rounded-lg', 'hover:bg-slate-100', 'hover:border-blue-500', 'transition-all', 'duration-200');
+                button.dataset.answer = key;
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedButton = e.currentTarget;
+            const selectedAnswer = selectedButton.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedAnswer === currentQuestion.answer;
+
+            // Disable all options
+            Array.from(optionsContainer.children).forEach(button => {
+                button.classList.add('disabled-option');
+                if (button.dataset.answer === currentQuestion.answer) {
+                    button.classList.add('correct');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct');
+                showFeedback(true, currentQuestion.keyPoints);
+            } else {
+                selectedButton.classList.add('incorrect');
+                wrongAnswers.push(currentQuestion);
+                showFeedback(false, currentQuestion.explanation);
+            }
+
+            updateProgress();
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, content) {
+            feedbackArea.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackArea.style.backgroundColor = '#ECFDF5';
+                feedbackArea.style.borderColor = '#10B981';
+                feedbackTitleEl.textContent = 'Correct!';
+                feedbackTitleEl.style.color = '#059669';
+                feedbackContentEl.innerHTML = '<strong>Key Exam Points:</strong><ul class="list-disc pl-5 mt-2 space-y-1">' + content.map(point => `<li>${point}</li>`).join('') + '</ul>';
+            } else {
+                feedbackArea.style.backgroundColor = '#FEF2F2';
+                feedbackArea.style.borderColor = '#EF4444';
+                feedbackTitleEl.textContent = 'Incorrect';
+                feedbackTitleEl.style.color = '#DC2626';
+                feedbackContentEl.innerHTML = `<strong>Explanation:</strong><p class="mt-2">${content}</p>`;
+            }
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            scoreText.textContent = `Score: ${score}`;
+        }
+
+        function showSummary() {
+            questionArea.classList.add('hidden');
+            optionsContainer.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            document.querySelector('.mb-6').classList.add('hidden'); // Hide progress bar container
+
+            summaryScreen.classList.remove('hidden');
+            document.getElementById('final-score').textContent = `You answered ${score} out of ${quizData.length} questions correctly.`;
+            
+            const wrongQuestionsDetails = document.getElementById('wrong-questions-details');
+            const wrongSerialNumbers = document.getElementById('wrong-serial-numbers');
+            wrongQuestionsDetails.innerHTML = '';
+
+            if (wrongAnswers.length > 0) {
+                const serials = wrongAnswers.map(q => q.questionNumber).join(', ');
+                wrongSerialNumbers.textContent = `Questions answered wrong: ${serials}`;
+
+                wrongAnswers.forEach(q => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.classList.add('p-4', 'bg-slate-50', 'rounded-lg', 'border');
+                    questionDiv.innerHTML = `
+                        <p class="font-bold text-slate-800">Q${q.questionNumber}: ${q.question}</p>
+                        <p class="mt-2 text-green-700 font-semibold">Correct Answer: ${q.answer}. ${q.options[q.answer]}</p>
+                        <p class="mt-2 text-sm text-slate-600">${q.explanation}</p>
+                    `;
+                    wrongQuestionsDetails.appendChild(questionDiv);
+                });
+            } else {
+                wrongSerialNumbers.textContent = 'Congratulations! You answered all questions correctly.';
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+                updateProgress();
+            } else {
+                showSummary();
+            }
+        });
+        
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial call
+        startQuiz();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesiology Review Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .feedback-correct {
+            border-left: 4px solid #22c55e; /* green-500 */
+        }
+        .feedback-incorrect {
+            border-left: 4px solid #ef4444; /* red-500 */
+        }
+        .option-btn {
+            transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+        }
+        .option-btn.correct {
+            background-color: #dcfce7; /* green-100 */
+            border-color: #22c55e; /* green-500 */
+            color: #15803d; /* green-700 */
+        }
+        .option-btn.incorrect {
+            background-color: #fee2e2; /* red-100 */
+            border-color: #ef4444; /* red-500 */
+            color: #b91c1c; /* red-700 */
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Anesthesiology Review</h1>
+            <p class="text-slate-600 mb-4">Select the best answer for each question.</p>
+            
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between mb-1">
+                    <span class="text-base font-medium text-slate-700">Progress</span>
+                    <span id="progress-text" class="text-sm font-medium text-slate-700">Question 1 of 53</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area" class="mb-6">
+            <p id="question-text" class="text-lg font-semibold leading-relaxed text-slate-900"></p>
+        </div>
+
+        <!-- Options Area -->
+        <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <!-- Options will be dynamically inserted here -->
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-container" class="hidden p-4 rounded-lg mb-6">
+             <h3 id="feedback-title" class="font-bold text-lg mb-2"></h3>
+             <div id="feedback-content" class="text-slate-700 space-y-2"></div>
+        </div>
+        
+        <!-- Navigation -->
+        <div id="navigation-container" class="flex justify-end">
+            <button id="next-btn" class="hidden bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Next Question</button>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-container" class="hidden">
+            <h2 class="text-3xl font-bold text-slate-900 mb-4">Quiz Complete!</h2>
+            <p class="text-lg text-slate-600 mb-2">You scored <span id="score" class="font-bold"></span> out of <span id="total-questions" class="font-bold"></span>.</p>
+            
+            <div id="wrong-answers-summary" class="mt-8">
+                <h3 class="text-2xl font-semibold text-slate-800 border-b pb-2 mb-4">Review of Incorrect Answers</h3>
+                <p id="all-correct-msg" class="hidden text-green-600 font-medium">Congratulations! You answered all questions correctly.</p>
+                <p class="text-slate-600 mb-4">The following questions were answered incorrectly: <span id="wrong-question-numbers" class="font-semibold"></span></p>
+                <div id="wrong-answers-list" class="space-y-6 mt-4">
+                    <!-- Incorrect answers will be dynamically inserted here -->
+                </div>
+            </div>
+             <div class="mt-8 flex justify-center">
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "461. A 45-year-old man is brought to the OR emergently for repair of a ruptured abdominal aortic aneurysm. Anesthesia is induced with ketamine 2 mg/kg IV, and tracheal intubation is facilitated with succinylcholine 1.5 mg/kg IV. Immediately after tracheal intubation, the patient’s blood pressure falls from 110/80 to 50/20 mm Hg. What is the MOST likely cause of the sudden severe hypotension in this patient?",
+                options: {
+                    A: "Hypovolemia",
+                    B: "Direct myocardial depression from ketamine",
+                    C: "Vasovagal response to direct laryngoscopy",
+                    D: "Arteriolar vasodilation from succinylcholine-mediated histamine release"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "Ketamine typically stimulates the cardiovascular system via central sympathetic nervous system stimulation.",
+                    "However, ketamine also has a direct myocardial depressant effect.",
+                    "In patients with depleted systemic catecholamines (e.g., severe hemorrhage from a ruptured aneurysm), the myocardial depressant properties of ketamine may predominate.",
+                    "This unmasking of the depressant effect can lead to sudden, severe hypotension."
+                ],
+                explanation: "Ketamine is unique among the IV induction agents in that it usually produces cardiac stimulation manifested by increased heart rate, mean arterial pressure, and cardiac output. Ketamine is believed to have a centrally mediated sympathetic nervous system stimulating effect. This effect is, however, not related to dose. In isolated rabbit and canine hearts and in intact dogs, ketamine has been demonstrated to produce myocardial depression. Clinically, however, the myocardial depressant properties of ketamine are overridden by its sympathetic nervous system stimulating properties. When systemic catecholamines have been depleted or when the patient is under deep anesthesia, the myocardial depressant properties of ketamine may predominate."
+            },
+            {
+                question: "462. MH is believed to involve a generalized disorder of membrane permeability to",
+                options: {
+                    A: "Sodium",
+                    B: "Potassium",
+                    C: "Calcium",
+                    D: "Magnesium"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Malignant Hyperthermia (MH) is a disorder of skeletal muscle calcium regulation.",
+                    "The primary defect is thought to be uncontrolled release of calcium from the sarcoplasmic reticulum (SR).",
+                    "This leads to sustained muscle contraction, hypermetabolism, and heat production.",
+                    "Dantrolene, the treatment for MH, works by blocking the release of calcium from the SR."
+                ],
+                explanation: "In the normal muscle cell, depolarization results in release of calcium from the sarcoplasmic reticulum. The increased intracellular calcium concentration results in muscle contraction. The calcium then is rapidly taken up via calcium pumps back into the sarcoplasmic reticulum, resulting in relaxation. Both the release and reuptake of calcium are energy-requiring processes (i.e., result in the hydrolysis of adenosine triphosphate [ATP]). Dantrolene, the pharmacologic treatment for MH, blocks release of calcium from the sarcoplasmic reticulum without affecting the reuptake process. The defect in MH is thought to be decreased control of intracellular calcium stores preventing muscle relaxation."
+            },
+            {
+                question: "463. A 25-year-old man with a history of testicular cancer is scheduled to undergo an exploratory laparotomy under general anesthesia. He has received bleomycin for metastatic disease. Which of the following is an important consideration concerning the pulmonary toxicity of bleomycin?",
+                options: {
+                    A: "N2O should not be used",
+                    B: "Preoperative pulmonary function tests should be obtained",
+                    C: "The patient should be ventilated at a slow rate and inspiratory-to-expiratory (I:E) ratio of 1:3",
+                    D: "Fio2 should be less than 0.3"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Bleomycin can cause severe pulmonary fibrosis and hypoxemia.",
+                    "Risk of pulmonary toxicity is increased by exposure to enriched oxygen concentrations (FiO2 > 0.30) during surgery.",
+                    "It is crucial to maintain the lowest possible FiO2 that provides adequate oxygenation.",
+                    "Other risk factors include advanced age, high cumulative doses of bleomycin, and coexisting lung disease."
+                ],
+                explanation: "Approximately 4% of patients treated with bleomycin develop pulmonary toxicity, which manifests as severe pulmonary fibrosis and hypoxemia. Death from severe pulmonary toxicity occurs in approximately 1% to 2% of patients treated with bleomycin. Patients who are at greater risk for bleomycin-induced pulmonary toxicity include elderly patients, those receiving more than 200 to 400 mg, those with coexisting lung disease, and those recently exposed to bleomycin. In addition, there is evidence that prior radiotherapy and possibly receipt of enriched concentrations of O2 (i.e., inspired oxygen >30%) during surgery increase risk of pulmonary toxicity. Clinically, patients gradually develop dyspnea, a nonproductive cough, and hypoxemia, and pulmonary function tests typically demonstrate changes in gas flow and lung volumes consistent with restrictive pulmonary disease. If radiographic evidence such as bilateral diffuse interstitial infiltrates appears, pulmonary fibrosis usually is irreversible."
+            },
+            {
+                question: "464. A 39-year-old obese woman undergoes an abdominal hysterectomy under general anesthesia. Induction of anesthesia is uneventful. Sao2 is 98% during the first 15 minutes of the operation with 50% oxygen and 50% N2O. Then, at the request of the surgeon, N2O is discontinued (now 50% oxygen, 50% N2), the head is flexed, and the patient is placed in the Trendelenburg position to improve surgical exposure, and Sao2 falls to 90%. The MOST likely explanation for this desaturation is",
+                options: {
+                    A: "Diffusion hypoxia",
+                    B: "Decreased functional residual capacity (FRC)",
+                    C: "Mainstem intubation",
+                    D: "Decreased cardiac output"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Changes in head and body position can significantly alter the position of the endotracheal tube (ETT).",
+                    "Flexion of the head can advance the ETT up to 1.9 cm toward the carina.",
+                    "The Trendelenburg position also causes a cephalad shift of the mediastinum, which can cause the ETT to migrate distally.",
+                    "These movements can easily convert a correctly placed ETT into an endobronchial (mainstem) intubation, causing atelectasis of the non-ventilated lung and hypoxemia."
+                ],
+                explanation: "Head flexion can advance the tube up to 1.9 cm toward the carina and in some cases convert an endotracheal intubation into an endobronchial intubation. Extension of the head has the opposite effect and can withdraw the tube up to 1.9 cm, resulting in extubation of some patients. Turning the head laterally can move the distal tip of the endotracheal tube about 0.7 cm away from the carina. The Trendelenburg position causes a cephalad shift of the mediastinum and can cause the endotracheal tube to migrate distally as well."
+            },
+            {
+                question: "465. How long after intravitreal injection of sulfur hexafluoride and air can N2O be used without risk of increasing intraocular pressure?",
+                options: {
+                    A: "1 hour",
+                    B: "24 hours",
+                    C: "10 days",
+                    D: "1 month"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Nitrous oxide (N2O) is much more soluble in blood than nitrogen.",
+                    "If N2O is administered while a gas bubble (like sulfur hexafluoride) is present in the eye, N2O will rapidly diffuse into the bubble, expanding its volume and pressure.",
+                    "This rapid increase in intraocular pressure can compromise retinal circulation and lead to blindness.",
+                    "For sulfur hexafluoride (SF6), N2O should be avoided for at least 10 days."
+                ],
+                explanation: "Sulfur hexafluoride is sometimes injected in the vitreous in patients with a detached retina to mechanically facilitate reattachment. To prevent changes in the size of the gas bubble, the patients should be given 100% O2 15 minutes before injection of sulfur hexafluoride. If these patients are anesthetized with general anesthesia within 10 days, N2O should not be given because N2O can diffuse into the gas bubble, increasing intraocular pressure, and may result in blindness."
+            },
+            {
+                question: "466. A 54-year-old woman is undergoing a total thyroidectomy under general anesthesia. The patient is awakened in the OR, the mouth and pharynx are suctioned, and after intact laryngeal reflexes are demonstrated, the endotracheal tube is removed. Two days later, the anesthesiologist is consulted because the patient has severe stridor and upper airway obstruction. The most likely cause of airway obstruction in this patient is",
+                options: {
+                    A: "Damage to the recurrent laryngeal nerve",
+                    B: "Hematoma",
+                    C: "Tracheomalacia",
+                    D: "Hypocalcemia"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Total thyroidectomy carries a risk of inadvertent parathyroid gland removal or damage.",
+                    "This can lead to hypocalcemia, which typically manifests 24 to 96 hours post-surgery.",
+                    "A key symptom of severe hypocalcemia is neuromuscular irritability, which can present as laryngospasm or laryngeal stridor.",
+                    "While nerve damage and hematoma are immediate or early complications, the delayed onset points towards a metabolic cause like hypocalcemia."
+                ],
+                explanation: "The symptoms of hypocalcemia, which manifest as laryngospasm or laryngeal stridor, usually develop within the first 24 to 96 hours after total thyroidectomy. After the airway is established and secured, the patient should be treated with IV calcium in the form of either calcium gluconate or calcium chloride."
+            },
+            {
+                question: "467. A 27-year-old obese woman is scheduled to undergo foot surgery under general anesthesia. She underwent a subtotal thyroidectomy 3 years ago and takes levothyroxine (Synthroid). Which of the following laboratory tests would be the MOST useful in evaluating whether this patient is euthyroid?",
+                options: {
+                    A: "Total plasma thyroxine (T4)",
+                    B: "Total plasma triiodothyronine (T3)",
+                    C: "Thyroid-stimulating hormone (TSH)",
+                    D: "Resin triiodothyronine uptake"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "The hypothalamic-pituitary-thyroid axis operates on a negative feedback loop.",
+                    "The anterior pituitary releases Thyroid-Stimulating Hormone (TSH) to stimulate the thyroid.",
+                    "Circulating T4 and T3 levels inhibit TSH release.",
+                    "In a patient on levothyroxine (T4) replacement, a normal TSH level indicates that the dose is appropriate and the body is in a euthyroid state, as the pituitary is not signaling for more or less thyroid hormone."
+                ],
+                explanation: "Because the circulating levels of T3 and T4 regulate TSH release from the anterior pituitary gland by a negative feedback mechanism, a normal plasma concentration of TSH confirms a euthyroid state. The pharmacologic treatment of choice for patients with hypothyroidism is sodium levothyroxine (T4). Sodium levothyronine (triiodothyronine, T3) and desiccated thyroid are alternate therapeutic agents."
+            },
+            {
+                question: "468. An 85-year-old man with no previous medical history except for cataracts is undergoing a transurethral resection of the prostate gland under spinal anesthesia. Twenty minutes into the procedure the patient becomes restless. Over the next 20 minutes, his blood pressure increases from 110/70 to 140/90 mm Hg and his heart rate slows from 90 to 50 beats/min. The patient is noted to have some difficulty breathing. The most likely cause of these symptoms in this patient is",
+                options: {
+                    A: "Volume overload",
+                    B: "Hyponatremia",
+                    C: "High spinal",
+                    D: "Bladder perforation"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "Transurethral resection of the prostate (TURP) involves irrigation fluid that can be absorbed systemically through open prostatic venous sinuses.",
+                    "Significant fluid absorption (10-30 mL/min) can lead to hypervolemia.",
+                    "The classic signs of this TURP syndrome component are hypertension, reflex bradycardia, and pulmonary congestion (difficulty breathing).",
+                    "While hyponatremia is also part of TURP syndrome, the primary hemodynamic changes described are due to volume overload."
+                ],
+                explanation: "Large quantities of irrigating fluid can be absorbed during transurethral resection of the prostate gland because the open venous sinuses in the prostate allow the irrigation fluid to be absorbed. On average, from 10 to 30 mL of fluid per minute are absorbed, and during long cases this can amount to several liters, causing hypertension, reflex bradycardia, and pulmonary congestion. Treatment consists of fluid restriction and a loop diuretic (e.g., furosemide) when the [Na+] level is greater than 120 mEq/L. Rarely does the amount of fluid absorbed cause significant hyponatremia ([Na+] <120 mEq/L). In these cases of significant hyponatremia, 3% sodium chloride may be infused slowly intravenously (in addition to the loop diuretic and fluid restriction) until the sodium level reaches 120 mEq/L."
+            },
+            {
+                question: "469. A 17-year-old patient with third-degree burns over 30% of his body is scheduled for débridement and skin grafting 12 days after sustaining a thermal injury. Select the TRUE statement regarding the use of depolarizing and nondepolarizing muscle relaxants in this patient, compared with normal patients.",
+                options: {
+                    A: "Sensitivity to both depolarizing and nondepolarizing muscle relaxants is increased",
+                    B: "Sensitivity to both depolarizing and nondepolarizing muscle relaxants is decreased",
+                    C: "Sensitivity to depolarizing muscle relaxants is increased while sensitivity to nondepolarizing muscle relaxants is decreased",
+                    D: "Sensitivity to depolarizing muscle relaxants is decreased while sensitivity to nondepolarizing muscle relaxants is increased"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Major burns cause a proliferation of extrajunctional acetylcholine receptors across skeletal muscle membranes.",
+                    "These extrajunctional receptors are highly sensitive to succinylcholine (a depolarizing agent), leading to a massive efflux of potassium and risk of hyperkalemic cardiac arrest. This represents increased sensitivity.",
+                    "These same receptors are less sensitive to nondepolarizing agents, meaning more drug is required to achieve the same level of blockade. This represents decreased sensitivity (resistance).",
+                    "The risk with succinylcholine begins about 24 hours after the burn and persists until healing is complete."
+                ],
+                explanation: "Patients who have sustained thermal injuries are at risk for massive potassium release and potential cardiac arrest if succinylcholine is administered 24 hours or more after they sustain the burn, and they remain at risk until the burn has healed. This increased sensitivity to succinylcholine is thought to be related to proliferation of extrajunctional receptors. These same receptors are thought to be related to the increased requirement for nondepolarizing neuromuscular blocking agents in these patients."
+            },
+            {
+                question: "470. A patient undergoes parotid gland removal under general anesthesia. Each of the following assesses facial nerve function EXCEPT",
+                options: {
+                    A: "Clenching teeth",
+                    B: "Closing eyes",
+                    C: "Pursing lips",
+                    D: "Eyebrow lift"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "The facial nerve (Cranial Nerve VII) innervates the muscles of facial expression.",
+                    "Functions controlled by the facial nerve include closing the eye (orbicularis oculi), pursing the lips (orbicularis oris), and raising the eyebrows (frontalis).",
+                    "Clenching the teeth is a function of the muscles of mastication (e.g., masseter, temporalis).",
+                    "The muscles of mastication are innervated by the trigeminal nerve (Cranial Nerve V)."
+                ],
+                explanation: "The facial nerve (seventh cranial nerve) runs within the substance of the parotid gland and might become damaged during parotid surgery. The facial nerve innervates the lacrimal, submandibular, and sublingual glands, is sensory to the anterior two thirds of the tongue, and innervates all of the muscle of facial expression (including the orbicularis oculi—close the eyelids; orbicularis oris—purse the lips; frontalis—raise the eyebrows). The trigeminal nerve (fifth cranial nerve) innervates the muscles of mastication (masseter, temporalis, medial, and lateral pterygoids), which are used to clench the teeth."
+            },
+            {
+                question: "471. A 65-year-old patient with a history of chronic obstructive pulmonary disease and coronary artery disease (CAD) undergoes a laparoscopic nephrectomy uneventfully under general desflurane anesthesia. In the recovery room, ABGs are as follows: Pao2 60 mm Hg, Paco2 50 mm Hg, pH 7.35, and hemoglobin 8.1 g/dL. Which of the following steps would produce the greatest increase in O2 delivery to the myocardium?",
+                options: {
+                    A: "Administration of 100% O2 with a close-fitting mask",
+                    B: "Administration of 35% O2 with a Venturi mask",
+                    C: "Administer 1 ampule of HCO3",
+                    D: "Transfuse with 2 units of packed red blood cells (RBCs)"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Oxygen delivery (DO2) is the product of cardiac output and arterial oxygen content (CaO2).",
+                    "CaO2 is primarily determined by hemoglobin concentration and its saturation with oxygen (SaO2). The formula is CaO2 = (Hgb x 1.34 x SaO2) + (PaO2 x 0.003).",
+                    "In this anemic patient (Hgb 8.1), the most significant way to increase the oxygen-carrying capacity of the blood is to increase the hemoglobin concentration.",
+                    "Transfusing packed RBCs will have a much greater impact on total oxygen delivery than simply increasing the PaO2 with supplemental oxygen, which only affects the small dissolved portion of oxygen."
+                ],
+                explanation: "One gram of hemoglobin can combine with 1.34 mL of O2. None of the other choices in this question will do as much to increase the O2-carrying capacity of this patient’s blood as a transfusion."
+            },
+            {
+                question: "472. Allergic reactions occurring during the immediate perioperative period are MOST commonly attributable to administration of",
+                options: {
+                    A: "Muscle relaxants",
+                    B: "Local anesthetics",
+                    C: "Antibiotics",
+                    D: "Opioids"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "Anaphylactic and anaphylactoid reactions are a significant concern during anesthesia.",
+                    "While many drugs can cause these reactions, neuromuscular blocking agents (muscle relaxants) are the most frequent culprits.",
+                    "Muscle relaxants account for over 60% of all drug-induced allergic reactions during the perioperative period.",
+                    "Latex is the second most common cause, followed by antibiotics."
+                ],
+                explanation: "Many of the drugs commonly administered during surgery and anesthesia have the potential to evoke allergic reactions (e.g., morphine, propofol, local anesthetics, antibiotics, and protamine, as well as other materials used during surgery, such as vascular graft material, chymopapain, and latex). Virtually all drugs administered IV have been reported to cause allergic reactions. Possible exceptions include benzodiazepines and ketamine. An allergic reaction should be considered when there is an abrupt fall in blood pressure accompanied by increases in heart rate that exceed 30% of the control values. Greater than 60% of all drug-induced allergic reactions observed during the perioperative period are attributable to muscle relaxants. Latex allergy is thought to be responsible for 15% of allergic reactions under anesthesia, sometimes including reactions originally attributed to other substances. Patients at risk for latex allergy include health care workers and patients with spina bifida. Although most drug-induced allergic reactions develop within 5 to 10 minutes of exposure, latex signs typically take more than 30 minutes to develop."
+            },
+            {
+                question: "473. Caution is advised when using succinylcholine in patients with Huntington chorea because",
+                options: {
+                    A: "They are at increased risk for MH",
+                    B: "Potassium release may be excessive",
+                    C: "They may have a decreased concentration of pseudocholinesterase",
+                    D: "There may be adverse interactions between succinylcholine and phenothiazine"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Huntington chorea is a neurodegenerative disorder.",
+                    "Some patients with this condition have been reported to have decreased levels of pseudocholinesterase (butyrylcholinesterase).",
+                    "Succinylcholine is metabolized by pseudocholinesterase.",
+                    "Therefore, in patients with reduced enzyme levels, the duration of action of succinylcholine can be significantly prolonged."
+                ],
+                explanation: "Decreased levels of pseudocholinesterase have been reported in patients with Huntington chorea. For this reason, the effects of succinylcholine may be prolonged in some of these patients. It has been suggested that the sensitivity to nondepolarizing muscle relaxants is also increased."
+            },
+            {
+                question: "474. Which of the following would NOT result in an increase in intraocular pressure?",
+                options: {
+                    A: "Increase in Paco2 from 35 to 40 mm Hg",
+                    B: "100 mg IM succinylcholine",
+                    C: "Acute rise in venous pressure from coughing",
+                    D: "100 mg IV succinylcholine in a patient in whom eye muscles have been detached from the globe"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "Intraocular pressure (IOP) is generally stable within the normal physiologic range of PaCO2.",
+                    "Significant increases in IOP occur with hypercarbia outside the physiologic range, hypoxemia, coughing/straining (due to increased venous pressure), and administration of succinylcholine.",
+                    "Succinylcholine increases IOP through drug-induced cycloplegia, not by contraction of extraocular muscles.",
+                    "A small, physiologic change in PaCO2 (like 35 to 40 mmHg) does not significantly alter IOP."
+                ],
+                explanation: "Normal intraocular pressure is 10 to 22 mm Hg. In general, IV anesthetics, with the possible exception of ketamine, decrease intraocular pressure. In addition, nondepolarizing neuromuscular blockers, inhaled anesthetics, narcotics, carbonic anhydrase inhibitors, osmotic diuretics, and hypothermia decrease intraocular pressure. However, elevation of Paco2 out of the physiologic range, as seen with hypoventilation as well as arterial hypoxemia, will increase intraocular pressure. Depolarizing neuromuscular blockers, such as succinylcholine, also increase intraocular pressure. This increase in intraocular pressure occurs when succinylcholine is administered IM or IV. Pretreatment with a nondepolarizing muscle relaxant before administering succinylcholine may attenuate the rise in intraocular pressure. The mechanism for the increase in intraocular pressure after succinylcholine use is related to drug-induced cycloplegia rather than contraction of extraocular muscles, as this increase in intraocular pressure will occur even if the intraocular muscles are cut. The greatest increase in intraocular pressure occurs with coughing or vomiting, where the intraocular pressure may increase as much as 35 to 50 mm Hg. The proposed mechanism for the acute increase in intraocular pressure is an increase in venous pressure. There does not appear to be a change in intraocular pressure with changes within normal physiologic ranges in arterial blood pressure or Paco2."
+            },
+            {
+                question: "475. An apnea-hypopnea index of 30 means",
+                options: {
+                    A: "Episodes of hypopnea are 30 times more common than apnea",
+                    B: "Apnea/hypopnea episodes occur at a rate of 30 per sleep cycle",
+                    C: "Episodes of apnea and hypopnea occur at a rate of 30 per hour",
+                    D: "Apnea/hypopnea episodes last 30 seconds"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "The Apnea-Hypopnea Index (AHI) is the standard metric used to quantify the severity of obstructive sleep apnea (OSA).",
+                    "It represents the total number of apnea and hypopnea events that occur, on average, per hour of sleep.",
+                    "An AHI > 30 is classified as severe OSA.",
+                    "Apnea is a complete cessation of airflow for ≥10 seconds; hypopnea is a partial reduction in airflow with associated oxygen desaturation."
+                ],
+                explanation: "The apnea-hypopnea index (AHI) is used to quantify the number of apnea or hypopnea episodes that occur per hour. Apnea is defined as no ventilation for periods of 10 seconds or more. Hypopnea is defined as a 50% decrease in airflow or a decrease sufficient to cause a decrease in oxygen saturation of 4%. An AHI of greater than 30 signifies severe OSA."
+            },
+            {
+                question: "476. Which of the following preoperative pulmonary function tests is NOT associated with an increased operative risk for pneumonectomy?",
+                options: {
+                    A: "FEV1 less than 50% of the FVC",
+                    B: "FEV1 less than 2 L",
+                    C: "Maximum breathing capacity less than 50% of predicted",
+                    D: "Residual volume/total lung capacity (TLC) less than 50%"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Preoperative pulmonary function tests (PFTs) are crucial for assessing risk before lung resection surgery.",
+                    "Indicators of high risk include low FEV1 (< 2L), low FEV1/FVC ratio (< 50%), and low maximum breathing capacity (< 50% predicted).",
+                    "An elevated residual volume to total lung capacity ratio (RV/TLC > 50%) signifies air trapping and is associated with increased risk.",
+                    "A low RV/TLC ratio (< 50%) is not considered a risk factor; in fact, it is a more normal finding."
+                ],
+                explanation: "Any patient who is scheduled for a pneumonectomy should undergo a series of preoperative pulmonary function tests. These tests are generally conducted in three phases. The tests listed in this question pertain to the first battery of pulmonary function tests, which are whole-lung tests. Residual volume to TLC greater than 50% (not <50%) is associated with an increased operative risk. If the results of any of the initial whole-lung tests are below the acceptable limits, a second phase of testing should be carried out in which the function of each lung is evaluated separately. The predicted postoperative FEV1 after the second phase of pulmonary function testing is carried out should be greater than 0.85 L. If the criteria for the second level of pulmonary function testing cannot be met and pneumonectomy is still desired, then a third level of testing should be carried out. During the third phase of testing, postoperative conditions mimicking pneumonectomy are produced by occluding the pulmonary artery with a balloon on the side that is to be resected. Results of this test that are consistent with poor outcome after pneumonectomy include mean pulmonary artery pressure greater than 40 mm Hg, Paco2 greater than 60 mm Hg, or Pao2 less than 45 mm Hg."
+            },
+            {
+                question: "477. A 26-year-old man is undergoing an emergency exploratory laparotomy under general anesthesia with isoflurane. Sao2 is 89% on the pulse oximeter. Pao2 on ABGs is 77 mm Hg. The patient’s core body temperature is 35° C. What is the corrected Pao2?",
+                options: {
+                    A: "68 mm Hg",
+                    B: "72 mm Hg",
+                    C: "77 mm Hg",
+                    D: "86 mm Hg"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "Arterial blood gas (ABG) machines typically analyze samples at a standard temperature of 37°C.",
+                    "The solubility of gases in blood is temperature-dependent. In colder temperatures, more gas stays dissolved, which lowers the partial pressure.",
+                    "A correction must be applied for patients who are hypothermic or hyperthermic.",
+                    "For each degree Celsius the patient's temperature is below 37°C, the measured PaO2 should be decreased by approximately 6%."
+                ],
+                explanation: "Measured Pao2 should be decreased about 6% for each degree Celsius cooler the patient’s temperature is than the electrode (37° C). Because the patient is 2° C cooler than the electrode, a 12% decrease (9 mm Hg) would be expected in this patient (77 mm Hg − 9 mm Hg = 68 mm Hg)."
+            },
+            {
+                question: "478. A 27-year-old patient with a 10-year history of Crohn disease is scheduled to undergo drainage of a rectal abscess under general anesthesia. His preoperative medications include prednisone, sulfasalazine, and cyanocobalamin. He has no known allergies and is otherwise healthy. Before induction of anesthesia, the patient is noted to have central cyanosis and the pulse oximeter shows an Sao2 of 89%, which does not increase after the administration of 100% O2 for 2 minutes. ABGs are as follows: Pao2 490 mm Hg, Paco2 32 mm Hg, pH 7.43, Sao2 89%. The MOST likely cause of these findings is",
+                options: {
+                    A: "Presence of sulfhemoglobin",
+                    B: "Presence of methemoglobin",
+                    C: "Presence of cyanhemoglobin",
+                    D: "Presence of carboxyhemoglobin"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "The clinical picture is central cyanosis with a low pulse oximetry reading (SaO2 89%) that does not improve with 100% oxygen.",
+                    "The ABG shows a very high PaO2 (490 mmHg), indicating that oxygen is getting into the blood but is not being properly carried by hemoglobin. This is known as a 'saturation gap'.",
+                    "The medication sulfasalazine, commonly used for inflammatory bowel disease, is a known cause of sulfhemoglobinemia.",
+                    "Sulfhemoglobin is an abnormal hemoglobin derivative that cannot carry oxygen and causes a fixed low reading on pulse oximeters. There is no specific treatment."
+                ],
+                explanation: "The two main causes of central cyanosis are decreased arterial oxygen saturation and hemoglobin abnormalities (e.g., methemoglobinemia and sulfhemoglobinemia). Sulfasalazine (Azulfidine) can cause the formation of sulfhemoglobin. Sulfhemoglobin, like methemoglobin, may cause low O2 saturation in the face of high Pao2. There is no treatment for sulfhemoglobinemia except to wait for the destruction of the erythrocytes."
+            },
+            {
+                question: "479. Low-molecular-weight heparin (LMWH)",
+                options: {
+                    A: "Is as likely to cause heparin-induced thrombocytopenia (HIT) as unfractionated heparin",
+                    B: "Should be monitored with partial thromboplastin time (PTT) for clinical effect",
+                    C: "Can be fully reversed with protamine",
+                    D: "LMWH has a longer plasma half-life than unfractionated heparin"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Low-molecular-weight heparin (LMWH) has more predictable pharmacokinetics than unfractionated heparin (UFH).",
+                    "LMWH has a longer plasma half-life (around 4.5 hours) compared to UFH (0.5-2 hours), allowing for less frequent dosing.",
+                    "LMWH has a lower risk of causing heparin-induced thrombocytopenia (HIT) than UFH.",
+                    "Its effect is not reliably monitored by aPTT and it is only partially reversible (about 65%) with protamine."
+                ],
+                explanation: "Unfractionated heparin is a mixture of highly sulfated glycosaminoglycans with molecular weights of 5000 to 30,000 daltons. The onset of action of unfractionated heparin is immediate, the plasma half-life is ½ hour to 2 hours, and it can be completely reversed with protamine. Clinically, monitoring of anticoagulation is usually performed with the aPTT test with a target prolongation of 1.5 to 2 times control. When unfractionated heparin is used for cardiopulmonary bypass, the doses are much higher and it is monitored with the activated clotting time or ACT test (>400 seconds is usually considered safe for cardiopulmonary bypass). LMWHs are 4000 to 5000 daltons in size, the onset of action is 20 to 60 minutes, the plasma half-life is 4.5 hours, and it can only be partially reversed (65%) with protamine. Monitoring the LMWH’s effects is not performed, because the PT and the aPTT tests are most often unaffected. LMWHs have a much lower risk for HIT compared to the unfractionated heparin."
+            },
+            {
+                question: "480. In a given patient, if a creatinine of 1.0 corresponds to a glomerular filtration rate (GFR) of 120 mL/min, a creatinine of 4.0 would correspond to",
+                options: {
+                    A: "20 mL/min",
+                    B: "30 mL/min",
+                    C: "40 mL/min",
+                    D: "50 mL/min"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "Serum creatinine and glomerular filtration rate (GFR) have an inverse relationship.",
+                    "As GFR decreases, the kidneys are less able to clear creatinine, so its serum level rises.",
+                    "If the serum creatinine increases by a factor of 4 (from 1.0 to 4.0), the GFR will decrease by approximately the same factor.",
+                    "Therefore, the new GFR would be the original GFR divided by 4 (120 mL/min / 4 = 30 mL/min)."
+                ],
+                explanation: "Serum creatinine is inversely proportional to the GFR. With the increase in creatinine by a factor of 4, the GFR is divided by four; that is, 120/4 = 30 mL/min."
+            },
+            {
+                question: "481. The incidence of each of the following is increased in patients with Down syndrome (trisomy 21) EXCEPT",
+                options: {
+                    A: "Malignant hyperthermia",
+                    B: "Congenital heart disease",
+                    C: "Smaller trachea",
+                    D: "Occipito-atlantoaxial instability"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "Down syndrome (Trisomy 21) is associated with several anesthetic considerations.",
+                    "Common findings include congenital heart defects (e.g., AV canal defects), atlantoaxial instability, and a smaller-than-predicted trachea.",
+                    "Patients may also have congenital hypothyroidism and hypotonia.",
+                    "Despite the presence of hypotonia, there is no reported increased incidence of malignant hyperthermia (MH) in this population."
+                ],
+                explanation: "Trisomy 21 or Down syndrome is the most common human chromosomal syndrome seen. An increased incidence of congenital hypothyroidism occurs. About one fourth of children with Down syndrome and many adults have smaller tracheas than predicted and require an endotracheal tube that is one or two sizes smaller. One should avoid unnecessary flexion or extension of the neck during intubation because occipito-atlantoaxial instability occurs in about 15% to 20% of patients. Because subluxation is relatively uncommon, routine neck radiographs for all Down syndrome patients are excessive. More than 40% of Down syndrome children have congenital heart disease (e.g., endocardial cushion defects, ventricular septal defects, tetralogy of Fallot, patent ductus arteriosus). Although some children have hypotonia, an increased incidence of MH has not been reported in these patients."
+            },
+            {
+                question: "482. A 55-year-old man is to undergo a laparoscopic cholecystectomy under general anesthesia. The patient has a 40-pack-per-year smoking history and a history of CHF. The patient receives metoclopramide and scopolamine preoperatively. General anesthesia is induced with ketamine, and the patient undergoes the procedure uneventfully. However, in the recovery room the patient complains of not being able to see objects “up close.” Which of the following would be the MOST likely cause of this complaint?",
+                options: {
+                    A: "Emergence delirium from ketamine anesthesia",
+                    B: "Effect of scopolamine",
+                    C: "Effect of Trendelenburg position",
+                    D: "Corneal abrasion"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "The patient's complaint is difficulty with near vision, which is a problem of accommodation.",
+                    "Scopolamine is an anticholinergic medication.",
+                    "Anticholinergics can cause mydriasis (pupil dilation) and cycloplegia (paralysis of the ciliary muscle).",
+                    "Cycloplegia prevents the lens from changing shape, impairing the eye's ability to accommodate for near vision."
+                ],
+                explanation: "Scopolamine is an anticholinergic that may produce mydriasis and cycloplegia. This can result in the inability of a patient’s eyes to accommodate."
+            },
+            {
+                question: "483. MH and neuroleptic malignant syndrome share each of the following characteristics EXCEPT",
+                options: {
+                    A: "Generalized muscular rigidity",
+                    B: "Hyperthermia",
+                    C: "Effectively treated with dantrolene",
+                    D: "Flaccid paralysis after administration of vecuronium"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Malignant Hyperthermia (MH) and Neuroleptic Malignant Syndrome (NMS) are both hypermetabolic crises with muscle rigidity and hyperthermia, and both respond to dantrolene.",
+                    "The key difference lies in the response to nondepolarizing muscle relaxants (NDMRs) like vecuronium.",
+                    "In NMS, the rigidity is centrally mediated, so an NDMR will produce flaccid paralysis by blocking the neuromuscular junction.",
+                    "In MH, the defect is within the muscle cell itself (calcium release), so the muscle remains rigid even after administration of an NDMR."
+                ],
+                explanation: "Neuroleptic malignant syndrome is a potentially fatal disease that affects 0.5% to 1% of all patients being treated with neuroleptic (antipsychotic) drugs. The syndrome develops gradually over 1 to 3 days in young males and is characterized by the following: (1) hyperthermia, (2) skeletal muscle rigidity, (3) autonomic instability manifested by changes in blood pressure and heart rate, and (4) fluctuating levels of consciousness. The mortality from neuroleptic malignant syndrome is 20% to 30%. Liver transaminases and creatine phosphokinase levels are often elevated in these patients. Treatment includes supportive care and administration of dantrolene. This disease may mimic MH because of its many similarities. One difference between neuroleptic malignant syndrome and MH is the fact that nondepolarizing muscle relaxants such as vecuronium or cisatracurium will cause flaccid paralysis in patients with neuroleptic malignant syndrome but not in patients with MH."
+            },
+            {
+                question: "484. A 23-year-old man involved in a motor vehicle accident is brought to the OR for open reduction and internal fixation of bilateral leg fractures under general anesthesia. During the surgery the patient is transfused with 7 units of type AB, Rh-negative packed RBCs and 3 units of platelets. At the end of the procedure, the endotracheal tube is removed and the patient is taken to the ICU. Postoperatively, the patient complains of shortness of breath and arterial hypoxemia is noted. His temperature is 38° C, heart rate is 146 beats/min, blood pressure is 105/69 mm Hg, and respiratory rate is 36 breaths/min. In addition, the patient is noted to have a fine petechial rash on his neck, chest, and shoulders. Which of the following is the MOST likely cause of these signs and symptoms?",
+                options: {
+                    A: "Pulmonary embolism",
+                    B: "Transfusion reaction to packed RBCs",
+                    C: "Transfusion-related acute lung injury (TRALI reaction)",
+                    D: "Fat embolism"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Fat Embolism Syndrome (FES) is a classic complication of long bone fractures (e.g., femur, tibia).",
+                    "The syndrome typically occurs 12-72 hours after the injury.",
+                    "The classic triad of symptoms is: respiratory distress (hypoxemia, dyspnea), neurological changes (confusion), and a petechial rash (on the upper body).",
+                    "Tachycardia and fever are also common findings."
+                ],
+                explanation: "The classic signs of fat embolism include tachycardia, dyspnea, mental confusion, and fever, and frequently there may be a petechial rash on the upper part of the body. Fat embolism is more common after long bone fractures (e.g., femur and tibia) and usually occurs between 12 and 72 hours after long bone fractures."
+            },
+            {
+                question: "485. Remifentanil is metabolized primarily by",
+                options: {
+                    A: "Kidneys",
+                    B: "Liver",
+                    C: "Nonspecific esterases",
+                    D: "Pseudocholinesterase"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Remifentanil is an ultrashort-acting opioid with a unique metabolic pathway.",
+                    "It contains an ester linkage that is rapidly hydrolyzed by nonspecific esterases found in plasma and tissues.",
+                    "This metabolism is extremely rapid and is independent of liver (hepatic) or kidney (renal) function.",
+                    "Because of this, its context-sensitive half-time is very short (3-4 minutes) regardless of infusion duration."
+                ],
+                explanation: "Remifentanil is an ultrashort-acting narcotic. Chemically it is a derivative of piperidine (like fentanyl), but remifentanil has an ester linkage and is rapidly broken down by nonspecific plasma as well as tissue esterases. The elimination half-life is less than 20 minutes and is best administered by a continuous infusion. Pseudocholinesterase deficiency or renal or hepatic failure does not affect remifentanil’s rapid metabolism."
+            },
+            {
+                question: "486. A term infant with good muscle tone and strong cry has an 83% saturation on room air 5 minutes after delivery. The MOST appropriate action at this point would be",
+                options: {
+                    A: "Bag and mask ventilation with 100% oxygen",
+                    B: "Intubate and ventilate with 100% oxygen",
+                    C: "Spontaneous breathing with 100% oxygen",
+                    D: "Observe"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "The transition from fetal to neonatal circulation and respiration takes several minutes.",
+                    "Oxygen saturation in a healthy newborn rises gradually after birth.",
+                    "Target pre-ductal oxygen saturation at 5 minutes of life is 80-85%.",
+                    "An otherwise vigorous infant with a saturation of 83% at 5 minutes is within the normal expected range and requires only observation, not intervention."
+                ],
+                explanation: "A term infant with a strong cry and good muscle tone does not require oxygen therapy based on a 5-minute saturation alone. The fetal lungs make a rapid transition from a fluid-filled organ to an air-filled organ. As the zones of atelectasis open, the saturation rises. The table below shows acceptable preductal oxygen saturation as a function of time.\nMinutes | Preductal Oxygen Saturation\n--- | ---\n1 | 60%-65%\n2 | 65%-70%\n3 | 70%-75%\n4 | 75%-80%\n5 | 80%-85%\n10 | 85%-95%"
+            },
+            {
+                question: "487. Patients who undergo extracorporeal shock wave lithotripsy are at increased risk for",
+                options: {
+                    A: "Venous air embolism",
+                    B: "Pneumothorax",
+                    C: "Hypotension with regional anesthesia at the end of the procedure",
+                    D: "Postdural puncture headache with spinal anesthesia"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "During extracorporeal shock wave lithotripsy (ESWL), the patient is immersed in a water bath.",
+                    "The hydrostatic pressure of the water compresses peripheral vasculature, increasing preload and central blood volume (autotransfusion).",
+                    "If the patient has received an epidural or spinal anesthetic, their sympathetic nervous system is blocked and cannot compensate for changes in vascular tone.",
+                    "Upon removal from the water bath, the hydrostatic pressure is released, leading to sudden peripheral vasodilation and venous pooling. Combined with the sympathectomy from regional anesthesia, this can cause severe hypotension."
+                ],
+                explanation: "Anesthesia for extracorporeal shock wave lithotripsy may be accomplished with either general anesthesia or epidural anesthesia. When a patient is submerged in the stainless steel tub, the peripheral vasculature becomes compressed by the hydrostatic pressure, resulting in an increase in preload. Removing the patient from the tank has the opposite effect. In patients who have received epidural anesthesia, there is an increased incidence of hypotension caused by epidural-induced sympathectomy after they emerge from the bath."
+            },
+            {
+                question: "488. The most common reason for admitting outpatients to the hospital following general anesthesia is",
+                options: {
+                    A: "Nausea and vomiting",
+                    B: "Inability to void",
+                    C: "Inability to ambulate",
+                    D: "Surgical pain"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "Postoperative nausea and vomiting (PONV) is a frequent and distressing complication of anesthesia and surgery.",
+                    "While pain is common, it can often be managed with oral analgesics on an outpatient basis.",
+                    "Severe, intractable PONV can lead to dehydration, electrolyte disturbances, and patient distress, often necessitating unplanned hospital admission for IV fluids and antiemetics.",
+                    "PONV is the leading cause for both prolonged recovery room stays and unexpected hospital admissions after ambulatory surgery."
+                ],
+                explanation: "The most common reason for unexpected hospital admission after outpatient general anesthesia, as well as a prolonged recovery-room stay (for both adults and children), is nausea and vomiting. Two other reasons for a prolonged recovery-room stay are pain and drowsiness."
+            },
+            {
+                question: "489. A 37-year-old man with myasthenia gravis arrives in the emergency room confused and agitated after a 2-day history of weakness and increased difficulty breathing. ABGs on room air are Pao2 60 mm Hg, Paco2 51 mm Hg, HCO3– 25 mEq/L, pH 7.3, Sao2 of 90%. His respiratory rate is 30 breaths/min and tidal volume (Vt) is 4 mL/kg. After administration of edrophonium 2 mg IV, his Vt declines to 2 mL/kg. What should be the most appropriate step in the management of this patient at this time?",
+                options: {
+                    A: "Tracheal intubation and mechanical ventilation",
+                    B: "Repeat the test dose of edrophonium",
+                    C: "Administer neostigmine",
+                    D: "Administer atropine for cholinergic crisis"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "The patient is in respiratory failure (hypercapnia, hypoxemia, low tidal volume).",
+                    "The key diagnostic step is the edrophonium (Tensilon) test to differentiate between myasthenic crisis (undertreated) and cholinergic crisis (overtreated with anticholinesterases).",
+                    "In this case, the patient's weakness worsened (Vt decreased) after edrophonium, which is diagnostic of a cholinergic crisis.",
+                    "Regardless of the cause, the patient is in severe respiratory distress and cannot protect their airway or ventilate adequately. The immediate, life-saving priority is to secure the airway and provide mechanical ventilation."
+                ],
+                explanation: "Cholinergic crisis can be differentiated from myasthenic crisis by administering small IV doses of anticholinesterases. With a cholinergic crisis, there are significant muscarinic effects (e.g., salivation, bradycardia, miosis) and an accentuated muscle weakness. Because this patient’s Vt decreased with the administration of edrophonium, the diagnosis of cholinergic crisis is made. Although atropine may be needed to treat the cholinergic symptoms, muscle weakness will be worse and these patients need to be intubated until the muscle strength returns."
+            },
+            {
+                question: "490. Select the FALSE statement regarding tramadol (Ultram).",
+                options: {
+                    A: "Ondansetron may interfere with part of tramadol’s analgesia",
+                    B: "Tramadol is associated with seizures in patients taking selective serotonin reuptake inhibitors (SSRIs)",
+                    C: "It is relatively safe in patients whose pain makes them suicidal",
+                    D: "Its analgesic effects are partially antagonized by naloxone"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Tramadol has a complex mechanism, including weak μ-opioid receptor agonism and inhibition of serotonin and norepinephrine reuptake.",
+                    "Because of its serotonergic effects, it can lower the seizure threshold, especially when combined with other serotonergic drugs like SSRIs.",
+                    "Its opioid effects are partially reversible with naloxone.",
+                    "Tramadol is NOT recommended for depressed or suicidal patients, as overdose (especially with other CNS depressants) can be fatal."
+                ],
+                explanation: "Tramadol, a synthetic codeine analog, is a centrally acting analgesic. It can be used for mild to moderate pain but is not as effective as morphine or meperidine for severe or chronic pain. One drawback for tramadol’s perioperative use is its high incidence of nausea and vomiting. Its mechanism of action for analgesia is complex. It is a weak μ-receptor agonist, it inhibits serotonin and norepinephrine reuptake, and it enhances serotonin release. Tramadol-induced analgesia is not entirely reversed with naloxone; however, the respiratory depression and sedation can be reversed. Ondansetron, a serotonin antagonist, may interfere with part of tramadol’s analgesic action. Because of its low μ-receptor agonist activity, it may be less likely to produce physical dependence than other stronger narcotics. Seizures have been reported in patients receiving tramadol alone. The drug should be used with caution in patients taking drugs that lower the seizure threshold, such as tricyclic antidepressants and SSRIs. It has some monoamine oxidase (MAO) inhibiting activity and should not be used in patients taking MAO inhibitors. Another warning is its use in patients who are depressed or suicidal. Tramadol is not recommended in depressed or suicidal patients because excessive doses, either alone or with other CNS depressants including alcohol, are a major cause of drug-related deaths with fatalities reported within the first hour of overdosage. Patients who are depressed or suicidal are better managed with non-narcotic analgesics."
+            },
+            {
+                question: "491. In statistical hypothesis testing, if the P value is less than the predetermined α value, which of the following is most likely?",
+                options: {
+                    A: "The observed result is unlikely under the null hypothesis",
+                    B: "The observed result is unlikely under an alternative hypothesis",
+                    C: "The sample size is too small",
+                    D: "The predetermined power is too low"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "The null hypothesis (H0) states that there is no effect or no difference between groups.",
+                    "The P value is the probability of observing the study's result (or a more extreme one) if the null hypothesis were true.",
+                    "The alpha (α) value is the threshold for statistical significance (commonly 0.05).",
+                    "If P < α, it means the observed result is very unlikely to have occurred by random chance alone if H0 were true. Therefore, we reject the null hypothesis."
+                ],
+                explanation: "The null hypothesis states that there is no difference between two groups of data, while the alternative hypothesis states the opposite or that there is a difference between the groups. The P value is derived from a test statistic and is the probability that we could have observed a difference if in reality the null hypothesis was true and there was not a difference. If the P value is less than a predetermined level of significance (the α value, often set at = 0.05) then the null hypothesis (no difference) is rejected and the differences observed are stated to be statistically significant (P < 0.05). It can then be stated that it is unlikely (calculated to be less than a 1 in 20 probability) that the differences detected in the two groups occurred by random chance or that the null hypothesis was true. When the P value is less than α but there actually is not a difference between the groups, it is called a type 1 error. On the other hand, if no statistically significant differences are detected (P value > α), we accept that the null hypothesis (no difference exists) is true. If we accept the null hypothesis when the alternative hypothesis (there is a difference) is in fact true, a type 2 error has occurred. Type 2 errors are related to the power of the study. Power is the probability of rejecting the null hypothesis (no difference) when a specific alternative hypothesis (difference) is correct. Power is related to the magnitude of the difference to detect, the variability of the data, the α level, and the sample size. Often a power of 0.8 is selected, meaning that we accept an 80% probability that the null hypothesis (no difference) is true or that there is also a 20% chance that a difference does exist but was not observed. Larger sample sizes make it easier to observe that a difference exists and increase the power of an analysis."
+            },
+            {
+                question: "492. A 72-year-old man undergoes emergency repair of an abdominal aortic aneurysm. In the first hour after release of the suprarenal cross-clamp, urine output is only 10 mL. After administration of furosemide 20 mg IV, urine output increases to 100 mL/hr. Urine [Na+] is 43 mEq/L, and urine osmolality is 210 mOsm/L. The MOST likely cause of the initial oliguria is",
+                options: {
+                    A: "Increased ADH",
+                    B: "Renal hypoperfusion",
+                    C: "Acute tubular necrosis",
+                    D: "Impossible to differentiate"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Differentiating between pre-renal (hypoperfusion) and intrinsic renal (ATN) causes of oliguria relies on urine studies.",
+                    "Typically, pre-renal states have low urine sodium (<20 mEq/L) and high osmolality (>400 mOsm/L) as the kidneys try to conserve volume.",
+                    "Typically, ATN has high urine sodium (>40 mEq/L) and low osmolality (<400 mOsm/L) as the tubules cannot concentrate urine.",
+                    "However, the administration of a loop diuretic like furosemide forces the excretion of sodium and water, making these diagnostic markers unreliable. It becomes impossible to differentiate the underlying cause based on these labs after the diuretic has been given."
+                ],
+                explanation: "In the absence of diuretics, oliguria associated with urine sodium concentration greater than 40 mEq/L and urine osmolality less than 400 mOsm/L is strongly suggestive of intrinsic renal disease (e.g., acute tubule necrosis), whereas prerenal causes have urine sodium concentration less than 20 mEq/L and urine osmolality greater than 400 mOsm/L. Furosemide, mannitol, and dopamine, however, obscure the accurate diagnosis."
+            },
+            {
+                question: "493. A healthy 25-year-old man is anesthetized for a sagittal split osteotomy. Anesthesia is induced with propofol, hydromorphone, and vecuronium and maintained with 2.1% sevoflurane and 50% N2O. After induction, the nose is prepped with 4% lidocaine and 1% phenylephrine, and the patient is intubated through the right naris. Before emergence, the surgeon performs a bilateral inferior alveolar nerve block. The patient is reversed with neostigmine and glycopyrrolate. When the patient awakens, he is noted to have an 8-mm pupil on the right and a 3-mm pupil on the left. Results of physical examination are otherwise unremarkable. The most likely explanation for the dilated pupil is",
+                options: {
+                    A: "Right stellate ganglion block",
+                    B: "Accidental introduction of lidocaine into right eye",
+                    C: "Accidental introduction of phenylephrine into right eye",
+                    D: "Glycopyrrolate"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "The patient presents with unilateral mydriasis (a dilated pupil) in an otherwise neurologically normal, awake patient.",
+                    "Phenylephrine is a potent alpha-1 adrenergic agonist used as a topical vasoconstrictor.",
+                    "When applied topically to the eye, phenylephrine directly stimulates the pupillary dilator muscle, causing mydriasis.",
+                    "During nasal preparation, it is possible for a drop or spray of the phenylephrine solution to have been accidentally introduced into the right eye."
+                ],
+                explanation: "In an unconscious patient, a unilateral dilated pupil would be a matter of grave concern. In an awake patient with a normal neurologic examination, however, it is less worrisome. An inferior alveolar nerve block involves injection of about 2 mL of 2% lidocaine around the inferior alveolar nerve just behind the molars in the lower jaw. Even a grossly misdirected needle probably could not reach the stellate ganglion, but were it possible, the result would be a Horner syndrome (miosis, not mydriasis, ptosis, anhidrosis, and vasodilation over the face). Blockade of the ciliary ganglion could cause mydriasis on the ipsilateral side, but reaching the ciliary ganglion, located between the optic nerve and lateral rectus muscle about 1 cm from the posterior limit of the orbit, would be almost impossible with a needle directed toward the mandible. Glycopyrrolate administered systemically does not cause mydriasis, as it is not capable of crossing the blood-brain barrier. Lidocaine instilled directly into the eye does not produce mydriasis, but phenylephrine does. Care must be taken not to spray local anesthetic (with or without vasoconstrictor) into the eyes while applying topical anesthesia to the nares."
+            },
+            {
+                question: "494. A 40-year-old man is undergoing a left inguinal hernia repair under general anesthesia in San Diego, California. N2O is administered at 3 L/min, O2 at 1 L/min, and isoflurane at 0.85%. What MAC is this patient receiving?",
+                options: {
+                    A: "0.8",
+                    B: "1.25",
+                    C: "1.50",
+                    D: "1.75"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Minimum Alveolar Concentration (MAC) is an additive property.",
+                    "The MAC of isoflurane is ~1.15%. The patient is receiving 0.85%, so the MAC from isoflurane is 0.85 / 1.15 ≈ 0.74 MAC.",
+                    "The MAC of nitrous oxide (N2O) is ~104%. The patient is receiving 75% N2O (3L N2O / 4L total flow), so the MAC from N2O is 75 / 104 ≈ 0.72 MAC.",
+                    "The total MAC is the sum of the individual MACs: 0.74 + 0.72 ≈ 1.46, which is approximately 1.50 MAC."
+                ],
+                explanation: "MAC is the minimum alveolar concentration of anesthetic that will prevent movement of 50% of patients when a skin incision is made at sea level (e.g., San Diego). MAC × 1.3 will prevent movement in 95% of patients. In this question, total gas flow is 4 L/min (1 L/min + 3 L/min). Roughly 75% of the total gas is N2O. The MAC of N2O is 104%. The patient is receiving about 0.75 MAC N2O. The MAC for isoflurane is 1.15. A concentration of 0.85% would represent 0.75 MAC. Because MACs are additive, the total MAC would be 1.5."
+            },
+            {
+                question: "495. An otherwise healthy 140-kg, 24-year-old man is scheduled for vocal cord surgery under general anesthesia. Which of the following statements concerning his cardiac output at 140 kg compared with his cardiac output at his ideal body weight (70 kg) is CORRECT?",
+                options: {
+                    A: "Cardiac output is the same",
+                    B: "Cardiac output is increased by 10%",
+                    C: "Cardiac output is increased by 50%",
+                    D: "Cardiac output is doubled"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Obesity significantly increases metabolic demand and total blood volume.",
+                    "Each kilogram of adipose tissue requires an extensive network of additional blood vessels to perfuse it.",
+                    "To meet these demands, cardiac output must increase.",
+                    "Cardiac output increases by approximately 100 mL/min for each kilogram of excess weight. In this case, a 70 kg increase in weight would lead to a ~7 L/min increase in cardiac output, effectively doubling it from a normal baseline of ~5-7 L/min."
+                ],
+                explanation: "Cardiac output increases by about 100 mL/min for each kilogram of weight gained. It is estimated that every kilogram of adipose tissue contains nearly 3000 m of additional blood vessels. The additional cardiac output is due to ventricular dilation and increased stroke volume, as resting heart rates are not increased in obese patients."
+            },
+            {
+                question: "496. Fenoldopam may be used as an alternative to which of the following?",
+                options: {
+                    A: "Epinephrine",
+                    B: "Phenylephrine",
+                    C: "Sodium nitroprusside",
+                    D: "Dopamine"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "Fenoldopam is a selective dopamine-1 (D1) receptor agonist.",
+                    "Activation of D1 receptors causes potent arterial vasodilation, particularly in the renal, mesenteric, and coronary beds.",
+                    "It is used as an IV infusion for the treatment of severe hypertension, similar to sodium nitroprusside.",
+                    "Unlike nitroprusside, it does not cause thiocyanate toxicity, rebound hypertension, or coronary steal, and it may improve renal function."
+                ],
+                explanation: "Fenoldopam (Corlopam) is a selective dopamine-1 receptor agonist with significant vasodilating properties. It has moderate affinity for α2 receptors but has no affinity for dopamine-2, α1, β, 5-hydroxytryptamine type 1 (5-HT1), or 5-HT2 receptors. It is used for treatment of patients with severe hypertension (especially with reduced renal function) and is administered as an IV infusion. It can be used as an alternative to sodium nitroprusside and has the advantage of no thiocyanate toxicity, rebound effect, or “coronary steal” effect, but it does contain sodium bisulfite and is contraindicated in patients with a known sulfite sensitivity. Dopexamine (Dopacard) is a synthetic analog related to dopamine with intrinsic activity at dopamine as well as β2 receptors and is used as an inotropic agent."
+            },
+            {
+                question: "497. A 58-year-old hemophiliac is scheduled for total knee arthroplasty. His factor VIII levels are 35% of normal. Which of the following would be the most appropriate therapy before surgery?",
+                options: {
+                    A: "Administer sufficient cryoprecipitate to raise factor VIII levels to 50% normal",
+                    B: "Administer factor VIII concentrates to achieve levels of 100% normal",
+                    C: "Transfuse fresh frozen plasma until factor VIII levels are 100% normal",
+                    D: "None of the above"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "Hemophilia A is a deficiency of Factor VIII.",
+                    "For major surgery like a total knee arthroplasty, hemostasis must be optimized to prevent catastrophic bleeding.",
+                    "The goal is to raise Factor VIII levels to 100% of normal before the procedure.",
+                    "This ensures that levels remain well above the critical threshold (typically >30%) throughout the surgery, accounting for the factor's 12-hour half-life.",
+                    "Factor VIII concentrate is the preferred treatment over cryoprecipitate or FFP for its purity and potency."
+                ],
+                explanation: "Ideally, factor VIII levels should be raised to 100% predicted before elective surgery to ensure that the levels will not fall below 30% intraoperatively. Thirty percent of the normal factor VIII concentration or greater is thought to be necessary for a patient who is to undergo major surgery. Elimination half-time of factor VIII is 12 hours. This may be accomplished with factor VIII concentrate or cryoprecipitate. Fresh frozen plasma is no longer considered therapy for hemophilia."
+            },
+            {
+                question: "498. A 16-year-old boy whose maternal uncle has hemophilia A is scheduled for wisdom tooth extraction. Which test below would be the best screening test for hemophilia A?",
+                options: {
+                    A: "PTT",
+                    B: "Prothrombin time (PT)",
+                    C: "Thrombin time",
+                    D: "Bleeding time"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "Hemophilia A is a deficiency of Factor VIII, which is part of the intrinsic coagulation pathway.",
+                    "The activated Partial Thromboplastin Time (aPTT or PTT) specifically measures the function of the intrinsic and common pathways.",
+                    "A deficiency in Factor VIII will lead to a prolonged PTT.",
+                    "The Prothrombin Time (PT) measures the extrinsic pathway, and bleeding time assesses platelet function; both would be normal in hemophilia A."
+                ],
+                explanation: "Hemophilia A is associated with decreased levels of factor VIII. PTT tests the intrinsic coagulation cascade and would be abnormally elevated in all but the most mild disease. A normal PTT is 25 to 35 seconds. Platelet count, PT, and bleeding times are normal."
+            },
+            {
+                question: "499. The reason four twitches are used in the train-of-four to determine degree of neuromuscular blockade versus five (or more) is",
+                options: {
+                    A: "Comparison of greater than four twitches is too difficult",
+                    B: "Four twitches inform the user of the degree of blockade in the useful clinical range (i.e., 75%-100% blockade)",
+                    C: "Post-tetanic facilitation will begin to appear after four twitches",
+                    D: "There would be no additional decrement in twitch height after four twitches"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "The train-of-four (TOF) stimulation involves four successive electrical pulses.",
+                    "With each pulse, a finite amount of acetylcholine (ACh) is released from the presynaptic terminal.",
+                    "In the presence of a nondepolarizing muscle relaxant, the amount of mobilizable ACh is depleted with each successive stimulus, causing the twitch height to 'fade'.",
+                    "The maximum depletion and fade effect is observed by the fourth twitch; subsequent twitches would not show any further decrement in height."
+                ],
+                explanation: "Conventional peripheral nerve stimulators deliver four twitches at 2 Hz spaced 0.5 second apart. These devices were designed with the knowledge that successive twitches deplete acetylcholine stores. After the fourth twitch, there is no additional decrement in twitch height."
+            },
+            {
+                question: "500. A 57-year-old man is undergoing a right eye enucleation under general anesthesia. The patient has no history of cardiac disease. During the operation, 5-mm ST-segment elevation is noted on lead II and the patient develops complete heart block. The coronary artery most likely affected is",
+                options: {
+                    A: "Circumflex coronary artery",
+                    B: "Right coronary artery",
+                    C: "Left main coronary artery",
+                    D: "Left anterior descending coronary artery"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "The ECG shows signs of an inferior wall myocardial infarction (ST elevation in lead II, which monitors the inferior wall) and a high-grade AV block (complete heart block).",
+                    "The right coronary artery (RCA) supplies blood to the inferior wall of the left ventricle.",
+                    "In approximately 90% of individuals, the RCA also gives rise to the posterior descending artery, which supplies the atrioventricular (AV) node.",
+                    "Therefore, occlusion of the RCA is the classic cause of an inferior MI accompanied by AV nodal block."
+                ],
+                explanation: "Inferior ischemia is associated with blockage or spasm of the right coronary artery. The right coronary artery supplies blood to the atrioventricular node in 90% of patients. Complete heart block therefore is not unexpected in patients with severe CAD involving the right coronary artery."
+            },
+            {
+                question: "501. Each of the following may increase MAC for volatile anesthetics EXCEPT",
+                options: {
+                    A: "Cocaine",
+                    B: "Hyperthyroidism",
+                    C: "Hypernatremia",
+                    D: "Tricyclic antidepressants"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "Minimum Alveolar Concentration (MAC) is a measure of anesthetic potency.",
+                    "MAC is increased by factors that increase central nervous system (CNS) stimulation, such as drugs that increase catecholamine levels (cocaine, TCAs, MAOIs) and certain electrolyte disturbances (hypernatremia).",
+                    "MAC is decreased by factors that depress the CNS (opioids, sedatives, increasing age, hyponatremia).",
+                    "Thyroid function, whether hyperthyroidism or hypothyroidism, has been shown to have no effect on MAC."
+                ],
+                explanation: "MAC is influenced by a variety of disease states, conditions, drugs, and other factors. Drugs that increase CNS catecholamines, such as MAO inhibitors, tricyclic antidepressants, acute amphetamine ingestion, and cocaine, increase MAC. Other factors that increase MAC include hyperthermia, hypernatremia, patients with natural red hair, and infancy. It is interesting that MAC values are higher for infants than for neonates or older children and adults. Thyroid gland dysfunction including hyperthyroidism does not affect the MAC. Factors that lower MAC include narcotics, IV anesthetics, local anesthetics (except cocaine) and other sedatives, age (6% per decade), hypothermia, hypoxia, and severe anemia (e.g., Hgb < 5)."
+            },
+            {
+                question: "502. A 37-year-old patient with a history of manic-depressive illness is scheduled to undergo surgery for removal of an intramedullary rod in the left tibia. Which of the following statements regarding potential untoward effects of lithium therapy is NOT true?",
+                options: {
+                    A: "Long-term administration may be associated with nephrogenic diabetes insipidus",
+                    B: "Administration of succinylcholine to patients treated with lithium may result in hyperkalemia",
+                    C: "Long-term therapy may be associated with hypothyroidism",
+                    D: "Duration of action of vecuronium may be prolonged"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "Lithium has several important side effects relevant to anesthesia.",
+                    "It can cause nephrogenic diabetes insipidus and hypothyroidism with long-term use.",
+                    "It can prolong the duration of action of both depolarizing (succinylcholine) and nondepolarizing (vecuronium) muscle relaxants.",
+                    "However, lithium is not associated with an exaggerated potassium release (hyperkalemia) following succinylcholine administration, unlike conditions with receptor upregulation (e.g., burns, paralysis)."
+                ],
+                explanation: "Long-term lithium therapy in patients with manic-depressive illness may be associated with nephrogenic diabetes insipidus. Hypothyroidism may develop in about 5% of patients because lithium can inhibit the release of thyroid hormones. Lithium is almost 100% renally excreted. Reabsorption occurs at the proximal convoluted tubule and is inversely related to the concentration of sodium in the glomerular filtrate. Consequently, administration of diuretics (mainly thiazide, but to a lesser extent loop diuretics) may lead to the development of toxic lithium levels. Lithium has sedative properties and may reduce the need for IV and inhalational anesthetic agents. It may prolong the duration of action of both pancuronium and succinylcholine, but it is not associated with an exaggerated release of potassium when succinylcholine is administered."
+            },
+            {
+                question: "503. Treatment of hypotension in a patient anesthetized for resection of metastatic carcinoid would be best accomplished with",
+                options: {
+                    A: "Epinephrine",
+                    B: "Ephedrine",
+                    C: "Vasopressin (DDAVP)",
+                    D: "Octreotide"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "Carcinoid syndrome involves tumors that release massive amounts of vasoactive substances (like serotonin, histamine, bradykinin).",
+                    "Sympathomimetic drugs like epinephrine and ephedrine can trigger further hormone release from the tumor, paradoxically worsening hypotension or causing severe hypertension.",
+                    "Octreotide is a synthetic analog of somatostatin, which directly inhibits the release of these vasoactive substances from the carcinoid tumor.",
+                    "Therefore, octreotide is the primary treatment for managing the hemodynamic instability (hypotension, bronchospasm) of carcinoid crisis."
+                ],
+                explanation: "Carcinoid tumors can arise wherever enterochromaffin cells are present. Most (>70%) originate in the intestine, and about 20% originate in the lung. Of those that originate in the gastrointestinal tract, 50% occur in the appendix, 25% in the ileum, and 20% in the rectum. These interesting tumors were called carcinoid because they were originally believed not to metastasize. We now know this is not true. The hormones released by the nonmetastatic tumors reach the liver by the portal vein and are rapidly inactivated. However, once metastases reach the liver, the released hormones reach the systemic circulation and produce signs and symptoms of the “carcinoid syndrome.” Symptoms include cutaneous flushing, abdominal pain, vomiting, diarrhea, hypotension or hypertension, bronchospasm, and hyperglycemia. The natural hormone somatostatin suppresses the release of serotonin and other vasoactive substances from the tumor. Because the half-life is about 3 minutes, somatostatin is given by infusion. Octreotide is a synthetic somatostatin analog with a half-life of 2.5 hours and is given SQ or IV for the prevention and treatment of carcinoid symptoms (e.g., hypotension, hypertension, bronchospasm). However, the treatment of hypotension in patients with carcinoid disease is different because ephedrine, epinephrine, and norepinephrine can release vasoactive hormones from the tumor and make the hypotension worse. Hypotension is best treated with fluids and IV octreotide or somatostatin. Hypertension is treated with deepening the anesthetic and administering octreotide, somatostatin, or labetalol. Bronchospasm is treated with IV octreotide, somatostatin, or nebulized ipratropium. When giving anesthesia to these patients it is probably wise to avoid drugs that release histamine and other vasoactive hormones that may precipitate symptoms. Propofol or etomidate are good induction agents, followed by maintenance anesthesia with a volatile anesthetic (e.g., isoflurane, sevoflurane, or desflurane) and/ or nitrous oxide with oxygen. Vecuronium, cisatracurium, and rocuronium appear to be safe muscle relaxants. Fentanyl, sufentanil, alfentanil, remifentanil, and benzodiazepines are also safe to use. The serotonin antagonist ondansetron is a useful antiemetic."
+            }
+        ];
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+        let answerSelected = false;
+
+        // DOM element references
+        const quizContainer = document.getElementById('quiz-container');
+        const quizHeader = document.getElementById('quiz-header');
+        const questionArea = document.getElementById('question-area');
+        const optionsContainer = document.getElementById('options-container');
+        const navigationContainer = document.getElementById('navigation-container');
+        const resultsContainer = document.getElementById('results-container');
+
+        const questionText = document.getElementById('question-text');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            answerSelected = false;
+            resultsContainer.classList.add('hidden');
+            quizHeader.classList.remove('hidden');
+            questionArea.classList.remove('hidden');
+            optionsContainer.classList.remove('hidden');
+            navigationContainer.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            feedbackContainer.classList.add('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answerSelected = false;
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update question text
+            questionText.innerHTML = currentQuestion.question.replace(/\n/g, '<br>');
+
+            // Clear previous options and feedback
+            optionsContainer.innerHTML = '';
+            feedbackContainer.classList.add('hidden');
+
+            // Create and append option buttons
+            for (const key in currentQuestion.options) {
+                const button = document.createElement('button');
+                button.className = 'option-btn w-full text-left p-4 border-2 border-slate-300 rounded-lg hover:bg-slate-100 hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400';
+                button.innerHTML = `<span class="font-bold mr-2">${key}.</span> ${currentQuestion.options[key]}`;
+                button.dataset.answer = key;
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            }
+
+            // Update progress
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        function selectAnswer(e) {
+            if (answerSelected) return;
+            answerSelected = true;
+
+            const selectedBtn = e.currentTarget;
+            const selectedAnswer = selectedBtn.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const correctAnswer = currentQuestion.correctAnswer;
+
+            // Disable all buttons
+            const optionButtons = optionsContainer.querySelectorAll('.option-btn');
+            optionButtons.forEach(btn => {
+                btn.disabled = true;
+            });
+
+            // Check if the answer is correct
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                selectedBtn.classList.add('correct');
+                showFeedback(true);
+            } else {
+                selectedBtn.classList.add('incorrect');
+                // Highlight the correct answer
+                const correctBtn = optionsContainer.querySelector(`[data-answer="${correctAnswer}"]`);
+                if(correctBtn) correctBtn.classList.add('correct');
+                
+                wrongAnswers.push(currentQuestion);
+                showFeedback(false);
+            }
+
+            // Show the next button
+            nextBtn.classList.remove('hidden');
+        }
+        
+        function showFeedback(isCorrect) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            feedbackContainer.classList.remove('hidden');
+            feedbackContainer.classList.remove('feedback-correct', 'feedback-incorrect');
+            
+            if (isCorrect) {
+                feedbackContainer.classList.add('feedback-correct');
+                feedbackTitle.textContent = 'Correct!';
+                feedbackTitle.className = 'font-bold text-lg mb-2 text-green-700';
+                
+                const keyPointsList = currentQuestion.keyPoints.map(point => `<li>${point}</li>`).join('');
+                feedbackContent.innerHTML = `<p class="font-semibold mb-2">Key Exam Points:</p><ul class="list-disc list-inside space-y-1">${keyPointsList}</ul>`;
+            } else {
+                feedbackContainer.classList.add('feedback-incorrect');
+                feedbackTitle.textContent = 'Incorrect';
+                feedbackTitle.className = 'font-bold text-lg mb-2 text-red-700';
+                feedbackContent.innerHTML = `<p class="font-semibold mb-2">Explanation:</p><p>${currentQuestion.explanation}</p>`;
+            }
+        }
+
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+                nextBtn.classList.add('hidden');
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            // Hide quiz elements
+            quizHeader.classList.add('hidden');
+            questionArea.classList.add('hidden');
+            optionsContainer.classList.add('hidden');
+            navigationContainer.classList.add('hidden');
+            feedbackContainer.classList.add('hidden');
+            
+            // Show results container
+            resultsContainer.classList.remove('hidden');
+
+            // Display score
+            document.getElementById('score').textContent = score;
+            document.getElementById('total-questions').textContent = quizData.length;
+
+            const wrongAnswersList = document.getElementById('wrong-answers-list');
+            const wrongQuestionNumbersEl = document.getElementById('wrong-question-numbers');
+            const allCorrectMsg = document.getElementById('all-correct-msg');
+
+            wrongAnswersList.innerHTML = '';
+
+            if (wrongAnswers.length === 0) {
+                allCorrectMsg.classList.remove('hidden');
+                wrongQuestionNumbersEl.parentElement.classList.add('hidden');
+            } else {
+                allCorrectMsg.classList.add('hidden');
+                wrongQuestionNumbersEl.parentElement.classList.remove('hidden');
+
+                const wrongNumbers = wrongAnswers.map(q => q.question.split('.')[0]).join(', ');
+                wrongQuestionNumbersEl.textContent = wrongNumbers;
+
+                wrongAnswers.forEach(q => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'p-4 border border-slate-200 rounded-lg';
+                    
+                    const correctAnswerText = `${q.correctAnswer}. ${q.options[q.correctAnswer]}`;
+
+                    questionDiv.innerHTML = `
+                        <p class="font-bold text-slate-800 mb-2">${q.question}</p>
+                        <p class="mb-2"><span class="font-semibold">Correct Answer:</span> <span class="text-green-700 font-medium">${correctAnswerText}</span></p>
+                        <p><span class="font-semibold">Explanation:</span> ${q.explanation}</p>
+                    `;
+                    wrongAnswersList.appendChild(questionDiv);
+                });
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', handleNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial call to start the quiz
+        startQuiz();
+    </script>
+</body>
+</html>

@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRCA Practice Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* Tailwind green-100 */
+            border-color: #22c55e !important; /* Tailwind green-500 */
+            color: #15803d; /* Tailwind green-700 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Tailwind red-100 */
+            border-color: #ef4444 !important; /* Tailwind red-500 */
+            color: #b91c1c; /* Tailwind red-700 */
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Anaesthesia Practice Quiz</h1>
+            <p class="text-slate-500 mb-4">Test your knowledge with these single best answer questions.</p>
+            <div id="progress-container" class="w-full bg-slate-200 rounded-full h-2.5 mb-4">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <p id="progress-text" class="text-sm text-slate-600 text-right mb-6">Question 1 of 30</p>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-title" class="text-lg font-semibold text-slate-800 mb-2"></h2>
+            <p id="question-text" class="text-slate-700 mb-6 leading-relaxed"></p>
+            <div id="options-container" class="space-y-3"></div>
+        </div>
+        
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 hidden"></div>
+
+        <!-- Navigation -->
+        <div class="mt-8 flex justify-end">
+            <button id="next-btn" class="hidden bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Next</button>
+        </div>
+
+        <!-- Summary Screen -->
+        <div id="summary-screen" class="hidden">
+            <h2 class="text-2xl font-bold text-slate-900 mb-4">Quiz Complete!</h2>
+            <p class="text-lg text-slate-700 mb-2">Your score: <span id="score" class="font-bold"></span></p>
+            <div id="wrong-answers-summary" class="mt-8">
+                <h3 class="text-xl font-semibold text-slate-800 border-b pb-2 mb-4">Review Your Incorrect Answers</h3>
+                <p id="all-correct-msg" class="hidden text-green-600 font-medium">Congratulations! You answered all questions correctly.</p>
+                <div id="wrong-questions-list" class="space-y-6"></div>
+                 <h3 id="wrong-serial-header" class="text-xl font-semibold text-slate-800 border-b pb-2 mb-4 mt-8">Incorrect Question Numbers</h3>
+                <p id="wrong-serial-list" class="text-red-600 font-medium"></p>
+            </div>
+            <div class="mt-8 flex justify-end">
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: "D1",
+                question: "A 56-year-old man with severe claustrophobia requires a general anaesthetic for an MRI scan of his entire spine. Regarding monitoring in the MRI scanner, which of the following would be the most appropriate combination of patient monitors in addition to a fibre-optic pulse oximeter?",
+                options: {
+                    a: "Three ECG electrodes placed in the CM5 position and a non-invasive blood pressure cuff (NIBP)",
+                    b: "Four ECG electrodes placed less than 20 cm apart, a NIBP cuff",
+                    c: "Four ECG electrodes placed more than 20 cm apart, an arterial line",
+                    d: "Three ECG electrodes placed less than 20 cm apart, a NIBP cuff",
+                    e: "Three ECG electrodes placed less than 20 cm apart, an arterial line"
+                },
+                correctAnswer: "b",
+                examPoints: [
+                    "<strong>MRI Monitoring Challenges:</strong> The powerful magnetic field induces electrical current in wires, interfering with signals.",
+                    "<strong>Optimal ECG Setup:</strong> Use four leads placed less than 20 cm apart in a square formation on the center of the chest to minimize interference.",
+                    "<strong>Specialized Equipment:</strong> Use non-ferromagnetic electrodes and braided shielded wires. Pulse oximetry requires a fibre-optic cable.",
+                    "<strong>Thermal Injury Risk:</strong> To prevent burns, ensure monitoring leads never directly touch the patient's skin and avoid coiling the leads."
+                ],
+                explanation: "Monitoring in the MRI scanner presents a number of challenges. Interference with the biological signal is the main problem, as the powerful magnetic field induces electrical current in wires such as ECG leads and the pulse oximeter. To minimize this, the optimum configuration of ECG leads is to use four leads placed less than 20 cm apart in a square formation in the centre of the chest. The leads are attached to non-ferromagnetic electrodes and have braided shielded wires to dissipate any induced currents to earth. ST analysis is not reliable. The pulse oximeter has standard red and infra LEDs at the patient end, but the signal is transmitted to the monitor via a fibre-optic cable to minimize interference. These are fragile and expensive to replace if damaged. The majority of arterial line transducers are compatible in the MRI scanner, but there are usually few problems with NIBP monitoring using compatible cuffs. The other consideration regarding monitoring is the heating effect produced by induced electrical currents in monitoring leads. To minimize the risk of thermal injury to the patient, the leads should never be in direct contact with the skin and coiling of the leads should be avoided."
+            },
+            {
+                id: "D2",
+                question: "Total intravenous anaesthesia (TIVA) is a commonly used anaesthetic technique. A number of pharmacokinetic models exist which may be used to control drug delivery. Which of the following is the most accurate statement?",
+                options: {
+                    a: "The Marsh model for propofol would result in the delivery of a lower total propofol dose than the Schneider model in the same patient if used at the same target concentrations",
+                    b: "The Marsh model is suitable for use in morbidly obese patients",
+                    c: "Using the Marsh model in paediatric patients is more likely to result in awareness than in adults",
+                    d: "The Minto model for remifentanil uses actual body weight in its calculations",
+                    e: "TIVA should not be used in children because of the risk of propofol infusion syndrome"
+                },
+                correctAnswer: "c",
+                examPoints: [
+                    "<strong>Marsh Model in Paediatrics:</strong> The Marsh model is known to under-dose children under 16, which increases the risk of awareness compared to adults.",
+                    "<strong>Marsh vs. Schneider:</strong> The Schneider model typically delivers a smaller loading dose and total dose of propofol compared to the Marsh model.",
+                    "<strong>Minto Model Weighting:</strong> The Minto model for remifentanil uses lean body mass for its calculations, not actual body weight.",
+                    "<strong>Propofol Infusion Syndrome (PRIS):</strong> PRIS is a rare but serious risk, especially in children on prolonged (>48h) high-dose (>4 mg/kg/hr) infusions, but does not contraindicate TIVA for routine anaesthesia."
+                ],
+                explanation: "The Marsh and Schneider models are very different and result in a dissimilar pattern of drug delivery. The Schneider model usually delivers a smaller loading dose and total dose than the Marsh would in the same patient. It is important to receive adequate training and have a sufficient knowledge of the model before it is used in clinical practice. The Marsh model has been shown to under-dose children under the age of 16 and therefore its use should be restricted to adults. Care must be taken in obese patients as the model will attempt to calculate lean body weight from the inputted value, which may actually become negative if the value is too high due to the formula used for the calculation. The Minto model for remifentanil uses lean body mass, but actual weight can be inputted into the device. Propofol-related infusion syndrome (PRIS) is a rare but life-threatening condition seen more commonly in children and critically ill patients who have received prolonged infusions of propofol, usually in a dose exceeding 4 mg/kg per hour for greater than 48 hours. There have been isolated case reports of PRIS during prolonged anaesthesia, but there is insufficient evidence to suggest that TIVA is contra-indicated in children. However, it is generally not used to sedate children on intensive care. The syndrome is characterized by rhabdomyolysis (of skeletal and cardiac muscle) and the rapid development of a metabolic acidosis and multiorgan dysfunction."
+            },
+            {
+                id: "D3",
+                question: "A 54-year-old man presents for a sigmoid colectomy for a colonic cancer. He is taking warfarin for a deep venous thrombosis that occurred 3 months previously. His warfarin will be stopped 5 days preoperatively and his INR checked on the evening before surgery. While the warfarin is stopped, the following should be commenced:",
+                options: {
+                    a: "Aspirin 150 mg daily.",
+                    b: "Intravenous unfractionated heparin titrated to a PTT of 2.5 times greater than control.",
+                    c: "Enoxaparin 0.5 mg/kg daily",
+                    d: "Aspirin 75 mg and clopidogrel 75 mg daily",
+                    e: "Enoxaparin 0.5 mg/kg 12-hourly"
+                },
+                correctAnswer: "e",
+                examPoints: [
+                    "<strong>High-Risk Patient:</strong> The patient has a high risk of recurrent DVT due to an unresolved provoking factor (colonic cancer) and the DVT occurring within the last 6 months.",
+                    "<strong>Bridging Therapy:</strong> This patient requires extended prophylaxis (bridging therapy) while off warfarin.",
+                    "<strong>Appropriate Agent:</strong> Therapeutic-dose Low Molecular Weight Heparin (LMWH), such as enoxaparin, is the appropriate choice for bridging.",
+                    "<strong>Incorrect Options:</strong> Antiplatelets (aspirin, clopidogrel) are ineffective for VTE prophylaxis. IV unfractionated heparin requires admission and carries a higher risk of HIT."
+                ],
+                explanation: "This patient has had a provoked DVT. The provocation, colonic malignancy, has not resolved and he is less than 6 months from the occurrence of the DVT, placing him at high risk of perioperative recurrence. He thus qualifies for extended rather than for standard prophylaxis. Neither aspirin nor clopidogrel is effective in this setting. Intravenous unfractionated heparin will require admission and carries the risk of causing heparin-induced thrombocytopaenia (HIT)."
+            },
+            {
+                id: "D4",
+                question: "A 30-year-old male is undergoing general anaesthesia for appendicectomy. He has had a previous anaphylactic reaction to suxamethonium. You have performed a rapid sequence induction with rocuronium 1.2 mg/kg. You are unable to intubate or ventilate. A laryngeal mask airway is in situ, but you remain unable to ventilate the patient. He is cyanosed and bradycardic. What do you do next?",
+                options: {
+                    a: "Give Suggamadex 16 mg kg−1 and administer high-flow oxygen via facemask",
+                    b: "Re-attempt intubation with a McCoy’s blade",
+                    c: "Give 100% oxygen and call for senior assistance",
+                    d: "Oxygenate via needle cricothyroidotomy",
+                    e: "Administer 600 mcg atropine"
+                },
+                correctAnswer: "d",
+                examPoints: [
+                    "<strong>Recognize the Emergency:</strong> This is a 'Can't Intubate, Can't Ventilate' (CICV) scenario, a life-threatening airway emergency.",
+                    "<strong>Imminent Cardiac Arrest:</strong> The patient is cyanosed and bradycardic, indicating severe hypoxaemia and impending cardiac arrest.",
+                    "<strong>Prioritize Oxygenation:</strong> The absolute priority is to restore oxygenation immediately. Previous airway attempts have failed.",
+                    "<strong>Rescue Airway Technique:</strong> The correct next step is to perform a rescue airway technique. Given the options, needle cricothyroidotomy is the immediate life-saving intervention."
+                ],
+                explanation: "There are a number of generic core airway skills required of an anaesthetist and described in the documentation of the Royal College of Anaesthetists. This question tests knowledge of the ‘can’t intubate, can’t ventilate’ scenario with increasing hypoxaemia. This is an airway emergency in a patient who is about to suffer a hypoxaemic cardiac arrest. The treatment of this periarrest situation is to reverse the hypoxaemic state. Attempts to manage the airway so far have failed and there is no place for further attempts at intubation or for using a fibre-optic scope to site an endotracheal tube. The answer is to perform a rescue airway technique to treat hypoxaemia. Options include surgical or needle cricothyroidotomy. As surgical cricothyroidotomy is not given as an option, the answer must be needle cricothyroidotomy. Atropine, although a treatment for bradycardia is not the treatment of choice in this setting as treatment of hypoxaemia is paramount. Sugammadex, used for reversal of neuromuscular blockade by rocuronium could be given but in this setting will take several minutes to reverse the effects if given at a dose of 16 mg/kg. This therefore would not be your first action at this stage. Priority is to oxygenate the patient."
+            },
+            {
+                id: "D5",
+                question: "Healthcare-associated infections (HCAIs) are a significant burden to health services. The anaesthetist plays a pivotal role in the prevention of transmission of such infections. One area of responsibility is to ensure that all anaesthetic equipment is effectively decontaminated. Regarding the decontamination of anaesthetic equipment, which of the following is correct?",
+                options: {
+                    a: "Fibre-optic endoscopes are autoclaved at 134 °C",
+                    b: "Prions should all be removed after five decontamination cycles",
+                    c: "Laryngoscope handles should be sterilized after every patient, or disposable handles used",
+                    d: "Chemical indicators are used in sterile packs to confirm that the contents are sterile",
+                    e: "A 70% alcohol and chlorhexidine mixture is a high-level disinfectant"
+                },
+                correctAnswer: "c",
+                examPoints: [
+                    "<strong>Decontamination Hierarchy:</strong> Decontamination includes cleaning, disinfection, and sterilization.",
+                    "<strong>Laryngoscope Handles:</strong> Handles are a source of cross-contamination and must be decontaminated between patients or be disposable.",
+                    "<strong>Prion Resistance:</strong> Prions are highly resistant and can survive multiple (up to ten) decontamination cycles.",
+                    "<strong>Fibre-optic Scopes:</strong> These are heat-sensitive and cannot be autoclaved; they are disinfected in an automated washer.",
+                    "<strong>Disinfectant Levels:</strong> 70% alcohol with chlorhexidine is a low-level disinfectant, not high-level."
+                ],
+                explanation: "Decontamination is the term used to describe a combination of processes used to make a reusable item safe to handle by staff and safe for further patient use. It includes cleaning, disinfection and/or sterilization. Cleaning is the physical removal of foreign material and may not destroy infective organisms at all. It is, however, very important for the removal of spores. Disinfection is a process that eliminates many or all pathogenic organisms. Low-level disinfection kills most vegetative bacteria but not all fungi, viruses or endospores. Seventy per cent alcohol with chlorhexidine is a low-level disinfectant. High-level disinfectants such as peracetic acid kill most organisms. Sterilization is a process used to render an object free from all viable micro-organisms including bacteria, viruses and spores. Autoclaving, glutaraldehyde and ethylene oxide are all methods of sterilization. Prions can be transmitted from certain tissues in the body such as the tonsils, lymph tissue, appendix and brain tissue. They can survive up to ten cycles of decontamination. The diseases transmitted can be spongiform encephalopathies such as variant Creutzfeldt–Jakob disease (vCJD). Fibre-optic scopes cannot be autoclaved; they are disinfected in an automated washer. Chemical indicators are used on sterile packs, but will only indicate that the appropriate processes have been followed; they are no guarantee of sterility. It is recommended that all laryngoscope blades and handles are either decontaminated between patients or fully disposable laryngoscopes are deployed. There have been reports of infections being passed on from laryngoscope handles, therefore it is important to change the handles as well as the blades."
+            },
+            {
+                id: "D6",
+                question: "A 28-year-old female presents to the emergency department following a drug overdose. She is known to mental health services. Shortly after arrival, she develops vomiting, abdominal pain and lethargy. She later complains of severe blurred vision and is noted to have a severe muscle twitching. An hour later she has a grand mal seizure. The most likely drug is:",
+                options: {
+                    a: "Codeine phosphate",
+                    b: "Diazepam",
+                    c: "Paracetamol",
+                    d: "Amitriptyline",
+                    e: "Lithium"
+                },
+                correctAnswer: "e",
+                examPoints: [
+                    "<strong>Recognize Lithium Toxicity:</strong> The combination of gastrointestinal (vomiting, pain), neurological (lethargy, blurred vision, twitching), and severe CNS effects (seizure) points strongly to lithium.",
+                    "<strong>Physiological Mimicry:</strong> Lithium toxicity is thought to occur because it mimics the physiological effects of sodium.",
+                    "<strong>Anaesthetic Relevance:</strong> Lithium prolongs the action of both depolarizing and non-depolarizing muscle relaxants.",
+                    "<strong>Differential Diagnosis:</strong> Amitriptyline toxicity typically presents with anticholinergic effects and cardiotoxicity (tachycardia, hypotension, arrhythmias)."
+                ],
+                explanation: "When one considers the previous psychiatric history and the constellation of signs and symptoms, the most likely drug is lithium. This is thought to be due to lithium mimicking the physiological effects of sodium. For anaesthesia, it is highly relevant as lithium prolongs both depolarizing and non-depolarizing muscle relaxants. Generalized seizures are rare in opioid toxicity, though commoner in children due to the initial CNS excitation. The effects of amitriptyline toxicity are tachycardia, hypotension, impaired myocardial contractility, arrhythmias (VT, VF) and coma, among other muscarinic effects."
+            },
+            {
+                id: "D7",
+                question: "Combined spinal–epidural (CSE) anaesthesia aims to provide rapid relief and a long duration of action. There are a number of techniques and a wide variety of situations in which this technique may be useful. Which of the following is most accurate?",
+                options: {
+                    a: "The paramedian approach is not suitable for CSE",
+                    b: "The Royal College of Anaesthetists ‘NAP3’ audit shows that around 6% of neuraxial blocks are CSEs",
+                    c: "An epidural top up should be injected immediately after the spinal injection is given",
+                    d: "CSEs are associated with a four-fold increase in PDPH",
+                    e: "Proportionally fewer CSEs result in major harm than either epidurals or spinals performed alone"
+                },
+                correctAnswer: "b",
+                examPoints: [
+                    "<strong>NAP3 Audit Findings:</strong> The Third National Audit Project (NAP3) is a key RCoA publication. It found that CSEs constituted about 6% of all neuraxial blocks performed during the audit period.",
+                    "<strong>CSE Complication Rate:</strong> According to NAP3, while CSEs were 6% of blocks, they were associated with a disproportionately higher rate of major complications (around 15%).",
+                    "<strong>Technique Suitability:</strong> CSEs can be effectively performed using either midline or paramedian approaches.",
+                    "<strong>PDPH and Top-ups:</strong> There is no evidence that CSEs significantly increase the risk of Post-Dural Puncture Headache (PDPH) compared to other techniques. Epidural top-ups are given as needed, not immediately."
+                ],
+                explanation: "There are a number of methods of performing a CSE, but none have been shown to be superior. Studies so far are limited, but show that any of the available methods are effective by either the paramedian or midline approaches and that there is no additional risk of any of the associated ill effects. The Royal College of Anaesthetists Third National Audit Project gives details of neuraxial blocks performed over a year between 1 September 2006 and 31 August 2007. It gives details of the number of cases of neuraxial block-related haematoma, infection, paralysis and a range of other complications. The results of the audit show that around 6% of neuraxial blocks performed in that year were in CSEs and that these led to around 15% of the major complications. The Royal College Audits are mandatory reading for all anaesthetists, particularly those intending to pass their FRCA."
+            },
+            {
+                id: "D8",
+                question: "A 40-year-old female presents for a trans-sphenoidal resection of a pituitary tumour. Which of the following does not indicate an excess of growth hormone secretion?",
+                options: {
+                    a: "Retrognathism",
+                    b: "Macroglossia",
+                    c: "Obstructive sleep apnoea",
+                    d: "Cardiomyopathy",
+                    e: "Impaired glucose tolerance"
+                },
+                correctAnswer: "a",
+                examPoints: [
+                    "<strong>Features of Acromegaly:</strong> Excess Growth Hormone (GH) in adults causes acromegaly, characterized by overgrowth of soft tissue, cartilage, and bone.",
+                    "<strong>Jaw Changes:</strong> Acromegaly leads to continued growth of facial bones, typically causing mandibular protrusion (prognathism), not retrognathism (receding jaw).",
+                    "<strong>Airway Concerns:</strong> Key features include macroglossia (enlarged tongue), macrognathia (enlarged jaw), and soft tissue growth, leading to difficult airway and obstructive sleep apnoea.",
+                    "<strong>Systemic Effects:</strong> Other common features include cardiomyopathy, hypertension, impaired glucose tolerance (diabetes), and carpal tunnel syndrome."
+                ],
+                explanation: "All of the above except retrognathism are features of acromegaly as a result of a pituitary adenoma. Retrognathism (receding jaw) is not associated with growth hormone (GH) excess, as the condition is more associated with continued growth of the facial bones and this tends to result in mandibular protrusion. Excessive GH in the adult stimulates production of IGF-1 and this tends to result in excessive growth of soft tissue, cartilage and bones in the face, hands and feet. Other features include: hypertrophy of soft tissues, viscera, and skin; excessive soft tissue growth of the upper airways can lead to obstructive sleep apnoea; cardiomyopathy, hypertension, ischaemic heart disease and valvular disorders; diabetes; proximal myopathy, arthritis; increased risk of tumours; and reduced life expectancy."
+            },
+            {
+                id: "D9",
+                question: "A 45-year-old woman attends the chronic pain clinic; she has had spontaneous widespread pain for 4 months. Her history and examination reveal a widespread pain index (WP) value of 9. She is suffering from altered sleep and fatigue. She is diagnosed with fibromyalgia based upon the American College of Rheumatologists (ACR) criteria. Which of the following is the most appropriate first-line treatment?",
+                options: {
+                    a: "Amitriptyline 10 mg at night",
+                    b: "Fluoxetine 20 mg daily",
+                    c: "Injection of identified trigger points with local anaesthetic and corticosteroid",
+                    d: "Tramadol 50–100 mg four times daily",
+                    e: "Gabapentin at a starting dose of 300 mg, increasing daily"
+                },
+                correctAnswer: "a",
+                examPoints: [
+                    "<strong>Fibromyalgia Diagnosis:</strong> Diagnosis is based on ACR criteria, including the Widespread Pain Index (WPI) and Symptom Severity (SS) scale.",
+                    "<strong>First-Line Pharmacotherapy:</strong> Low-dose tricyclic antidepressants (TCAs), like amitriptyline, are the first-line pharmacological treatment for fibromyalgia.",
+                    "<strong>Mechanism of TCAs:</strong> Amitriptyline helps with pain and also improves associated symptoms like poor sleep quality.",
+                    "<strong>Other Agents:</strong> SSRIs (e.g., fluoxetine) may help mood but have little effect on pain. Opioids and trigger point injections are not first-line treatments."
+                ],
+                explanation: "Fibromyalgia is diagnosed based on criteria laid down by the ACR. Firstly, widespread spontaneous chronic pain for a period of greater than 3 months; the extent of pain is then assessed using the widespread pain index (WPI) and other symptoms are assessed using a symptom severity (SS) scale. Criteria for the diagnosis of fibromyalgia include a WPI>7 and SS>5 or WPI 3–6 and SS>9. Pharmacological treatment of choice is amitriptyline, a tricyclic antidepressant (TCA), it has actions including inhibition of reuptake of 5-HT and norepinephrine. TCAs may also help with other symptoms including improving quality of sleep. SSRIs such as fluoxetine may improve mood and fatigue but have little effect on pain. Weak opioids have been used, but their use is limited by side effects. Trigger point injections may be used but are not a first-line treatment."
+            },
+            {
+                id: "D10",
+                question: "A 53-year-old male was admitted to the intensive care unit 4 days previously with severe traumatic brain injury after a road traffic collision. He remains comatose despite cessation of sedation. Which of the following would be the most appropriate method for exclusion of significant cervical spine injury in this patient?",
+                options: {
+                    a: "A combination of plain-film cervical radiography and dynamic fluoroscopy",
+                    b: "Dynamic cervical fluoroscopy alone",
+                    c: "Cervical magnetic resonance imaging (MRI)",
+                    d: "A combination of plain-film cervical radiography and helical computed tomography (CT)",
+                    e: "Plain-film cervical radiography alone"
+                },
+                correctAnswer: "d",
+                examPoints: [
+                    "<strong>C-Spine Clearance in Unconscious Patients:</strong> Clinical examination is impossible, so imaging is required to 'clear' the cervical spine.",
+                    "<strong>Insufficiency of Plain Films:</strong> Plain-film radiography alone is insufficient, as it can miss up to 15% of cervical spine injuries.",
+                    "<strong>Recommended Imaging (ICS Guidelines):</strong> The Intensive Care Society guidelines suggest that for unconscious polytrauma patients, clearing the C-spine requires lateral and AP plain films plus a helical CT scan from the cranio-cervical junction to C7.",
+                    "<strong>Role of MRI/Fluoroscopy:</strong> Routine use of dynamic fluoroscopy or MRI is not recommended as a first-line clearance method in this context."
+                ],
+                explanation: "Approximately one-third of head injuries are associated with cervical spine injury. Moreover, the presence of a significant head injury may impair the clinician’s ability to assess the patient’s cervical spine. Prolonged spinal immobilization is associated with a number of complications including skin ulceration, thromboembolism, gastrointestinal dysfunction and hospital-acquired infections. It is therefore desirable to apply a pragmatic approach for ‘clearing’ the cervical spine in patients in whom clinical examination is impossible, and in whom the risks of prolonged immobilization are likely to outweigh the benefits. Numerous imaging modalities have been suggested as appropriate in such circumstances, including computed tomography (CT), magnetic resonance imaging (MRI) and dynamic cervical fluoroscopy. There is limited evidence that any of these techniques are superior. Plain-film radiography alone is certainly insufficient, since up to 15% of injuries may remain undiagnosed. Approximately 0.1%–1% of cervical spine injuries are missed by a combination of cervical radiography and CT. The sensitivity of this technique is therefore comparable to dynamic fluoroscopy and MRI. The Intensive Care Society published guidelines in 2005 suggesting that unconscious polytrauma patients should undergo clearing of the cervical spine within 48 to 72 hours of injury. Lateral and AP radiographs, together with helical CT scanning from the cranio-cervical junction to C7 were suggested as sufficient. The routine use of dynamic fluoroscopy or MRI were not recommended."
+            },
+            {
+                id: "D11",
+                question: "You attend a trauma call where a 34-year-old male has been involved in a road traffic collision. He was intubated on scene due to a GCS of 6 and has a single 20G cannula in the left hand. The primary survey reveals markedly reduced breath sounds on the right side of the chest, pulse of 110 bpm and a blood pressure of 70/ 30mmHg. He has bruising over the right flank. Which of the following is the next most appropriate step in his management?",
+                options: {
+                    a: "Right side needle thoracocentesis",
+                    b: "Right side tube thoracostomy",
+                    c: "Establish large bore access and commence volume replacement",
+                    d: "Open thoracotomy",
+                    e: "Ultrasound scan to rule out intra-abdominal bleed"
+                },
+                correctAnswer: "c",
+                examPoints: [
+                    "<strong>Recognize Haemorrhagic Shock:</strong> The patient is hypotensive (70/30) and tachycardic (110 bpm), indicating haemorrhagic shock.",
+                    "<strong>Likely Diagnosis:</strong> Reduced breath sounds on the right suggest a haemothorax or pneumothorax. Given the shock, a massive haemothorax is highly likely.",
+                    "<strong>ATLS Principles (CABC):</strong> After securing the airway (A) and confirming breathing issues (B), the immediate priority is Circulation (C). The patient has inadequate access (single 20G cannula).",
+                    "<strong>Immediate Action:</strong> Before inserting a chest drain (which can worsen hypotension by releasing tamponade effect), establish large-bore IV access and begin fluid resuscitation to stabilize the patient."
+                ],
+                explanation: "The most likely diagnosis is a right-sided haemothorax and requires a relatively large chest drain to be inserted urgently. A considerable amount of blood can accumulate in the pleural space and it is important to establish large-bore intravenous access and have fluids ready to commence prior to insertion of the chest drain. According to ATLS guidelines, emergency open thorocotomy is indicated in the event of: the evacuation of more than 1000 ml of blood immediately after tube thoracostomy; continued bleeding from the chest – defined as 150–200 ml/h for 2–4 hours; repeated blood transfusion is required to maintain hemodynamic stability."
+            },
+            {
+                id: "D12",
+                question: "An 8-kg 11-month-old child is undergoing a circumcision. The anaesthetist decides to perform a caudal anaesthetic. What volume of 0.25% bupivacaine is required to achieve a lumbosacral blockade in this child?",
+                options: {
+                    a: "2 ml",
+                    b: "4 ml",
+                    c: "6 ml",
+                    d: "8 ml",
+                    e: "10 ml"
+                },
+                correctAnswer: "b",
+                examPoints: [
+                    "<strong>Know the Armitage Formula:</strong> This is a standard formula for calculating caudal block volumes in children.",
+                    "<strong>Lumbosacral Block Dose:</strong> For a lumbosacral block (e.g., for circumcision), the required volume is 0.5 ml/kg.",
+                    "<strong>Calculation:</strong> For an 8 kg child, the volume is 0.5 ml/kg * 8 kg = 4 ml.",
+                    "<strong>Other Block Levels:</strong> Remember the doses for other levels: Thoracolumbar block = 1 ml/kg; Mid-thoracic block = 1.25 ml/kg."
+                ],
+                explanation: "The Armitage formula, which uses 0.25% bupivacaine or 0.2% ropivacaine states that, for a lumbosacral block, 0.5 ml/kg is required. For a thoracolumbar block, 1 ml/kg and for a midthoracic 1.25 ml/kg is required."
+            },
+            {
+                id: "D13",
+                question: "A GP has referred a 56-year-old lady who is 6 months post fracture of the ankle and complains of ongoing ankle and foot pain that is not responsive to simple analgesics. Repeat ankle X-ray shows no significant abnormality. In the management of complex regional pain syndrome (CRPS):",
+                options: {
+                    a: "CRPS type 2 is often initiated by peripheral nerve transection",
+                    b: "Topical NSAIDs are more effective than systemic preparations",
+                    c: "CRPS type 1 generally follows major trauma to major nerves and is characterized by diffuse pain distal to the injury",
+                    d: "If sympathetic blocks are successful, then neurolysis is the treatment of choice in most cases",
+                    e: "Vasomotor instability is a feature of CRPS types 1 and 2"
+                },
+                correctAnswer: "e",
+                examPoints: [
+                    "<strong>Shared Feature of CRPS:</strong> Vasomotor instability (changes in skin color, temperature, and sweating) is a hallmark clinical feature common to both CRPS type 1 and type 2.",
+                    "<strong>CRPS Type 1 (formerly RSD):</strong> Follows an injury (like a fracture) but without an identifiable major nerve injury.",
+                    "<strong>CRPS Type 2 (formerly Causalgia):</strong> Follows an injury where there is a known, specific major nerve injury (damage, not necessarily transection).",
+                    "<strong>Treatment Nuances:</strong> Topical preparations are often ineffective. Sympathetic blocks are diagnostic and therapeutic but do not automatically lead to neurolysis."
+                ],
+                explanation: "CRPS type 1 is characterized by diffuse pain following damage to structures not including nerves. CRPS type 2 is generally associated with nerve damage but not transection and is characterized by pain in the distribution of the affected nerve. Topical preparations are often ineffective, although capsaicin may be useful in some cases. Neurolysis is not necessarily the next step after sympathetic blocks. The blocks are often repeated and can either increase or decrease in efficacy. Vasomotor instability is a common feature of both subtypes of CRPS. They are similar in many respects, the major differences being in their causes and the distribution of the pain which results."
+            },
+            {
+                id: "D14",
+                question: "Community-acquired pneumonias are commonly seen and may be severe, requiring anaesthetic or ICU input. Knowledge of the causative agents and first-line treatments can improve outcomes. Concerning community-acquired pneumonias, which statement is most accurate?",
+                options: {
+                    a: "Streptococci commonly produce β-lactamases",
+                    b: "Legionellae are Gram-positive organisms",
+                    c: "Staphylococci are generally coagulase negative",
+                    d: "Chlamydia pneumoniae is generally insensitive to fluoroquinolones",
+                    e: "Coxiella burnetti is β-lactam sensitive"
+                },
+                correctAnswer: "c",
+                examPoints: [
+                    "<strong>Staphylococci and Coagulase:</strong> Most species of staphylococci are coagulase-negative. The major exception is <strong>Staphylococcus aureus</strong>, which is coagulase-positive and a significant pathogen.",
+                    "<strong>Streptococcal Sensitivity:</strong> β-lactamase production is uncommon in streptococci, meaning they are generally sensitive to penicillins.",
+                    "<strong>Atypical Pathogens:</strong> Atypical bacteria (Mycoplasma, Chlamydia, Coxiella) are insensitive to penicillins and require alternative antibiotics like macrolides, tetracyclines, or fluoroquinolones.",
+                    "<strong>Legionella Gram Stain:</strong> Legionella is a Gram-negative bacterium."
+                ],
+                explanation: "β-Lactamase-producing streptococci are uncommon in the UK and resistance to penicillins appears to be decreasing. Staphylococci are generally coagulase negative, but Staphylococcus aureus is different in that it is coagulase positive. The atypicals, which include Mycoplasma pneumoniae, Chlamydia pneumoniae, Chlamydia psittaci and Coxiella burnetii are generally insensitive to penicillins and require treatment with other antibiotics. Macrolides, tetracyclines and fluoroquinolones can be used depending on specific types."
+            },
+            {
+                id: "D15",
+                question: "You are asked to review an 82-year-old man on ICU following an emergency aortic aneurysm repair 5 days ago. Despite his observations being stable throughout the day, he has become increasingly confused and appears to be having visual hallucinations. He has pulled out his nasogastric tube and arterial line and is trying to get out of bed, despite reassurance. What would be the best initial treatment?",
+                options: {
+                    a: "2.5 mg intravenous haloperidol",
+                    b: "Oxygen via a non-rebreathe mask",
+                    c: "4 mg intravenous lorazepam",
+                    d: "Application of physical restraints to prevent injury to himself or others",
+                    e: "Melatonin and dexmedetomidine"
+                },
+                correctAnswer: "a",
+                examPoints: [
+                    "<strong>Identify Hyperactive Delirium:</strong> The patient exhibits classic signs of hyperactive delirium: confusion, hallucinations, agitation, and physical aggression (pulling lines).",
+                    "<strong>First-Line Pharmacotherapy:</strong> The Society of Critical Care Medicine recommends haloperidol as the first-line drug of choice for managing hyperactive delirium in the ICU.",
+                    "<strong>Avoid Benzodiazepines:</strong> Benzodiazepines (like lorazepam) should be avoided as they can worsen delirium.",
+                    "<strong>Management Approach:</strong> Management is multi-modal (addressing risk factors like sleep, pain, etc.), but when pharmacological treatment is needed for safety, an antipsychotic is preferred."
+                ],
+                explanation: "Delirium in critically ill patients is a common occurrence. Delirium is associated with increased mortality, infection rates and increased length of hospital stay. The cause is usually multi-factorial. Risk factors for delirium include: old age, alcoholism, smoking, visual/hearing impairment, sepsis/pyrexia, sleep disturbance, immobilization and medication. Hyperactive delirium occurs in 5%–22% of patients. The majority of critically ill patients with delirium have either the hypoactive form or a mixed picture, where they fluctuate between having hyperactive and hypoactive states. Hypoactive delirium is commonly missed. A multi-modal approach to management is most likely to be effective. Risk factors should be addressed. If simple methods fail, then pharmacological treatment may be required. The Society of Critical Care Medicine and the American Psychiatric Association recommend haloperidol as the first-line drug of choice, or olanzapine if haloperidol is not tolerated. Benzodiazepines should be avoided in delirium as they may worsen symptoms and have been shown to be ineffective. Melatonin is a pineal hormone, used as an attempt to restore the circadian rhythm in ICU patients, and hence decrease the risk factors for delirium. Dexmedetomidine is a selective and highly potent α2 adrenergic receptor agonist. It is used in a similar fashion to clonidine. It has just gained licence for use in the UK."
+            },
+            {
+                id: "D16",
+                question: "You have been asked to anaesthetize an ex-premature baby, born at 32 weeks’ gestation, for elective bilateral inguinal hernia repair. His corrected gestational age is 60 weeks and he weighs 3.5 kg. He was discharged home 24 weeks ago without ancillary oxygen and has been well in himself. What would be your preferred anaesthetic technique?",
+                options: {
+                    a: "Caudal block with sedation",
+                    b: "General anaesthesia with 0.3 mg of intravenous morphine and intravenous infusion of paracetamol 22.5 mg",
+                    c: "General anaesthesia with bilateral ilioinguinal blocks",
+                    d: "General anaesthesia with caudal block",
+                    e: "Spinal anaesthesia with sedation"
+                },
+                correctAnswer: "d",
+                examPoints: [
+                    "<strong>Post-conceptual Age:</strong> The baby's corrected age is 60 weeks, which is past the high-risk period for post-operative apnoea (typically <50-60 weeks PCA).",
+                    "<strong>Opioid Sparing Technique:</strong> The primary goal is to provide excellent analgesia while avoiding or minimizing systemic opioids, due to the increased risk of apnoea in ex-premature infants.",
+                    "<strong>GA + Regional is Ideal:</strong> Combining general anaesthesia with a regional technique (like a caudal block) provides optimal operating conditions and profound, opioid-sparing analgesia.",
+                    "<strong>Incorrect Dosing:</strong> The paracetamol dose in option (b) is incorrect (should be 7.5 mg/kg for a <10kg baby, so 26.25 mg). The morphine dose is also very high."
+                ],
+                explanation: "This baby does not have a strong indication for performing the operation under a regional or local technique. Since he went home at 36 weeks gestational age, it is unlikely that he required significant invasive ventilatory support as a neonate. He has been well since he was discharged. In sick babies, the operation can be done under local or regional technique. It is preferable to avoid opioids in ex-premature infants due to the increased risk of apnoeic episodes. The intravenous paracetamol dosage should be 7.5 mg/kg for babies that are less than 10 kg, maximum daily dose of less than 60 mg/kg per 24 hours. It is important to ensure the total dosage required for bilateral field blocks does not exceed the safety limit. The duration of the spinal may not be sufficient for bilateral hernia repairs."
+            },
+            {
+                id: "D17",
+                question: "A 20-year-old female with Ehlers–Danlos syndrome has long-term pain due to recurrent hip dislocations. She is using and seeking increasing doses of oral morphine solution to manage this. Despite this, her pain is poorly controlled and it is later discovered that she has not been able to re-locate her hip for some time. What term best describes her behaviour?",
+                options: {
+                    a: "Addiction",
+                    b: "Pseudo-addiction",
+                    c: "Tolerance",
+                    d: "Physical dependence",
+                    e: "Craving"
+                },
+                correctAnswer: "b",
+                examPoints: [
+                    "<strong>Define Pseudo-addiction:</strong> This term describes drug-seeking behaviors that occur when a patient's pain is genuinely under-treated. The behaviors mimic addiction but resolve when adequate analgesia is provided.",
+                    "<strong>Underlying Cause:</strong> The patient's pain is poorly controlled because the underlying cause (a dislocated hip) has not been addressed. Her opioid-seeking behavior is a direct result of this unresolved, severe pain.",
+                    "<strong>Distinguish from Addiction:</strong> Addiction is a primary neurobiological disease characterized by compulsive use despite harm, impaired control, and craving, independent of pain levels.",
+                    "<strong>Distinguish from Tolerance/Dependence:</strong> Tolerance is a reduced drug effect over time. Physical dependence is the state where withdrawal occurs on cessation. While she may have both, 'pseudo-addiction' best describes the *behavior*."
+                ],
+                explanation: "Pseudo-addiction describes pain behaviours when the pain problem is under-treated. In this case the patient is experiencing ongoing pain as she is not able to re-locate her hip, which would usually resolve the pain. Therefore, she sought to acquire higher doses of analgesia. This could be confused with addiction and/or tolerance. Addiction is a primary, chronic, neuro-biological disease, with genetic, psychosocial and environmental factors influencing its development and manifestations. It is characterized by behaviours that include one or more of the following: impaired control over drug use, compulsive drug use, continued use despite harm and craving. Tolerance is where exposure to a drug results in a diminution of the drug’s effects over time. Physical dependence is a state whereby a withdrawal syndrome can be elicited by abrupt cessation, rapid dose reduction or administration of an antagonist."
+            },
+            {
+                id: "D18",
+                question: "Recipients of solid organ transplants may require other surgery. The priorities in preoperative assessment are:",
+                options: {
+                    a: "Liaising with the organ transplantation team to see when the patient was last reviewed",
+                    b: "Limiting the amount of perioperative fluids to avoid dilution of the serum levels of immunosuppressive drugs",
+                    c: "Avoiding drugs that are metabolized by the cytochrome P-450 enzyme pathway, as they may interfere with cyclosporine or tacrolimus levels",
+                    d: "Using a regional anaesthetic technique if possible",
+                    e: "Assessment of the function of the graft and detecting the complications associated with immunosuppressive therapy"
+                },
+                correctAnswer: "e",
+                examPoints: [
+                    "<strong>Primary Assessment Goal:</strong> The absolute priority is to evaluate the status of the transplanted organ and the systemic effects of long-term immunosuppression.",
+                    "<strong>Assess Graft Function:</strong> This involves reviewing relevant blood tests (e.g., creatinine for kidney, LFTs for liver) and clinical signs to ensure the graft is working well.",
+                    "<strong>Assess Immunosuppression Complications:</strong> Look for side effects such as nephrotoxicity, hepatotoxicity, hypertension, steroid-related issues (diabetes, osteoporosis), and risk of opportunistic infections.",
+                    "<strong>Other Considerations:</strong> While liaising with the transplant team and considering drug interactions (like CYP450) are important, they are secondary to the primary assessment of the patient's current physiological state."
+                ],
+                explanation: "While b and c are true, they are not the main priorities. Getting hold of the transplant team may provide some useful information, it is not mandatory if assessment of graft function is deemed to be adequate. Assessment of graft function and detecting the complications of immunosuppressive therapy (which include steroid-related side effects, the development of opportunistic infections, nephrotoxicity with renal impairment and subsequent hypertension, hepatotoxicity and bone marrow suppression) are the most important aspects of preoperative assessment in these patients."
+            },
+            {
+                id: "D19",
+                question: "You have been asked to provide an epidural for a labouring mother. Your patient is a lawyer specializing in medical negligence. She wishes to know in detail about the risks of an epidural. Which of the following statements is incorrect?",
+                options: {
+                    a: "The risk of a postdural puncture headache is about 1 in 100",
+                    b: "The risk of a temporary nerve injury is about 1 in 1000",
+                    c: "The risk of a meningitis is about 1 in 100 000",
+                    d: "The risk of not working well enough so that alternative analgesia is required is about 1 in 8",
+                    e: "The risk of needing an instrumental delivery is about 1 in 15"
+                },
+                correctAnswer: "e",
+                examPoints: [
+                    "<strong>Know Key Epidural Statistics (OAA):</strong> It is crucial to be familiar with the commonly quoted risks for epidurals, often sourced from the Obstetric Anaesthetists' Association (OAA).",
+                    "<strong>Risk of Instrumental Delivery:</strong> The baseline risk of an instrumental delivery (forceps/ventouse) in labour is about 1 in 14. An epidural increases this risk to approximately 1 in 7.",
+                    "<strong>The Incorrect Statement:</strong> A risk of 1 in 15 is an underestimate of the risk associated with epidurals.",
+                    "<strong>Confirm Correct Risks:</strong> The other risks are quoted accurately: PDPH (~1%), temporary nerve injury (~0.1%), meningitis (~0.001%), and inadequate block (~12.5% or 1 in 8)."
+                ],
+                explanation: "The statements are all correct apart from e. The overall risk of an instrumental delivery in labour is about 1 in 14. This rises to about 1 in 7 following an epidural."
+            },
+            {
+                id: "D20",
+                question: "A 10-year-old boy has fallen out of a tree and broken his arm. He is listed for open reduction and internal fixation on your trauma list. He is third on your list and the first two cases are likely to take 2 hours. He is complaining of pain in his arm, which he scores as 6 out of 10 on a visual analogue scale and, other than receiving a 15-mg/kg dose of oral paracetamol on admission (1 hour ago), he has not received any other analgesia. What would be the most appropriate pharmacological management of his pain?",
+                options: {
+                    a: "Rectal diclofenac 1 mg/kg and oral codeine 1 mg/kg",
+                    b: "Additional 15 mg/kg of oral paracetamol",
+                    c: "Intravenous morphine bolus 0.1 mg/kg",
+                    d: "Oral ibuprofen 5 mg/kg and codeine 1 mg/kg",
+                    e: "Inhaled entonox"
+                },
+                correctAnswer: "d",
+                examPoints: [
+                    "<strong>Assess the Pain:</strong> The pain is moderate to severe (6/10) and requires more than just paracetamol.",
+                    "<strong>Use the WHO Analgesic Ladder:</strong> The next step up from simple analgesics (paracetamol) is to add a non-steroidal anti-inflammatory drug (NSAID) and/or a weak opioid.",
+                    "<strong>Appropriate Oral Route:</strong> Since the patient is not nauseous and surgery is not immediate, the oral route is appropriate and less invasive.",
+                    "<strong>Best Combination:</strong> Oral ibuprofen (an NSAID) combined with oral codeine (a weak opioid) is the most suitable next step for this level of pain in this clinical context."
+                ],
+                explanation: "Assessing pain in children can be difficult. Self-reporting scales or behavioural scales may be used. In this case, the fracture should be immobilized with a plaster of Paris back slab as this is effective in reducing pain. At this stage, oral analgesia should be sufficient if the patient is not nauseous or vomiting. A 10-year-old boy is not likely to agree to have suppositories and these, along with intramuscular injections are not necessary. The administration of intravenous morphine by bolus or infusion may result in nausea, vomiting and respiratory depression. Entonox is a useful adjunct for short procedures such as for applying immobilization, but would not be suitable analgesia for the 2 hours (or more) that he needs to wait until surgery. Once he returns from surgery, we would expect the pain and analgesic requirements to be reduced. Any increase in pain should alert to possible compartment syndrome of the limb."
+            },
+            {
+                id: "D21",
+                question: "You are assessing a 39-year-old male in your chronic pain management clinic. He gives you a 6-month history of pain in his lower back. There is no history of trauma and he is otherwise well. Your examination is unremarkable. He takes regular paracetamol and ibuprofen, which slightly ease the pain. After discussing analgesic options, what would be the next step in your management of this patient?",
+                options: {
+                    a: "Offer a course of physical therapy",
+                    b: "Offer transcutaneous electrical nerve stimulation (TENS)",
+                    c: "Prescribe gabapentin",
+                    d: "Request a lumbar spine MRI",
+                    e: "Request a lumbar spine X-ray"
+                },
+                correctAnswer: "a",
+                examPoints: [
+                    "<strong>Identify Non-Specific Low Back Pain:</strong> The history (no trauma, well patient) and unremarkable exam point to non-specific low back pain.",
+                    "<strong>Follow NICE Guidelines:</strong> The National Institute for Health and Clinical Excellence (NICE) provides clear guidance for this condition.",
+                    "<strong>First-Line Management:</strong> For persistent non-specific low back pain, the first-line recommendation is to offer a choice of non-pharmacological therapies: a structured exercise program, manual therapy, or acupuncture.",
+                    "<strong>Inappropriate Next Steps:</strong> Imaging (X-ray/MRI) is not indicated without 'red flag' symptoms. Antineuropathic medication (gabapentin) is not a first-line choice for non-specific back pain."
+                ],
+                explanation: "Non-specific low back pain refers to back pain with symptoms such as stiffness and soreness for which it is not possible to find a cause of the pain. The National Institute for Health and Clinical Excellence (NICE) issued guidelines in 2009 relating to the management of non-specific lower back pain of between 6 weeks’ and 12 months’ duration. Their guidelines were as follows: Offer one of the following: A structured exercise programme tailored to the person; A course of manual therapy, e.g. spinal manipulation; Acupuncture. Offer a combined physical and psychological treatment programme for those who have received the above, or have a greater disability. Refer for possible spinal fusion if pain still severe. The use of imaging in the absence of red flags is inappropriate as would be starting an antineuropathic pain medication."
+            },
+            {
+                id: "D22",
+                question: "Clinical tests may be used to prove or disprove the occurrence of a disease, or to guide its management. These tests should accurately spot all patients who have the disease and also all those who are free from it. Which of the following statements regarding clinical tests is true?",
+                options: {
+                    a: "A clinical test is 100% sensitive if it identifies all patients without the disease",
+                    b: "A clinical test is 100% specific if it identifies all patients with the disease",
+                    c: "The positive predictive value (PPV) of a test determines the likelihood of a patient not having the disease if they test positive for it",
+                    d: "The negative predictive value (NPV) of a test determines the probability of actually correctly diagnosing people without disease if they test negative",
+                    e: "The likelihood ratio of a clinical test predicts the odds of having the disease when the test is negative"
+                },
+                correctAnswer: "d",
+                examPoints: [
+                    "<strong>Define Sensitivity:</strong> The ability of a test to correctly identify those WITH the disease (True Positives / [True Positives + False Negatives]).",
+                    "<strong>Define Specificity:</strong> The ability of a test to correctly identify those WITHOUT the disease (True Negatives / [True Negatives + False Positives]).",
+                    "<strong>Define Positive Predictive Value (PPV):</strong> The probability that a patient with a POSITIVE test result actually HAS the disease.",
+                    "<strong>Define Negative Predictive Value (NPV):</strong> The probability that a patient with a NEGATIVE test result actually does NOT have the disease. This matches the statement in option (d)."
+                ],
+                explanation: "Sensitivity = True positives / (True positives + False negatives), the clinical test correctly identifies the sick patients with the disease. Specificity = True negatives / (True negatives + False positives), the test correctly identifies those patients who are not sick. Positive predictive value (PPV) = True positives / (True positives + False positives). It is also called the precision rate as it measures the proportion of patients who are correctly diagnosed when they test positive. Negative predictive value (NPV) = True negatives / (True negatives + False negatives). The likelihood ratio of a clinical test predicts the probability or the odds of having the disease when tested positive as compared with ones who test negative, i.e. = sensitivity / 1 – specificity."
+            },
+            {
+                id: "D23",
+                question: "A 36-year-old patient presents in labour to your district general hospital. She has known rheumatic aortic stenosis with a mean valvular gradient of 55 mmHg. On examination by the midwife, she is found to have cervical dilatation of 6 cm. She is now asking for pain relief. You have sited an arterial line for close blood pressure monitoring and transferred her to the obstetric HDU room. Which of the following best describes an appropriate plan for her intra-partum management?",
+                options: {
+                    a: "Combined spinal–epidural for analgesia and aim for vaginal delivery",
+                    b: "Early, semi-elective Caesarean under GA",
+                    c: "Epidural for analgesia, and consideration of instrumental delivery early during the second stage",
+                    d: "Epidural for analgesia, with a plan to use ‘quick-mix’ solution (1 ml 8.4% bicarbonate, 0.1 ml ‘1 in1000’ epinephrine, made up to 20 ml with 2% lidocaine) to achieve appropriate anaesthesia for operative delivery if required",
+                    e: "Pulmonary artery catheterization, fluid resuscitation titrated to a pulmonary artery wedge pressure of 5–12mmHg, epidural for analgesia and allow the patient to labour normally"
+                },
+                correctAnswer: "c",
+                examPoints: [
+                    "<strong>Identify Severe Aortic Stenosis:</strong> A mean gradient of 55 mmHg indicates severe aortic stenosis.",
+                    "<strong>Haemodynamic Goals:</strong> The key is to maintain 'NSR' - Normal rate, Sinus rhythm, and adequate Systemic vascular resistance. Avoid drops in preload and afterload.",
+                    "<strong>Analgesia Choice:</strong> A slowly titrated epidural is the preferred method of analgesia. Spinal anaesthesia is contraindicated due to the risk of sudden, profound sympathectomy and hypotension.",
+                    "<strong>Management of Second Stage:</strong> To avoid the haemodynamic stress of pushing (Valsalva manoeuvre), an assisted or instrumental delivery is often planned for the second stage to shorten it.",
+                    "<strong>Avoid Adrenaline:</strong> Adrenaline should be avoided in epidural solutions due to the risk of tachycardia from inadvertent intravascular injection."
+                ],
+                explanation: "In the management of a patient with aortic stenosis, the key concerns are to maintain a normal heart rate and rhythm, adequate systemic vascular resistance (SVR) and sufficient intravascular volume and venous return; in the face of a fixed stroke volume. Arterial blood pressure monitoring is indicated, and some anaesthetists advocate pulmonary artery catheterization as well to facilitate monitoring of fluid balance. Spinal anaesthesia is contraindicated, due to the significant decrease in SVR that can occur. Epidural analgesia should be slowly titrated to allow appropriate compensatory fluid administration and vasoconstriction above the level of the block. The use of adrenaline should be avoided, as inadvertent intravascular injection can cause tachycardia. Hypovolaemia and decreased venous return (preload) are of much greater concern than pulmonary oedema, therefore the pulmonary artery wedge pressure should be maintained at high-normal levels in the range of 15–17mmHg."
+            },
+            {
+                id: "D24",
+                question: "A 7-year-old girl presents to the emergency department following a suspected accidental drug overdose whilst playing in a garage. She is confused with slurred speech, mydriasis and an ataxic gait. Later, she complains of nausea and is tachypnoeic. A venous blood gas shows a severe metabolic acidosis and a BM of 7 mmol/l. After 1 hour she has a generalized tonic–clonic seizure. What is the most likely drug that has been ingested?",
+                options: {
+                    a: "Ethylene glycol",
+                    b: "Tramadol",
+                    c: "Aspirin",
+                    d: "Organophosphates",
+                    e: "Amitriptyline"
+                },
+                correctAnswer: "a",
+                examPoints: [
+                    "<strong>Location Clue:</strong> The garage setting strongly suggests exposure to automotive fluids like antifreeze, which contains ethylene glycol.",
+                    "<strong>Clinical Picture:</strong> The presentation mimics alcohol intoxication (confusion, slurred speech, ataxia) followed by severe metabolic acidosis and seizures.",
+                    "<strong>Key Lab Finding:</strong> A profound high anion gap metabolic acidosis is the hallmark of ethylene glycol poisoning.",
+                    "<strong>Sweet Taste:</strong> Ethylene glycol is a sweet-tasting liquid, making it attractive to children.",
+                    "<strong>Treatment:</strong> Treatment involves blocking the enzyme alcohol dehydrogenase with fomepizole or ethanol, and potentially haemodialysis."
+                ],
+                explanation: "Acute poisoning is relatively common and is the cause of significant morbidity and mortality. Owing to the circumstances of where the poisoning occurred and the symptoms, it is most likely this presentation is due to ethylene glycol poisoning. Ethylene glycol is a sweet-tasting liquid, which is why young children often consume it. The early presentation can look very similar to intoxication from alcohol. Patients present with a profound metabolic acidosis with a high anion gap. The metabolites of ethylene glycol can cause acute renal failure. Treatment includes ethanol, which competes for the enzyme (alcohol dehydrogenase) that metabolizes the ethylene glycol. Fomepizole blocks the metabolism of methanol and ethylene glycol and can be injected every 12 hours, but is expensive and not widely available. Haemodialysis is also helpful in ethylene glycol poisoning."
+            },
+            {
+                id: "D25",
+                question: "When a patient undergoes deep hypothermic circulatory arrest (DHCA) during aortic arch repair, all the following are consequences except:",
+                options: {
+                    a: "Left-shift in the oxygen dissociation curve",
+                    b: "Decreased cerebral metabolic rate by a factor of 2.6 for every 10-degree drop in temperature",
+                    c: "Extracellular alkalosis",
+                    d: "Altered rheology",
+                    e: "Cerebral blood flow (CBF) autoregulation maintained with pH-stat blood gas management"
+                },
+                correctAnswer: "e",
+                examPoints: [
+                    "<strong>pH-Stat vs. Alpha-Stat:</strong> This question tests the understanding of acid-base management during hypothermic cardiopulmonary bypass.",
+                    "<strong>Alpha-Stat Management:</strong> With alpha-stat, the patient's blood gas is kept normal when corrected to 37°C, resulting in a respiratory alkalosis at the patient's actual cold temperature. This strategy *preserves* cerebral blood flow (CBF) autoregulation.",
+                    "<strong>pH-Stat Management:</strong> With pH-stat, CO2 is added to the circuit to keep the pH normal at the patient's actual cold temperature. This strategy *abolishes* CBF autoregulation, leading to pressure-passive flow and potentially higher embolic risk.",
+                    "<strong>Other Effects of Hypothermia:</strong> Hypothermia causes a left-shift in the ODC (increased Hb-O2 affinity), decreased metabolic rate, alkalosis, and increased blood viscosity (altered rheology)."
+                ],
+                explanation: "CBF autoregulation is maintained with alpha-stat pH management. The other options are all consequences of DHCA. In adult aortic arch surgery the acid–base management of cardiopulmonary bypass is controversial. With a significant decrease in body core temperature, gases are more soluble in the blood and thus the pCO2 decreases and pH increases. The addition of CO2 to the circulation in the attempt to normalize blood pH (at the temperature of the patient) during DHCA deranges cerebral autoregulation, increases CBF and may increase embolic load. The alpha-stat approach aims to keep the pH neutral at blood corrected to 37 °C, and is tolerant of alkalosis at the patient’s actual temperature. The ‘alpha’ in alpha-stat refers to the ionization state of imidazole groups of intracellular proteins; the rationale cited by the proponents of alpha-stat management is that the enzymatic processes and intra-cellular protein function are better maintained when this ionization state is kept physiological."
+            },
+            {
+                id: "D26",
+                question: "A 78-year-old female is undergoing an emergency uncemented hemi-arthroplasty under general anaesthesia with associated lumbar plexus block. Following the insertion of the prosthesis into the femoral shaft, the surgeon relocates the prosthesis into the joint. Within 2 minutes the end-tidal CO2 falls from 4.6 kPa to 1.2 kPa, the pulse rate remains between 70 and 80 bpm and the blood pressure recorded is 50mmHg systolic. What is the most likely cause?",
+                options: {
+                    a: "Bone-cement-induced hypotension",
+                    b: "Endotracheal tube displacement",
+                    c: "Local anaesthetic toxicity",
+                    d: "Massive fat embolism",
+                    e: "Acute hypovolaemia"
+                },
+                correctAnswer: "d",
+                examPoints: [
+                    "<strong>Classic Triad:</strong> The sudden, catastrophic drop in end-tidal CO2, profound hypotension, and hypoxia (not explicitly stated but implied by cardiovascular collapse) is the classic triad of a massive pulmonary embolism.",
+                    "<strong>Mechanism:</strong> In this context, forceful insertion of the prosthesis into the femoral shaft can push fat, marrow, and thromboplastic material into the venous circulation, creating a massive fat embolism.",
+                    "<strong>Timing:</strong> The event occurs immediately after a high-risk manoeuvre (prosthesis insertion/relocation).",
+                    "<strong>Rule out others:</strong> It's an *uncemented* arthroplasty, ruling out bone cement syndrome. The ETCO2 trace is still present, making complete ETT displacement less likely. LA toxicity would likely present with CNS signs or arrhythmias first."
+                ],
+                explanation: "This is almost pulseless electrical activity, although continuing CO2 suggests some circulation. Given the history, it is most likely that, following forceful insertion of the prosthesis into the shaft of femur, a fat embolism was created, which then lay in the femoral vein occluded by the leg position. When the leg was straightened and patency restored to the femoral vein, the embolus could then migrate. Bone cement reaction may exert a similar effect and is characterized by hypoxia, hypotension or both and/or unexpected loss of consciousness occurring around the time of cementation, prosthesis insertion, reduction of the joint or, occasionally, limb tourniquet deflation in a patient undergoing cemented bone surgery. This surgery was, however, uncemented."
+            },
+            {
+                id: "D27",
+                question: "You are due to anaesthetize a 32-year-old male who is normally anuric with end-stage renal disease for his renal transplant. He has no other cardiorespiratory comorbidities and was last dialysed 24 hours previously. As part of your preoperative assessment you would most importantly confirm he has:",
+                options: {
+                    a: "No history of recent infection",
+                    b: "Received intravenous fluids for the period of starvation",
+                    c: "Been given ranitidine",
+                    d: "Had platelet function tests",
+                    e: "Had a potassium check at least within 6 hours of induction"
+                },
+                correctAnswer: "e",
+                examPoints: [
+                    "<strong>Hyperkalaemia is a Killer:</strong> The most immediate, life-threatening risk in an anuric ESRD patient is hyperkalaemia, which can cause fatal cardiac arrhythmias, especially upon induction of anaesthesia (e.g., with suxamethonium).",
+                    "<strong>Potassium Rises Quickly:</strong> In an anuric patient, serum potassium can rise rapidly between dialysis sessions.",
+                    "<strong>Time-Critical Check:</strong> It is absolutely essential to have a recent potassium level (within 6 hours of induction) to ensure it is within a safe range before proceeding with anaesthesia.",
+                    "<strong>Other Factors:</strong> While fluid status, infection, and aspiration prophylaxis are all important considerations, none carries the same immediate risk of cardiac arrest as unchecked hyperkalaemia."
+                ],
+                explanation: "An absolute contra-indication to renal transplant would be active infection or malignancy. Patients are very often dehydrated, as they have frequently received recent dialysis. It is important therefore to assess fluid status and administer appropriate fluids to avoid hypotension, as it increases the chances of acute tubular necrosis in the graft. Delayed gastric emptying is common in patients with uraemia and H2 antagonists should be given as a premed. A recent potassium result is essential prior to anaesthetic in patients with end-stage renal failure. This patient is anuric and the potassium can rise quickly, so a result within the preceding 6 hours is vital."
+            },
+            {
+                id: "D28",
+                question: "Pharmacokinetics of anaesthetic drugs in the morbidly obese patient changes significantly. Which of the following statements with regard to anaesthetic drug dosing in the morbidly obese is true?",
+                options: {
+                    a: "Thiopentone sodium dose for induction is calculated according to total body weight",
+                    b: "The dose of suxamethonium is calculated on the basis of lean body weight",
+                    c: "The dose of hyperbaric bupivacaine 0.5% for subarachnoid block should be halved",
+                    d: "Rocuronium dose depends on total body weight",
+                    e: "Propofol used as infusion for total intravenous anaesthesia (TIVA) should be based upon total body weight"
+                },
+                correctAnswer: "e",
+                examPoints: [
+                    "<strong>Propofol Dosing:</strong> Propofol is highly fat-soluble and has a very high clearance. Both its volume of distribution and clearance are proportional to Total Body Weight (TBW). Therefore, TIVA infusions should be based on TBW to maintain steady state.",
+                    "<strong>Induction Agents (e.g., Thiopentone):</strong> Highly fat-soluble induction agents should be dosed on Ideal Body Weight (IBW) for the initial bolus, as the central compartment volume is not significantly increased.",
+                    "<strong>Neuromuscular Blockers:</strong> Water-soluble drugs like rocuronium have a volume of distribution that correlates best with Lean Body Weight (LBW). Suxamethonium, however, is often dosed on TBW for RSI to ensure optimal intubating conditions.",
+                    "<strong>Neuraxial Anaesthesia:</strong> Doses for spinal/epidural anaesthesia should be reduced by about 25% due to a smaller epidural space volume."
+                ],
+                explanation: "In obese patients, the volume of the central compartment is unchanged, but the volume of distribution of the highly fat-soluble drugs like barbiturates increases greatly. For such drugs, the induction dose should be based on ideal body weight (IBW), as their peak plasma concentration is the same as when the dose is adjusted according to the patients cardiac output. Propofol, despite being a highly fat-soluble drug is not dosed according to the IBW, but as per total body weight (TBW) as it has a very high clearance. At a steady state, its volume of distribution and clearance are relative to TBW. The same is true when using propofol infusions for TIVA. Neuromuscular blocking drugs are water soluble and have a negligible change in the volume of distribution. Dosing by lean body weight (LBW) is more accurate (LBW = IBW + 20%). Suxamethonium doses, when used for rapid sequence, should be calculated according to the TBW as it ensures good conditions for intubation. Local anaesthetics should be calculated as per the IBW due to the risk of toxicity at higher doses. When used neuraxially, the dose should be decreased by 25%. This is because the volume of the epidural space in the obese is reduced due to presence of excess fat and engorged veins. The appropriate dosing scale for most anaesthetic drugs including opioids in the obese is usually LBW."
+            },
+            {
+                id: "D29",
+                question: "You assess a 65-year-old gentleman scheduled for an elective abdominal aortic aneurysm repair the following day. You notice he is not currently taking beta-blockers. Regarding the initiation of therapy, which of the following is appropriate?",
+                options: {
+                    a: "50 mg metoprolol orally 2 hours preoperatively",
+                    b: "5 mg atenolol intravenously prior to induction, titrated to heart rate",
+                    c: "Postpone and give 2.5 mg bisoprolol for three days prior to surgery",
+                    d: "Postpone and give 2.5 mg bisoprolol initially, for at least a week prior to surgery, dose titrated to heart rate",
+                    e: "Beta-blockers are not indicated in this case"
+                },
+                correctAnswer: "d",
+                examPoints: [
+                    "<strong>POISE Trial Impact:</strong> The POISE trial showed that while acute perioperative beta-blockade reduced cardiac risk, it increased all-cause mortality and stroke risk.",
+                    "<strong>Current Guidelines (ESC/ACCF/AHA):</strong> If beta-blockade is indicated for a high-risk patient undergoing high-risk surgery (like this one), therapy should be started early—days to weeks before surgery.",
+                    "<strong>Titration is Key:</strong> The dose should be started low and titrated slowly to a target heart rate (e.g., 60-80 bpm) while avoiding hypotension.",
+                    "<strong>Avoid Acute Initiation:</strong> Starting beta-blockers acutely on the day of surgery is associated with harm and is contraindicated by current guidelines."
+                ],
+                explanation: "The current available guidelines concerned with the use of perioperative beta-blockers have been produced by the European Society of Cardiology (ESC) and the American College of Cardiology Foundation/American Heart Association (ACCF/AHA). These were updated following the results of the PeriOperative Ischemia Study Evaluation Trial (POISE), which showed that beta blockade reduced cardiac risk, but increased all-cause mortality and the risk of disabling stroke. The main points from these guidelines are: Chronic therapy with beta-blockers should be continued; Beta-blockers should be titrated to heart rate 60–80 bpm with systolic pressure more than 100mmHg (ESC) or in the absence of hypotension (ACCF/AHA); Should it be indicated, beta-blocker therapy should be started early, from days to weeks before surgery; High-cardiac-risk patients undergoing high-risk surgery, particularly vascular, are more likely to benefit than low-risk patients."
+            },
+            {
+                id: "D30",
+                question: "You are asked to anaesthetize a 30-year-old male for resection of an abdominal phaeochromocytoma. Your preoperative assessment should focus on:",
+                options: {
+                    a: "Detecting a high haematocrit, as it is a reliable indicator of volaemic status",
+                    b: "Searching for associations, such as in multiple endocrine neoplasia (MEN) 2A.",
+                    c: "Assessment of the sympathetic blockade by α and β antagonists, with an adequately controlled heart rate and blood pressure.",
+                    d: "Achieving good premedication with temazepam",
+                    e: "Arranging an intensive care or high dependency bed postoperatively."
+                },
+                correctAnswer: "c",
+                examPoints: [
+                    "<strong>Core of Preoperative Management:</strong> The single most important focus of preoperative assessment for phaeochromocytoma is confirming adequate alpha and subsequent beta-blockade.",
+                    "<strong>Goals of Blockade:</strong> The goal is to control blood pressure and heart rate to prevent catastrophic hypertensive crises during anaesthetic induction and surgical manipulation of the tumour.",
+                    "<strong>Assessing Adequacy:</strong> This includes checking for controlled BP (e.g., <160/90 mmHg), postural normotension, and a controlled heart rate (e.g., 60-80 bpm).",
+                    "<strong>Other Factors:</strong> While assessing for MEN syndromes and arranging a post-op bed are important parts of the overall plan, they are secondary to ensuring the patient is pharmacologically prepared for surgery."
+                ],
+                explanation: "Although b and e are true, they should not be the focus of your preoperative assessment. Although the haematocrit is usually high or normal, it is not a reliable indicator of volume status. Premedication may be useful, but it is not essential. Ensuring an adequate postoperative bed is an essential part of their whole perioperative management, it is not the focus of your preoperative assessment. Evidence of end-organ damage (such as cerebral infarction, hypertensive encephalopathy, intracranial haemorrhage or subarachnoid haemorrhage, acute MI or unstable angina, acute pulmonary oedema and aortic dissection) should also be sought as part of your preoperative assessment."
+            }
+        ];
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        // DOM element references
+        const quizContainer = document.getElementById('quiz-container');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const questionArea = document.getElementById('question-area');
+        const questionTitle = document.getElementById('question-title');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+        const summaryScreen = document.getElementById('summary-screen');
+        const scoreEl = document.getElementById('score');
+        const wrongAnswersSummary = document.getElementById('wrong-answers-summary');
+        const wrongQuestionsList = document.getElementById('wrong-questions-list');
+        const allCorrectMsg = document.getElementById('all-correct-msg');
+        const restartBtn = document.getElementById('restart-btn');
+        const wrongSerialList = document.getElementById('wrong-serial-list');
+        const wrongSerialHeader = document.getElementById('wrong-serial-header');
+
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryScreen.classList.add('hidden');
+            questionArea.classList.remove('hidden');
+            document.getElementById('quiz-header').classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            loadQuestion();
+        }
+        
+        function loadQuestion() {
+            // Reset feedback and buttons from previous question
+            feedbackArea.classList.add('hidden');
+            feedbackArea.innerHTML = '';
+            nextBtn.classList.add('hidden');
+
+            // Get current question data
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update question text and title
+            questionTitle.textContent = `Question ${currentQuestion.id}`;
+            questionText.textContent = currentQuestion.question;
+
+            // Clear old options and create new ones
+            optionsContainer.innerHTML = '';
+            Object.entries(currentQuestion.options).forEach(([key, value]) => {
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-3">${key.toUpperCase()}.</span> ${value}`;
+                button.className = 'option-btn w-full text-left p-4 bg-slate-100 rounded-lg border-2 border-transparent hover:bg-slate-200 disabled:opacity-70 disabled:cursor-not-allowed';
+                button.dataset.answer = key;
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            });
+
+            // Update progress bar
+            const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        function selectAnswer(e) {
+            const selectedButton = e.currentTarget;
+            const selectedAnswer = selectedButton.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const correctAnswer = currentQuestion.correctAnswer;
+
+            // Disable all option buttons
+            const optionButtons = optionsContainer.querySelectorAll('.option-btn');
+            optionButtons.forEach(btn => btn.disabled = true);
+
+            // Check if the answer is correct
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                selectedButton.classList.add('correct');
+                showFeedback(true, currentQuestion.examPoints);
+            } else {
+                selectedButton.classList.add('incorrect');
+                // Highlight the correct answer
+                const correctButton = optionsContainer.querySelector(`[data-answer="${correctAnswer}"]`);
+                correctButton.classList.add('correct');
+                wrongAnswers.push(currentQuestion);
+                showFeedback(false, currentQuestion.explanation);
+            }
+
+            // Show the next button
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, content) {
+            feedbackArea.innerHTML = ''; // Clear previous feedback
+            const feedbackCard = document.createElement('div');
+            feedbackCard.className = 'p-4 rounded-lg';
+
+            if (isCorrect) {
+                feedbackCard.classList.add('bg-green-50', 'border', 'border-green-200');
+                let pointsHTML = content.map(point => `<li class="mb-2">${point}</li>`).join('');
+                feedbackCard.innerHTML = `
+                    <h3 class="text-lg font-bold text-green-700 mb-2">Correct!</h3>
+                    <p class="text-green-600 font-semibold mb-3">Key Exam Points:</p>
+                    <ul class="list-disc list-inside text-green-700 space-y-1">${pointsHTML}</ul>`;
+            } else {
+                feedbackCard.classList.add('bg-red-50', 'border', 'border-red-200');
+                feedbackCard.innerHTML = `
+                    <h3 class="text-lg font-bold text-red-700 mb-2">Incorrect</h3>
+                    <p class="text-red-600 font-semibold mb-3">Explanation:</p>
+                    <p class="text-red-800 leading-relaxed">${content}</p>`;
+            }
+            feedbackArea.appendChild(feedbackCard);
+            feedbackArea.classList.remove('hidden');
+        }
+
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            // Hide quiz elements
+            questionArea.classList.add('hidden');
+            document.getElementById('quiz-header').classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+
+            // Show summary screen
+            summaryScreen.classList.remove('hidden');
+            scoreEl.textContent = `${score} / ${quizData.length}`;
+
+            // Populate wrong answers
+            wrongQuestionsList.innerHTML = '';
+            if (wrongAnswers.length === 0) {
+                allCorrectMsg.classList.remove('hidden');
+                wrongSerialHeader.classList.add('hidden');
+                wrongSerialList.classList.add('hidden');
+            } else {
+                allCorrectMsg.classList.add('hidden');
+                wrongSerialHeader.classList.remove('hidden');
+                wrongSerialList.classList.remove('hidden');
+
+                const wrongIds = wrongAnswers.map(q => q.id).join(', ');
+                wrongSerialList.textContent = wrongIds;
+
+                wrongAnswers.forEach(q => {
+                    const div = document.createElement('div');
+                    div.className = 'p-4 border border-slate-200 rounded-lg';
+                    div.innerHTML = `
+                        <p class="font-bold text-slate-800 mb-2">Q${q.id}: ${q.question}</p>
+                        <p class="text-green-700 font-semibold mb-2">Correct Answer: (${q.correctAnswer.toUpperCase()}) ${q.options[q.correctAnswer]}</p>
+                        <p class="font-semibold text-slate-600">Explanation:</p>
+                        <p class="text-slate-700 text-sm">${q.explanation}</p>
+                    `;
+                    wrongQuestionsList.appendChild(div);
+                });
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', handleNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial load
+        startQuiz();
+    </script>
+</body>
+</html>

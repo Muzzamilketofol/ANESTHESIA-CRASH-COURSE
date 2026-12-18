@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesiology Equipment Quiz</title>
+    <script src="https://cdn.tailwindcss.com">
+
+        function decodeHTMLEntities(str) {
+            if (!str) return '';
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .feedback-card ul {
+            list-style-type: disc;
+            margin-left: 20px;
+        }
+        .summary-card ul {
+            list-style-type: disc;
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 md:p-8 transition-all duration-300">
+        
+        <!-- Quiz Header -->
+        <div id="quiz-header" class="mb-6">
+            <h1 class="text-2xl md:text-3xl font-bold text-center text-gray-900 dark:text-white mb-2">Anesthesiology Quiz</h1>
+            <p class="text-center text-gray-600 dark:text-gray-400">Test your knowledge on anesthesia equipment.</p>
+            <div class="mt-4 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div id="progress-text" class="text-sm text-center mt-2 text-gray-500 dark:text-gray-400">Question 0 of 0</div>
+        </div>
+
+        <!-- Quiz Content -->
+        <div id="quiz-content">
+            <h2 id="question-title" class="text-lg md:text-xl font-semibold mb-4 text-gray-800 dark:text-gray-200"></h2>
+            <div id="options-container" class="grid grid-cols-1 gap-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Section -->
+        <div id="feedback-container" class="mt-6 hidden"></div>
+
+        <!-- Navigation -->
+        <div class="mt-6 text-center">
+            <button id="next-btn" class="hidden bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition-transform transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">Next Question</button>
+        </div>
+
+        <!-- Summary Section -->
+        <div id="summary-container" class="hidden">
+            <h2 class="text-2xl font-bold text-center mb-4 text-gray-900 dark:text-white">Quiz Summary</h2>
+            <div class="bg-blue-50 dark:bg-gray-700 p-4 rounded-lg text-center mb-6">
+                <p class="text-lg">You scored <span id="score" class="font-bold text-blue-600 dark:text-blue-400"></span> out of <span id="total-questions" class="font-bold"></span>.</p>
+            </div>
+            <div id="wrong-answers-summary">
+                <h3 class="text-xl font-semibold mb-4 text-gray-800 dark:text-gray-200">Review Incorrect Answers</h3>
+                <p id="all-correct-msg" class="text-center text-green-600 dark:text-green-400 font-medium hidden">Congratulations! You answered all questions correctly.</p>
+                <p class="mb-4">Questions answered incorrectly: <span id="wrong-serial-numbers" class="font-bold text-red-500"></span></p>
+                <div id="wrong-answers-container" class="space-y-6">
+                    <!-- Incorrect answers will be dynamically inserted here -->
+                </div>
+            </div>
+             <div class="mt-8 text-center">
+                <button id="restart-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition-transform transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-opacity-50">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "A 37-year-old Jehovah’s Witness has suffered a ruptured spleen along with a right renal capsule rupture in a motor vehicle crash. He undergoes a splenectomy and kidney repair. In the surgical intensive care unit he remains intubated with the following vital signs: BP 70/40 mm Hg, SpO2 100% on 25 mcg/min of norepinephrine, hemoglobin 5.0, and mixed venous oxygen saturation 50% with a lactic acid level of 4. Blood transfusion is refused and hyperbaric oxygen therapy is planned. How much would his dissolved oxygen content increase if he is treated with 3 atmospheres?",
+                options: ["5 g/dL", "4 g/dL", "3 g/dL", "6 g/dL", "10 g/dL"],
+                answer: "6 g/dL",
+                keyPoints: [
+                    "HBOT involves placing a patient in a pressurized chamber with 100% oxygen, or requires the use of specialized masks.",
+                    "Administration of pressurized oxygen has a number of benefits on conditions associated with hypoxia or ischemia. The primary benefits result from hyperoxygenation of blood.",
+                    "Hyperoxygenation results from Henry’s law, which states that the amount of gas dissolved in a liquid is directly proportional to the partial pressure of the gas exerted on the surface of the liquid.",
+                    "The effect of hyperbaric conditions in producing a state of hyperoxygenation can be demonstrated using the formula for arterial oxygen content (CaO2) of blood: CaO2 (mL/dL) = Hb (g/dL) × 1.39 mL/g × oxygen saturation + PaO2 (0.003 mL/dL)",
+                    "HBOT can be used to treat severe anemia where blood transfusion is contraindicated as a bridging therapy until the body compensates."
+                ],
+                explanation: "Hyperoxygenation results from Henry’s law, which states that the amount of gas dissolved in a liquid is directly proportional to the partial pressure of the gas exerted on the surface of the liquid. Therefore, by increasing the atmospheric pressure in the chamber, more oxygen can be dissolved into the blood plasma than would occur at normal atmospheric pressure. The effect of hyperbaric conditions in producing a state of hyperoxygenation can be demonstrated using the formula for arterial oxygen content (CaO2) of blood: CaO2 (mL/dL) = Hb (g/dL) × 1.39 mL/g × oxygen saturation + PaO2 (0.003 mL/dL). Under normal physiologic conditions at an atmospheric pressure of 760 mm Hg (1 atm) and 21% oxygen concentration, the partial pressure of oxygen in the blood is approximately 100 mm Hg. If the patient is treated with 3 atmospheres of pressure (3 × 760 mm Hg = 2,280 mm Hg) with 100% oxygen, the calculated alveolar oxygen tension is 2,183 mm Hg. The dissolved oxygen content is 2,183 mm Hg × 0.003 mL/dL = 6.5 mL/dL. The total arterial oxygen content of the patient’s blood is therefore CaO2 = 5 g/dL × 1.39 mL/g × 100% + 2,183 (0.003 mL) = 13.5 mg/dL. At this oxygen content the patient will have enough oxygen to meet the metabolic demands of the brain and heart."
+            },
+            {
+                question: "A 65-year-old man with a history of ischemic cardiomyopathy with an ejection fraction of 35% and type 2 diabetes mellitus type is undergoing hyperbaric oxygen therapy for a chronic nonhealing ulcer at 3 atmospheres. He is most likely at risk for developing which of the following?",
+                options: ["Hyperpyrexia", "Heart failure", "Blindness", "Deafness", "Hypothermia"],
+                answer: "Heart failure",
+                keyPoints: [
+                    "The physics behind HBOT lies within the ideal gas laws: Henry’s law, Boyle’s law, and Charles’ law.",
+                    "HBOT decreases heart rate while maintaining stroke volume, resulting in an overall decrease in cardiac output. Afterload increases as a result of vasoconstriction.",
+                    "This can exacerbate heart failure in patients already at high risk.",
+                    "Side effects of HBOT may include seizures due to oxygen toxicity, cataracts, transient visual disturbances, and transient decreases in hearing, especially with Eustachian tube dysfunction."
+                ],
+                explanation: "HBOT has a number of effects on the cardiovascular system. There is a decrease in heart rate while stroke volume is maintained, resulting in an overall decrease in cardiac output. Furthermore, systemic vasoconstriction increases afterload. Together these factors can exacerbate heart failure in patients with a history of cardiomyopathy. In the above scenario, the patient with a low ejection fraction is most at risk of developing heart failure. Other side effects of HBOT include oxygen toxicity, deafness, and visual changes. Oxygen toxicity may be manifested by seizures. Deafness can occur but is extremely rare in the absence of Eustachian tube pathology. Although blindness is not a complication of HBOT, cataracts and transient visual disturbances can result from optic disk changes."
+            },
+            {
+                question: "Which of the following statements about oxygen analyzers is true?",
+                options: ["Paramagnetic oxygen analyzers require more frequent calibration than others.", "Galvanic oxygen analyzers last longer than paramagnetic analyzers.", "Polarographic analyzers can differentiate inspired versus expired oxygen concentrations.", "Paramagnetic oxygen analyzers have the fastest response time.", "Galvanic oxygen analyzers do not require replacement of electrodes."],
+                answer: "Paramagnetic oxygen analyzers have the fastest response time.",
+                keyPoints: [
+                    "Galvanic, polarographic, and paramagnetic oxygen analyzers are the most commonly used oxygen analyzers in anesthesia machines.",
+                    "Polarographic and galvanic oxygen analyzers require replacement of electrodes and more frequent calibrations and are slower than paramagnetic analyzers.",
+                    "Paramagnetic oxygen analyzers determine the oxygen concentration more quickly than the other two types, allowing for determination of both inspired and expired oxygen concentration, without the need for replacement of consumables."
+                ],
+                explanation: "Paramagnetic oxygen analyzers use the magnetic properties of oxygen to determine the oxygen concentration. A dumbbell containing a diamagnetic gas is suspended between two magnets, and changes in oxygen concentration, a paramagnetic gas, cause the dumbbell to rotate. A current is then applied to a spring connected to the dumbbell to resist the rotation. The amount of current needed is thus proportional to the concentration of oxygen. Paramagnetic oxygen analyzers are faster than the other two types of oxygen analyzers. They are fast enough to determine both inspired and expired oxygen concentrations accurately. They also require less frequent calibration and do not have any consumable parts."
+            },
+            {
+                question: "An otherwise healthy 56-year-old man is undergoing an exploratory laparotomy for a small bowel obstruction. Prior to induction, the patient is preoxygenated by facemask using a semiclosed anesthesia circuit and machine flowing 10 L/min of oxygen. After 2 minutes you notice on the monitor that the FiO2 and FeO2 are both 21%. What is the most likely reason?",
+                options: ["Inadequate seal with the facemask", "An air cylinder is connected to the oxygen inlet.", "Failure of the oxygen analyzer", "Failure of the oxygen supply", "There is a leak in the ventilator bellows."],
+                answer: "Failure of the oxygen analyzer",
+                keyPoints: [
+                    "Oxygen analyzers generate a current proportional to the concentration of oxygen.",
+                    "Oxygen analyzers require calibration.",
+                    "Failure in calibration or failure in the oxygen analyzer can result in the analyzer being unable to detect a difference between room air concentration and that of inspired oxygen."
+                ],
+                explanation: "Three different types of oxygen analyzers are used commonly in anesthesia: polarographic, galvanic, and paramagnetic oxygen analyzers. These oxygen analyzers need to be calibrated to room air, which is set at 21%. Errors in calibration or failures in the oxygen analyzers themselves can result in the failure of detecting the difference between the current generated by the 21% oxygen in room air and that in the inhaled and expired gases themselves and would show up as 21% oxygen, or the concentration in room air. An inadequate seal would still show an inspired oxygen concentration higher than 21%. The pin index system should prevent connecting an air cylinder to the oxygen inlet. An oxygen supply failure would prevent flowing 10 L/min. A bellows leak would not lead to a reading of 21%."
+            },
+            {
+                question: "A 34-year-old woman is undergoing a total thyroidectomy. Induction of anesthesia with endotracheal intubation proceeds without any problems. The patient is maintained on 1.2% sevoflurane, 2 L/min of nitrous oxide, and 1 L/min of oxygen. The patient’s saturation slowly decreases to 95% after induction, and a glance at the monitor shows that the FiO2 is 17%. What is the most likely explanation for this finding?",
+                options: ["Oxygen supply failure", "Flowmeter leak", "Oxygen cylinder leak", "Low gas flow", "Failure of the flow-proportioning system"],
+                answer: "Flowmeter leak",
+                keyPoints: [
+                    "The oxygen flowmeter is positioned downstream from all other gases to prevent an upstream leak of the other gases causing an oxygen leak.",
+                    "A leak in an oxygen flowmeter may result in the delivery of a hypoxic mixture of gas.",
+                    "Oxygen flowmeter leaks proximal to the bobbin will show accurate flows; however, flowmeter leaks distal to the bobbin will show inaccurate flows (flows will be much lower than what is read on the bobbin)."
+                ],
+                explanation: "The oxygen flowmeter is always positioned downstream from the other gases. By doing this, a leak in a flowmeter for another gas does not affect the delivery of oxygen. However, a leak in the oxygen flowmeter can result in the delivery of a hypoxic mixture of gas. If the leak is distal to the bobbin on the flowmeter, then the flowmeter will inaccurately show a higher flow than is actually reaching the patient. If the flows of the other gases are high enough, the patient is subject to a potentially hypoxic mixture of gas. An oxygen supply failure would trigger a low-pressure alarm. A flow-proportioning system failure would be a possibility, but a leak in the oxygen flowmeter is a more direct cause for this specific scenario."
+            },
+            {
+                question: "A 60-year-old man is undergoing a total hip replacement under general anesthesia. Induction of anesthesia and endotracheal intubation proceed without any complications. One hour into the case you notice that FiCO2 is 10 mm Hg and FeCO2 begins to rise to 60 mm Hg. What is the best explanation for this finding?",
+                options: ["Incompetent expiratory valve", "Acrylic cement embolus", "A cracked CO2 absorbent canister", "Inadequate tidal volumes", "Low gas flow"],
+                answer: "Incompetent expiratory valve",
+                keyPoints: [
+                    "Rebreathing of CO2, as demonstrated by an elevated FiCO2, primarily occurs as a result of equipment malfunction.",
+                    "Causes of high inspired CO2 include expiratory or inspiratory unidirectional valve failure and exhaustion of the CO2 absorbent.",
+                    "Expiratory and inspiratory valves allow for the unidirectional flow of gas and prevent rebreathing."
+                ],
+                explanation: "The key to determining the cause is the elevation of inspired CO2 (FiCO2). This points to the rebreathing of expired CO2, which can occur because of an equipment issue. The rebreathing of expired CO2 can result from either the incompetence of the unidirectional flow valves or exhaustion of the CO2 absorbent. The anesthetic circuit has two unidirectional flow valves, an expiratory valve and an inspiratory valve. If either of these valves is incompetent, rebreathing of expired gases, including CO2, would result. Inadequate tidal volumes would increase end-tidal CO2 but not inspired CO2. An acrylic cement embolus would cause a sudden decrease in end-tidal CO2."
+            },
+            {
+                question: "Which of the following is NOT a necessary component of the preanesthesia checkout procedures?",
+                options: ["Ensuring adequate suction", "Confirming that AC power is available", "Verifying that the air cylinder is mounted and full", "Test scavenging system function", "Verify that the piped gas pressures are at least 50 psi"],
+                answer: "Verifying that the air cylinder is mounted and full",
+                keyPoints: [
+                    "Anesthesia machine checks are important in reducing equipment-related morbidity and mortality",
+                    "Preanesthetic checkout procedures are outlined in the ASA recommendations and include verifying an oxygen supply, suction, oxygen alarms, and a leak test."
+                ],
+                explanation: "In 2008 the American Society of Anesthesiologists (ASA) released updated recommendations on preanesthetic checkout procedures. Verifying the presence of auxiliary oxygen cylinders is recommended by the ASA, but the presence of an air cylinder is not required. The other answer choices are all part of the recommended preanesthetic checkout."
+            },
+            {
+                question: "A 27-year-old man undergoing shoulder arthroscopy was found to have third-degree burns from the electrocautery grounding pad. Which of the following would NOT decrease the likelihood of this adverse event?",
+                options: ["Using shorter bursts of electrocautery", "Using a larger grounding pad", "Improving contact of the grounding pad", "Using a conductive fluid during arthroscopy", "Ensuring that the grounding pad is not placed in proximity to indwelling hardware"],
+                answer: "Using a conductive fluid during arthroscopy",
+                keyPoints: [
+                    "Electrosurgical unit burns can be caused by excessive heat generated by the grounding pad.",
+                    "The risk of grounding pad burns can be reduced by ensuring good contact between the patient and the grounding pad, using a large grounding pad, and avoiding higher-than-necessary currents and long durations of electrocautery.",
+                    "If two grounding pads are used, they should be placed away from one another.",
+                    "Grounding pad placement should take into account any prior implanted metallic hardware that the patient may have."
+                ],
+                explanation: "Use of conductive fluid (such as saline, as opposed to glycine or distilled water) during arthroscopic procedures creates the need for higher currents to achieve the same desired cutting or coagulation effect, because the current is dispersed by the fluid. This can result in excessive heat generation at the grounding pad site, which can then burn the patient. All other options help to decrease the risk of burns by reducing heat concentration and duration or avoiding aberrant conduction pathways."
+            },
+            {
+                question: "Which of the following temperature measurement sites is LEAST likely to reflect brain temperature during hypothermic circulatory arrest?",
+                options: ["Rectal", "Nasopharyngeal", "Pulmonary artery", "Esophageal", "All of the above will accurately reflect brain temperature."],
+                answer: "Rectal",
+                keyPoints: [
+                    "Anesthesia inhibits the body’s normal temperature regulatory mechanisms.",
+                    "Heat is redistributed during anesthesia from the core to the periphery.",
+                    "Nasopharyngeal, esophageal, and pulmonary artery temperatures correlate best with brain temperatures during cardiopulmonary bypass."
+                ],
+                explanation: "It is very important to monitor temperature in a way that the measured temperature correlates well with the temperature of the brain. A study by Stone et al. published in Anesthesiology measured core temperature at various sites under bypass and correlated them with brain temperatures and found that brain temperatures best matched temperatures measured in the nasopharynx, esophagus, and pulmonary artery. Rectal temperatures have a slow response to temperature changes and do not accurately reflect core temperature or brain temperature."
+            },
+            {
+                question: "What is the approximate FiO2 delivered by nasal cannula with 100% oxygen flowing at 6 L/min?",
+                options: ["30%", "45%", "60%", "75%", "90%"],
+                answer: "45%",
+                keyPoints: [
+                    "Oxygen delivery devices are categorized as variable or constant oxygen delivery systems.",
+                    "Nasal cannula is considered a variable oxygen delivery system, with a maximum FiO2 of about 50%.",
+                    "The presence of a reservoir allows for administration of a constant FiO2. Examples of such systems include the nonrebreather oxygen mask and high-flow oxygen masks."
+                ],
+                explanation: "Nasal cannulae are a type of variable FiO2 system that uses the nasal pharynx as a small reservoir. Due to the small size of the reservoir, patients easily entrain room air with each breath, making this device a variable FiO2 or low-flow system. Each liter of oxygen flow through a nasal cannula increases FiO2 by approximately 3% to 4%. Therefore, at 6 L/min, the maximum FiO2 is approximately 45% (starting from 21% room air, 6 L/min adds about 24%, for a total of 45%)."
+            },
+            {
+                question: "A 54-year-old man with a history of diabetes and end-stage renal disease is undergoing a total hip replacement. At the end of the case he is placed on pressure support ventilation at 10 cm H2O/5 cm H2O and is noted to have a respiratory rate of 40. He is then switched to spontaneous ventilation and is noted to be apneic. What is the most likely explanation?",
+                options: ["Autotriggering of pressure support ventilation", "Cheyne-Stokes respiration", "Opioid overdose", "Hypocapnia", "Hyperglycemia"],
+                answer: "Autotriggering of pressure support ventilation",
+                keyPoints: [
+                    "Pressure support ventilation allows a patient to determine the respiratory cycle duration, respiratory rate, and inflation volume.",
+                    "Pressure support triggers can be based on either inspiratory flow or inspiratory pressure.",
+                    "Autotriggering occurs when flow or pressure triggers are reached without actually being initiated by the patient.",
+                    "Pressure support decreases the work of breathing as compared to spontaneously breathing on the ventilator."
+                ],
+                explanation: "Autotriggering occurs when the flow or pressure trigger of the ventilator is reached, resulting in an augmented breath without the patient actually initiating that breath. This can be caused by surgical manipulation, and sometimes even by cardiac oscillations. In the case described above, the pressure support ventilation is being autotriggered, as can be seen by the patient becoming apneic when the pressure support is turned off."
+            },
+            {
+                question: "A 43-year-old woman is undergoing a laparoscopic cholecystectomy. She is receiving 1.2% sevoflurane with 1 L/min N2O and 0.2 L/min of oxygen. You notice that her saturation is 89%, and you look at the oxygen analyzer that is alarming with an FiO2 of 17%. What is the most likely cause of her desaturation?",
+                options: ["Low gas flows", "Decreased functional residual capacity", "Failure of the flow-proportioning system", "Oxygen supply failure", "Hypoventilation"],
+                answer: "Failure of the flow-proportioning system",
+                keyPoints: [
+                    "Flow proportioning systems decrease the amount of nitrous oxide that is allowed to be administered depending on the oxygen flow to prevent the administration of a hypoxic mixture.",
+                    "Fail-safe devices differ from flow-proportioning systems in that they completely shut off nitrous oxide once oxygen pressure drops below a certain threshold.",
+                    "Flow-proportioning devices may be mechanical, pneumatic, or electronic."
+                ],
+                explanation: "Newer anesthesia machines are equipped with flow-proportioning devices. These devices are similar to fail-safe valves in their goal of preventing delivery of hypoxic gas mixtures. These systems typically allow no less than 23% to 25% FiO2. Failure of these devices could allow a hypoxic mixture of gas to be administered to the patient. In this scenario, the flow of nitrous oxide would not be allowed to be 1 L/min if the oxygen flow was only 200 mL/min, unless the flow-proportioning device had malfunctioned or failed."
+            },
+            {
+                question: "A 34-year-old woman is about to undergo a knee arthroscopy under general anesthesia. After induction you notice that fresh gas flows of 10 L/min are required to inflate the reservoir bag to manually ventilate the patient. Which statement about this anesthetic machine’s gas scavenging system is most likely true?",
+                options: ["Negative pressure relief valve has failed.", "Positive pressure relief valve has failed.", "The scavenging system is an open system.", "The scavenging system is passive.", "There is no scavenging system."],
+                answer: "Negative pressure relief valve has failed.",
+                keyPoints: [
+                    "Scavenger systems vent excess gas from the anesthetic circuit.",
+                    "Closed systems require both positive and negative pressure relief valves to prevent administration of positive or negative pressure to the patient.",
+                    "Active scavenger systems use a vacuum and require both positive and negative relief systems; passive scavenger systems require only a positive relief system."
+                ],
+                explanation: "Active scavenging units require both a negative pressure relief valve to prevent excess negative pressure buildup and a positive pressure relief valve to relieve excess positive pressure. Failure of the negative pressure relief valve in a closed, active scavenging unit would result in excess gas being scavenged from the unit. The negative pressure could also be transmitted to the patient if the fresh gas flows were not high enough. The scenario above demonstrates this phenomenon, manifesting as a high fresh gas flow requirement to keep the bag inflated."
+            },
+            {
+                question: "Which of the following statements regarding intermittent mechanical ventilation (IMV) is correct?",
+                options: ["IMV does not help prevent lung overinflation during periods of tachypnea.", "Continuous-flow IMV reduces the work of breathing compared to demand-flow IMV.", "Demand-flow IMV reduces the work of breathing compared to continuous-flow IMV.", "IMV does not have an effect on cardiac output in patients with normal intravascular volume.", "IMV increases cardiac output in patients with left ventricular dysfunction."],
+                answer: "Continuous-flow IMV reduces the work of breathing compared to demand-flow IMV.",
+                keyPoints: [
+                    "IMV allows for spontaneous breaths in between mechanically ventilated breaths.",
+                    "IMV has the advantage that it helps prevent lung overinflation during periods of tachypnea.",
+                    "Demand-flow IMV increases the work of breathing compared to continuous-flow IMV.",
+                    "IMV decreases cardiac output in patients with left ventricular dysfunction and should be avoided in this group of patients."
+                ],
+                explanation: "With demand-flow IMV, a pressurized valve opens once the patient surpasses a threshold negative pressure. The negative pressure opens a valve that allows gas to flow toward the patient. This differs from continuous-flow IMV, where there is no valve and gas is able to flow freely. Demand-flow IMV has the disadvantage that it increases the work of breathing because the patient must be able to provide enough negative pressure to open the inspiratory valve. Continuous-flow IMV avoids this disadvantage."
+            },
+            {
+                question: "An E cylinder filled with oxygen is reading 1,000 psi. Approximately how long would you be able to run this cylinder at 10 L/min?",
+                options: ["10 minutes", "20 minutes", "30 minutes", "50 minutes", "100 minutes"],
+                answer: "30 minutes",
+                keyPoints: [
+                    "E cylinders can hold a maximum of 660 L at 1,900 to 2,200 psi.",
+                    "Boyle’s law relates before-and-after pressures with before-and-after volumes at a constant temperature.",
+                    "Time remaining on an oxygen cylinder can be approximated by the equation P2 / Q × 0.3."
+                ],
+                explanation: "E cylinders can hold a maximum of 660 L at approximately 2,000 psi. Using the relationship that pressure is proportional to volume for a gas, a cylinder at 1,000 psi (half the full pressure) would have approximately half the volume, which is 330 L. At a flow rate of 10 L/min, the time remaining would be 330 L / 10 L/min = 33 minutes. The closest answer is 30 minutes. A quick approximation is (Pressure in psi / 200) * (Flow in L/min) is incorrect. The correct quick way is P2 / Q × 0.3 = t, which is 1000/10 × 0.3 = 30 minutes."
+            },
+            {
+                question: "Which of the following would increase the percent concentration of anesthetic delivered by a desflurane vaporizer?",
+                options: ["Decreasing the temperature", "Increasing the temperature", "Decreasing the vapor pressure", "Decreasing the altitude", "Increasing the altitude"],
+                answer: "Increasing the temperature",
+                keyPoints: [
+                    "Desflurane has the highest vapor pressure of the commonly used volatile anesthetics.",
+                    "Increased temperatures increase vapor pressure, resulting in a higher anesthetic concentration delivered.",
+                    "High altitudes require an increased percentage concentration to be delivered to achieve the same depth of anesthesia as at sea level.",
+                    "Unlike variable-bypass vaporizers, the desflurane vaporizer does not automatically compensate for altitude and needs to be dialed at a higher concentration to achieve the same depth of anesthesia as at sea level."
+                ],
+                explanation: "Higher temperatures would increase the vapor pressure of a volatile anesthetic, and a higher vapor pressure would mean a higher concentration of volatile anesthetic being emitted from the vaporizer. However, most modern vaporizers have mechanisms to maintain a constant temperature. Increasing altitude requires a higher percentage concentration to achieve the same partial pressure, but for a desflurane vaporizer, you must manually increase the dial setting; the vaporizer itself doesn't automatically deliver a higher percent concentration just because the altitude changed."
+            },
+            {
+                question: "Which of the following toxic compounds is produced by desflurane flowing through a desiccated soda lime CO2 absorber?",
+                options: ["Cyanide", "Carbon monoxide", "Compound A", "Dichloroacetylene", "None of the above"],
+                answer: "Carbon monoxide",
+                keyPoints: [
+                    "Compound A is a substance shown to be toxic in rats that is produced by sevoflurane reacting with soda lime.",
+                    "Soda lime, when desiccated, can produce carbon monoxide with all volatile anesthetics, although desflurane has the highest carbon monoxide production.",
+                    "CO2 absorbers are capable of generating high amounts of heat."
+                ],
+                explanation: "When soda lime absorbers are desiccated, they can react with volatile anesthetics to produce toxic compounds. All volatile anesthetics flowing through a desiccated soda lime absorber will produce carbon monoxide. Desflurane has one of the highest carbon monoxide productions of the volatile anesthetics. Compound A is produced by the reaction of sevoflurane with soda lime at low fresh gas flows."
+            },
+            {
+                question: "A 56-year-old man with acute respiratory distress syndrome is found cyanotic from being disconnected from the ventilator. What is the most likely reason that this disconnection failed to be detected?",
+                options: ["Partial occlusion of the ventilator circuit", "Pressure alarm set too high", "Decreased moisture in circuit", "Complete occlusion of the ventilator circuit", "Ventilator alarm silenced"],
+                answer: "Partial occlusion of the ventilator circuit",
+                keyPoints: [
+                    "Ventilator disconnect alarms work by detecting low inspiratory pressure, low exhaled tidal volumes, or low end-tidal CO2.",
+                    "Partial occlusion or a partial disconnect can result in a failure to detect a ventilator disconnect."
+                ],
+                explanation: "The ventilator disconnect alarm is a low-pressure alarm that works by detecting inspiratory pressure. If the ventilator circuit is partially occluded, the pressure in the circuit could be higher due to the occlusion rather than the patient’s pulmonary resistance. In this scenario, if the patient becomes disconnected after the partial occlusion, the ventilator alarm would not trigger because the inspiratory pressure would not drop below the alarm threshold. While a silenced alarm is a possibility, partial occlusion is a specific mechanical reason for alarm failure."
+            },
+            {
+                question: "A 57-year-old woman is undergoing a laparoscopic gastric bypass under general anesthesia. During preoxygenation with 10 L/min through the oxygen flowmeter you notice that the patient begins to desaturate. You notice that the FiO2 is 8% while the FiN2O is 90%. Which of the following is LEAST likely to improve saturations?",
+                options: ["Take the mask off and allow the patient to breathe room air.", "Switch to the auxiliary oxygen outlet on the anesthesia machine.", "Use the backup or separate oxygen cylinder.", "Increase the flow of air through the anesthesia machine.", "Disconnect the oxygen pipeline from the anesthesia machine."],
+                answer: "Switch to the auxiliary oxygen outlet on the anesthesia machine.",
+                keyPoints: [
+                    "Oxygen pipeline crossovers can be spotted by detecting the administration of nitrous oxide when attempting to administer 100% oxygen.",
+                    "The auxiliary oxygen supply receives its oxygen from the pipeline oxygen supply.",
+                    "Backup oxygen cylinders do not work in the presence of a connected oxygen pipeline with appropriate pipeline pressure."
+                ],
+                explanation: "This scenario describes an oxygen pipeline crossover, where the oxygen pipeline is delivering nitrous oxide. Steps that can be taken to administer oxygen include bag-mask ventilation with an oxygen cylinder or room air, and disconnecting the oxygen pipeline and opening up the backup oxygen cylinder. Using the auxiliary oxygen outlet would also not prevent the administration of the crossed-over gas because the auxiliary oxygen outlet receives its gas from the same faulty oxygen pipeline."
+            },
+            {
+                question: "Which of the following helps improve the electrical safety of the operating room?",
+                options: ["Designation as a dry environment", "Use of a grounded electrical supply", "Use of an isolated power system", "Directly grounding the patient", "All of the above"],
+                answer: "Use of an isolated power system",
+                keyPoints: [
+                    "Operating rooms use isolated rather than grounded electrical systems.",
+                    "Both conductors in an isolated electrical system need to come in contact with an individual to complete a circuit and result in shock.",
+                    "If one conductor in an isolated system becomes grounded, contact with the other conductor and the ground would result in a shock.",
+                    "Grounded electrical systems require contact with only one conductor and the ground to receive a shock."
+                ],
+                explanation: "Most operating rooms use isolated power systems. These systems are ungrounded power systems with two live conductors that are isolated from the ground. Because they are isolated from the ground there is not a voltage potential difference between the two conductors and ground. If a grounded person were to come in contact with one of these conductors, a shock would not occur because a circuit would not be completed. A grounded patient would need contact with both conductors to complete the circuit. This provides an extra level of electrical safety."
+            },
+            {
+                question: "A 2-year-old girl was anesthetized using 8% desflurane and oxygen for an inguinal hernia repair. Her oxygen saturation, which was initially 100%, began to slowly decrease throughout the case to a nadir of 88%. Co-oximetry showed a carboxyhemoglobin concentration of 60%. All of the following would make this event less likely to occur EXCEPT",
+                options: ["Changing the CO2 absorber", "Using sevoflurane instead of desflurane", "Flushing the circuit with oxygen", "Using soda lime instead of Baralyme", "Using low gas flows"],
+                answer: "Flushing the circuit with oxygen",
+                keyPoints: [
+                    "Carbon monoxide is produced by a reaction between volatile anesthetics and desiccated hydroxide-containing CO2 absorbent granules.",
+                    "Of the modern volatile anesthetics, desflurane produces the most carbon monoxide.",
+                    "Baralyme produces more carbon monoxide than soda lime.",
+                    "CO2 absorbers become desiccated with prolonged high fresh gas flows through the circuit or improper maintenance."
+                ],
+                explanation: "This scenario describes carbon monoxide poisoning from the reaction of desflurane with a desiccated CO2 absorber. Changing the absorber, using an agent that produces less CO (sevoflurane), using an absorbent that produces less CO (soda lime), and using low flows would all make this event less likely. While flushing the circuit with oxygen might drive some carbon monoxide into the scavenging system, it would not prevent carbon monoxide poisoning, and in fact may worsen it by further desiccating the absorbent granules, increasing the likelihood of carbon monoxide production."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const questionTitle = document.getElementById('question-title');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const quizContent = document.getElementById('quiz-content');
+        const quizHeader = document.getElementById('quiz-header');
+        const summaryContainer = document.getElementById('summary-container');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            summaryContainer.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            quizHeader.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            feedbackContainer.innerHTML = '';
+            feedbackContainer.classList.add('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            feedbackContainer.classList.add('hidden');
+            feedbackContainer.innerHTML = '';
+            nextBtn.classList.add('hidden');
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionTitle.textContent = `Q${currentQuestionIndex + 1}: ${currentQuestion.question}`;
+            optionsContainer.innerHTML = '';
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('w-full', 'text-left', 'p-4', 'rounded-lg', 'border', 'border-gray-300', 'dark:border-gray-600', 'hover:bg-blue-50', 'dark:hover:bg-gray-700', 'transition-colors', 'duration-200', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-500');
+                button.onclick = () => selectAnswer(button, option);
+                optionsContainer.appendChild(button);
+            });
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        function selectAnswer(selectedButton, selectedOption) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.answer;
+
+            userAnswers.push({
+                question: currentQuestion.question,
+                selected: selectedOption,
+                correct: currentQuestion.answer,
+                isCorrect: isCorrect,
+                explanation: currentQuestion.explanation,
+                serialNumber: currentQuestionIndex + 1
+            });
+            
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.remove('hover:bg-blue-50', 'dark:hover:bg-gray-700');
+                selectedButton.classList.add('bg-green-100', 'dark:bg-green-900', 'border-green-500', 'dark:border-green-500');
+                showFeedback(true, currentQuestion.keyPoints);
+            } else {
+                selectedButton.classList.remove('hover:bg-blue-50', 'dark:hover:bg-gray-700');
+                selectedButton.classList.add('bg-red-100', 'dark:bg-red-900', 'border-red-500', 'dark:border-red-500');
+                showFeedback(false, currentQuestion.explanation);
+            }
+
+            // Highlight correct answer if wrong one was chosen
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                if (decodeHTMLEntities(button.textContent) === decodeHTMLEntities(String(currentQuestion.answer))) {
+                     button.classList.add('bg-green-100', 'dark:bg-green-900', 'border-green-500', 'dark:border-green-500');
+                }
+            });
+
+            nextBtn.classList.remove('hidden');
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = 'Show Summary';
+            }
+        }
+
+        function showFeedback(isCorrect, content) {
+            feedbackContainer.innerHTML = '';
+            const feedbackCard = document.createElement('div');
+            feedbackCard.classList.add('p-4', 'rounded-lg', 'feedback-card');
+
+            if (isCorrect) {
+                feedbackCard.classList.add('bg-green-50', 'dark:bg-green-900/50', 'border', 'border-green-300', 'dark:border-green-700');
+                feedbackCard.innerHTML = `
+                    <h3 class="font-bold text-green-800 dark:text-green-300">Correct!</h3>
+                    <p class="font-semibold mt-2 mb-1 text-gray-800 dark:text-gray-200">Key Exam Points:</p>
+                    <ul class="text-sm text-gray-700 dark:text-gray-300 space-y-1">
+                        ${content.map(point => `<li>${point}</li>`).join('')}
+                    </ul>
+                `;
+            } else {
+                feedbackCard.classList.add('bg-red-50', 'dark:bg-red-900/50', 'border', 'border-red-300', 'dark:border-red-700');
+                feedbackCard.innerHTML = `
+                    <h3 class="font-bold text-red-800 dark:text-red-300">Incorrect</h3>
+                    <p class="font-semibold mt-2 mb-1 text-gray-800 dark:text-gray-200">Explanation:</p>
+                    <p class="text-sm text-gray-700 dark:text-gray-300">${content}</p>
+                `;
+            }
+            feedbackContainer.appendChild(feedbackCard);
+            feedbackContainer.classList.remove('hidden');
+        }
+
+        function showSummary() {
+            quizContent.classList.add('hidden');
+            quizHeader.classList.add('hidden');
+            feedbackContainer.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            document.getElementById('score').textContent = score;
+            document.getElementById('total-questions').textContent = quizData.length;
+
+            const wrongAnswers = userAnswers.filter(answer => !answer.isCorrect);
+            const wrongAnswersContainer = document.getElementById('wrong-answers-container');
+            const wrongSerialNumbers = document.getElementById('wrong-serial-numbers');
+            const allCorrectMsg = document.getElementById('all-correct-msg');
+            
+            wrongAnswersContainer.innerHTML = '';
+
+            if (wrongAnswers.length === 0) {
+                 allCorrectMsg.classList.remove('hidden');
+                 wrongSerialNumbers.parentElement.classList.add('hidden');
+            } else {
+                allCorrectMsg.classList.add('hidden');
+                wrongSerialNumbers.parentElement.classList.remove('hidden');
+                wrongSerialNumbers.textContent = wrongAnswers.map(a => a.serialNumber).join(', ');
+
+                wrongAnswers.forEach(answer => {
+                    const card = document.createElement('div');
+                    card.classList.add('p-4', 'rounded-lg', 'bg-gray-50', 'dark:bg-gray-700/50', 'border', 'border-gray-200', 'dark:border-gray-600', 'summary-card');
+                    card.innerHTML = `
+                        <p class="font-semibold text-gray-800 dark:text-gray-200">Q${answer.serialNumber}: ${answer.question}</p>
+                        <p class="mt-2 text-sm text-red-600 dark:text-red-400">Your answer: <span class="font-medium">${answer.selected}</span></p>
+                        <p class="mt-1 text-sm text-green-600 dark:text-green-400">Correct answer: <span class="font-medium">${answer.correct}</span></p>
+                        <div class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-600">
+                            <p class="font-semibold text-sm text-gray-700 dark:text-gray-300">Explanation:</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">${answer.explanation}</p>
+                        </div>
+                    `;
+                    wrongAnswersContainer.appendChild(card);
+                });
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+                nextBtn.textContent = 'Next Question';
+            } else {
+                // Final progress update
+                progressBar.style.width = `100%`;
+                progressText.textContent = `Quiz Complete!`;
+                showSummary();
+            }
+        });
+        
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial load
+        startQuiz();
+    </script>
+</body>
+</html>

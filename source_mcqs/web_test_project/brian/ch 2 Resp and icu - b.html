@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Critical Care Medicine Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div id="quiz-container" class="max-w-4xl mx-auto p-4 sm:p-6 md:p-8">
+        
+        <!-- Quiz Header -->
+        <div id="quiz-header" class="mb-6">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2 text-center">Critical Care Medicine Quiz</h1>
+            <p class="text-center text-gray-600 mb-6">Test your knowledge based on the provided questions.</p>
+            <div id="progress-container" class="w-full bg-gray-200 rounded-full h-3 mb-2">
+                <div id="progress-bar" class="bg-indigo-600 h-3 rounded-full transition-all duration-500 ease-out"></div>
+            </div>
+            <div id="progress-text" class="text-sm text-gray-500 text-right">Question 0 / 26</div>
+        </div>
+
+        <!-- Quiz Content Area -->
+        <div id="quiz-content" class="bg-white p-6 rounded-xl shadow-md min-h-[300px]">
+            <!-- Question, options, and feedback will be injected here -->
+        </div>
+
+        <!-- Navigation -->
+        <div id="navigation" class="mt-6 flex justify-center">
+            <button id="next-btn" class="hidden bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform duration-200 ease-in-out transform hover:scale-105">Next Question</button>
+        </div>
+
+        <!-- Results Screen (Initially hidden) -->
+        <div id="results-container" class="hidden bg-white p-6 sm:p-8 rounded-xl shadow-md">
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-4 text-center">Quiz Complete!</h2>
+            <p id="score-text" class="text-center text-lg text-gray-700 mb-6"></p>
+            
+            <div id="wrong-summary-container">
+                <h3 class="text-xl font-bold text-gray-800 mb-2 border-b pb-2">Summary of Incorrect Answers</h3>
+                <p id="all-correct-msg" class="text-green-600 text-center py-4 hidden">Congratulations! You answered all questions correctly.</p>
+                <div id="wrong-questions-list" class="space-y-6 mt-4">
+                    <!-- Incorrect questions will be injected here -->
+                </div>
+                 <div id="wrong-numbers-container" class="mt-8 pt-4 border-t">
+                    <h4 class="text-lg font-semibold text-gray-800">Question numbers answered incorrectly:</h4>
+                    <p id="wrong-numbers-list" class="text-red-600 font-mono text-lg mt-2"></p>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                <button onclick="location.reload()" class="bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform duration-200 ease-in-out transform hover:scale-105">Try Again</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "143. Methods to decrease the incidence of central venous catheter infections include all of the following EXCEPT",
+                options: {
+                    A: "Changing the central catheter every 3 to 4 days over a guidewire",
+                    B: "Using minocycline/rifampin impregnated catheters over chlorhexidine/silver sulfadiazine impregnated catheters for suspected long-term use",
+                    C: "Using the subclavian over the internal jugular route for access",
+                    D: "Using a single lumen over a multilumen catheter"
+                },
+                answer: "A",
+                explanation: "Bloodstream infectious complications with central venous catheters are the most common late complication seen with central catheters (>5%). Current Centers for Disease Control and Prevention (CDC) guidelines do not recommend replacing central venous catheters. All the other statements are true. In addition, evidence is suggesting that the use of ultrasound may decrease the time needed to place catheters and the number of skin punctures needed for central vein access and may also decrease infections.",
+                keyPoints: [
+                    "Routine replacement of central venous catheters over a guidewire is not a recommended practice for infection control.",
+                    "The CDC does not recommend routine replacement of central venous catheters to prevent infection.",
+                    "Using ultrasound guidance for placement can decrease infection risk by reducing insertion time and the number of skin punctures."
+                ]
+            },
+            {
+                question: "144. Signs of Sarin nerve gas poisoning include all of the following EXCEPT",
+                options: {
+                    A: "Diarrhea",
+                    B: "Urination",
+                    C: "Mydriasis",
+                    D: "Lacrimation"
+                },
+                answer: "C",
+                explanation: "Sarin (also called GB), like GA (Tabun), GD (Soman), GF, VR, and VX, is a clear liquid organophosphate that vaporizes at room temperatures. These chemical nerve gases mainly bind with acetylcholinesterase and produce clinical signs of excessive parasympathetic activity. The term DUMBELS—Diarrhea, Urination, Miosis, Bronchorrhea and bronchoconstriction, Emesis, Lacrimation, and Salivation—can help you remember several of the signs. Note the eye signs are pupillary constriction (miosis) and not pupillary dilation (mydriasis). Other signs relate to the cardiovascular system and include bradycardia, prolonged QT interval, and ventricular dysrhythmias. These chemicals also affect the GABA and NMDA receptors and may also cause central nervous system (CNS) excitation (i.e., convulsions).",
+                keyPoints: [
+                    "Sarin is an organophosphate nerve gas that causes excessive parasympathetic stimulation by inhibiting acetylcholinesterase.",
+                    "The mnemonic DUMBELS (Diarrhea, Urination, Miosis, Bronchorrhea, Emesis, Lacrimation, Salivation) outlines the key symptoms.",
+                    "Sarin causes miosis (pupillary constriction), not mydriasis (pupillary dilation)."
+                ]
+            },
+            {
+                question: "145. Which of the following conditions would be associated with the LEAST risk of venous air embolism during removal of a central line?",
+                options: {
+                    A: "Spontaneous breathing, head up",
+                    B: "Spontaneous breathing, flat",
+                    C: "Spontaneous breathing, Trendelenburg",
+                    D: "Mechanical ventilation, Trendelenburg"
+                },
+                answer: "D",
+                explanation: "Venous air embolism occurs when air enters the venous system through an incised or cannulated vein. When cannulating or decannulating central veins, it is important to keep a positive venous-to-atmospheric pressure gradient. This is usually accomplished by placing the site below the level of the heart (i.e., Trendelenburg position). In addition, under mechanical ventilation or when the spontaneously breathing patient exhales or performs a Valsalva maneuver, the venous-to-atmospheric pressure is greater than if a spontaneously breathing patient inhales, a time when the venous pressure may be less than atmospheric pressure.",
+                keyPoints: [
+                    "To prevent air embolism during central line removal, a positive venous-to-atmospheric pressure gradient must be maintained.",
+                    "The Trendelenburg position lowers the risk by placing the insertion site below the level of the heart.",
+                    "Mechanical ventilation provides positive pressure, which is more protective against air entry than spontaneous breathing, even in the Trendelenburg position."
+                ]
+            },
+            {
+                question: "146. Which of the following adverse effects is NOT attributable to respiratory or metabolic acidosis?",
+                options: {
+                    A: "Increased intracranial pressure",
+                    B: "Vasoconstriction",
+                    C: "Increased pulmonary vascular resistance",
+                    D: "Increased serum potassium concentration"
+                },
+                answer: "B",
+                explanation: "Adverse physiologic effects of respiratory or metabolic acidosis include CNS depression and increased intracranial pressure (ICP), cardiovascular system depression (partially offset by increased secretion of catecholamines and elevated [Ca++]), cardiac dysrhythmias, vasodilation, hypovolemia (which is a result of decreased precapillary and increased postcapillary sphincter tone), pulmonary hypertension, and hyperkalemia.",
+                keyPoints: [
+                    "Acidosis causes systemic vasodilation, not vasoconstriction.",
+                    "Acidosis leads to increased intracranial pressure and pulmonary hypertension (increased pulmonary vascular resistance).",
+                    "Acidosis can cause hyperkalemia due to the shift of potassium ions out of cells in exchange for hydrogen ions."
+                ]
+            },
+            {
+                question: "147. Which of the following maneuvers is LEAST likely to raise arterial saturation in a patient in whom the endotracheal tube (ETT) is seated in the right mainstem bronchus? The patient has normal lung function.",
+                options: {
+                    A: "Inflating the pulmonary artery catheter balloon (in the left pulmonary artery)",
+                    B: "Raising hemoglobin from 8 to 12 mg/dL",
+                    C: "Raising Fio2 from 0.8 to 1.0",
+                    D: "Increasing cardiac output from 2 to 5 L/min"
+                },
+                answer: "C",
+                explanation: "Withdrawing the tube into the trachea obviously would improve arterial saturation and is the treatment of choice for inadvertent mainstem intubation... Raising the Fio2 from 80% to 100% will do little if anything to improve arterial saturation because the blood exiting the “working” lung is already fully saturated. The small rise in Pao2 that would result from an increase in Fio2, once multiplied by 0.003 (see the second equation above), would be a very small and insignificant number. In other words, raising Fio2 does not improve arterial saturation in the presence of a shunt.",
+                keyPoints: [
+                    "In a mainstem intubation, the non-ventilated lung creates a large shunt.",
+                    "Increasing FiO2 from a high level (e.g., 0.8 to 1.0) is ineffective because the blood in the ventilated lung is already maximally saturated.",
+                    "Arterial saturation in a shunt scenario is more dependent on the mixed venous oxygen saturation, which is improved by increasing cardiac output or hemoglobin."
+                ]
+            },
+            {
+                question: "148. A 100-kg man is 24 hours status post four-vessel coronary artery bypass graft. Which of the following pulmonary parameters would be compatible with successful extubation in this patient?",
+                options: {
+                    A: "Vital capacity 2.5 L",
+                    B: "Paco2 44 mm Hg",
+                    C: "Maximum inspiratory pressure –38 cm H2O",
+                    D: "All of the above"
+                },
+                answer: "D",
+                explanation: "The decision to stop mechanical support of the lungs is based on a variety of factors that can be measured. Guidelines suggesting that cessation of mechanical inflation of the lungs is likely to be successful include a vital capacity greater than 15 mL/kg, arterial Pao2 greater than 60 mm Hg (Fio2 < 0.5), alveolar-arterial (A–a) gradient less than 350 mm Hg (Fio2 = 1.0), arterial pH greater than 7.3, Paco2 less than 50 mm Hg, dead space/tidal volume ratio less than 0.6, and maximum inspiratory pressure of at least −20 cm H2O. In addition to these guidelines, the patient should be hemodynamically stable, conscious, oriented, and in good nutritional status.",
+                keyPoints: [
+                    "Successful extubation depends on meeting several weaning criteria.",
+                    "Key parameters include: Vital Capacity > 15 mL/kg (1.5 L for 100kg man), PaCO2 < 50 mm Hg, and Maximum Inspiratory Pressure more negative than -20 cm H2O.",
+                    "The values provided (VC 2.5L, PaCO2 44, MIP -38) all meet or exceed the standard criteria for successful extubation."
+                ]
+            },
+            {
+                question: "149. Which of the following can cause a rightward shift of the oxyhemoglobin dissociation curve?",
+                options: {
+                    A: "Methemoglobinemia",
+                    B: "Carboxyhemoglobinemia",
+                    C: "Hypothermia",
+                    D: "Pregnancy"
+                },
+                answer: "D",
+                explanation: "A shift to the left in the oxyhemoglobin dissociation curve occurs with fetal hemoglobin, alkalosis, hypothermia, carboxyhemoglobin, methemoglobin, and decreased levels of 2,3-DPG. Storage of blood lowers 2,3-DPG levels in acid-citrate-dextrose stored blood, but minimal changes are seen in 2,3-DPG with citrate-dextrose-stored blood. A shift to the right occurs with acidosis, hyperthermia, increased levels of 2,3-DPG, inhaled anesthetics, and pregnancy.",
+                keyPoints: [
+                    "A rightward shift of the oxyhemoglobin curve means hemoglobin has a lower affinity for oxygen, facilitating O2 release to tissues.",
+                    "Factors causing a rightward shift include Acidosis, Hyperthermia, increased 2,3-DPG, and Pregnancy.",
+                    "Methemoglobinemia, carboxyhemoglobinemia, and hypothermia all cause a leftward shift, increasing hemoglobin's affinity for oxygen."
+                ]
+            },
+            {
+                question: "150. A 24-year-old man is brought to the operating room 1 hour after a motor vehicle accident. He has C7 spinal cord transection and ruptured spleen. Regarding his neurologic injury, anesthetic concerns include",
+                options: {
+                    A: "Risk of hyperkalemia with succinylcholine administration",
+                    B: "Risk of autonomic hyper-reflexia with urinary catheter insertion",
+                    C: "Increased risk of hypothermia",
+                    D: "All of the above"
+                },
+                answer: "C",
+                explanation: "With acute spinal cord injuries the major anesthetic concerns are airway management and management of hemodynamic perturbations associated with interruption of the sympathetic nervous system below the level of the transection. Hyperkalemia in response to succinylcholine does not occur until at least 24 hours after the injury. Autonomic hyper-reflexia is not a concern in the acute management of patients with spinal cord injuries. There is no evidence that awake intubation (fiberoptic) is superior to direct laryngoscopy as long as in-line traction is held in both cases. These patients are more susceptible to hypothermia compared with patients without spinal cord injuries because they lack thermoregulation below the level of the cord injury.",
+                keyPoints: [
+                    "In the acute phase (first few hours) of spinal cord injury, the primary concerns are hemodynamic instability and impaired thermoregulation.",
+                    "The risk of succinylcholine-induced hyperkalemia begins approximately 24 hours after the injury, not immediately.",
+                    "Autonomic hyper-reflexia is a complication of chronic spinal cord injury, not the acute phase."
+                ]
+            },
+            {
+                question: "151. After sustaining traumatic brain injury, a 37-year-old patient in the ICU develops polyuria and a plasma sodium concentration of 159 mEq/L. What pathologic condition is associated with these clinical findings?",
+                options: {
+                    A: "Syndrome of inappropriate antidiuretic hormone (SIADH)",
+                    B: "Diabetes mellitus",
+                    C: "Diabetes insipidus",
+                    D: "Cerebral salt wasting syndrome"
+                },
+                answer: "C",
+                explanation: "Polyuria of neurogenic (rather than nephrogenic) diabetes insipidus is caused by diminished or absent antidiuretic hormone (ADH) synthesis or release following injury to the hypothalamus, pituitary stalk, or posterior pituitary gland. Hemoconcentration resulting in hypernatremia often results. In contrast, SIADH is associated with excessive amounts of ADH, which in turn causes hyponatremia. Cerebral salt wasting syndrome results from release of brain natriuretic peptide in subarachnoid hemorrhage patients. The resulting natriuresis-mediated electrolyte perturbation is hyponatremia. Diabetes mellitus and spinal shock do not cause hypernatremia.",
+                keyPoints: [
+                    "Diabetes Insipidus (DI) is characterized by a deficiency of ADH, leading to an inability to concentrate urine.",
+                    "The clinical signs of DI are polyuria (excessive urination) and hypernatremia (high plasma sodium) due to water loss.",
+                    "SIADH and Cerebral Salt Wasting are associated with hyponatremia (low sodium), not hypernatremia."
+                ]
+            },
+            {
+                question: "152. Which of the following drugs is the best choice for treating hypotension in the setting of severe acidemia?",
+                options: {
+                    A: "Norepinephrine",
+                    B: "Epinephrine",
+                    C: "Phenylephrine",
+                    D: "Vasopressin"
+                },
+                answer: "D",
+                explanation: "Vasopressin, also known as antidiuretic hormone, is a naturally occurring peptide synthesized in the hypothalamus and stored in the posterior pituitary. It is used clinically to treat diabetes insipidus, and in the ICU it is used to treat hypotension. Patients with severe sepsis and septic shock have a relative deficiency of vasopressin, and these patients may be sensitive to vasopressin. Vasopressin interacts with a different receptor and, unlike the catecholamines, it is effective even in the presence of acidemia.",
+                keyPoints: [
+                    "Severe acidemia can blunt the effectiveness of catecholamine vasopressors (like norepinephrine, epinephrine, phenylephrine).",
+                    "Vasopressin acts on V1 receptors, a non-catecholamine pathway, making it effective for treating hypotension even in an acidic environment.",
+                    "Patients in septic shock often have a relative vasopressin deficiency, making them particularly responsive to its administration."
+                ]
+            },
+            {
+                question: "153. The end-tidal CO2 measured by an infrared spectrometer is 35 mm Hg. An arterial blood gas sample drawn at exactly the same moment is 45 mm Hg. Which of the following is the LEAST plausible explanation for this?",
+                options: {
+                    A: "Morbid obesity",
+                    B: "Pulmonary embolism",
+                    C: "Intrapulmonary shunt",
+                    D: "Chronic obstructive pulmonary disease (COPD)"
+                },
+                answer: "C",
+                explanation: "Confusion may exist between the concepts of shunt versus dead space. Both of these are forms of V/Q mismatch. With shunts, there is a gradient between the alveolar and the arterial oxygen partial pressures. The Paco2 with shunt is compensated and is usually normal even in the presence of a significant V/Q mismatch. Dead space refers to the portion of a breath that does not reach perfused alveoli. In pathologic conditions, such as COPD, morbid obesity, and pulmonary embolism, dead space is increased because air passes into alveoli that are ventilated but not perfused. This air does not participate in gas exchange and simply exits these unperfused alveoli and “dilutes” the carbon dioxide exiting the lungs from the perfused alveoli. Under these circumstances the mixed expired CO2 measured with capnometry will be less than the actual arterial CO2.",
+                keyPoints: [
+                    "The gradient between arterial CO2 (PaCO2) and end-tidal CO2 (ETCO2) is primarily caused by alveolar dead space (ventilated but not perfused areas).",
+                    "COPD, pulmonary embolism, and morbid obesity all increase alveolar dead space, thus widening the PaCO2-ETCO2 gradient.",
+                    "An intrapulmonary shunt (perfused but not ventilated areas) primarily affects oxygenation (widens A-a O2 gradient) and has a minimal effect on the PaCO2-ETCO2 gradient."
+                ]
+            },
+            {
+                question: "154. A transfusion-related acute lung injury (TRALI) reaction is suspected in a 48-year-old man in the ICU after a 10-hour operation for scoliosis during which multiple units of blood and factors were administered. Which of the following items is inconsistent with the diagnosis of a TRALI reaction?",
+                options: {
+                    A: "Fever",
+                    B: "Alveolar-to-arterial (A–a) oxygen gradient of 25 mm Hg",
+                    C: "Acute rise in neutrophil count after onset of symptoms",
+                    D: "Bilateral pulmonary infiltrates"
+                },
+                answer: "C",
+                explanation: "TRALI reactions are a serious complication of transfusing any product containing plasma, that is, fresh frozen plasma, whole blood, packed red blood cells, platelets, or factor concretes derived from human blood. The clinical diagnosis is made 1 to 2 hours after transfusion (but may occur up to 6 hours later in the ICU). The key features include wide A–a gradient, noncardiogenic pulmonary edema, and leukopenia (not leukocytosis) secondary to sequestration in the lungs. TRALI reactions are one of the leading causes of transfusion-related mortality.",
+                keyPoints: [
+                    "TRALI is characterized by acute noncardiogenic pulmonary edema following transfusion.",
+                    "A key feature of TRALI is leukopenia (a drop in white blood cell count) due to neutrophil sequestration in the pulmonary vasculature.",
+                    "An acute rise in neutrophil count (leukocytosis) is inconsistent with a TRALI diagnosis."
+                ]
+            },
+            {
+                question: "155. If a central line located in the superior vena cava (SVC) is withdrawn such that the tip of the catheter is just proximal to the SVC, it would be located in which vessel?",
+                options: {
+                    A: "Subclavian vein",
+                    B: "Brachiocephalic vein",
+                    C: "Cephalic vein",
+                    D: "Internal jugular vein"
+                },
+                answer: "B",
+                explanation: "The right internal jugular vein and the right subclavian vein form the right brachiocephalic vein; similarly, the left internal jugular vein and the left subclavian vein form the left brachiocephalic vein. These two brachiocephalic veins form the SVC.",
+                keyPoints: [
+                    "The Superior Vena Cava (SVC) is formed by the junction of the right and left brachiocephalic veins.",
+                    "Each brachiocephalic vein is formed by the junction of the internal jugular and subclavian veins on that side.",
+                    "Therefore, the vessel immediately proximal to the SVC is the brachiocephalic vein (either right or left, depending on catheter origin)."
+                ]
+            },
+            {
+                question: "156. The time course of anticoagulation therapy is variable after different percutaneous coronary interventions (PCIs). Arrange the interventions in order starting with the one requiring the shortest course of aspirin and clopidogrel (Plavix) therapy to the one requiring the longest course.",
+                options: {
+                    A: "Bare-metal stent, percutaneous transluminal coronary angioplasty (PTCA), drug-eluting stent",
+                    B: "Drug-eluting stent, bare-metal stent, PTCA",
+                    C: "PTCA, drug-eluting stent, bare-metal stent",
+                    D: "PTCA, bare-metal stent, drug-eluting stent"
+                },
+                answer: "D",
+                explanation: "Patients who have undergone a PCI are placed on a course of a thienopyridine (ticlopidine or clopidogrel) and aspirin. The thienopyridine is used for at least 2 weeks after PTCA, 1 month after a bare-metal stent is placed, and 1 year after a drug-eluting stent is placed. Aspirin is continued for a longer period of time. This is to decrease the chance of thrombosis of the treated coronary artery.",
+                keyPoints: [
+                    "Dual antiplatelet therapy (DAPT) duration varies by PCI type to prevent stent thrombosis.",
+                    "Shortest duration: PTCA (angioplasty alone) requires at least 2 weeks of clopidogrel.",
+                    "Longest duration: Drug-eluting stents (DES) require at least 1 year of clopidogrel due to delayed endothelialization."
+                ]
+            },
+            {
+                question: "157. Basic Life Support Working Group’s single rescuer cardiac compression-ventilation ratio for infant, child, and adult victims (excluding newborns) is",
+                options: {
+                    A: "10:1",
+                    B: "15:2",
+                    C: "30:2",
+                    D: "60:2"
+                },
+                answer: "C",
+                explanation: "The universal compression-ventilation ratio for infant, child, and adult victims (excluding newborns) is 30 chest compressions to two breath cycles (5 cycles in 2 minutes). Once an advanced airway is in place, two rescuers no longer deliver “cycles,” but rather compressions at a rate of 100/min and ventilation is 8 to 10/min. For newborns the ratio is 3:1 (90 compressions and 30 breaths/min).",
+                keyPoints: [
+                    "The universal compression-to-ventilation ratio for a single rescuer for adults, children, and infants (excluding newborns) is 30:2.",
+                    "This ratio changes to 15:2 for children and infants if two rescuers are present.",
+                    "For newborns, the ratio is 3:1."
+                ]
+            },
+            {
+                question: "158. Which of the features below is suggestive of weaponized anthrax exposure as opposed to a common flulike viral illness?",
+                options: {
+                    A: "Widened mediastinum",
+                    B: "Fever, chills, myalgia",
+                    C: "Severe cough",
+                    D: "Pharyngitis"
+                },
+                answer: "A",
+                explanation: "After an incubation period (commonly within 2 weeks), inhalational anthrax symptoms initially look like viral flu (fever, chills, myalgia, and a nonproductive cough). Although leukocytosis is common with anthrax and rare with viral flu, white blood cell (WBC) counts initially may be normal at the time the patient presents. After a short while, the patient suddenly appears critically ill, and without treatment, death can occur within a few days. Substernal chest pain, hypoxemia, cyanosis, dyspnea, abdominal pain, and sepsis syndrome are common with inhaled anthrax but rare with viral flu. After the anthrax spores are inhaled, macrophages phagocytize the spores and transport them to mediastinal lymph nodes where the spores germinate, producing enlarged nodes and a widened mediastinum on the chest x-ray film. A widened mediastinum is not seen with viral flu. Pharyngitis is common with viral flu and occasionally is seen with anthrax.",
+                keyPoints: [
+                    "Inhalational anthrax initially presents with nonspecific flu-like symptoms (fever, myalgia).",
+                    "A key distinguishing feature on chest X-ray is a widened mediastinum, caused by hemorrhagic mediastinitis and lymphadenopathy.",
+                    "While symptoms like cough and pharyngitis can occur in both, a widened mediastinum is highly specific for anthrax in this context."
+                ]
+            },
+            {
+                question: "159. Which of the following factors could not explain a Pao2 of 48 mm Hg in a patient breathing a mixture of nitrous oxide and oxygen?",
+                options: {
+                    A: "Hypoxic gas mixture",
+                    B: "Eisenmenger syndrome",
+                    C: "Profound anemia",
+                    D: "Hypercarbia"
+                },
+                answer: "C",
+                explanation: "To answer this question it is helpful to review the alveolar gas equation: PAO2 = FIO2 (Pb − PH2O) − PaCO2/R... Any factor that lowers PAO2 (below 100 mm Hg or so) will also lower Pao2. Hypoxic gas mixture lowers Fio2, hence PAO2. Hypercarbia makes the term Paco2/R larger and, therefore, reduces PAO2. Eisenmenger syndrome results in a larger shunt fraction and lower Pao2 on that basis... In normally functioning lungs, anemia has a minimal impact on Pao2 because physiologic shunt is normally only 2% to 5% of cardiac output.",
+                keyPoints: [
+                    "PaO2 (arterial oxygen partial pressure) is determined by alveolar PO2 and the degree of shunt.",
+                    "A hypoxic gas mixture, hypercarbia, and right-to-left shunts (like Eisenmenger syndrome) all directly lower PaO2.",
+                    "Anemia reduces the oxygen-carrying capacity (O2 content) of blood but does not significantly affect the PaO2 in a patient with normal lung function."
+                ]
+            },
+            {
+                question: "160. During a left hepatectomy under general isoflurane anesthesia, arterial blood gases are: O2 138, CO2 39, pH 7.38, saturation 99%. At the same time, CO2 on infrared spectrometer is 26 mm Hg. The most plausible explanation for the difference between CO2 measured with infrared spectrometer versus arterial blood gas gradient is",
+                options: {
+                    A: "Mainstem intubation",
+                    B: "Atelectasis",
+                    C: "Shunting through thebesian veins",
+                    D: "Hypovolemia"
+                },
+                answer: "D",
+                explanation: "The difference between the Paco2 and the CO2 value measured by the infrared spectrometer is a function of the patient’s physiologic dead space. Physiologic dead space is equal to anatomic dead space plus alveolar dead space... Several factors increase dead space, including lung diseases such as COPD, cystic fibrosis, and pulmonary emboli. In addition, decreased alveolar perfusion from low cardiac output or hypovolemia may also contribute to increased dead space... Shunting... results in a normal or nearly normal Paco2 but a larger-than-expected A–a O2 gradient. The only choice in this question that would explain an increase in dead space ventilation is hypovolemia.",
+                keyPoints: [
+                    "A large gradient between arterial PaCO2 (39) and end-tidal ETCO2 (26) indicates increased physiologic dead space.",
+                    "Dead space is ventilation without perfusion. Hypovolemia or low cardiac output reduces perfusion to ventilated alveoli, increasing this gradient.",
+                    "Shunt (mainstem intubation, atelectasis) affects oxygenation primarily and has less effect on the PaCO2-ETCO2 gradient."
+                ]
+            },
+            {
+                question: "161. Under which set of circumstances would energy expenditure per day be the greatest?",
+                options: {
+                    A: "Sepsis with fever",
+                    B: "60% burn",
+                    C: "Multiple fractures",
+                    D: "1 hour status post liver transplantation"
+                },
+                answer: "B",
+                explanation: "The normal human’s resting energy expenditure as well as the postoperative state is about 1800 kcal/24 hr... Patients who have sustained multiple fractures (2160 kcal/day or 120% of normal), major sepsis (2520 kcal/day or 140% of normal), and burns have increased energy expenditures. The energy expenditure in a patient with a major burn also depends on the temperature of the room. The highest energy expenditure is at a room temperature of 25° C (3819 kcal/day or 212% of normal)...",
+                keyPoints: [
+                    "Major burns cause the most significant increase in metabolic rate and energy expenditure among the choices.",
+                    "The hypermetabolic response to a large burn can be more than double the normal resting energy expenditure.",
+                    "While sepsis and trauma also increase metabolic demand, the response to a major burn is typically the most profound."
+                ]
+            },
+            {
+                question: "162. Select the FALSE statement regarding amiodarone (Cordarone).",
+                options: {
+                    A: "It is shown to decrease mortality after myocardial infarction",
+                    B: "It is indicated for ventricular tachycardia and fibrillation refractory to electrical defibrillation",
+                    C: "Adverse effects include pulmonary fibrosis and thyroid dysfunction",
+                    D: "It is useful in treatment of torsades de pointes"
+                },
+                answer: "D",
+                explanation: "Amiodarone is useful in the treatment of a variety of supraventricular and ventricular cardiac arrhythmias... Similar to β-blockers, amiodarone decreases mortality after myocardial infarctions. About 5% to 15% of treated patients develop pulmonary toxicity... and 2% to 4% develop thyroid dysfunction... Because it prolongs the QTc interval, it may lead to the production of ventricular tachydysrhythmias and thus is not useful in treating torsades de pointes.",
+                keyPoints: [
+                    "Amiodarone is a potent antiarrhythmic with a wide range of uses and side effects.",
+                    "Amiodarone prolongs the QT interval, which is the underlying cause of Torsades de Pointes. Therefore, it is contraindicated and not used for its treatment.",
+                    "Key adverse effects to remember are pulmonary fibrosis and thyroid dysfunction (both hypo- and hyperthyroidism)."
+                ]
+            },
+            {
+                question: "163. A 58-year-old woman is awaiting orthotopic liver transplantation for primary biliary cirrhosis in the ICU. An oximetric pulmonary artery catheter is placed and an Svo2 of 90% is measured. Which of the following blood pressure interventions is the LEAST appropriate for treatment of hypotension in this patient?",
+                options: {
+                    A: "Milrinone",
+                    B: "Norepinephrine",
+                    C: "Vasopressin",
+                    D: "Phenylephrine"
+                },
+                answer: "A",
+                explanation: "Patients with cirrhosis have hyperdynamic circulations as noted here with the elevated Svo2 of 90%. The cardiac output is usually increased, peripheral vascular resistance is low, intravascular volume is increased, and arteriovenous shunts are present. Hypotension is common. Milrinone is a positive inotrope with vasodilating properties, something this patient does not need. If a treatment for hypotension is needed, drugs with α-agonist properties may be helpful. In addition, vasopressin is also a good choice because it increases systemic vascular resistance (SVR) but does not increase the already high cardiac output.",
+                keyPoints: [
+                    "End-stage liver disease causes a hyperdynamic circulatory state (high cardiac output, low SVR), reflected by the very high SvO2 of 90%.",
+                    "Hypotension in this state is due to profound vasodilation, not poor cardiac function.",
+                    "Milrinone is a phosphodiesterase inhibitor that causes vasodilation and is therefore the least appropriate choice as it would worsen the hypotension."
+                ]
+            },
+            {
+                question: "164. Each of the following measures is part of the Surgical Care Improvement Project (SCIP) with the goal of preventing perioperative infection EXCEPT",
+                options: {
+                    A: "Normothermia",
+                    B: "Oxygen saturation above 95% in the OR",
+                    C: "Appropriate hair removal preoperatively",
+                    D: "Removal of urinary catheter by postoperative day 2"
+                },
+                answer: "B",
+                explanation: "...the SCIP has suggested several additional measures to decrease the incidence of surgical site infections, including appropriate hair removal at the surgical site (e.g., using depilatory cream or hair clippers rather than razors), glycemic control in cardiac surgical patients (e.g., serum glucose <200 mg/dL the morning after surgery), removal of urinary catheters (e.g., removal on postoperative day 1 or 2 and reassessment of the need every day thereafter), and maintenance of perioperative normothermia (e.g., core temperature should be 36° C on arrival in the PACU).",
+                keyPoints: [
+                    "The Surgical Care Improvement Project (SCIP) outlines evidence-based measures to reduce surgical site infections (SSIs).",
+                    "Key SCIP measures include maintaining normothermia, appropriate hair removal (clipping, not shaving), timely antibiotic administration, and early urinary catheter removal.",
+                    "While maintaining adequate oxygenation is crucial for patient care, a specific target of >95% saturation is not a formal SCIP measure for SSI prevention."
+                ]
+            },
+            {
+                question: "165. A 55-year-old man with polycystic liver disease undergoes an 8-hour right hepatectomy. The patient receives 5 units of packed red cells, 1000 mL albumin, and 6 L normal saline. The patient is extubated and taken to a postanesthesia care unit (PACU) where ABGs are: Pao2 135, Paco2 44, pH 7.17, base deficit −11, [HCO3−], 12, 97% saturation, [Cl−] 119, [Na+] 145, and [K+] 5.6. The most likely cause for this acidosis is",
+                options: {
+                    A: "Lactic acid",
+                    B: "Use of normal saline",
+                    C: "Diabetic ketoacidosis",
+                    D: "Polyethylene glycol from bowel prep"
+                },
+                answer: "B",
+                explanation: "This patient has a metabolic acidosis. Recall that anion gap = [Na+] − ([Cl−] + [HCO3−]) and is normally 10 to 12 nmol/L. In this case the anion gap = 145 − (119 + 12) = 14, which is slightly above the normal anion gap range. In looking at this case, the acidosis is quite profound and would most likely be related to the rapid infusion of normal saline. Lactic acid, ketoacidosis, and ethylene glycol produce a high anion gap metabolic acidosis. Narcotics may produce respiratory but not metabolic acidosis.",
+                keyPoints: [
+                    "Large volume infusion of normal saline (0.9% NaCl) can cause a hyperchloremic metabolic acidosis.",
+                    "This occurs because the high chloride load displaces bicarbonate, leading to a non-anion gap (or normal anion gap) acidosis.",
+                    "Calculating the anion gap helps differentiate causes: Anion Gap = 145 - (119 + 12) = 14, which is normal/borderline, pointing away from high-gap causes like lactic acidosis."
+                ]
+            },
+            {
+                question: "166. Which of the following is the LEAST appropriate use of noninvasive positive-pressure ventilation (NIPPV)?",
+                options: {
+                    A: "Acute respiratory distress syndrome (ARDS)",
+                    B: "COPD exacerbation",
+                    C: "Obstructive sleep apnea",
+                    D: "Multiple sclerosis exacerbation"
+                },
+                answer: "A",
+                explanation: "Noninvasive positive-pressure ventilation (NIPPV) refers to delivering positive-pressure ventilation to patients by way of a nasal mask, or full face mask, without the placement of an endotracheal or tracheostomy tube. This mode of therapy requires conscious and cooperative patients and does not protect the airway. NIPPV has been very useful in COPD patients and in immunosuppressed patients in acute respiratory failure. It most likely will fail (i.e., intubation would be needed) in patients with pneumonia and ARDS.",
+                keyPoints: [
+                    "NIPPV is highly effective for conditions like COPD exacerbations and cardiogenic pulmonary edema.",
+                    "It is often used for neuromuscular weakness (like MS exacerbation) and obstructive sleep apnea.",
+                    "The use of NIPPV in ARDS is controversial and associated with a high failure rate, often delaying necessary intubation and mechanical ventilation."
+                ]
+            },
+            {
+                question: "167. A 68-year-old asthmatic drunk driver comes into the ER after being in a motor vehicle accident. After a difficult intubation, you fail to observe end-tidal CO2 on the monitor. Reasons for this include all of the following EXCEPT",
+                options: {
+                    A: "You intubated the esophagus by mistake",
+                    B: "You forgot to ventilate the patient",
+                    C: "The connection between the circuit and monitor has become disconnected",
+                    D: "The patient also has a pneumothorax, and high airway pressures are needed to adequately ventilate the patient"
+                },
+                answer: "D",
+                explanation: "Capnography has been a valuable monitor for the cardiac and pulmonary systems as well as checking the anesthetic equipment. Forgetting to ventilate the patient, intubating the esophagus, and having the sensing tube become disconnected from the monitor quickly will show no CO2 detected. Any significant reduction in lung perfusion (i.e., air embolism, decreased cardiac output, or decreased blood pressure) increases alveolar dead space and leads to a lowering of the detected CO2. A cardiac arrest where there is no blood flow to the lungs and hence no carbon dioxide going to the lungs would also result in no detectable CO2. As CPR is started, detectable CO2 would be a sign of lung perfusion and ventilation. A patient with a pneumothorax and high airway pressures would still give you CO2 readings.",
+                keyPoints: [
+                    "Absence of an end-tidal CO2 waveform is a critical event that requires immediate troubleshooting.",
+                    "Common causes for zero ETCO2 include esophageal intubation, circuit disconnection, or lack of ventilation/perfusion (e.g., cardiac arrest).",
+                    "A pneumothorax, even if requiring high pressures, would still produce an ETCO2 reading as long as there is some pulmonary blood flow and ventilation."
+                ]
+            },
+            {
+                question: "168. A 30-year-old woman has undergone a 2-hour abdominal surgical procedure and is sent to the ICU intubated for postoperative monitoring due to suspected sepsis. Three hours later, the ventilator malfunctions and the resident disconnects the patient from the ventilator and hand ventilates the patient with 100% oxygen. The patient has good bilateral breath sounds, the chest rises nicely, and moisture is seen in the ETT. Shortly thereafter, the patient’s heart rate slows to 30 beats/min and the blood pressure is 50 mm Hg systolic. The next intervention that should be done, in addition to chest compressions, is",
+                options: {
+                    A: "Administer atropine",
+                    B: "Start epinephrine",
+                    C: "Confirm ETT position",
+                    D: "Apply external pacemaker"
+                },
+                answer: "C",
+                explanation: "Always confirm an adequate Airway and Breathing before treating a Cardiac rhythm (A, B before C). Having the ETT in proper position for several hours does not ensure that it remains in proper position. In this case, the ETT slipped out of the trachea and went into the esophagus. The only way you know the ETT is in the trachea is to see the tube passing between the vocal cords directly with a conventional laryngoscope or by putting a fiberoptic bronchoscope through the tube and seeing carina. Other forms of confirmation such as bilateral breath sounds, adequate chest rise, and moisture in the tube are helpful but could also be seen with an esophageal intubation. Getting a consistent and adequate end tidal CO2 on a monitor confirms some gas exchange, but in cases where blood does not get to the lungs, as in a cardiac arrest, CO2 cannot be removed from the lungs. The first part in the treatment of bradycardia is adequate ventilation with oxygen. After that the other choices may be indicated.",
+                keyPoints: [
+                    "In any acute decompensation of an intubated patient, the first step is always to re-verify tube placement (Airway).",
+                    "Profound hypoxia from a displaced ETT is a common cause of sudden, severe bradycardia and hypotension.",
+                    "Treating the cardiac rhythm (e.g., with atropine or epinephrine) will be futile until the underlying cause (hypoxia) is corrected by securing the airway."
+                ]
+            }
+        ];
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        // DOM element references
+        const quizContentEl = document.getElementById('quiz-content');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const quizHeader = document.getElementById('quiz-header');
+        const navigation = document.getElementById('navigation');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            showQuestion();
+            updateProgressBar();
+        }
+
+        function showQuestion() {
+            // Clear previous content and feedback
+            quizContentEl.innerHTML = '';
+            nextBtn.classList.add('hidden');
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Create question element
+            const questionEl = document.createElement('div');
+            questionEl.innerHTML = `
+                <p class="text-lg md:text-xl font-semibold mb-6 text-gray-800">${currentQuestion.question}</p>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            `;
+            quizContentEl.appendChild(questionEl);
+
+            // Create option buttons
+            const optionsContainer = document.getElementById('options-container');
+            for (const key in currentQuestion.options) {
+                const optionBtn = document.createElement('button');
+                optionBtn.className = 'option-btn w-full text-left p-4 border border-gray-300 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-400 disabled:opacity-60 disabled:cursor-not-allowed';
+                optionBtn.innerHTML = `<span class="font-bold mr-2">${key}.</span> ${currentQuestion.options[key]}`;
+                optionBtn.dataset.key = key;
+                optionBtn.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(optionBtn);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.currentTarget;
+            const selectedKey = selectedBtn.dataset.key;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedKey === currentQuestion.answer;
+
+            // Disable all option buttons
+            const optionButtons = document.querySelectorAll('.option-btn');
+            optionButtons.forEach(btn => {
+                btn.disabled = true;
+                // Highlight correct answer
+                if (btn.dataset.key === currentQuestion.answer) {
+                    btn.classList.remove('border-gray-300', 'hover:bg-gray-100');
+                    btn.classList.add('bg-green-100', 'border-green-500', 'ring-2', 'ring-green-500');
+                }
+            });
+
+            // Style the selected button
+            if (isCorrect) {
+                score++;
+                selectedBtn.classList.remove('border-gray-300', 'hover:bg-gray-100');
+                selectedBtn.classList.add('bg-green-100', 'border-green-500', 'ring-2', 'ring-green-500');
+            } else {
+                wrongAnswers.push({ ...currentQuestion, questionNumber: currentQuestion.question.split('.')[0] });
+                selectedBtn.classList.remove('border-gray-300', 'hover:bg-gray-100');
+                selectedBtn.classList.add('bg-red-100', 'border-red-500', 'ring-2', 'ring-red-500');
+            }
+
+            // Show feedback
+            showFeedback(isCorrect, currentQuestion);
+
+            // Show next button
+            nextBtn.classList.remove('hidden');
+            updateProgressBar();
+        }
+
+        function showFeedback(isCorrect, question) {
+            const feedbackEl = document.createElement('div');
+            feedbackEl.className = 'mt-6 p-4 rounded-lg';
+            
+            if (isCorrect) {
+                feedbackEl.classList.add('bg-green-50', 'border', 'border-green-200');
+                let pointsHTML = question.keyPoints.map(point => `<li>${point}</li>`).join('');
+                feedbackEl.innerHTML = `
+                    <h3 class="font-bold text-green-800 mb-2">Correct! Key Exam Points:</h3>
+                    <ul class="list-disc list-inside text-green-700 space-y-1">${pointsHTML}</ul>
+                `;
+            } else {
+                feedbackEl.classList.add('bg-red-50', 'border', 'border-red-200');
+                feedbackEl.innerHTML = `
+                    <h3 class="font-bold text-red-800 mb-2">Incorrect. Explanation:</h3>
+                    <p class="text-red-700">${question.explanation}</p>
+                `;
+            }
+            quizContentEl.appendChild(feedbackEl);
+        }
+        
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `Question ${currentQuestionIndex} / ${quizData.length}`;
+        }
+        
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+                progressText.textContent = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            // Hide quiz elements
+            quizContentEl.classList.add('hidden');
+            quizHeader.classList.add('hidden');
+            navigation.classList.add('hidden');
+
+            // Show results container
+            resultsContainer.classList.remove('hidden');
+
+            // Display score
+            const scoreTextEl = document.getElementById('score-text');
+            scoreTextEl.textContent = `You scored ${score} out of ${quizData.length} (${Math.round((score/quizData.length)*100)}%).`;
+
+            // Display wrong answers
+            const wrongListEl = document.getElementById('wrong-questions-list');
+            const wrongNumbersListEl = document.getElementById('wrong-numbers-list');
+            const allCorrectMsg = document.getElementById('all-correct-msg');
+
+            if (wrongAnswers.length === 0) {
+                allCorrectMsg.classList.remove('hidden');
+            } else {
+                let wrongQuestionNumbers = [];
+                wrongAnswers.forEach(item => {
+                    wrongQuestionNumbers.push(item.questionNumber);
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'p-4 border border-gray-200 rounded-lg';
+                    itemEl.innerHTML = `
+                        <p class="font-bold text-gray-800 mb-2">${item.question}</p>
+                        <p class="text-green-700 font-semibold mb-2"><span class="font-bold">Correct Answer:</span> ${item.answer}. ${item.options[item.answer]}</p>
+                        <p class="text-gray-600"><span class="font-bold">Explanation:</span> ${item.explanation}</p>
+                    `;
+                    wrongListEl.appendChild(itemEl);
+                });
+                wrongNumbersListEl.textContent = wrongQuestionNumbers.join(', ');
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', handleNextQuestion);
+
+        // Start the quiz on page load
+        document.addEventListener('DOMContentLoaded', startQuiz);
+
+    </script>
+
+</body>
+</html>

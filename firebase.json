@@ -1,0 +1,69 @@
+{
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ]
+    }
+  ],
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "anesthesia-crash-course",
+          "appId": "1:55173170969:android:333c941b4439614b96a788",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "anesthesia-crash-course",
+          "configurations": {
+            "android": "1:55173170969:android:333c941b4439614b96a788",
+            "ios": "1:55173170969:ios:8636d309e63f5b3496a788",
+            "macos": "1:55173170969:ios:8636d309e63f5b3496a788",
+            "web": "1:55173170969:web:1a768992342b14a096a788",
+            "windows": "1:55173170969:web:85aade4ba700ebca96a788"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "site": "anesthesiacrashcourse",
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(html|js)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

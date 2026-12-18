@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesiology Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn.selected {
+            background-color: #3b82f6; /* blue-500 */
+            color: white;
+            border-color: #3b82f6;
+        }
+        .option-btn:not(.selected):hover {
+            background-color: #f3f4f6; /* gray-100 */
+        }
+        #feedback-modal {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-xl shadow-lg p-6 md:p-8">
+        <!-- Progress Bar and Score -->
+        <div id="progress-section" class="mb-6">
+            <div class="flex justify-between items-center mb-2 text-sm text-gray-600">
+                <p>Question <span id="current-q-number">1</span> of <span id="total-q-number"></span></p>
+                <p>Score: <span id="score">0</span></p>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-xl md:text-2xl font-semibold text-gray-800 mb-6"></h2>
+            <div id="options-container" class="space-y-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+            <button id="submit-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg mt-8 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:bg-gray-400 disabled:cursor-not-allowed">
+                Submit Answer
+            </button>
+        </div>
+
+        <!-- Results Area -->
+        <div id="results-container" class="hidden">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-4">Quiz Complete!</h2>
+            <p class="text-center text-lg text-gray-600 mb-6">You scored <span id="final-score" class="font-bold"></span> out of <span id="total-questions-summary" class="font-bold"></span>.</p>
+            
+            <div id="wrong-answers-summary" class="mt-8">
+                <!-- Summary of wrong answers will be inserted here -->
+            </div>
+
+            <button onclick="location.reload()" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg mt-8 hover:bg-blue-700">
+                Try Again
+            </button>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedback-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden opacity-0">
+        <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-2xl">
+            <h3 id="feedback-title" class="text-2xl font-bold mb-4"></h3>
+            <div id="feedback-content" class="text-gray-700 space-y-3"></div>
+            <button id="next-q-btn" class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded-lg mt-6 hover:bg-blue-700">
+                Next Question
+            </button>
+        </div>
+    </div>
+
+<script>
+    // --- DATA ---
+    // All questions, options, answers, and explanations are sourced directly from the provided text.
+    const quizData = [
+        {
+            id: 350,
+            question: "Smokers are MOST likely to show a mild but transient increase in airway resistance after intubation and general anesthesia with which of the following?",
+            options: { A: "Isoflurane", B: "Sevoflurane", C: "Halothane", D: "Desflurane" },
+            answer: "D",
+            explanation: "Volatile anesthetics produce minimal bronchodilation unless airway resistance is increased (bronchospasm). This is explained by the fact that airway smooth muscle tone is ordinarily low, and additional bronchodilation is difficult to demonstrate. The irritating effects of desflurane can be reduced by prior administration of fentanyl or morphine (Miller: Basics of Anesthesia, ed 6, p 95).",
+            keyPoints: [
+                "Desflurane can be irritating to the airways, causing a transient increase in resistance, especially in smokers.",
+                "Volatile anesthetics generally cause minimal bronchodilation in airways with normal tone.",
+                "The irritating effects of desflurane can be mitigated by prior administration of opioids like fentanyl or morphine."
+            ]
+        },
+        {
+            id: 351,
+            question: "If a patient is anesthetized with 6% desflurane in a hyperbaric chamber at 1 atm and the pressure is increased to 2 atm, the desflurane dial should be set to which setting if the anesthesia provider wishes to maintain the anesthetic at the same level?",
+            options: { A: "3%", B: "6%", C: "12%", D: "Cannot be determined without knowledge of Fio2" },
+            answer: "A",
+            explanation: "The determinant of anesthetic effect is partial pressure, ultimately at the CNS. If a patient is in a hyperbaric chamber under 2 atm (1520 torr), the effective partial pressure from a desflurane vaporizer would be doubled for any given dial setting in comparison with sea level. A 6% setting at sea level would be 760 × 0.06, or 45.6 mm Hg desflurane. The desflurane vaporizer is unique in that it is more akin to a dual gas blender. To achieve a partial pressure of 45.6 mm Hg (at 2 atm), the dial should be set at 3% (Miller: Miller’s Anesthesia, ed 8, pp 771–772).",
+            keyPoints: [
+                "Anesthetic effect is determined by its partial pressure, not its percentage concentration.",
+                "When total atmospheric pressure doubles (e.g., from 1 atm to 2 atm), the dial setting (%) must be halved to maintain the same partial pressure.",
+                "A 6% setting at 1 atm delivers the same partial pressure of desflurane as a 3% setting at 2 atm."
+            ]
+        },
+        {
+            id: 352,
+            question: "The graph above depicts which of the following?",
+            options: { A: "Diffusion hypoxia", B: "Second gas effect", C: "Context sensitive half-time of desflurane", D: "Concentration effect" },
+            answer: "A",
+            explanation: "This classic graph depicts the effect of switching from 21% oxygen and 79% N2O to 21% oxygen and 79% nitrogen—that is, air. When this occurs, large volumes of N2O are released into the lungs and dilute all gases, including oxygen and CO2. The reduction in O2 results in hypoxia, and the resulting fall in CO2 reduces the drive to breathe. This combination occurs at a time when most patients have narcotics and other respiratory depressants in the body. For this reason, it is wise to administer 100% oxygen to patients for several minutes after they emerge from general anesthesia (Miller: Miller’s Anesthesia, ed 8, pp 656–657).",
+            keyPoints: [
+                "Diffusion hypoxia occurs at the end of N2O anesthesia when N2O rapidly moves from the blood to the alveoli.",
+                "This rapid efflux of N2O dilutes alveolar oxygen and carbon dioxide.",
+                "The dilution can lead to hypoxia (low PaO2) and a reduced drive to breathe (due to low PaCO2).",
+                "Administering 100% oxygen upon emergence prevents diffusion hypoxia."
+            ]
+        },
+        {
+            id: 353,
+            question: "Which of the following organs is NOT considered a member of the vessel-rich group?",
+            options: { A: "Lungs", B: "Brain", C: "Heart", D: "Kidney" },
+            answer: "A",
+            explanation: "The vessel-rich group receives 75% of the cardiac output and represents 10% of the weight of a lean adult. In a sense, the lungs receive virtually 100% of the cardiac output, but this is the right-sided CO (the supply side for oxygen) and therefore does not “count” in the classic definition. Lung parenchyma, ironically, uses a very small quantity of oxygen compared with the brain, liver, kidney, and myocardium (Miller: Miller’s Anesthesia, ed 8, p 648).",
+            keyPoints: [
+                "The vessel-rich group includes the brain, heart, kidneys, liver, and endocrine glands.",
+                "This group receives about 75% of cardiac output despite making up only 10% of body mass.",
+                "While the lungs receive 100% of the right-sided cardiac output for gas exchange, the lung parenchyma itself is not considered part of the vessel-rich group for anesthetic uptake calculations."
+            ]
+        },
+        {
+            id: 354,
+            question: "In isovolumic normal human subjects, 1 MAC of isoflurane anesthesia depresses mean arterial pressure by approximately 25%. The single BEST explanation for this is",
+            options: { A: "Reduction in heart rate", B: "Venous pooling", C: "Myocardial depression", D: "Decreased systemic vascular resistance" },
+            answer: "D",
+            explanation: "At 1 MAC concentrations, isoflurane depresses mean arterial pressures primarily by decreasing systemic vascular resistance. The decrease in mean arterial pressure may be greater than that seen with the administration of halothane. However, heart rate will be increased, and stroke volume will decrease to a lesser extent than is seen with the administration of 1 MAC halothane (Miller: Miller’s Anesthesia, ed 8, p 713).",
+            keyPoints: [
+                "Isoflurane's primary mechanism for lowering blood pressure is vasodilation, leading to decreased systemic vascular resistance (SVR).",
+                "Unlike halothane, isoflurane tends to increase heart rate.",
+                "At 1 MAC, isoflurane causes less myocardial depression than halothane."
+            ]
+        },
+        {
+            id: 355,
+            question: "If cardiac output and Va are doubled, the effect on the rate of rise of Fa/Fi for isoflurane compared with that which existed immediately before these interventions will be",
+            options: { A: "Doubled", B: "Somewhat increased", C: "Unchanged", D: "Somewhat decreased" },
+            answer: "B",
+            explanation: "Changes in both cardiac output and Va will affect the rates of rise of Fa/Fi, but in opposite directions. An increase in cardiac output will decrease the rate of Fa/Fi, whereas an increase in Va will increase the rate of Fa/Fi. However, these two opposing options do not completely offset each other because the increased cardiac output also accelerates the equilibrium of the anesthetic between the blood and the tissues. This equilibrium results in a narrowing of the alveolar-to-venous partial pressure difference and attenuates the impact of the increased cardiac output on uptake. The net result will be a slight increase in the rate of rise of Fa/Fi (Miller: Miller’s Anesthesia, ed 8, p 646).",
+            keyPoints: [
+                "Increased alveolar ventilation (Va) speeds up the rate of rise of Fa/Fi (faster induction).",
+                "Increased cardiac output (CO) slows down the rate of rise of Fa/Fi (slower induction due to more uptake).",
+                "When both Va and CO are doubled, the effect of increased ventilation is stronger than the effect of increased cardiac output.",
+                "The net result is a somewhat faster induction (somewhat increased rate of rise of Fa/Fi)."
+            ]
+        },
+        {
+            id: 356,
+            question: "Which of the following characteristics of inhaled anesthetics most closely correlates with recovery from inhaled anesthesia?",
+            options: { A: "Blood/gas partition coefficient", B: "Brain/blood partition coefficient", C: "Fat/blood partition coefficient", D: "MAC" },
+            answer: "A",
+            explanation: "Blood/gas partition coefficient is the option listed that most closely correlates with recovery from inhaled anesthesia. A higher blood/gas partition coefficient reflects a larger quantity of gas dissolved in the blood for a given alveolar concentration. Other factors that affect emergence from anesthesia include Va, cardiac output, tissue concentrations, and metabolism (Miller: Miller’s Anesthesia, ed 8, p 654).",
+            keyPoints: [
+                "The blood/gas partition coefficient is the primary determinant of the speed of both induction and emergence.",
+                "A low blood/gas partition coefficient means the agent is less soluble in blood, leading to faster recovery.",
+                "A high blood/gas partition coefficient means the agent is more soluble, leading to slower recovery as more agent must be eliminated from the blood."
+            ]
+        },
+        {
+            id: 357,
+            question: "After a 12-hour 60% N2O-desflurane anesthetic, evidence of N2O can be best detected by histologic examination of",
+            options: { A: "Bone marrow", B: "Renal tubules", C: "Hepatocytes", D: "None of the above" },
+            answer: "A",
+            explanation: "N2O interferes with the enzyme methionine synthetase, which catalyzes the conversion of homocysteine to methionine. Chronic exposure to N2O leads to a disease state similar to vitamin B12 deficiency, but with one important difference: it is not alleviated with vitamin B12 supplementation. In healthy patients, megaloblastic changes can be seen in the bone marrow after just 12 hours of exposure to 50% N2O (or higher). In patients who are seriously ill, these changes can be seen even earlier. The other disease caused by vitamin B12 deficiency, subacute combined degeneration of the spinal cord, appears only after months of exposure, as is seen in long-term N2O abusers (Miller: Miller’s Anesthesia, ed 8, p 664).",
+            keyPoints: [
+                "Nitrous oxide (N2O) inhibits methionine synthetase, an enzyme crucial for vitamin B12 metabolism.",
+                "This inhibition can lead to megaloblastic changes in the bone marrow, similar to vitamin B12 deficiency.",
+                "These changes can be observed after as little as 12 hours of exposure to 50% N2O in healthy patients.",
+                "Unlike true B12 deficiency, this condition is not corrected by vitamin B12 supplementation."
+            ]
+        },
+        {
+            id: 358,
+            question: "An unconscious, spontaneously breathing patient is brought to the operating room (OR) from the intensive care unit for wound débridement. Which of the following maneuvers would serve to slow induction of inhalational anesthesia through the tracheostomy?",
+            options: { A: "Using isoflurane instead of sevoflurane (using MAC-equivalent inspired concentrations)", B: "Increasing fresh gas flow from 2 to 6 L/min", C: "Esmolol 30 mg intravenously", D: "None of the above" },
+            answer: "A",
+            explanation: "The rate of rise in Fa/Fi is faster with the less soluble anesthetics, as noted by the blood/gas partition coefficients. The blood/gas partition coefficient measured at 37° C is the least with desflurane (0.45), followed closely by N2O (0.47), then sevoflurane (0.65), isoflurane (1.4), enflurane (1.8), and halothane (2.5); it is the highest with ether (12). Thus, replacing sevoflurane with isoflurane would slow down induction. Increasing the minute ventilation as well as increasing the fresh gas flow rate allows more of the anesthetic to get into the lungs and offset the uptake of anesthetic by the blood, thus speeding the induction of inhalational anesthesia. Decreasing the cardiac output also accelerates the rise of Fa/Fi, resulting in faster inhalation induction (decreases the amount of blood exposed to the lung and decreases the uptake of anesthesia) (Miller: Miller’s Anesthesia, ed 8, pp 647–650; Miller: Basics of Anesthesia, ed 6, pp 84–87).",
+            keyPoints: [
+                "Induction speed is inversely related to the blood/gas partition coefficient (solubility).",
+                "Isoflurane (blood/gas coefficient ~1.4) is more soluble than sevoflurane (blood/gas coefficient ~0.65).",
+                "Switching from a less soluble agent (sevoflurane) to a more soluble agent (isoflurane) will slow the rate of induction.",
+                "Increasing fresh gas flow and decreasing cardiac output would both speed up induction."
+            ]
+        },
+        {
+            id: 359,
+            question: "Which of the settings below would give the highest arterial oxygen concentration during inhalation induction of general anesthesia with sevoflurane?",
+            options: { "A": "Oxygen 1 L/min, Air 2 L/min, N2O 0 L/min", "B": "Oxygen 2 L/min, Air 0 L/min, N2O 2 L/min", "C": "Oxygen 2 L/min, Air 2 L/min, N2O 2 L/min", "D": "Oxygen 2 L/min, Air 3.5 L/min, N2O 0 L/min" },
+            answer: "B",
+            explanation: "The table below contains a fifth column, Fio2. Choices B and D appear to be tied at 50%. The question asks for arterial oxygen concentration (not Fio2). During induction of general anesthesia, N2O is rapidly taken up into the blood, resulting in the so-called second gas effect and a concentrating effect. Concentration of oxygen in this manner is termed “alveolar hyperoxygenation” and results in a transient increase in Pao2 of approximately 10% (Miller: Basics of Anesthesia, ed 6, p 85).",
+            keyPoints: [
+                "The second gas effect occurs when a large volume of one gas (N2O) is taken up from the alveoli.",
+                "This rapid uptake concentrates the remaining gases, including oxygen.",
+                "This phenomenon, called 'alveolar hyperoxygenation', transiently increases the partial pressure of alveolar oxygen (PAO2) and subsequently arterial oxygen (PaO2).",
+                "Therefore, the setting with N2O (B) will result in a higher PaO2 than the setting without N2O (D), despite both having the same initial FiO2 of 50%."
+            ]
+        },
+        {
+            id: 360,
+            question: "If a patient were anesthetized 90 minutes with 1.25 MAC isoflurane followed by 30 minutes of 1.25 MAC sevoflurane anesthesia, wake-up would be",
+            options: { A: "The same as 2 hours of isoflurane anesthesia", B: "The same as 2 hours of sevoflurane anesthesia", C: "Less than 2 hours of isoflurane anesthesia, but greater than 2 hours of sevoflurane", D: "Greater than 2 hours of isoflurane anesthesia" },
+            answer: "A",
+            explanation: "The insoluble volatile agent desflurane has the advantage of rapid washout and therefore rapid recovery. The downside is the higher cost of desflurane compared with isoflurane. A study was devised to test wake-up after volunteers were anesthetized with isoflurane for the first 75% of the anesthetic and switched to sevoflurane for the last 25%. The results showed that the “hybrid” lasted as long as an anesthetic that consisted of isoflurane alone and proved the futility of this strategy (Miller: Miller’s Anesthesia, ed 8, pp 656–657).",
+            keyPoints: [
+                "Recovery from anesthesia is determined by the elimination of the agent from the body, particularly from the vessel-rich and muscle groups.",
+                "The initial, more soluble agent (isoflurane) saturates the tissues.",
+                "Switching to a less soluble agent (sevoflurane) for a short period at the end does not significantly speed up the elimination of the isoflurane already in the body.",
+                "Therefore, the wake-up time is dictated by the longer-acting, more soluble agent used for the majority of the case."
+            ]
+        },
+        {
+            id: 361,
+            question: "An anesthesia circuit is primed in preparation for an inhalation induction (with open adjustable pressure-limiting valve). The anesthesia hose is occluded with a flow of 6 L/min. The anesthesia circuit (canisters, hoses, mask, anesthesia bag) contains 6 L. A machine malfunction allows administration of 100% N2O. Approximately how much N2O would there be in the circuit when the malfunction is discovered at the 1-minute mark?",
+            options: { A: "32%", B: "48%", C: "63%", D: "86%" },
+            answer: "C",
+            explanation: "Calculation of the washin of N2O requires use of the concept of time constant. Given a volume of 6 L for the circle system, the time constant is 6 L/(6 L/min) or 1 minute. The numbers to remember for time constants are 63%, 84%, and 95% for 1, 2 and 3 time constants, respectively. A properly functioning anesthesia machine would never allow the administration of 100% N2O, but this nightmare scenario is given purely for illustrative purposes (Barash: Clinical Anesthesia, ed 7, p 451).",
+            keyPoints: [
+                "The time constant (τ) is calculated as Volume / Flow.",
+                "In this case, τ = 6 L / 6 L/min = 1 minute.",
+                "After one time constant, the concentration of the new gas in the system will be approximately 63% of the final concentration.",
+                "After two time constants (2 mins), it would be ~86% (not 84%), and after three (3 mins), ~95%."
+            ]
+        },
+        {
+            id: 362,
+            question: "Which of the following factors lowers MAC for volatile anesthetics?",
+            options: { A: "Serum sodium 151 mEq/L", B: "Red hair", C: "Body temperature 38° C", D: "Acute ethanol ingestion" },
+            answer: "D",
+            explanation: "Acute ethanol ingestion is the only factor listed that will reduce MAC. Acute amphetamine ingestion raises MAC, as do hypernatremia, hyperthermia, and naturally occurring red hair. Gender, thyroid function, and Paco2 between 15 and 95 mm Hg and Pao2 greater than 38 mm Hg have no effect on MAC (Miller: Basics of Anesthesia, ed 6, p 82).",
+            keyPoints: [
+                "Acute ethanol ingestion decreases MAC requirements.",
+                "Factors that increase MAC include hyperthermia, hypernatremia, and acute amphetamine use.",
+                "Chronic alcohol abuse also increases MAC, but acute intoxication decreases it.",
+                "Individuals with naturally red hair have been shown to have a higher MAC requirement."
+            ]
+        },
+        {
+            id: 363,
+            question: "Each of the following factors can influence the partial pressure gradient necessary for the achievement of anesthesia EXCEPT",
+            options: { A: "Inspired anesthetic concentration", B: "Cardiac output", C: "Va", D: "Ventilation of nonperfused alveoli (dead space)" },
+            answer: "D",
+            explanation: "This table summarizes the factors that influence the partial pressure gradients. A right-to-left intrapulmonary shunt affects the delivery of inhaled anesthetics, but lung dead space does not, because the latter does not produce a dilutional effect on the arterial partial pressure of the anesthetic in question (Miller: Basics of Anesthesia, ed 6, pp 84–87).",
+            keyPoints: [
+                "Alveolar dead space (ventilated but not perfused alveoli) does not participate in gas exchange.",
+                "Therefore, anesthetic gas in dead space does not get taken up into the blood and does not contribute to the arterial partial pressure.",
+                "Inspired concentration, cardiac output, and alveolar ventilation (Va) are all key factors that determine the rate of anesthetic uptake.",
+                "A right-to-left shunt, however, does affect the gradient by allowing venous blood to bypass the lungs, thus diluting the arterial concentration."
+            ]
+        },
+        {
+            id: 364,
+            question: "Which of the following volatile anesthetics is unique in containing preservative?",
+            options: { A: "Sevoflurane", B: "Desflurane", C: "Isoflurane", D: "None of the above" },
+            answer: "D",
+            explanation: "Halothane was the only “modern” volatile anesthetic (methoxyflurane also contained a preservative) that contains a preservative, thymol. Because halothane was at risk for degradation into chloride, hydrochloric acid, bromide, hydrobromic acid, and phosgene, it was stored in amber-colored bottles, and thymol was added to prevent spontaneous oxidation. None of the currently used volatile agents contains a preservative (Stoelting: Pharmacology and Physiology in Anesthetic Practice, ed 4, p 44).",
+            keyPoints: [
+                "None of the currently used volatile anesthetics (isoflurane, sevoflurane, desflurane) contain a preservative.",
+                "The older agent, halothane, contained thymol as a preservative to prevent spontaneous oxidation.",
+                "Methoxyflurane also contained a preservative.",
+                "Modern agents are more stable and do not require preservatives."
+            ]
+        },
+        {
+            id: 365,
+            question: "If the alveolar-to-venous partial pressure difference of a volatile anesthetic (Pa − Pv) is positive (i.e., Pa > Pv) and the arterial-to-venous partial pressure difference (Pa − Pv) is negative (i.e., Pv > Pa), which of the following scenarios is MOST likely to be true?",
+            options: { A: "The vaporizer has been shut off at the end of the case", B: "Induction has just started", C: "Steady state has been achieved", D: "The vaporizer was shut off during emergence, then turned back on" },
+            answer: "D",
+            explanation: "When the anesthetic is discontinued or reduced, there is a fall in the arterial partial pressure such that it is less than the venous partial pressure. In fact, when the venous partial pressure exceeds the arterial partial pressure, it means that the volatile agent has been reduced (or shut off) because the lungs are “cleansing” the blood as the volatile-filled blood passes through them. The newly “cleansed” blood then finds its way to the left ventricle with a very low Pa for the volatile agent in question (Barash: Anesthesiology, ed 7, pp 450–453). For the alveolar partial pressure to be greater than the venous partial pressure (Pa > Pv), the vaporizer must be on, delivering anesthetic to the alveoli. The only scenario where Pa > Pv and Pv > Pa simultaneously is if the vaporizer was turned off (leading to Pv > Pa) and then turned back on (leading to Pa > Pv) before the gradients could re-equilibrate.",
+            keyPoints: [
+                "During induction, the gradient is: Inspired > Alveolar > Arterial > Venous (Pa > Pv).",
+                "During emergence (vaporizer off), tissues release anesthetic, so the gradient reverses: Venous > Arterial (Pv > Pa).",
+                "The condition Pa > Pv means anesthetic is being delivered to the alveoli (vaporizer is on).",
+                "The condition Pv > Pa means tissues are releasing more anesthetic than is in the arterial blood (indicative of recent discontinuation).",
+                "Both conditions can only exist if the vaporizer was turned off and then quickly turned back on."
+            ]
+        },
+        {
+            id: 366,
+            question: "Anesthetic loss to the plastic and rubber components of the anesthetic circuit, hindering achievement of an adequate inspired concentration, is a factor with which of the following anesthetics?",
+            options: { A: "Desflurane", B: "Isoflurane", C: "Sevoflurane", D: "N2O" },
+            answer: "B",
+            explanation: "Anesthetic agents are soluble in the rubber and plastic components found in the anesthesia machine. This fact can impede the development of anesthetic concentrations of these drugs. The worst offender is the obsolete volatile agent methoxyflurane. However, both isoflurane and halothane are soluble in rubber and plastic, but to a lesser degree. Sevoflurane, desflurane, and N2O have little or no solubility in rubber or plastic. A different but important issue should be borne in mind regarding the loss of sevoflurane. This agent can be destroyed in appreciable quantities by Baralyme (no longer available) and soda lime, but not calcium hydroxide lime (Amsorb) (Miller: Miller’s Anesthesia, ed 8, pp 660–661).",
+            keyPoints: [
+                "Isoflurane and halothane are significantly soluble in the rubber and plastic components of the anesthesia circuit.",
+                "This solubility can delay the rise in inspired concentration at the start of a case and prolong washout at the end.",
+                "Desflurane, sevoflurane, and N2O have very low solubility in these materials, so this effect is negligible for them."
+            ]
+        },
+        {
+            id: 367,
+            question: "Factors predisposing to formation and/or rebreathing of compound A include each of the following EXCEPT",
+            options: { A: "Low fresh gas flow", B: "Use of calcium hydroxide lime rather than soda lime", C: "High absorbent temperatures", D: "Fresh absorbent" },
+            answer: "B",
+            explanation: "Compound A is an ether that forms when sevoflurane interacts with absorbent granules. In rats, compound A is a nephrotoxin that causes damage to the proximal renal tubule. It is believed that compound A is not nephrotoxic in humans, at least not at the concentrations that are achieved clinically (even with fresh gas flows as low as 1 L/min). The factors that lead to increased concentrations of compound A are use of fresh absorbent, use of Baralyme instead of soda lime, high absorbent temperatures, higher concentrations of sevoflurane in the anesthesia system, and closed-circuit or low-flow anesthesia. Calcium hydroxide lime (Amsorb) does not contain KOH or NaOH and does not interact with sevoflurane to produce compound A or other volatile agents to produce carbon monoxide (Miller: Miller’s Anesthesia, ed 8, p 790).",
+            keyPoints: [
+                "Compound A is formed from the interaction of sevoflurane with strong bases (NaOH, KOH) in CO2 absorbents like soda lime and Baralyme.",
+                "Factors that increase Compound A production include: low fresh gas flows, high sevoflurane concentrations, high absorbent temperatures, and fresh (dry) absorbent.",
+                "Calcium hydroxide lime (e.g., Amsorb) does NOT produce Compound A because it lacks the strong bases NaOH and KOH.",
+            ]
+        },
+        {
+            id: 368,
+            question: "The effects of a left-to-right shunt such as an arteriovenous fistula on inhalation induction of anesthesia is to",
+            options: { A: "Speed up induction", B: "Slow down induction", C: "Slow down inhalation induction only if an intracardiac (right-to-left) shunt also exists", D: "Speed up inhalation induction only if an intracardiac (right-to-left) shunt also exists" },
+            answer: "D",
+            explanation: "A left-to-right peripheral shunt such as an arteriovenous fistula delivers volatile-containing venous blood to the lungs. This action offsets the dilutional effect of a right-to-left intracardiac or pulmonary shunt and speeds up induction. The increase in the anesthetic partial pressure from an arteriovenous fistula is detectable only in the setting of a concomitant right-to-left shunt (Miller: Basics of Anesthesia, ed 6, p 87).",
+            keyPoints: [
+                "A right-to-left shunt slows induction by allowing venous blood to bypass the lungs, diluting the arterial anesthetic concentration.",
+                "A left-to-right shunt (like an AV fistula) has no significant effect on induction in an otherwise healthy patient.",
+                "However, in a patient with a co-existing right-to-left shunt, the left-to-right shunt returns some anesthetic-rich arterial blood to the venous side, which then gets shunted back to the arterial side, partially offsetting the dilutional effect and thus speeding up induction relative to having the R-L shunt alone."
+            ]
+        },
+        {
+            id: 369,
+            question: "The following volatile agents are correctly matched with their degree of metabolism (determined by metabolite recovery):",
+            options: { A: "Sevoflurane 2%", B: "Isoflurane 0.2%", C: "Desflurane 0.02%", D: "All are correctly matched" },
+            answer: "D",
+            explanation: "Each of the volatile agents is correctly paired with its percentage of recovered metabolites. Sevoflurane is metabolized 2% to 5% through oxidative pathways using the cytochrome P-450 enzyme pathway. Likewise, the other volatile agents are all oxidatively metabolized in varying degrees. The obsolete anesthetic methoxyflurane underwent 50% metabolism, resulting in high concentrations of fluoride ions and resultant renal failure in some patients. Halothane is unique among the volatile agents in that it can undergo reductive metabolism in the face of low oxygen availability in the liver (Stoelting: Pharmacology and Physiology in Anesthetic Practice, ed 4, pp 77–80).",
+            keyPoints: [
+                "The degree of metabolism for modern volatile agents is: Sevoflurane (2-5%) > Isoflurane (0.2%) > Desflurane (0.02%).",
+                "All the pairings in the question are correct approximations of these values.",
+                "Metabolism is primarily via the cytochrome P-450 system in the liver.",
+                "Older agents like methoxyflurane (50%) and halothane (~20%) had much higher rates of metabolism, leading to more concerns about toxic metabolites."
+            ]
+        },
+        {
+            id: 370,
+            question: "Which of the components below is NOT considered in the process of “washin” of the anesthesia circuit at the onset of administration?",
+            options: { A: "Infrared spectrometer tubing and reservoir", B: "Expiratory limb", C: "Anesthesia bag", D: "CO2 absorber" },
+            answer: "A",
+            explanation: "By definition, the washin of the anesthesia circuit refers to the filling of the components of the circuit with anesthetic gases. The total washin volumes are around 7 L and break down as follows: anesthesia bag 3 L, anesthesia hoses 2 L, and anesthesia absorbent compartment 2 L. All of the components listed are part of the anesthesia circuit except the infrared spectrometer tubing. The infrared spectrometer and mass spectrometer take away (sample) from incoming gases through aspiration but do not dilute them (Miller: Miller’s Anesthesia, ed 8, pp 660–661).",
+            keyPoints: [
+                "The 'washin' of a circuit refers to filling the internal volume of the breathing system with the desired gas mixture.",
+                "This volume includes the inspiratory and expiratory limbs, the CO2 absorber canister, and the reservoir bag.",
+                "Gas analyzer (spectrometer) tubing aspirates a small sample of gas for measurement but is not part of the main circuit volume that needs to be washed in."
+            ]
+        },
+        {
+            id: 371,
+            question: "Which of the following maneuvers would NOT increase the rate of an inhalation induction?",
+            options: { A: "Giving the patient an inotropic infusion", B: "Substituting sevoflurane for isoflurane", C: "Overpressurizing", D: "Carrying out the induction in San Diego instead of Denver" },
+            answer: "A",
+            explanation: "Increasing minute ventilation is one of two methods for manipulating ventilation to increase the rate of establishing anesthesia. Another method is increasing inspired concentration, which can be achieved by turning up the dial above the desired steady state concentration (overpressurizing) to reach steady state more quickly, or increasing fresh gas flow to reduce or eliminate rebreathing (dilution). Substituting a less soluble anesthetic, such as sevoflurane for isoflurane, also establishes anesthesia more rapidly. Carrying out the induction in San Diego instead of Denver constitutes administering the anesthetic at higher atmospheric (barometric) pressure, which decreases the uptake and hence increases the rate of rise of Fa/Fi—that is, accelerates the establishment of anesthesia. The administration of an inotropic agent increases cardiac output, which also increases uptake and slows the rate of induction (Barash: Clinical Anesthesia, ed 7, pp 451–454; Miller: Basics of Anesthesia, ed 6, pp 84–88).",
+            keyPoints: [
+                "An inotropic infusion increases cardiac output.",
+                "Increased cardiac output leads to greater uptake of anesthetic from the alveoli into the blood.",
+                "This increased uptake slows the rate at which the alveolar concentration (Fa) rises towards the inspired concentration (Fi), thus slowing induction.",
+                "Overpressurizing, using a less soluble agent (sevoflurane vs isoflurane), and higher barometric pressure (San Diego vs Denver) all speed up induction."
+            ]
+        },
+        {
+            id: 372,
+            question: "Which of the following anesthetics would undergo 90% elimination the most rapidly after a 6-hour Whipple procedure under 1 MAC for the duration of the operation?",
+            options: { A: "Isoflurane", B: "Sevoflurane", C: "Desflurane", D: "Sevoflurane and desflurane are tied" },
+            answer: "C",
+            explanation: "In a comparison of the pharmacokinetics of elimination for volatile anesthetics, desflurane is the fastest. The time for a 50% reduction (decrement) in the alveolar partial pressure of the “modern” anesthetics is roughly the same: about 5 minutes, regardless of anesthetic duration. For longer anesthetics, however, the 80% and 90% decrement times become markedly different. In the present example, the 90% decrement time for desflurane after a 6-hour anesthetic is 14 minutes. This is in stark contrast to sevoflurane (65 minutes) and isoflurane (86 minutes). Please see Question 376 and its explanation (Miller: Basics of Anesthesia, ed 6, pp 88–90; Miller: Miller’s Anesthesia, ed 8, pp 654–655).",
+            keyPoints: [
+                "Desflurane has the lowest blood:gas solubility coefficient of the volatile agents.",
+                "This low solubility leads to the most rapid elimination and emergence, especially after long procedures.",
+                "After a 6-hour anesthetic, the 90% decrement time for desflurane (~14 min) is significantly shorter than for sevoflurane (~65 min) or isoflurane (~86 min).",
+                "This concept is related to context-sensitive half-time."
+            ]
+        },
+        {
+            id: 373,
+            question: "After induction and intubation of a healthy patient and institution of a ventilator, the sevoflurane vaporizer is set at 2%, and fresh gas flow is 1 L/min (50% N2O and 50% O2). The inspired concentration on the infrared spectrometer 1 minute later is 1.4%. The MAIN reason for the difference between the dial setting and the concentration shown on the infrared spectrometer is",
+            options: { A: "Rapid uptake of sevoflurane", B: "Insufficient fresh gas flow for correct vaporizer function", C: "Second gas effect", D: "Dilution" },
+            answer: "D",
+            explanation: "A properly functioning vaporizer will produce the concentration set on the dial (plus or minus a small tolerance) provided the fresh gas flow rate is greater than 250 mL/min and less than 15 L/min. The 1 L/min rate in this question is well within the limits of the vaporizer. The fact that rebreathing occurs with a circular anesthesia system causes a significant dilutional effect. It is true that uptake would enhance dilution, but it (uptake), per se, is not the main reason for this discrepancy. This question addresses the characteristics of the anesthesia machine and the relationship between dial setting and delivered concentration. To achieve a desired concentration (e.g., 2%), you must either raise the fresh gas flow to convert the system to a nonrebreathing system or set the vaporizer to a higher level than is actually desired: the concept of overpressurization. In this era of cost containment, the latter is more economical (Miller: Basics of Anesthesia, ed 6, p 207).",
+            keyPoints: [
+                "At low fresh gas flows (like 1 L/min), the patient rebreathes exhaled gas from the circle system.",
+                "This exhaled gas has a lower anesthetic concentration due to patient uptake.",
+                "The fresh gas coming from the vaporizer (at 2%) is diluted by this rebreathed gas, resulting in a lower inspired concentration (1.4%) delivered to the patient.",
+                "This is distinct from patient uptake itself, which is the reason the exhaled gas has a lower concentration in the first place."
+            ]
+        },
+        {
+            id: 374,
+            question: "After cessation of general anesthesia that consisted of air, oxygen, and a volatile agent only, the patient is given 100% oxygen. Each of the following serves as a reservoir for volatile anesthesia and may delay emergence EXCEPT",
+            options: { A: "Rebreathed exhaled gases", B: "The absorbent", C: "The patient", D: "Gases emerging from the common gas outlet" },
+            answer: "D",
+            explanation: "The anesthesia circuit can delay emergence significantly if the patient is not disconnected (functionally) from it. Anesthetic gases become dissolved in the rubber and plastic components of the breathing circuit. Likewise, the soda lime can serve as a depository for anesthetics as well as the patient’s own exhaled gases. To reduce these effects to nearly zero, the fresh gas flow should be raised to at least 5 L/min. Fresh gases emerge via the common gas outlet and do not contain volatile agents or N2O because they (volatile agents and N2O) are shut off during emergence (Miller: Miller’s Anesthesia, ed 8, pp 660–661).",
+            keyPoints: [
+                "During emergence, the patient acts as the primary reservoir, exhaling anesthetic gas.",
+                "The anesthesia circuit components (hoses, absorbent, bag) also act as reservoirs, having absorbed agent during the case, which they now release back into the circuit.",
+                "This leads to rebreathing of anesthetic gas, which can delay emergence unless high fresh gas flows are used.",
+                "The common gas outlet delivers fresh gas directly from the machine, which, after the vaporizer is off, contains no anesthetic."
+            ]
+        },
+        {
+            id: 375,
+            question: "Which of the following characteristics of volatile anesthetics is necessary for calculation of the time constant?",
+            options: { A: "Blood/gas partition coefficient", B: "Brain/blood partition coefficient", C: "Oil/gas partition coefficient", D: "All of the above" },
+            answer: "B",
+            explanation: "The time constant is defined as capacity divided by flow. The time constant for a volatile anesthetic is determined by the capacity of a tissue to hold the anesthetic relative to the tissue blood flow. The capacity of a tissue to hold a volatile anesthetic depends both on the size of the tissue and on the affinity of the tissue for the anesthetic. The brain time constant of a volatile anesthetic can be estimated by doubling the brain/blood partition coefficient for the volatile anesthetic. For example, the time constant of halothane (brain/blood partition coefficient of 2.6) for the brain (mass of approximately 1500 g, blood flow of 750 mL/min) is approximately 5.2 minutes (Eger: Anesthetic Uptake and Action, ed 1, pp 85–87; Miller: Basics of Anesthesia, ed 6, p 86).",
+            keyPoints: [
+                "A time constant for a tissue is defined as (Tissue Volume × Tissue/Blood Partition Coefficient) / Tissue Blood Flow.",
+                "Essentially, it's the tissue's capacity for the anesthetic divided by the delivery (flow).",
+                "To calculate the time constant for the brain, the brain/blood partition coefficient is the necessary characteristic from the options provided."
+            ]
+        },
+        {
+            id: 376,
+            question: "The concept of “context sensitive half-time” emphasizes the importance of the relationship between half time and",
+            options: { A: "Va", B: "Blood solubility", C: "Concentration", D: "Duration" },
+            answer: "D",
+            explanation: "This concept highlights the fact that the difference in half-time values among the volatile anesthetics is similar for all volatiles if the anesthetic duration is very brief. With the administration of volatile anesthetics for longer times, the differences in recovery time become more profound. For example, after a 1-hour anesthetic with desflurane (blood/gas tissue coefficient 0.45), a 95% reduction in the alveolar concentration can be reached in 5 minutes. With an hour-long sevoflurane anesthetic (blood/gas tissue coefficient 0.65), a 95% reduction requires 18 minutes, and an hour-long isoflurane anesthetic (blood/gas tissue coefficient 1.4) requires more than 30 minutes to reach a 95% reduction in the alveolar concentration (Miller: Basics of Anesthesia, ed 6, pp 89–90; Miller: Miller’s Anesthesia, ed 8, pp 654–655).",
+            keyPoints: [
+                "Context-sensitive half-time describes the time required for the plasma concentration of a drug to decrease by 50% after stopping an infusion of a specific duration.",
+                "The 'context' is the duration of the anesthetic administration.",
+                "For volatile anesthetics, the longer the duration of the anesthetic, the more the agent accumulates in tissues (especially fat), and the longer the time to elimination.",
+                "This effect is most pronounced for more soluble agents like isoflurane and least pronounced for insoluble agents like desflurane."
+            ]
+        },
+        {
+            id: 377,
+            question: "Select the FALSE statement regarding pharmacokinetics for volatile anesthetics. After three time constants",
+            options: { A: "6 to 12 minutes have elapsed for “modern anesthetics”", B: "The arterial-to-venous partial pressure difference (for the volatile) for the brain is very small", C: "The expired volatile concentration will rise much less slowly than in the preceding 12 minutes", D: "The venous blood will contain 95% of volatile content of arterial blood" },
+            answer: "D",
+            explanation: "After a period of time equal to three time constants, the venous blood exiting the vessel-rich group will be at the 95% level, but the blood as a whole will have a level of less than 95%. The venous blood contains a mixture of blood from the vessel-rich group, the muscle group, the fat group, and the vessel-poor group, and at the three time constant mark will be less than 95% (Miller: Basics of Anesthesia, ed 6, pp 86–88).",
+            keyPoints: [
+                "After three time constants (~12 mins), the vessel-rich group (brain, heart, etc.) is nearly saturated (~95% equilibrium).",
+                "Therefore, the venous blood leaving the brain will have a partial pressure very close to the arterial partial pressure.",
+                "However, the mixed venous blood (returning to the heart) is a combination of blood from all tissue groups.",
+                "The muscle and fat groups are much slower to saturate, so their venous effluent has a much lower anesthetic concentration. Thus, the mixed venous blood will be significantly less than 95% saturated."
+            ]
+        }
+    ];
+
+    // --- DOM ELEMENTS ---
+    const quizContainer = document.getElementById('quiz-container');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const submitBtn = document.getElementById('submit-btn');
+    const progressBar = document.getElementById('progress-bar');
+    const currentQNumber = document.getElementById('current-q-number');
+    const totalQNumber = document.getElementById('total-q-number');
+    const scoreEl = document.getElementById('score');
+    const resultsContainer = document.getElementById('results-container');
+    const feedbackModal = document.getElementById('feedback-modal');
+    const feedbackTitle = document.getElementById('feedback-title');
+    const feedbackContent = document.getElementById('feedback-content');
+    const nextQBtn = document.getElementById('next-q-btn');
+
+    // --- STATE ---
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedOption = null;
+    let wrongAnswers = [];
+
+    // --- FUNCTIONS ---
+
+    /**
+     * Loads and displays the current question and options.
+     */
+    function loadQuiz() {
+        selectedOption = null;
+        submitBtn.disabled = true;
+        const currentQuestion = quizData[currentQuestionIndex];
+        
+        // Handle special case for question 352 which refers to a graph
+        if (currentQuestion.id === 352) {
+            questionText.innerHTML = `<p class="mb-4 text-gray-600 italic">[The following question refers to a graph showing a sharp drop in PaO2 and a rise in N2O output immediately after N2O anesthesia is stopped.]</p>${currentQuestion.question}`;
+        } else {
+            questionText.textContent = `${currentQuestion.id}. ${currentQuestion.question}`;
+        }
+
+        optionsContainer.innerHTML = '';
+        for (const key in currentQuestion.options) {
+            const option = currentQuestion.options[key];
+            const button = document.createElement('button');
+            button.className = 'option-btn w-full text-left p-4 border-2 border-gray-300 rounded-lg';
+            button.dataset.key = key;
+            button.innerHTML = `<span class="font-bold mr-3">${key}.</span> ${option.replace(/L\/min/g, 'L/min')}`; // Fix spacing
+            button.onclick = () => selectAnswer(key, button);
+            optionsContainer.appendChild(button);
+        }
+        updateProgress();
+    }
+
+    /**
+     * Handles the selection of an answer option.
+     */
+    function selectAnswer(key, buttonEl) {
+        selectedOption = key;
+        // Remove 'selected' class from all buttons
+        document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected'));
+        // Add 'selected' class to the clicked button
+        buttonEl.classList.add('selected');
+        submitBtn.disabled = false;
+    }
+
+    /**
+     * Updates the progress bar and question number display.
+     */
+    function updateProgress() {
+        const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+        progressBar.style.width = `${progressPercentage}%`;
+        currentQNumber.textContent = currentQuestionIndex + 1;
+        scoreEl.textContent = score;
+    }
+
+    /**
+     * Handles the submission of an answer.
+     */
+    function handleSubmit() {
+        if (selectedOption === null) return;
+
+        const currentQuestion = quizData[currentQuestionIndex];
+        const isCorrect = selectedOption === currentQuestion.answer;
+
+        if (isCorrect) {
+            score++;
+            feedbackTitle.textContent = "✅ Correct!";
+            feedbackTitle.className = "text-2xl font-bold mb-4 text-green-600";
+            let pointsHTML = '<p class="font-semibold mb-2">Key Exam Points:</p><ul class="list-disc list-inside space-y-2">';
+            currentQuestion.keyPoints.forEach(point => {
+                pointsHTML += `<li>${point}</li>`;
+            });
+            pointsHTML += '</ul>';
+            feedbackContent.innerHTML = pointsHTML;
+        } else {
+            feedbackTitle.textContent = "❌ Incorrect";
+            feedbackTitle.className = "text-2xl font-bold mb-4 text-red-600";
+            feedbackContent.innerHTML = `<p class="font-semibold mb-2">Correct Answer: ${currentQuestion.answer}</p><p><span class="font-semibold">Explanation:</span> ${currentQuestion.explanation}</p>`;
+            wrongAnswers.push(currentQuestion);
+        }
+
+        showFeedbackModal();
+    }
+    
+    /**
+     * Shows the feedback modal.
+     */
+    function showFeedbackModal() {
+        feedbackModal.classList.remove('hidden');
+        setTimeout(() => feedbackModal.classList.remove('opacity-0'), 10); // Fade in
+    }
+
+    /**
+     * Hides the feedback modal and loads the next question or results.
+     */
+    function hideFeedbackModal() {
+        feedbackModal.classList.add('opacity-0');
+        setTimeout(() => {
+            feedbackModal.classList.add('hidden');
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuiz();
+            } else {
+                showResults();
+            }
+        }, 300); // Wait for fade out
+    }
+    
+    /**
+     * Displays the final results screen.
+     */
+    function showResults() {
+        document.getElementById('progress-section').style.display = 'none';
+        document.getElementById('question-area').style.display = 'none';
+        resultsContainer.classList.remove('hidden');
+
+        document.getElementById('final-score').textContent = score;
+        document.getElementById('total-questions-summary').textContent = quizData.length;
+
+        const summaryContainer = document.getElementById('wrong-answers-summary');
+        if (wrongAnswers.length > 0) {
+            let summaryHTML = `<h3 class="text-2xl font-bold text-gray-800 border-b pb-2 mb-4">Review Incorrect Questions</h3>`;
+            
+            const wrongQuestionNumbers = wrongAnswers.map(q => q.id).join(', ');
+            summaryHTML += `<p class="mb-6">You answered the following questions incorrectly: <strong>#${wrongQuestionNumbers}</strong></p>`;
+
+            wrongAnswers.forEach(q => {
+                summaryHTML += `
+                    <div class="mb-6 p-4 border border-red-200 bg-red-50 rounded-lg">
+                        <p class="font-bold text-lg text-gray-800 mb-2">${q.id}. ${q.question}</p>
+                        <p class="text-green-700 font-semibold mb-2">Correct Answer: ${q.answer}. ${q.options[q.answer]}</p>
+                        <p class="text-gray-600"><span class="font-semibold">Explanation:</span> ${q.explanation}</p>
+                    </div>
+                `;
+            });
+            summaryContainer.innerHTML = summaryHTML;
+        } else {
+            summaryContainer.innerHTML = `<div class="text-center p-6 bg-green-100 border border-green-300 rounded-lg"><p class="text-xl font-semibold text-green-800">Excellent work! You answered all questions correctly!</p></div>`;
+        }
+    }
+
+    // --- INITIALIZATION ---
+    document.addEventListener('DOMContentLoaded', () => {
+        totalQNumber.textContent = quizData.length;
+        submitBtn.addEventListener('click', handleSubmit);
+        nextQBtn.addEventListener('click', hideFeedbackModal);
+        loadQuiz();
+    });
+</script>
+
+</body>
+</html>

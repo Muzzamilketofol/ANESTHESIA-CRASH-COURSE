@@ -1,0 +1,463 @@
+{
+  "bookTitle": "Ramsey MCQs",
+  "chapterTitle": "Resuscitation",
+  "questions": [
+    {
+      "question": "You attend a cardiac arrest call to a medical ward. You arrive to find ward staff administering basic life support to an elderly gentleman with a tracheostomy in situ. Cardiac arrest is confirmed. You are unable to ventilate via the mouth or via tracheostomy. You cannot pass a suction catheter via the tracheostomy. Your next action is:",
+      "options": [
+        "Attempt oral intubation",
+        "Insert laryngeal mask",
+        "Remove tracheostomy",
+        "Place oxygen over both mouth and tracheostomy",
+        "Attempt stoma intubation"
+      ],
+      "answer": "Remove tracheostomy",
+      "explanation": "It is unclear from the immediate history whether the patient has had a previous laryngectomy or not. There is a complete airway obstruction on the basis of inability to ventilate via either route. The inability to pass a suction catheter down the tracheostomy implicates it as the immediate candidate for source of obstruction. It is likely the blocked tracheostomy is obstructing the airway and should therefore be removed first, prior to reassessing. Ventilation via LMA or oral/ stoma intubation would be complicated by the original tracheostomy remaining in situ. Placing oxygen on a completely obstructed airway will not help. It would be useful to find out as soon as possible whether the patient has had a previous laryngectomy and how mature the tracheostomy site is.",
+      "keyPoints": [
+        "In a 'can't ventilate' scenario with a tracheostomy, suspect the tube itself is the obstruction.",
+        "The inability to pass a suction catheter strongly points to a blocked tracheostomy tube.",
+        "The priority is to remove the suspected obstruction (the tracheostomy tube) before attempting other airway maneuvers.",
+        "Leaving a blocked tracheostomy in situ would hinder other ventilation methods like LMA or intubation."
+      ]
+    },
+    {
+      "question": "A healthy volunteer is breathing 80% oxygen for 10 min at sea level. What is the best estimation of partial pressure of oxygen in their alveoli assuming normal diet?",
+      "options": [
+        "90 kPa",
+        "88 kPa",
+        "74 kPa",
+        "70 kPa",
+        "61 kPa"
+      ],
+      "answer": "74 kPa",
+      "explanation": "The alveolar gas equation can be used to estimate alveolar oxygen. It is commonly stated as PAO2 = PiO2 – PACO2/ RQ. Where PAO2 = alveolar oxygen tension, PiO2 = inspired oxygen tension, PACO2 = alveolar CO2 tension, RQ = respiratory quotient. Assuming mixed normal diet, RQ is usually estimated at 0.8. PAO2 = 80 – (5/ 0.8) = 74 approximately.",
+      "keyPoints": [
+        "Alveolar oxygen (PAO2) is estimated using the Alveolar Gas Equation.",
+        "The formula is: PAO2 = PiO2 – (PACO2 / RQ).",
+        "PiO2 is the inspired oxygen tension (given as 80 kPa).",
+        "PACO2 is the alveolar CO2 tension (typically ~5 kPa).",
+        "RQ (Respiratory Quotient) is about 0.8 on a normal diet, representing the ratio of CO2 produced to O2 consumed."
+      ]
+    },
+    {
+      "question": "Which of the following states produce the greatest rightward shift in the oxyhaemoglobin dissociation curve?",
+      "options": [
+        "Methaemoglobinaemia",
+        "Carbon monoxide poisoning",
+        "Hyperthermia",
+        "Sickle cell anaemia",
+        "Massive blood transfusion"
+      ],
+      "answer": "Hyperthermia",
+      "explanation": "The question is asking in what states does oxygen become more available for tissues. Hyperthermia decreases the oxygen affinity of haemoglobin and therefore makes more oxygen available for tissues. Transfused blood has reduced 2,3 diphosphoglycerate and is less able to deliver oxygen to tissues. Carbon monoxide has 300 times greater affinity for haemoglobin than oxygen, shifting the curve to the left. Similarly, Methaemoglobin (with iron in its oxidized form) is unable to bind with oxygen. Sickle cell is a haemoglobinopathy with less ability to deliver oxygen than HbA.",
+      "keyPoints": [
+        "A rightward shift in the oxyhaemoglobin dissociation curve means haemoglobin has a lower affinity for oxygen.",
+        "This lower affinity facilitates the release of oxygen to the tissues.",
+        "Hyperthermia (increased temperature) causes a rightward shift.",
+        "Other causes of a rightward shift include increased CO2, acidosis (decreased pH), and increased 2,3-DPG.",
+        "Carbon monoxide poisoning and methaemoglobinaemia cause a leftward shift."
+      ]
+    },
+    {
+      "question": "You anaesthetize a patient for elective DC cardioversion of atrial fibrillation. Which of the following has the least influence on transthoracic electrical impedance?",
+      "options": [
+        "Obesity",
+        "Emphysema",
+        "Paddle position",
+        "Repeated shocks",
+        "Electrode surface area"
+      ],
+      "answer": "Paddle position",
+      "explanation": "Impedance increases with obesity and emphysema. In repeat shocks, impedance reduces slightly (9%). Impedance reduces with increased electrode size although at the expense of current density. Two paddle positions are commonly described: anteroposterior and anterolateral paddle positions are similar with comparable success rates.",
+      "keyPoints": [
+        "Transthoracic impedance is the resistance to electrical current flow during cardioversion/defibrillation.",
+        "Factors that significantly increase impedance include obesity and emphysema.",
+        "Impedance is reduced by larger electrode surface area and with repeated shocks.",
+        "Both standard paddle positions (anteroposterior and anterolateral) have comparable success rates and thus position itself has the least influence among the options."
+      ]
+    },
+    {
+      "question": "You anaesthetize a 7- year- old boy for emergency exploration of scrotum. You perform rapid sequence induction with thiopentone and suxamethonium, followed by a single dose of rocuronium. Anaesthesia is maintained with oxygen, air, and sevoflurane. You give 3 mg of morphine at the time of incision. After 30 min the groins appear red and warm and you notice blotches developing on the patient’s chest and abdomen. You diagnose an allergic reaction. The most likely cause is:",
+      "options": [
+        "Suxamethonium",
+        "Rocuronium",
+        "Morphine",
+        "Betadine prep",
+        "Latex allergy"
+      ],
+      "answer": "Latex allergy",
+      "explanation": "Despite the vogue for latex free environments, surgical gloves continue to be a source of latex as non- latex gloves are subjectively deemed inferior for precision work. Latex allergy typically occurs 20– 40 min into the operation due to direct contact with latex in gloved hands or a reaction to latex particles in the air. Allergy to intravenous drugs used in this case would usually present hyper acutely following their injection. Allergy to betadine (iodine) is less common than latex. Late onset skin irritation may be seen more commonly.",
+      "keyPoints": [
+        "The timing of the reaction (20-40 minutes after start) is characteristic of a Type I hypersensitivity reaction to latex.",
+        "Reactions to IV drugs like muscle relaxants or opioids typically occur much more rapidly, often within minutes of injection.",
+        "Surgical gloves are a common source of latex exposure in the operating theatre.",
+        "The reaction is caused by direct contact with latex or inhalation of airborne latex particles."
+      ]
+    },
+    {
+      "question": "A 54- year- old man has an out of hospital cardiac arrest. There was no bystander cardiopulmonary resuscitation (CPR) performed. He then had 20 min of CPR as per advanced life support (ALS) guidelines until spontaneous return of circulation. He was intubated and ventilated and has been cooled in the intensive care unit (ICU). Which would provide the most accurate predictor of poor neurological recovery?",
+      "options": [
+        "Bilateral loss of somatosensory evoked potential responses",
+        "Seizure activity on electroencephalogram (EEG)",
+        "Fixed pupils at 24 hours",
+        "Glasgow Coma Scale E1, M2, V1 at 24 hours",
+        "Loss of grey– white differentiation on computed tomography (CT) scan at 48 hours"
+      ],
+      "answer": "Bilateral loss of somatosensory evoked potential responses",
+      "explanation": "Accurate neurological prognostication after out of hospital cardiac arrest (OOHCA) is difficult. Although somatosensory evoked potentials are not widely available in the UK, they would provide the most accurate predictor of poor neurological recovery. If they are demonstrated to be bilaterally absent. One to 3 days after arrest there will be a poor neurological outcome with a false positive rate of 0%. An EEG may unmask subclinical seizures and allow their treatment before neurological status can be checked. Certain other EEG characteristics can be associated with a poor outcome— burst suppression or an isoelectric EEG, but again EEG is not always available. Signs such as fixed pupils and a motor score of 1 on the GCS require a prolonged period of at least 72 hours to be reliable. Loss of differentiation between white and grey matter on a CT scan historically has been thought of as a bad prognostic sign but studies have shown it is not a useful indicator of long- term poor neurological outcome at an early stage.",
+      "keyPoints": [
+        "Bilateral absence of somatosensory evoked potentials (SSEPs) is the most accurate predictor of poor neurological outcome after cardiac arrest.",
+        "This finding has a near 0% false positive rate for predicting a poor outcome when tested 1-3 days post-arrest.",
+        "Other signs like fixed pupils or GCS score are less reliable in the early stages (first 72 hours) due to confounding factors like sedation.",
+        "While EEG and CT findings can be suggestive, they are not as specific as bilaterally absent SSEPs."
+      ]
+    },
+    {
+      "question": "You have been called to the Emergency Department for a standby call. A 7- year- old girl has become acutely unwell after ingesting some peanuts. When she arrives her heart rate is 136 bpm and her blood pressure is 81/ 32 mmHg. She has a widespread urticarial rash with swelling of her lips and tongue. You put 15 L of O2 on via a trauma mask and call for help. The best immediate action is:",
+      "options": [
+        "Cannulate and give a 10 mL/ kg crystalloid bolus",
+        "Intubate with a size 5 endotracheal tube",
+        "Give intramuscular adrenaline (epinephrine) 10 μg/ kg bolus",
+        "Cannulate and give hydrocortisone 100 mg",
+        "Secure intra- osseous access and give a 1 μg/ kg bolus adrenaline (epinephrine)"
+      ],
+      "answer": "Give intramuscular adrenaline (epinephrine) 10 μg/ kg bolus",
+      "explanation": "Following the APLS algorithm for emergency treatment of anaphylaxis the first steps are to call for help, remove allergen, administer oxygen via a face mask and administer intramuscular adrenaline (epinephrine) even before assessing airway. The other options are all appropriate management but only after these first four steps have been carried out.",
+      "keyPoints": [
+        "In anaphylaxis, the immediate, life-saving intervention is the administration of intramuscular (IM) adrenaline.",
+        "According to APLS/anaphylaxis guidelines, IM adrenaline should be given immediately, even before securing IV access or definitive airway management.",
+        "The correct dose for a child is 10 mcg/kg (or 0.01 ml/kg of 1:1000 solution).",
+        "Other interventions like IV fluids, steroids, and intubation are secondary and should not delay the administration of adrenaline."
+      ]
+    },
+    {
+      "question": "A 40- year- old man is brought into the Emergency Department in pulseless electrical activity (PEA) arrest. He was found on the pavement after a night out. There is no evidence of major injury. CPR was commenced immediately and has been on- going for 15 min. He is now intubated and ventilated and his core temperature is 28°C. Which is the most appropriate statement regarding his ongoing resuscitation management?",
+      "options": [
+        "Passive warming should be sufficient in raising his temperature",
+        "Active external rewarming is sufficient",
+        "Fluid restriction is necessary during rewarming",
+        "Adrenaline (epinephrine) should be withheld until his temperature is 30°C",
+        "Adult life support algorithms should be followed regardless of temperature"
+      ],
+      "answer": "Adrenaline (epinephrine) should be withheld until his temperature is 30°C",
+      "explanation": "In these circumstances rewarming would be best achieved by active internal and external warming as this patient does not have a perfusing rhythm. During rearming vasodilatation will occur so patients will require fluid resuscitation rather than fluid restriction. If the patient’s temperature is severely hypothermic adrenaline (epinephrine) should be withheld until the patient has been warmed to above 30°C, then double the interval between adrenaline (epinephrine) doses until the temperature is above 35°C. This is because drug metabolism is slowed and potentially toxic concentrations can be reached with any drug given repeatedly.",
+      "keyPoints": [
+        "In severe hypothermic cardiac arrest (core temp < 30°C), drug metabolism is significantly slowed.",
+        "Adrenaline should be withheld until the core temperature is > 30°C to avoid drug toxicity.",
+        "Once temp is > 30°C, the interval between adrenaline doses should be doubled until temp is > 35°C.",
+        "Active internal and external rewarming is required for a patient in cardiac arrest.",
+        "Fluid resuscitation is necessary during rewarming due to vasodilation."
+      ]
+    },
+    {
+      "question": "A 64- year- old patient complains of central chest pain and nausea. He had a right hemicolectomy two days ago. The pain resolves with oxygen and sublingual glyceryl trinitrate (GTN) spray. His electrocardiogram (ECG) shows flipped T waves in leads V2– V6. His troponin T level 12 hours later is 0.9 mmol/ L. His past medical history includes asthma. Which of the following would be the best pharmacological agent to reduce myocardial oxygen demand?",
+      "options": [
+        "Propanolol",
+        "Aspirin",
+        "Diltiazem",
+        "Nifedipine",
+        "Atenolol"
+      ],
+      "answer": "Diltiazem",
+      "explanation": "The immediate management goals in NSTEMI are to prevent new thrombus formation and reduce myocardial oxygen demand. Prevention of new thrombus formation is achieved using platelet inhibition (e.g. aspirin and clopidogrel etc.), and anticoagulation with fondaparinux or sc low molecular weight heparin. To reduce myocardial oxygen demand the first- line agent is a beta-blocker unless contra- indicated. Asthma is a contra- indication to beta- blockers so diltiazem should be used but avoid dihydropyridine calcium channel blocker like nifedipine. Also, if there are signs of left ventricular impairment early introduction of an angiotensin- converting enzyme inhibitor should be considered.",
+      "keyPoints": [
+        "The primary goal in NSTEMI is to reduce myocardial oxygen demand.",
+        "Beta-blockers are first-line agents for this, but they are contraindicated in patients with asthma.",
+        "In patients with a contraindication to beta-blockers, a non-dihydropyridine calcium channel blocker like diltiazem is the appropriate alternative.",
+        "Dihydropyridine calcium channel blockers like nifedipine can cause reflex tachycardia and should be avoided.",
+        "Aspirin is an antiplatelet agent and does not primarily reduce myocardial oxygen demand."
+      ]
+    },
+    {
+      "question": "A 26- year- old man has been injured in an explosion. You are the doctor with the pre hospital retrieval team who attends. On examination the patient has suffered traumatic amputation of his right leg above the knee. He is alert and talking and you provide oxygen 100% using a trauma mask. What is the next priority in managing his circulation?",
+      "options": [
+        "Cannulate and give 20 mL/ kg crystalloid bolus",
+        "Cannulate and take blood for haemoglobin estimation and cross match",
+        "Apply a tourniquet to his thigh",
+        "Apply a pressure dressing to the stump",
+        "Cannulate and transfuse O negative blood"
+      ],
+      "answer": "Apply a tourniquet to his thigh",
+      "explanation": "The European Guidelines on Advanced Management of Bleeding Care in Trauma (2007, 2010, 2013, 2016) recommend prioritizing prevention of further bleeding by application of tourniquet to an open extremity which is bleeding in the pre surgical setting. Pressure point control is inadequate to control bleeding as collateral circulation is quickly observed. Subsequent management will include estimation of haemoglobin and coagulation status and fluid replacement.",
+      "keyPoints": [
+        "In trauma with catastrophic haemorrhage from an extremity, the first priority is to stop the bleeding.",
+        "Applying a tourniquet high on the limb is the most effective method to control arterial bleeding from a traumatic amputation.",
+        "This follows the <C>ABC approach (Catastrophic haemorrhage, Airway, Breathing, Circulation).",
+        "Fluid resuscitation and other circulatory interventions should only begin after haemorrhage is controlled."
+      ]
+    },
+    {
+      "question": "A 29- year- old lady presents to the Emergency Department following a sudden collapse at home. She has an uneventful spontaneous vaginal delivery three weeks ago and has been well since. She has a body mass index of 41 and is a smoker. On examination she has a heart rate of 127 bpm, a blood pressure of 65/ 39 mmHg and oxygen saturations of 87% on 15 L via a trauma mask. She is too unstable to be moved for scanning. What would be the best investigation to help diagnose a pulmonary thromboembolism (PTE)?",
+      "options": [
+        "D- dimer level",
+        "Chest X- ray",
+        "12 lead ECG",
+        "Bedside echocardiography",
+        "Arterial blood gas"
+      ],
+      "answer": "Bedside echocardiography",
+      "explanation": "The radiological investigation of choice with a suspected PTE is computerized tomographic pulmonary angiography (CTPA). However, this patient’s signs and symptoms suggest a massive PTE. When a patient is haemodynamically unstable they should not be moved for radiological investigations. A portable chest X- ray can be done in the emergency department but is often non- specific. A bedside echocardiogram can assess for right heart strain/ failure which is more specific to the diagnosis of PTE and may demonstrate a central pulmonary embolism. If echocardiographic findings are suggestive of a PTE, with this clinical picture thrombolysis treatment should be considered. A 12- lead ECG again has insufficient sensitivity. The ECG may demonstrate sinus tachycardia, atrial fibrillation, right ventricular overload, or right axis deviation. The S1Q3T3 sign is non- specific and is present in <20% of patients with a PTE. Plasma D- dimer level is only useful if there is low/ intermediate clinical probability of a PTE and therefore not in this case.",
+      "keyPoints": [
+        "In a haemodynamically unstable patient with suspected massive PTE, moving them for a CTPA is unsafe.",
+        "Bedside echocardiography is the investigation of choice in this scenario.",
+        "It can rapidly assess for signs of right heart strain (e.g., RV dilation, hypokinesis), which is a key feature of massive PTE.",
+        "Positive echo findings in this clinical context can guide immediate treatment, such as thrombolysis.",
+        "D-dimer is not useful in high-probability or unstable patients."
+      ]
+    },
+    {
+      "question": "A 77- year- old man had a prolonged emergency abdominal aneurysm repair 24 hours ago. He is intubated and ventilated in ICU. You notice his abdomen is tense and distended. Over the last 6 hours his urine output has been 5– 15 mL/ h and his noradrenaline (norepinephrine) requirements have increased. You check his bloods which show a haemoglobin (Hb) of 101 g/ L, white cell count of 10.2 × 109/ L, and platelets of 154. His urea is 11.6 mmol/ L, creatinine 139 μmol/ L, and potassium is 5.1 mmol/ L. His temperature is 37.3°C. What is the most likely diagnosis?",
+      "options": [
+        "Sepsis",
+        "Paralytic ileus",
+        "Abdominal compartment syndrome",
+        "Pancreatitis",
+        "Disseminated intravascular coagulopathy"
+      ],
+      "answer": "Abdominal compartment syndrome",
+      "explanation": "This scenario describes abdominal compartment syndrome which could be secondary to bowel oedema, massive fluid resuscitation, or intra- abdominal bleeding. It should be considered when there is renal, cardiovascular, and respiratory instability. It can be treated with fluids and vasopressors but may require abdominal decompression.",
+      "keyPoints": [
+        "Abdominal Compartment Syndrome (ACS) is a life-threatening condition caused by increased intra-abdominal pressure.",
+        "Key signs include a tense, distended abdomen combined with new organ dysfunction.",
+        "Oliguria (low urine output) is an early sign of renal dysfunction due to compression of renal veins and arteries.",
+        "Increased vasopressor requirements indicate cardiovascular compromise.",
+        "Common causes include massive fluid resuscitation, intra-abdominal bleeding, and bowel oedema post-surgery."
+      ]
+    },
+    {
+      "question": "You are called to the Emergency Department to review a 24- yearold man who has been involved in a road traffic accident. He has sustained a head injury and his current Glasgow Coma Scale (GCS) is 4. His pupils are equal and reactive to light. His C- spine is immobilized in a hard collar and he has a 16G intravenous cannula in his right arm. His observations are HR 90 bpm, mean arterial blood pressure 70 mmHg, RR 20, SaO2 100% on 15 L of O2 via a non- rebreathing mask, temperature 35.5°C. There are no other major injuries apparent. The most appropriate next step in the management of this patient is:",
+      "options": [
+        "Transfer to radiology for an urgent CT scan of his head and neck",
+        "Administration of 100 mL of Mannitol 10% IV",
+        "Give a 500- mL fluid bolus",
+        "Intubation and controlled ventilation",
+        "Discuss transfer with the local neurosurgical centre"
+      ],
+      "answer": "Intubation and controlled ventilation",
+      "explanation": "The patient has an isolated head injury and a low GCS. Therefore the first consideration is airway protection and he requires immediate intubation and ventilation. Optimizing oxygenation and controlling CO2 will minimize secondary brain injury. Subsequent transfer for imaging will be appropriate when the patient is stable. Discussion with the receiving neurosurgical team will be required to discuss whether operative intervention or specialist management on neuro- intensive care is required. There is no evidence of acutely raised intracranial pressure and no current indication for mannitol to be given. Care should be taken not to fluid overload head injured patients due to the risk of cerebral oedema and secondary hypoxic brain injury. Instead, cerebral perfusion pressure is usually maintained with early use of vasopressors.",
+      "keyPoints": [
+        "A GCS score of 8 or less is a standard indication for definitive airway management (intubation and ventilation).",
+        "Protecting the airway is the highest priority to prevent secondary brain injury from hypoxia or hypercapnia.",
+        "Controlled ventilation allows for optimization of oxygenation and carbon dioxide levels.",
+        "Transfer for imaging and neurosurgical consultation should only occur after the patient's airway is secured and they are stabilized."
+      ]
+    },
+    {
+      "question": "You review a 29- year- old woman with brittle asthma on the medical admissions ward. The medical FY2 is concerned as she is not responding to initial treatment. Which feature is most suggestive of life- threatening asthma?",
+      "options": [
+        "Peak expiratory flow of 40% predicted",
+        "Respiratory rate of 38",
+        "Heart rate of 124 bpm",
+        "PaCO2 of 5.2 kPA",
+        "Patient unable to complete sentences in one breath"
+      ],
+      "answer": "PaCO2 of 5.2 kPA",
+      "explanation": "The features of life- threatening asthma are any one of the following: Peak expiratory flow (PEF) <33% best or predicted; SaO2 <92%; PaO2 <8 kPA; Normal PaCO2 4.6– 6.0 kPa; Silent chest; Cyanosis; Arrhythmia; Exhaustion; Altered conscious level; Hypotension; Poor respiratory effort. A, B, C, and E are features of acute severe asthma. A normal or rising CO2 is a feature of life- threatening asthma as it is likely to indicate tiring of respiratory effort and need for intubation and ventilation.",
+      "keyPoints": [
+        "In an acute asthma attack, patients typically hyperventilate, leading to a low PaCO2 (respiratory alkalosis).",
+        "A normal or rising PaCO2 is an ominous sign of impending respiratory failure.",
+        "It indicates that the patient is tiring and no longer able to maintain the work of breathing required to 'blow off' CO2.",
+        "This is a key feature that distinguishes life-threatening asthma from severe asthma and signals the need for urgent intervention, possibly including mechanical ventilation."
+      ]
+    },
+    {
+      "question": "A 69- year- old lady presents with a three- day history of severe vomiting. Her arterial blood gases are as follows on room air. pO2 13.2 kPa, pCO2 5.9 kPa, H+ 30, HCO3– 37 mEq/ L. Her U&E are Na+ 139 mmol/ L, K+ 2.9 mmol/ L, Cl– 90 mmol/ L, urea 8.0 mmol/ L, and creatinine 80 μmol/ L. What is the most likely diagnosis to account for this biochemical picture?",
+      "options": [
+        "Gastroenteritis",
+        "Pyloric stenosis",
+        "Diabetic ketoacidosis",
+        "Renal failure",
+        "Cushing’s syndrome"
+      ],
+      "answer": "Pyloric stenosis",
+      "explanation": "This clinical picture of hypokalaemic, hypochloraemic metabolic alkalosis fits with pyloric stenosis. Loss of gastric fluid leads to dehydration and loss of sodium, chloride, acid (H+), and potassium. The patient requires prompt and adequate fluid and electrolyte resuscitation. In adults this can be secondary to tumours or severe ulcer disease.",
+      "keyPoints": [
+        "The key biochemical abnormality is a hypokalaemic, hypochloraemic metabolic alkalosis.",
+        "This pattern is classic for conditions involving significant loss of gastric acid, such as severe vomiting from pyloric stenosis.",
+        "Vomiting leads to loss of H+, Cl-, and K+ ions directly from the stomach.",
+        "The kidneys try to compensate by retaining H+ and excreting K+, worsening the hypokalaemia."
+      ]
+    },
+    {
+      "question": "You have performed an axillary block for a 54- year- old man. You have just finished injecting 30 mL of 0.5% Bupivacaine. Immediately afterwards he loses consciousness and cardiac arrest is confirmed. You call for help. What is the next step in your management of this patient?",
+      "options": [
+        "Give an intravenous bolus of intralipid",
+        "Commence CPR",
+        "Give an intravenous bolus of adrenaline (epinephrine)",
+        "Give an intravenous bolus of amiodarone",
+        "Administer an asynchronous shock"
+      ],
+      "answer": "Commence CPR",
+      "explanation": "The treatment for local anaesthetic toxicity is intralipid but the patient has arrested so the priority is that CPR should be commenced immediately with the intralipid following soon after.",
+      "keyPoints": [
+        "In any cardiac arrest scenario, the immediate priority is to commence high-quality Cardiopulmonary Resuscitation (CPR).",
+        "This situation is highly suggestive of Local Anaesthetic Systemic Toxicity (LAST).",
+        "While Intralipid is the specific antidote for LAST, it should be administered alongside, not before, standard ALS/CPR protocols.",
+        "The sequence is: Call for help, start CPR, manage airway, then administer Intralipid."
+      ]
+    },
+    {
+      "question": "A 22- year- old man had a major haemorrhage secondary to trauma. After successful surgery and transfusion of blood products he is now stable. He was given 1 g of tranexamic acid as part of the major haemorrhage protocol. Tranexamic acid is effective in this scenario due to which main action?",
+      "options": [
+        "Promoting platelet adhesion and aggregation",
+        "Activating the intrinsic arm of the coagulation cascade",
+        "Activating the extrinsic arm of the coagulation cascade",
+        "Inhibiting monocyte, neutrophil, and complement activity",
+        "Inhibiting plasmin formation and displacing plasminogen from fibrin surface"
+      ],
+      "answer": "Inhibiting plasmin formation and displacing plasminogen from fibrin surface",
+      "explanation": "Tranexamic acid inhibits fibrinolysis and promotes clot formation and can reduce bleeding and transfusion requirements. It does also have an anti- inflammatory action.",
+      "keyPoints": [
+        "Tranexamic acid is an anti-fibrinolytic agent.",
+        "Its primary mechanism is to prevent the breakdown of existing blood clots.",
+        "It works by blocking the binding sites on plasminogen, preventing it from being converted to plasmin.",
+        "Plasmin is the enzyme responsible for fibrinolysis (clot breakdown). By inhibiting this process, tranexamic acid helps to stabilize clots and reduce bleeding."
+      ]
+    },
+    {
+      "question": "A 28- year- old primigravida survives a major obstetric post- partum haemorrhage requiring massive blood transfusion. She is extubated in ITU. She complains of severe headache, nausea, and vomiting. There is an absence of lactation. On examination she remains hypotensive despite euvolaemia and has bilaterally reduced visual fields. The most appropriate treatment is:",
+      "options": [
+        "Thyroxine infusion",
+        "Hydrocortisone",
+        "Low molecular weight heparin",
+        "Progesterone",
+        "Oxytocin"
+      ],
+      "answer": "Hydrocortisone",
+      "explanation": "The patient has features of the rare condition Sheehan’s syndrome. This is hypopituitarism caused by ischaemic necrosis due to hypovolemic shock during and after childbirth. It can present as acute failure of anterior pituitary lobe function; the posterior lobe function usually being preserved. Clinical features include severe headache, nausea and vomiting, visual field defects, cranial nerve palsies, and failure of lactation in the parturient. It is treated by management of adrenocortical failure with IV fluids and hydrocortisone replacement.",
+      "keyPoints": [
+        "The clinical picture (post-partum haemorrhage, hypotension, headache, visual changes, no lactation) is classic for Sheehan's Syndrome.",
+        "Sheehan's Syndrome is hypopituitarism caused by ischaemic necrosis of the pituitary gland following severe hypotension/shock during childbirth.",
+        "The most immediate life-threatening consequence is failure of the adrenal axis (secondary adrenal insufficiency).",
+        "Therefore, the most appropriate and urgent treatment is corticosteroid replacement with hydrocortisone."
+      ]
+    },
+    {
+      "question": "The therapeutic effect of adrenaline (epinephrine) administration during cardiac arrest is best explained by:",
+      "options": [
+        "Causing tachycardia",
+        "Causing peripheral vasoconstriction",
+        "Stabilizing mast cell degranulation",
+        "Causing bronchodilation",
+        "Causing smooth muscle relaxation and sphincter tightening"
+      ],
+      "answer": "Causing peripheral vasoconstriction",
+      "explanation": "Adrenaline (epinephrine) promotes central circulation to the heart and brain by causing peripheral vasoconstriction. The increased force of vascular contraction improves blood flow to the heart which may help resolve the arrhythmia. All options in this answer correctly describe the range of actions of adrenaline (epinephrine) but only B answers the question by describing which of its effects are being utilized in a cardiac arrest scenario.",
+      "keyPoints": [
+        "The primary beneficial effect of adrenaline in cardiac arrest is its alpha-1 adrenergic agonist activity.",
+        "This causes potent peripheral vasoconstriction.",
+        "Vasoconstriction increases systemic vascular resistance, which in turn increases aortic diastolic pressure.",
+        "This increased pressure improves coronary and cerebral perfusion pressure, delivering more oxygenated blood to the heart and brain during CPR."
+      ]
+    },
+    {
+      "question": "A 26- year- old intravenous drug user has presented to the Emergency Department. They are in PEA cardiac arrest and CPR is ongoing. A DVT was suspected in his left leg. The only other history was of a right ankle fracture two years ago that required surgical fixation. Two attempts at peripheral IV access by a consultant have failed. The next appropriate step to gain access to the circulation for resuscitation is:",
+      "options": [
+        "Site a central line in his right internal jugular vein",
+        "Get intraosseous access in his distal right tibia",
+        "Get intraosseous access in his left humerus",
+        "Site a central line in his right femoral vein",
+        "Get intraosseous access in his proximal right tibia"
+      ],
+      "answer": "Get intraosseous access in his left humerus",
+      "explanation": "ALS guidelines recommend intraosseous access where iv access is difficult to establish quickly. It is better to avoid bones that have fractures or orthopaedic pins or plates as this may disrupt the anatomy and circulation. The left humerus is the most appropriate place. Humeral intraosseous placement is associated with higher flow rates and less pain on infusion. This is because, compared to the lower limb bones, it is non- weight bearing and therefore has less bony trabecular mesh in the marrow cavity facilitating ease of infusion. The speed of action of drugs administered via the humerus in comparable to that of an internal jugular central line.",
+      "keyPoints": [
+        "When IV access is difficult or impossible during cardiac arrest, intraosseous (IO) access is the recommended alternative.",
+        "The proximal humerus is often the preferred IO site in adults.",
+        "Humeral IO access provides higher flow rates compared to tibial sites.",
+        "Drug delivery via the humerus is comparable in speed to a central line.",
+        "Sites with previous fractures or orthopaedic hardware should be avoided (ruling out the right tibia)."
+      ]
+    },
+    {
+      "question": "You are called to the ward to deal with a cardiac arrest. When you arrive basic life support has been underway for 2 min. You attach the monitor and diagnose ventricular fibrillation. The best action to take next is:",
+      "options": [
+        "Give adrenaline (epinephrine)",
+        "Continue chest compressions uninterrupted",
+        "Deliver a DC shock to the patient",
+        "Intubate the patient",
+        "Secure IV access"
+      ],
+      "answer": "Deliver a DC shock to the patient",
+      "explanation": "The priority in adult ALS is to provide continuous chest compressions, interrupted only to deliver shocks when indicated. The first shock should be given as soon as indicated for in- hospital arrests. Adrenaline (epinephrine) is given every 3– 5 min. IV access and intubation can take place at any convenient point in the cycle but should not delay the delivery of shocks. In a pre- hospital scenario it may be reasonable to give 2 minutes of CPR before defibrillation in patients with a prolonged collapse (>5mins).",
+      "keyPoints": [
+        "For a shockable rhythm (Ventricular Fibrillation or pulseless Ventricular Tachycardia), the immediate priority is defibrillation.",
+        "In an in-hospital arrest, the shock should be delivered as soon as the defibrillator is available and the rhythm is identified.",
+        "Chest compressions should be paused for the shortest possible time to deliver the shock.",
+        "Drug administration and advanced airway management are secondary priorities and should not delay defibrillation."
+      ]
+    },
+    {
+      "question": "A 40- year- old, 70- kg man presents to the Emergency Department with severe burns covering an estimated 30% body surface area. It occurred 1 hour ago in a house fire. He smells strongly of alcohol and is violently agitated and confused. ABGs show carboxyhaemoglobin (COHb) is 30%. There is no evidence of an inhalational thermal injury. He requires intubation and ventilation. Which of the following is the most appropriate technique for induction of anaesthesia?",
+      "options": [
+        "Inhalational induction with sevoflurane in oxygen",
+        "Modified rapid sequence induction with morphine, sodium thiopental, and rocuronium",
+        "Rapid sequence induction with propofol and remifentanil",
+        "Rapid sequence induction with sodium thiopental and succinylcholine",
+        "Fibreoptic intubation under local anaesthesia"
+      ],
+      "answer": "Rapid sequence induction with sodium thiopental and succinylcholine",
+      "explanation": "Succinylcholine is safe for the first 24 hours after thermal injury. There is no contraindication to a standard RSI, which is the best technique to intubate the trachea rapidly because a full stomach (alcoholic beverage +/ – food) is a distinct possibility and puts the airway at risk from regurgitation/ aspiration. Morphine onset/ offset is suboptimal for modified RSI.",
+      "keyPoints": [
+        "The patient is agitated and has likely consumed alcohol, so they must be considered to have a full stomach, mandating a Rapid Sequence Induction (RSI).",
+        "The hyperkalaemic response to succinylcholine after a burn injury does not typically occur until after 24 hours.",
+        "Therefore, succinylcholine is safe to use in the immediate post-burn period (<24 hours).",
+        "RSI is the quickest and safest way to secure the airway in an uncooperative patient at risk of aspiration."
+      ]
+    },
+    {
+      "question": "A nurse has run through an arterial line ready for the transfer of a patient. You notice there are air bubbles in the tubing connecting the arterial line to the transducer. What is the best description of the resultant changes in the measurement system from this error?",
+      "options": [
+        "Damping is increased",
+        "Resonance is increased",
+        "The systolic blood pressure is over estimated",
+        "The minimum bandwidth will be reduced",
+        "Less phase shift occurs"
+      ],
+      "answer": "Damping is increased",
+      "explanation": "Increased damping is caused by air bubbles, clots, or kinks in the system. Damping is inversely proportional to the third power of the radius, so a small decrease in tubing diameter results in a large increase in damping. As damping is increased, the system is slower to respond to changes in blood pressure and this delay in transducer output is known as phase shift. In the case of under damping, there will be an overshooting response from the system which leads to an overestimation of the pressure change. The minimum bandwidth is independent of the tubing features and describes the range of frequencies over which the transducer system is accurate in vivo. Resonance of the system varies with the amount of damping.",
+      "keyPoints": [
+        "Air bubbles, clots, or kinks in an arterial line system increase the damping of the system.",
+        "Damping is the tendency of the system to resist oscillation.",
+        "An over-damped system will smooth out the pressure waveform, leading to an under-estimation of systolic pressure and an over-estimation of diastolic pressure.",
+        "Under-damping (low resistance) causes the system to 'ring' or resonate, over-estimating systolic pressure."
+      ]
+    },
+    {
+      "question": "An 11- year- old boy presents with an open tibia and fibula fracture sustained playing football whilst on holiday. He is expedited for theatre due to concern about neurovascular compromise. His mother reports a previous anaphylactic reaction under anaesthetic during an elective tonsillectomy two years before, for which he spent 24 hours in intensive care. There are no notes available. He has no medic alert bracelet. Which of the following is best avoided as being the potential causative agent of his previous reaction?",
+      "options": [
+        "Penicillin",
+        "Latex",
+        "Morphine",
+        "Sevoflurane",
+        "Rocuronium"
+      ],
+      "answer": "Rocuronium",
+      "explanation": "The history suggests the patient suffered anaphylaxis during his tonsillectomy. Muscle relaxants are the most common cause of this, accounting for up to 70% of such reactions. Rocuronium is associated with histamine release. Antibiotics are not routinely given for elective tonsillectomy cases. Further precautions are easy to make: using a latex free environment and drugs with lower histamine releasing potential can be substituted (e.g. fentanyl instead of morphine). Sevoflurane is not known to release histamine nor precipitate anaphylaxis.",
+      "keyPoints": [
+        "Neuromuscular blocking agents (muscle relaxants) are the most common cause of anaphylaxis during general anaesthesia.",
+        "They account for up to 70% of all anaesthesia-related anaphylactic reactions.",
+        "Given the history of a severe reaction requiring ICU admission during a previous surgery, muscle relaxants are the most likely culprit.",
+        "While other agents can cause reactions, muscle relaxants carry the highest risk in this context and should be avoided if possible until allergy testing is done."
+      ]
+    },
+    {
+      "question": "A 64- year- old man requires rapid sequence induction for surgery for small bowel obstruction. You give thiopentone 5 mg/ kg and suxamethonium 1.5 mg/ kg. Intubation is unsuccessful and there is now blood in the airway. Bag and mask ventilation is difficult and insertion of a laryngeal mask airway does not improve the situation. There is no CO2 detected, nor is the chest rising. You declare a can’t intubate can’t ventilate scenario and proceed to front of neck access to the airway. The best technique to use in this situation is:",
+      "options": [
+        "Needle cricothyroidotomy",
+        "Percutaneous tracheostomy",
+        "Definitive surgical tracheostomy by the general surgeon",
+        "Scalpel– bougie– cuffed tube tracheostomy",
+        "Tracheostomy using a cuffed tube and Seldinger technique QuickTrach™ or Melker™"
+      ],
+      "answer": "Scalpel– bougie– cuffed tube tracheostomy",
+      "explanation": "A scalpel– bougie technique is now the technique recommended by the Difficult Airway Society. It provides a fast and simple technique requiring only basic equipment, readily available where anaesthesia is taking place. A further advantage is that insertion of a cuffed tube provides a degree of security to the airway, allows unobstructed exhalation and monitoring of expired gases including CO2. Findings of the National Audit Project 4 (NAP4) showed needle cricothyroidotomy to be unreliable in accessing the tracheal lumen and is no longer recommended. Percutaneous tracheostomy is an elective procedure to be carried out in controlled circumstances and a definitive tracheostomy is unlikely to be within the skill set of the surgeons present. Tracheostomy using the Seldinger technique may still be used, depending upon the skills and experience of the anaesthetist.",
+      "keyPoints": [
+        "In a 'Can't Intubate, Can't Oxygenate' (CICO) emergency, the recommended technique for front-of-neck access (FONA) is the scalpel-bougie-tube method.",
+        "This technique is recommended by the Difficult Airway Society (DAS) as it is fast, reliable, and uses basic equipment.",
+        "It allows for the placement of a cuffed tube, which secures the airway and allows for proper ventilation and monitoring (e.g., end-tidal CO2).",
+        "Needle cricothyroidotomy is no longer recommended as a primary technique due to high failure rates."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacology Interactive Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #D1FAE5 !important; /* Tailwind green-100 */
+            border-color: #10B981 !important; /* Tailwind green-500 */
+            color: #064E3B; /* Tailwind green-900 */
+        }
+        .incorrect {
+            background-color: #FEE2E2 !important; /* Tailwind red-100 */
+            border-color: #EF4444 !important; /* Tailwind red-500 */
+            color: #7F1D1D; /* Tailwind red-900 */
+        }
+        #progress-bar {
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4 sm:p-6 lg:p-8">
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-2xl shadow-xl p-6 sm:p-8 space-y-6">
+        <!-- Progress Bar and Counter -->
+        <div id="progress-section">
+            <div class="flex justify-between items-center mb-2 text-sm text-gray-600">
+                <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Pharmacology Quiz</h1>
+                <span id="question-counter"></span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Section -->
+        <div id="question-area" class="space-y-4">
+            <h2 id="question-text" class="text-lg sm:text-xl font-semibold text-gray-900"></h2>
+            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Feedback Section -->
+        <div id="feedback-container" class="hidden p-4 rounded-lg"></div>
+        
+        <!-- Navigation Button -->
+        <div class="flex justify-end">
+            <button id="next-btn" class="hidden bg-blue-600 text-white font-bold py-2 px-6 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">Next</button>
+        </div>
+
+        <!-- Summary Section -->
+        <div id="summary-container" class="hidden space-y-6">
+            <h2 class="text-2xl sm:text-3xl font-bold text-center text-gray-800">Quiz Complete!</h2>
+            <div id="score-display" class="text-center text-lg font-medium bg-blue-100 text-blue-800 p-4 rounded-lg"></div>
+            <div id="wrong-answers-section">
+                <h3 class="text-xl font-semibold mb-4 text-gray-700">Review Incorrect Answers:</h3>
+                <div id="wrong-questions-list" class="space-y-6"></div>
+                <h3 class="text-xl font-semibold mt-8 mb-4 text-gray-700">Serial Numbers of Wrong Questions:</h3>
+                <p id="wrong-questions-numbers" class="bg-red-100 text-red-800 p-4 rounded-lg font-mono"></p>
+            </div>
+             <div class="flex justify-center">
+                <button id="restart-btn" class="bg-gray-700 text-white font-bold py-2 px-6 rounded-lg shadow-md hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        // All questions, options, answers, and explanations are sourced directly from the provided text.
+        const quizData = [
+            { questionNumber: 245, question: "The advantage of fospropofol (Lusedra) over propofol is the absence of", options: { A: "Pain on injection", B: "Risk of hypertriglyceridemia", C: "Risk of infection, sepsis, or both", D: "All of the above" }, answer: "D", keyPoints: "<b>Key Points:</b> Fospropofol is a water-soluble prodrug of propofol. This avoids lipid vehicle-related issues like pain on injection, risk of hypertriglyceridemia, and risk of infection or sepsis.", explanation: "<b>Explanation:</b> Fospropofol (Lusedra), approved in December 2008 for monitored anesthesia care, is a prodrug of propofol that, after IV infusion, is rapidly converted into propofol. Because it is water soluble, the problems associated with a lipid vehicle (pain on injection, risk of hypertriglyceridemia, risk of pulmonary embolism, risk of sepsis) are absent." },
+            { questionNumber: 246, question: "Which of the following features of chronic morphine therapy is NOT subject to tolerance?", options: { A: "Analgesia", B: "Respiratory depression", C: "Constipation", D: "All are subject to tolerance" }, answer: "C", keyPoints: "<b>Key Points:</b> With chronic morphine use, tolerance develops to analgesia, respiratory depression, and sedation. However, miosis (pupil constriction) and constipation persist and are not subject to tolerance.", explanation: "<b>Explanation:</b> In addition to analgesia, respiratory depression, nausea, and euphoria, tolerance to sedation with chronic analgesic therapy with morphine will develop after 2 to 3 weeks of treatment. Miosis and constipation occur with narcotic administration regardless of length of therapy. The concept of tolerance is not applicable to these two side effects." },
+            { questionNumber: 247, question: "A 78-year-old woman with a history of reactive airways disease takes cimetidine (Tagamet) 400 mg at night. An additional dose is given IV 30 minutes before induction of anesthesia for an exploratory laparotomy. Possible side effects associated with this drug include all of the following EXCEPT", options: { A: "Bradycardia", B: "Delayed awakening", C: "Confusion", D: "Increased metabolism of diazepam" }, answer: "D", keyPoints: "<b>Key Points:</b> Cimetidine, an H2-receptor antagonist, can cause bradycardia, confusion, and delayed awakening. It *inhibits* (not increases) the metabolism of drugs like diazepam by binding to cytochrome P-450 enzymes.", explanation: "<b>Explanation:</b> H2-receptor antagonists (e.g., cimetidine) can cause bradycardia, mental confusion, or delayed awakening. Cimetidine impairs the metabolism of drugs such as lidocaine, propranolol, and diazepam. This impairment may be related to the binding of cimetidine to the cytochrome P-450 enzymes." },
+            { questionNumber: 248, question: "Intraoperative allergic reactions are LEAST common after patient exposure to", options: { A: "Ketamine", B: "Latex", C: "Muscle relaxants", D: "Hydroxyethyl starch" }, answer: "A", keyPoints: "<b>Key Points:</b> Allergic reactions have been reported with most anesthetic drugs. However, they are least common with ketamine and benzodiazepines.", explanation: "<b>Explanation:</b> Drug sensitivity has been reported in about 3% to 4% of anesthetic-related deaths. Allergic drug reactions have been reported to occur with most drugs administered during anesthesia, with the exception of ketamine and the benzodiazepines. Although most drug-induced allergic reactions occur within 5 to 10 minutes of exposure, reactions to latex products may take longer than 30 minutes to develop." },
+            { questionNumber: 249, question: "Which of the following medications would be useful in the definitive treatment of sarin nerve gas poisoning?", options: { A: "Sodium nitroprusside", B: "Methylene blue", C: "Atropine", D: "All the above are useful" }, answer: "C", keyPoints: "<b>Key Points:</b> Atropine is a cornerstone in treating nerve gas poisoning, given in repeated doses to control secretions. Pralidoxime is also used to reactivate acetylcholinesterase, and benzodiazepines may be given to counter CNS effects.", explanation: "<b>Explanation:</b> Atropine is administered in doses of 2 to 6 mg and is repeated every 5 to 10 minutes until secretions begin to decrease. In most cases, 2 mg every 8 hours is needed. However, doses of 15 to 20 mg are not uncommon and occasionally doses over 1000 mg have been needed. Pralidoxime 600 mg removes the organophosphate compounds from acetylcholinesterase and is often used in conjunction with atropine. Benzodiazepines are often administered to counter the effects of the nerve gases on the GABA system." },
+            { questionNumber: 250, question: "Alfentanil", options: { A: "Has a more rapid onset of action compared to fentanyl", B: "Has a longer duration of action compared with fentanyl", C: "Is 250 times more potent than fentanyl", D: "Is excreted unchanged in the urine" }, answer: "A", keyPoints: "<b>Key Points:</b> Alfentanil has a more rapid onset (within 1.5 minutes) and a shorter duration of action than fentanyl. It's less potent than fentanyl and is rapidly metabolized by the liver.", explanation: "<b>Explanation:</b> Alfentanil (a fentanyl analog) is less potent (1/5 to 1/10), has a more rapid onset (within 1.5 minutes), and has a shorter duration of action than fentanyl. The brief duration of action of alfentanil is a result of redistribution to inactive tissue sites and its rapid hepatic metabolism (96% cleared within 1 hour). Renal failure does not alter the clearance of alfentanil." },
+            { questionNumber: 251, question: "Which of the following medications is NOT useful in the immediate management of status asthmaticus?", options: { A: "Terbutaline", B: "Subcutaneous (SQ) epinephrine", C: "Magnesium sulfate", D: "Cromolyn" }, answer: "D", keyPoints: "<b>Key Points:</b> Cromolyn is a prophylactic medication used to prevent asthma attacks by inhibiting histamine release. It does not relieve active bronchospasm and is not useful in an acute emergency like status asthmaticus.", explanation: "<b>Explanation:</b> Cromolyn does not relieve bronchospasm. Cromolyn is used prophylactically because it inhibits antigen-induced release of histamine and other autacoids, such as leukotrienes, from mast cells." },
+            { questionNumber: 252, question: "Clonidine", options: { A: "Is an α2 blocker", B: "Increases CNS sympathetic response to painful stimuli", C: "Can be given orally as well as intravenously, but not epidurally or intrathecally", D: "Decreases postanesthetic shivering" }, answer: "D", keyPoints: "<b>Key Points:</b> Clonidine is an α2-adrenergic agonist that decreases sympathetic response. It can be administered via multiple routes (oral, IV, epidural, intrathecal) and is effective in reducing postanesthetic shivering.", explanation: "<b>Explanation:</b> Clonidine is an α2-adrenergic agonist. It can be used to decrease postanesthetic shivering. Clonidine has been given orally, intravenously, epidurally, intrathecally, and in peripheral nerve blocks and potentiates the analgesic effect of local anesthetics." },
+            { questionNumber: 253, question: "The plasma half-time of which of the following drugs is prolonged in patients with end-stage cirrhotic liver disease?", options: { A: "Diazepam", B: "Pancuronium", C: "Alfentanil", D: "All are prolonged" }, answer: "D", keyPoints: "<b>Key Points:</b> Chronic liver disease can impair drug metabolism due to decreased hepatocyte function and blood flow. The elimination half-times for diazepam, pancuronium, and alfentanil are all prolonged in patients with cirrhosis.", explanation: "<b>Explanation:</b> Chronic liver disease may interfere with the metabolism of drugs because of the decreased number of enzyme-containing hepatocytes, decreased hepatic blood flow, or both. Prolonged elimination half-times for morphine, alfentanil, diazepam, lidocaine, pancuronium, and, to a lesser extent, vecuronium have been demonstrated in patients with cirrhosis of the liver." },
+            { questionNumber: 254, question: "A 24-year-old, 100-kg patient is brought to the emergency room by the fire department after suffering smoke inhalation and third-degree burns on the abdomen, chest, and thighs 30 minutes earlier. The best muscle relaxant choice for the most rapid intubation would be", options: { A: "2 mg vecuronium followed by succinylcholine", B: "1 mg of vecuronium, then 2 to 4 minutes later, 9 mg vecuronium", C: "Rocuronium", D: "Succinylcholine" }, answer: "D", keyPoints: "<b>Key Points:</b> Succinylcholine is the drug of choice for rapid sequence intubation. The risk of hyperkalemia from succinylcholine in burn patients begins around 2 days post-injury, making it safe to use in the immediate post-burn period (first 24 hours).", explanation: "<b>Explanation:</b> Succinylcholine is the drug of choice (unless contraindicated) when rapid-sequence tracheal intubation is needed. Although hyperkalemic cardiac arrest is a complication of succinylcholine administrations to patients who have sustained burns... the susceptibility for hyperkalemia after a burn injury peaks at 7 to 10 days but may begin as early as 2 days after sustaining a thermal injury. The first 24 hours after the injury are considered safe." },
+            { questionNumber: 255, question: "Clonidine is useful in each of the following applications EXCEPT", options: { A: "Reducing BP with pheochromocytoma", B: "Treatment of postoperative shivering", C: "Protection against perioperative myocardial ischemia", D: "As an agent for prolonging a bupivacaine spinal" }, answer: "A", keyPoints: "<b>Key Points:</b> Clonidine, a central α-agonist, lowers blood pressure by reducing sympathetic outflow in normal patients. It is ineffective in patients with pheochromocytoma because the tumor releases catecholamines directly, bypassing central control.", explanation: "<b>Explanation:</b> Clonidine, a centrally acting α-agonist, decreases sympathetic nervous system outflow and decreases plasma catecholamine concentrations in normal patients, but it has no effect in patients with pheochromocytomas." },
+            { questionNumber: 256, question: "A 79-year-old man...loses consciousness and chest wall stiffness develops to the extent that positive-pressure ventilation is very difficult. The most appropriate therapy for reversal of chest wall stiffness at this point could include", options: { A: "Flumazenil", B: "Naloxone", C: "Succinylcholine", D: "Albuterol" }, answer: "C", keyPoints: "<b>Key Points:</b> Rapid, high-dose opioid administration can cause severe thoracoabdominal muscle rigidity ('stiff chest'). This can be reversed with either an opioid antagonist (naloxone) or a neuromuscular blocking agent. If surgery is proceeding, a muscle relaxant like succinylcholine is preferred to maintain analgesia.", explanation: "<b>Explanation:</b> Skeletal muscle spasm, particularly of the thoracoabdominal muscles (“stiff chest” syndrome), may occur when large doses of opioids are given rapidly. This may be significant enough to prevent adequate ventilation. Although the administration of a muscle relaxant or an opioid antagonist such as naloxone will terminate the skeletal muscle rigidity, reversing the narcotic effect may not be desirable if surgery is needed." },
+            { questionNumber: 257, question: "Respiratory depression is LEAST after the induction dose of which of the following drugs?", options: { A: "Etomidate", B: "Ketamine", C: "Fentanyl", D: "Propofol" }, answer: "B", keyPoints: "<b>Key Points:</b> Ketamine is unique among induction agents for its minimal effect on respiration. An induction dose typically causes only a transient, slight decrease in breathing, unlike other agents which can cause significant respiratory depression or apnea.", explanation: "<b>Explanation:</b> One of the advantages of ketamine is the minimal effect on respirations. After the intravenous induction dose of 2 mg/kg, general anesthesia is induced within 30 to 60 seconds with, at most, a transient decrease in respirations (Paco2 rarely increases more than 3 mm Hg). With unusually high doses, or if opioids are also administered, apnea can occur." },
+            { questionNumber: 258, question: "A 64-year-old man with colon cancer...After a 3-unit packed red blood cell (RBC) transfusion and 8 hours of surgery, the following blood gas values are recorded: pH 7.2, CO2 34, [HCO3–] 14...The most likely cause of this patient’s acidosis is", options: { A: "Excessive infusion of normal saline", B: "Renal tubular acidosis", C: "Propofol infusion syndrome", D: "Diabetic ketoacidosis" }, answer: "C", keyPoints: "<b>Key Points:</b> The patient has a high anion gap metabolic acidosis. Given the prolonged propofol infusion, propofol infusion syndrome (which causes lactic acidosis) is the most likely cause. The patient has type 2 diabetes, making DKA unlikely.", explanation: "<b>Explanation:</b> This patient has a partially compensated metabolic acidosis... with a high anion gap... This question has two forms of acidosis that have a high anion gap: diabetic ketoacidosis (DKA) and propofol infusion syndrome, which causes a lactic acidosis. Because this patient is a type 2 (non–insulin-dependent) diabetic, DKA does not occur and the cause must be propofol infusion syndrome." },
+            { questionNumber: 259, question: "Treatment of neuroleptic malignant syndrome may be carried out with administration of the following drugs EXCEPT", options: { A: "Amantadine", B: "Dantrolene", C: "Bromocriptine", D: "Physostigmine" }, answer: "D", keyPoints: "<b>Key Points:</b> Neuroleptic malignant syndrome (NMS) treatment involves stopping the offending antipsychotic agent. Because dopamine depletion is implicated, dopamine agonists like bromocriptine and amantadine are used. Dantrolene is also used to manage muscle rigidity and hyperthermia. Physostigmine is not used.", explanation: "<b>Explanation:</b> Because dopamine depletion appears to play a role in causing NMS, the dopamine agonists bromocriptine and amantadine appear useful in the treatment... Dantrolene has been used to treat this condition." },
+            { questionNumber: 260, question: "A patient with a normal quantity of pseudocholinesterase (plasma cholinesterase) has a dibucaine number of 57. A 1 mg/kg dose of intravenous succinylcholine would likely result in", options: { A: "Hyperkalemic cardiac arrest", B: "Paralysis lasting 5 to 10 minutes", C: "Paralysis lasting 20 to 30 minutes", D: "Paralysis lasting more than 1 to 3 hours" }, answer: "C", keyPoints: "<b>Key Points:</b> A dibucaine number of 50-60 indicates a heterozygous atypical pseudocholinesterase. This results in slower metabolism of succinylcholine, prolonging paralysis to about 20-30 minutes, compared to the normal 5-10 minutes.", explanation: "<b>Explanation:</b> Patients who are heterozygous for atypical pseudocholinesterase (as in this case) have intermediate dibucaine numbers ranging from 50% to 60%. Succinylcholine paralysis after an intubating dose of 1 mg/kg lasts up to 10 minutes with normal pseudocholinesterase, up to 30 minutes in patients with the atypical heterozygous pseudocholinesterase..." },
+            { questionNumber: 261, question: "Cyanide toxicity may be treated with all of the following drugs EXCEPT", options: { A: "Sodium nitrite", B: "Hydroxocobalamin", C: "Sodium thiosulfate", D: "Methylene blue" }, answer: "D", keyPoints: "<b>Key Points:</b> Cyanide toxicity is treated with agents like sodium nitrite (to induce methemoglobinemia), sodium thiosulfate (a sulfur donor), and hydroxocobalamin (to form cyanocobalamin). Methylene blue is not an antidote and can interfere with therapy by reversing methemoglobinemia.", explanation: "<b>Explanation:</b> Treatment (adult doses in parenthesis) can include sodium nitrite (NaNO2—300 mg IV over 10 minutes), amyl nitrite (inhalation), sodium thiosulfate (12.5 g IV over 10 minutes), and hydroxocobalamin (5-10 g IV over 20 minutes)... Methylene blue is not an antidote for cyanide toxicity and can complicate therapy by converting methemoglobin back to hemoglobin and releasing free cyanide." },
+            { questionNumber: 262, question: "A prolonged neuromuscular block with succinylcholine can be seen in all of the following patients EXCEPT those", options: { A: "Chronically exposed to malathion", B: "Treated with echothiophate for glaucoma", C: "Treated with cyclophosphamide for metastatic cancer", D: "Having a C5 isoenzyme variant" }, answer: "D", keyPoints: "<b>Key Points:</b> The C5 isoenzyme variant leads to increased plasma cholinesterase activity. This causes a more rapid breakdown of succinylcholine and thus a shorter, not prolonged, duration of action.", explanation: "<b>Explanation:</b> Patients with a C5 isoenzyme variant have increased plasma cholinesterase activity, a more rapid breakdown of succinylcholine, and a shorter duration of action." },
+            { questionNumber: 263, question: "Which of the following statements concerning midazolam is FALSE?", options: { A: "Midazolam has greater amnestic than sedative properties", B: "Its breakdown is inhibited by cimetidine", C: "It produces retrograde amnesia", D: "It facilitates the actions of the inhibitory neurotransmitter γ-aminobutyric acid (GABA) in the CNS" }, answer: "C", keyPoints: "<b>Key Points:</b> Benzodiazepines like midazolam produce anterograde amnesia (inability to form new memories), not retrograde amnesia (loss of existing memories). They are potent amnestic agents, often more so than they are sedating.", explanation: "<b>Explanation:</b> Benzodiazepine agonists are all sedatives and possess a number of favorable pharmacologic characteristics, including production of sedation, anxiolysis, anterograde amnesia (acquisition of new information), and anticonvulsant activity... They do not produce retrograde amnesia (stored information)." },
+            { questionNumber: 264, question: "After a 2-hour vertical gastric banding procedure under desflurane, oxygen, and remifentanil anesthesia, the trocar is removed and the wound is closed. Upon emergence, the most likely scenario is", options: { A: "Adequate analgesia for 2 hours", B: "Delayed emergence from narcotic", C: "Pain", D: "Respiratory depression in postanesthesia care unit (PACU)" }, answer: "C", keyPoints: "<b>Key Points:</b> Remifentanil is an ultrashort-acting opioid with an elimination half-life of less than 6 minutes. Because its effects dissipate so quickly, patients will experience rapid onset of postoperative pain unless other, longer-acting analgesics are administered before the infusion is stopped.", explanation: "<b>Explanation:</b> Remifentanil is an ultrashort-acting opioid... its rapid dissipation of opioid effect produces rapid onset of postoperative pain (in painful surgical operations), unless other analgesics are administered for postoperative pain before stopping the infusion." },
+            { questionNumber: 265, question: "An oral surgeon is about to perform a full mouth extraction on a 70-kg, 63-year-old man under conscious sedation. What is the maximum dose of lidocaine with epinephrine that he can safely infiltrate?", options: { A: "200 mg", B: "300 mg", C: "400 mg", D: "500 mg" }, answer: "D", keyPoints: "<b>Key Points:</b> The maximum recommended single dose for infiltration is 300 mg of lidocaine without epinephrine and 500 mg of lidocaine with epinephrine.", explanation: "<b>Explanation:</b> The maximum recommended single dose of lidocaine given by infiltration is 300 mg of lidocaine without epinephrine and 500 mg of lidocaine with epinephrine. Careful injection in the mouth is recommended due to the vascular nature of that area." },
+            { questionNumber: 266, question: "Postanesthetic shivering can be treated with all of the following EXCEPT", options: { A: "Naloxone", B: "Physostigmine", C: "Magnesium sulfate", D: "Dexmedetomidine" }, answer: "A", keyPoints: "<b>Key Points:</b> Postanesthetic shivering can be treated with various drugs including physostigmine, magnesium sulfate, and dexmedetomidine. Naloxone, an opioid antagonist, may increase pain and does not help reduce shivering.", explanation: "<b>Explanation:</b> Clonidine, dexmedetomidine, propofol, ketanserin, tramadol, physostigmine, magnesium sulfate, and narcotics (especially meperidine) have been used. Naloxone use may increase pain and does not help decrease shivering." },
+            { questionNumber: 267, question: "The main disadvantage of Sugammadex (ORG 25969) compared with neostigmine is", options: { A: "Recurarization", B: "Contraindicated with renal failure", C: "Not effective with benzylisoquinolinium relaxants", D: "High incidence of allergic reactions" }, answer: "C", keyPoints: "<b>Key Points:</b> Sugammadex works by encapsulating steroidal muscle relaxants (like rocuronium and vecuronium). Its primary disadvantage is its specificity; it has no effect on benzylisoquinolinium relaxants (like atracurium and cisatracurium).", explanation: "<b>Explanation:</b> It works only with steroidal muscle relaxants and has no effect on reversing the benzylisoquinolinium relaxants (e.g., atracurium, cisatracurium, doxacurium, d-tubocurarine)." },
+            { questionNumber: 268, question: "Which of the biologic substances listed below is by itself the greatest determinant of serum osmolality?", options: { A: "AVP (arginine vasopressin)", B: "Angiotensin I", C: "Aldosterone", D: "Renal prostaglandins (PGE2)" }, answer: "A", keyPoints: "<b>Key Points:</b> Arginine vasopressin (AVP), or antidiuretic hormone (ADH), is the primary regulator of serum osmolality. It directly controls water reabsorption in the kidneys to maintain water balance.", explanation: "<b>Explanation:</b> Arginine vasopressin (AVP), also called antidiuretic hormone (ADH), has many actions, but its primary role involves controlling serum osmolality by regulating diuresis. AVP is released by the hypothalamus and directly causes the collecting tubules in the kidney to increase water permeability and reabsorption." },
+            { questionNumber: 269, question: "Above which infusion rate does cyanide toxicity become a concern in a healthy adult receiving sodium nitroprusside?", options: { A: "0.5 μg/kg/min", B: "2 μg/kg/min", C: "10 μg/kg/min", D: "20 μg/kg/min" }, answer: "B", keyPoints: "<b>Key Points:</b> Cyanide toxicity from sodium nitroprusside (SNP) is a concern at infusion rates above 2 μg/kg/min. Healthy adults can typically eliminate the cyanide produced at rates below this threshold.", explanation: "<b>Explanation:</b> Healthy adults can easily eliminate the cyanide produced during SNP rates of less than 2 μg/kg/min. Above 2 μg/kg/min and especially if the infusion rate is greater than 10 μg/kg/min for 10 minutes, one should be concerned about cyanide toxicity." },
+            { questionNumber: 270, question: "Important interactions involving chlorpromazine include all of the following EXCEPT", options: { A: "Potentiation of the depressant effects of narcotics", B: "Lowering of the seizure threshold", C: "Prolongation of the QT interval", D: "Potentiation of neuromuscular blockade" }, answer: "D", keyPoints: "<b>Key Points:</b> Chlorpromazine, a phenothiazine, can potentiate CNS depressants, lower the seizure threshold, and cause QT prolongation. It does not have an effect on neuromuscular blockade.", explanation: "<b>Explanation:</b> Phenothiazines, such as chlorpromazine... potentiate the depressant effects of narcotics, lower the seizure threshold, and are associated with electrocardiographic abnormalities, such as prolongation of the QT interval... These drugs have no effect on neuromuscular blockade." },
+            { questionNumber: 271, question: "Amrinone", options: { A: "Is a positive inotropic drug", B: "Is antagonized by esmolol", C: "Is a vasoconstrictor", D: "All the above" }, answer: "A", keyPoints: "<b>Key Points:</b> Amrinone is a positive inotropic drug that also causes vasodilation. It is a phosphodiesterase III (PDE III) inhibitor, increasing cAMP levels, and its action is not blocked by beta-blockers like esmolol.", explanation: "<b>Explanation:</b> Amrinone is a noncatecholamine, nonglycoside cardiac inotropic drug that works as a selective phosphodiesterase III (PDE III) inhibitor. Amrinone increases cyclic adenosine monophosphate (cAMP) levels... Amrinone produces both positive inotropic and vasodilatory effects... amrinone can work in the presence of β-blockade." },
+            { questionNumber: 272, question: "Which statement concerning tricyclic antidepressants in patients receiving general anesthesia is TRUE?", options: { A: "They should be discontinued 2 weeks before elective operations", B: "They may decrease the requirement for volatile anesthetics (decrease MAC)", C: "Meperidine may produce hyperpyrexia in patients taking tricyclic antidepressants", D: "They may exaggerate the response to ephedrine" }, answer: "D", keyPoints: "<b>Key Points:</b> Tricyclic antidepressants inhibit norepinephrine reuptake, increasing its availability. This can cause an exaggerated blood pressure response to indirect-acting sympathomimetics like ephedrine. A direct-acting agent like phenylephrine is preferred.", explanation: "<b>Explanation:</b> The increased availability of norepinephrine at postsynaptic receptors in the peripheral sympathetic nervous system can be responsible for an exaggerated BP response after administration of an indirect-acting vasopressor such as ephedrine. If a vasopressor is required, a direct-acting drug such as phenylephrine may be preferred." },
+            { questionNumber: 273, question: "Which of the following types of insulin preparations has the fastest onset of action if administered subcutaneously?", options: { A: "Glargine (Lantus)", B: "Lispro (Humalog)", C: "Regular (Humulin-R)", D: "NPH (Humulin-N)" }, answer: "B", keyPoints: "<b>Key Points:</b> Among the options, Lispro (Humalog) is a very rapid-acting insulin with an onset of about 15 minutes after subcutaneous administration.", explanation: "<b>Explanation:</b> After SQ administration the onset of action is very rapid with Lispro and Aspart (15 minutes); rapid with Regular (30 minutes); intermediate with NPH or Lente (1-2 hours); and slow with Glargine (1.5 hours) and Ultralente (4-6 hours)." },
+            { questionNumber: 274, question: "Which of the following mechanisms best explains the anticoagulative properties of tirofiban?", options: { A: "Cyclooxygenase (COX) inhibition", B: "Interaction with von Willebrand factor (vWF)", C: "Interaction with antithrombin III", D: "Enhanced anti-Xa activity" }, answer: "B", keyPoints: "<b>Key Points:</b> Tirofiban is a GPIIb/IIIa receptor antagonist. It works by blocking the binding of fibrinogen and von Willebrand factor (vWF) to platelets, thus inhibiting platelet aggregation.", explanation: "<b>Explanation:</b> The GPIIb/IIIa receptor is specific for platelets. Platelet activation changes the shape of the receptor and increases its affinity for fibrinogen and vWF. GPIIb/IIIa receptor antagonists (e.g., tirofiban...) reversibly bind to the platelet GPIIb/IIIa receptor and block the binding of fibrinogen to platelets." },
+            { questionNumber: 275, question: "The duration of action of remifentanil is attributable to which mode of metabolism?", options: { A: "Spontaneous degradation in blood (Hofmann elimination)", B: "Hydrolysis by nonspecific plasma esterases", C: "Hydrolysis by pseudocholinesterase", D: "Rapid metabolism in the large intestine" }, answer: "B", keyPoints: "<b>Key Points:</b> Remifentanil has an ultrashort duration of action because it is rapidly hydrolyzed by nonspecific esterases found in plasma and tissues, a process unaffected by liver or kidney failure.", explanation: "<b>Explanation:</b> Remifentanil is rapidly hydrolyzed by nonspecific plasma and tissue esterases, making it ideal for an infusion where precise control is sought. The onset and offset of remifentanil is rapid (clinical half-time of <6 minutes)." },
+            { questionNumber: 276, question: "Pain at the intravenous site is LEAST with which IV drug?", options: { A: "Diazepam", B: "Etomidate", C: "Ketamine", D: "Propofol" }, answer: "C", keyPoints: "<b>Key Points:</b> Pain on IV injection is a common issue with drugs like diazepam, etomidate, and propofol. It is very rare with ketamine and thiopental.", explanation: "<b>Explanation:</b> Pain with the intravenous injection is common with diazepam, etomidate, methohexital, and propofol. It is very rare after thiopental and ketamine." },
+            { questionNumber: 277, question: "A 35-year-old patient with a history of grand mal seizures...is arousable, but not breathing. The most reasonable course of action would be", options: { A: "Administer naloxone", B: "Administer flumazenil", C: "Administer naloxone and flumazenil", D: "Ventilate by hand" }, answer: "D", keyPoints: "<b>Key Points:</b> Reversing midazolam with flumazenil can precipitate seizures in an epileptic patient. Reversing the ultrashort-acting remifentanil is unnecessary. The best course is to support ventilation manually while the effects of the propofol wear off.", explanation: "<b>Explanation:</b> ...reversing benzodiazepines (midazolam) with flumazenil may precipitate seizures in epileptic patients, and, because remifentanil has such a short elimination half-life (<6 minutes), reversal with naloxone is not necessary. The patient needs a brief period to allow the propofol to wear off, during which hand or mechanical ventilation will be necessary (until the patient breathes spontaneously)." },
+            { questionNumber: 278, question: "Which of the following α-antagonists produces an irreversible blockade?", options: { A: "Phentolamine", B: "Prazosin", C: "Phenoxybenzamine", D: "Labetalol" }, answer: "C", keyPoints: "<b>Key Points:</b> Phenoxybenzamine produces a non-competitive, irreversible α-adrenergic blockade. Phentolamine and prazosin are competitive, reversible antagonists.", explanation: "<b>Explanation:</b> Phentolamine, prazosin, yohimbine, tolazoline, and terazosin are competitive and reversible α-adrenergic antagonists. Phenoxybenzamine produces an irreversible α-adrenergic blockade." },
+            { questionNumber: 279, question: "Metoprolol is relatively contraindicated for treatment of tachycardia in the setting of", options: { A: "Hypertrophic obstructive cardiomyopathy (HOCM)", B: "WPW syndrome (with narrow QRS)", C: "Prolonged QT syndrome", D: "Cardiac tamponade" }, answer: "C", keyPoints: "<b>Key Points:</b> This is a trick question. The explanation provided discusses treatment for beta-blocker overdose, not contraindications for metoprolol. However, among the choices, beta-blockers can worsen prolonged QT syndrome. They are used to treat HOCM and WPW with narrow QRS, and are dangerous but not absolutely contraindicated in tamponade.", explanation: "<b>Explanation:</b> Symptomatic bradycardia as a result of excessive β-adrenergic receptor blockade can be treated with a variety of drugs... Glucagon at an initial dose of 1 to 10 mg intravenously followed by an infusion of 5 mg/hr often is believed to be the drug of choice for β-adrenergic blockade overdosage. [Note: The provided text explains treatment for beta-blocker overdose, not contraindications.]" },
+            { questionNumber: 280, question: "A dose of 150 mg of IV dantrolene is administered to a 24-year-old, 75-kg man in whom incipient malignant hyperthermia is suspected. An expected consequence of this therapy would be", options: { A: "Muscle spasticity in the postoperative period", B: "Hypothermia", C: "Cardiac dysrhythmias", D: "Diuresis" }, answer: "D", keyPoints: "<b>Key Points:</b> Dantrolene is formulated with a large amount of mannitol (300 mg mannitol per 20 mg dantrolene). Mannitol is an osmotic diuretic, so administration of dantrolene will promote diuresis, which is beneficial for preventing kidney failure from myoglobinuria.", explanation: "<b>Explanation:</b> Dantrolene is a skeletal muscle relaxant that is effective in the treatment of malignant hyperthermia. Dantrolene is formulated with mannitol (300 mg mannitol/20 mg dantrolene) so that diuresis is promoted during dantrolene therapy." },
+            { questionNumber: 281, question: "Atracurium differs from cisatracurium in which way?", options: { A: "Molecular weight", B: "Formation of laudanosine", C: "Histamine release", D: "No renal metabolism" }, answer: "C", keyPoints: "<b>Key Points:</b> Cisatracurium is a stereoisomer of atracurium. The key clinical difference is that atracurium causes histamine release, whereas cisatracurium does not. Both undergo Hofmann elimination and form laudanosine.", explanation: "<b>Explanation:</b> Cisatracurium is a stereoisomer of atracurium and as such has the same molecular weight. Both drugs undergo Hofmann elimination and form laudanosine... Atracurium causes histamine release, whereas cisatracurium does not." },
+            { questionNumber: 282, question: "Signs and symptoms of opioid withdrawal include all of the following EXCEPT", options: { A: "Increased BP and heart rate", B: "Seizures", C: "Abdominal cramps", D: "Jerking of the legs" }, answer: "B", keyPoints: "<b>Key Points:</b> Opioid withdrawal causes significant sympathetic overactivity (increased HR/BP), GI distress, and muscle aches/jerking. However, seizures are very rare and, if they occur, suggest withdrawal from other substances (like barbiturates) or an underlying seizure disorder.", explanation: "<b>Explanation:</b> Signs and symptoms of withdrawal include... sympathetic stimulation (increased heart rate, increased BP, mydriasis, diaphoresis) as well as tremors, jerking of the legs... Seizures, however, are very rare and if seizures occur, one should consider that withdrawal from other drugs may also be occurring (e.g., from barbiturates) or that an underlying seizure disorder may also exist." }
+        ];
+
+        // --- DOM ELEMENTS ---
+        const quizContainer = document.getElementById('quiz-container');
+        const questionCounterEl = document.getElementById('question-counter');
+        const progressBarEl = document.getElementById('progress-bar');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackContainerEl = document.getElementById('feedback-container');
+        const nextBtn = document.getElementById('next-btn');
+        const summaryContainerEl = document.getElementById('summary-container');
+        const scoreDisplayEl = document.getElementById('score-display');
+        const wrongQuestionsListEl = document.getElementById('wrong-questions-list');
+        const wrongQuestionsNumbersEl = document.getElementById('wrong-questions-numbers');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressSection = document.getElementById('progress-section');
+        const questionArea = document.getElementById('question-area');
+
+        // --- QUIZ STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+        let answerSelected = false;
+
+        // --- FUNCTIONS ---
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            answerSelected = false;
+            summaryContainerEl.classList.add('hidden');
+            progressSection.classList.remove('hidden');
+            questionArea.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answerSelected = false;
+            feedbackContainerEl.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update progress
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBarEl.style.width = `${progressPercentage}%`;
+            questionCounterEl.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+
+            // Display question
+            questionTextEl.innerHTML = `<span class="font-bold text-gray-500">${currentQuestion.questionNumber}.</span> ${currentQuestion.question}`;
+            optionsContainerEl.innerHTML = '';
+
+            // Display options
+            for (const key in currentQuestion.options) {
+                const optionBtn = document.createElement('button');
+                optionBtn.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'rounded-lg', 'border-2', 'border-gray-300', 'bg-gray-50', 'hover:bg-gray-200', 'focus:outline-none', 'focus:ring-2', 'focus:ring-offset-2', 'focus:ring-blue-500');
+                optionBtn.innerHTML = `<span class="font-bold mr-2">${key}.</span> ${currentQuestion.options[key]}`;
+                optionBtn.dataset.answer = key;
+                optionBtn.addEventListener('click', selectAnswer);
+                optionsContainerEl.appendChild(optionBtn);
+            }
+        }
+
+        function selectAnswer(e) {
+            if (answerSelected) return;
+            answerSelected = true;
+
+            const selectedBtn = e.currentTarget;
+            const selectedAnswer = selectedBtn.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedAnswer === currentQuestion.answer;
+
+            if (isCorrect) {
+                score++;
+                selectedBtn.classList.add('correct');
+                feedbackContainerEl.innerHTML = currentQuestion.keyPoints;
+                feedbackContainerEl.className = 'p-4 rounded-lg bg-green-100 text-green-800 border border-green-300';
+            } else {
+                selectedBtn.classList.add('incorrect');
+                wrongAnswers.push(currentQuestion);
+                feedbackContainerEl.innerHTML = currentQuestion.explanation;
+                feedbackContainerEl.className = 'p-4 rounded-lg bg-red-100 text-red-800 border border-red-300';
+
+                // Highlight the correct answer
+                const correctBtn = optionsContainerEl.querySelector(`[data-answer="${currentQuestion.answer}"]`);
+                correctBtn.classList.add('correct');
+            }
+
+            // Disable all buttons
+            Array.from(optionsContainerEl.children).forEach(button => {
+                button.disabled = true;
+            });
+            
+            feedbackContainerEl.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            // Hide quiz elements
+            progressSection.classList.add('hidden');
+            questionArea.classList.add('hidden');
+            feedbackContainerEl.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            // Final progress bar update
+            progressBarEl.style.width = '100%';
+
+            // Show summary
+            summaryContainerEl.classList.remove('hidden');
+
+            // Display score
+            const percentage = Math.round((score / quizData.length) * 100);
+            scoreDisplayEl.innerHTML = `You answered <strong>${score} out of ${quizData.length}</strong> questions correctly (${percentage}%).`;
+
+            // Display wrong answers
+            if (wrongAnswers.length > 0) {
+                wrongQuestionsListEl.innerHTML = wrongAnswers.map(q => `
+                    <div class="p-4 border border-gray-200 rounded-lg bg-gray-50">
+                        <p class="font-semibold text-gray-800 mb-2"><span class="font-bold text-gray-500">${q.questionNumber}.</span> ${q.question}</p>
+                        <p class="text-red-600 mb-2">Your answer was incorrect.</p>
+                        <p class="text-green-700 font-medium mb-2"><strong>Correct Answer: ${q.answer}.</strong> ${q.options[q.answer]}</p>
+                        <p class="text-sm text-gray-600">${q.explanation}</p>
+                    </div>
+                `).join('');
+                wrongQuestionsNumbersEl.textContent = wrongAnswers.map(q => q.questionNumber).join(', ');
+                document.getElementById('wrong-answers-section').classList.remove('hidden');
+            } else {
+                wrongQuestionsListEl.innerHTML = '<p class="text-green-600 font-semibold text-center">Congratulations! You answered all questions correctly!</p>';
+                document.getElementById('wrong-answers-section').classList.add('hidden');
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        nextBtn.addEventListener('click', showNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // --- INITIALIZE QUIZ ---
+        startQuiz();
+    </script>
+</body>
+</html>

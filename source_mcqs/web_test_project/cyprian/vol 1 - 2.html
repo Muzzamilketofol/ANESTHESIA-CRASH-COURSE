@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anaesthesia Quiz</title>
+    <script src="https://cdn.tailwindcss.com">
+
+        function decodeHTMLEntities(str) {
+            if (!str) return '';
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #10B981 !important; /* Emerald-500 */
+            color: white !important;
+            border-color: #059669 !important;
+        }
+        .incorrect {
+            background-color: #EF4444 !important; /* Red-500 */
+            color: white !important;
+            border-color: #DC2626 !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Progress Bar -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <span id="progress-text" class="text-sm font-medium text-slate-600">Question 1 of 30</span>
+                <span id="score-text" class="text-sm font-medium text-slate-600">Score: 0</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Content -->
+        <div id="quiz-content">
+            <h2 id="question" class="text-xl md:text-2xl font-bold text-slate-800 mb-6">Question text goes here...</h2>
+            <div id="options" class="grid grid-cols-1 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+            <div id="feedback" class="mt-6 p-4 rounded-lg text-sm hidden"></div>
+            <button id="next-btn" class="w-full mt-6 bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300 disabled:bg-slate-400" disabled>Next Question</button>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-container" class="hidden">
+            <h2 class="text-3xl font-bold text-slate-800 mb-4 text-center">Quiz Complete!</h2>
+            <p class="text-center text-lg text-slate-600 mb-2">Your final score is:</p>
+            <p id="final-score" class="text-center text-5xl font-extrabold text-blue-600 mb-6">0 / 30</p>
+            <div id="wrong-answers-summary">
+                <h3 class="text-2xl font-bold text-slate-800 mb-4 border-b pb-2">Review Incorrect Answers</h3>
+                <p id="all-correct-msg" class="text-center text-green-600 font-medium hidden">Congratulations! You answered all questions correctly.</p>
+                <p id="wrong-questions-list" class="text-slate-700 mb-4"></p>
+                <div id="wrong-answers-details" class="space-y-6">
+                    <!-- Incorrect answers will be listed here -->
+                </div>
+            </div>
+            <button id="restart-btn" class="w-full mt-8 bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "A 50-year-old female patient with a history of non-insulin-dependent diabetes has undergone trans-sphenoidal excision of a pituitary adenoma. During the immediate postoperative period she develops polyuria with a urine output of 600ml over 2 hours. The urine osmolarity is 320mosmol/L and the specific gravity is 1.001. The most appropriate treatment for this patient is:",
+                options: ["Intravenous 0.9% sodium chloride.", "Intravenous DDAVP.", "Intravenous glucose.", "Intravenous insulin.", "Intravenous glucose and potassium."],
+                answer: "Intravenous DDAVP.",
+                keyPoints: "<strong>Key Points:</strong> Diabetes insipidus (DI) is common after trans-sphenoidal hypophysectomy. Diagnosis is supported by high urine output, low urine osmolarity, and low specific gravity. Neurogenic DI is treated with DDAVP.",
+                explanation: "<strong>Explanation:</strong> Diabetes insipidus is the common endocrine dysfunction following transsphenoidal hypophysectomy. The diagnosis of diabetes insipidus is supported by a high urine output, low serum osmolarity and low specific gravity of the urine. Other causes of high urine output include diuresis secondary to hyperglycaemia, mannitol or crystalloid administration. Neurogenic diabetes insipidus should be treated with 5 units of aqueous vasopressin subcutaneously or 2-4mg of DDAVP (1-desamino 8-D arginine vasopressin) I.V. or S.C. In neurogenic diabetes insipidus, urine osmolarity increases following administration of vasopressin or DDAVP."
+            },
+            {
+                question: "A 48-year-old female patient involved in a road traffic accident about 36 hours ago is scheduled for an open reduction of bilateral mandibular fractures. She complains of neck pain and cervical spine injury is suspected. The best possible investigation to exclude cervical spine injury is:",
+                options: ["Cervical spine X-ray lateral view.", "Cervical spine X-ray anteroposterior view.", "MRI scan of the cervical spine.", "Helical CT with sagittal reformat.", "Dynamic fluoroscopy."],
+                answer: "Helical CT with sagittal reformat.",
+                keyPoints: "<strong>Key Points:</strong> Standard X-rays can miss significant bony and soft tissue C-spine injuries. MRI is good for soft tissue but can miss bony lesions. Helical CT with sagittal reconstruction is the best investigation to exclude cervical spine injury.",
+                explanation: "<strong>Explanation:</strong> Although lateral and anteroposterior cervical spine X-rays with an open mouth view have been considered ‘gold standards’ for the exclusion of c-spine injury, they can miss a substantial amount of bony and soft tissue injury. An MRI scan can detect soft tissue injury but may miss bony lesions on the posterior wall of the cervical spine. Helical CT with sagittal reconstruction is the best way to exclude cervical spine injury. Dynamic fluoroscopy involves passive manipulation of the cervical spine under real-time fluoroscopic imaging. It has a low sensitivity and a false negative rate of 0.33%. There is no conclusive evidence for the use of dynamic fluoroscopy as a screening test for cervical spine injury."
+            },
+            {
+                question: "A 53-year-old female patient is anaesthetised for an emergency laparotomy. She is obese with a BMI of 39. After induction of anaesthesia a central venous catheter is placed via the right subclavian vein following two failed attempts via the right internal jugular vein. About 30 minutes after starting the procedure, the airway pressure and heart rate increase and the oxygen saturation decreases to 88%. The most likely cause is:",
+                options: ["A displaced endotracheal tube.", "Severe bronchospasm.", "Kinking of the endotracheal tube.", "Anaphylaxis.", "Tension pneumothorax."],
+                answer: "Tension pneumothorax.",
+                keyPoints: "<strong>Key Points:</strong> Pneumothorax is a known complication of central venous cannulation. The clinical history of difficult central line insertion followed by increased airway pressure, tachycardia, and hypoxia is highly suggestive of a tension pneumothorax.",
+                explanation: "<strong>Explanation:</strong> Pneumothorax is one of the complications which can follow central venous cannulation. Severe bronchospasm is an alternative diagnosis. The clinical history, however, with a difficult central line insertion, is suggestive of a tension pneumothorax. Anaphylaxis may present with similar clinical features of tachycardia, hypotension and increased airway pressure, but is most likely to occur at induction or following a particular drug administration."
+            },
+            {
+                question: "A 69-year-old male patient is admitted to the intensive care unit following emergency repair of a leaking abdominal aortic aneurysm. On admission to the unit, he is hypotensive, and requires inotropic support. The urine output over the last 12 hours is only 30mL. Blood and urine analysis reveal: creatinine – 545mmol/L, urine osmolality – 165mmol/L and a urine: plasma creatinine ratio of 25. The most likely cause of the low urine output is:",
+                options: ["Intrinsic renal failure.", "Severe dehydration.", "Pre-renal type of renal failure.", "Post-renal type of failure.", "Adrenal failure with hypotension."],
+                answer: "Intrinsic renal failure.",
+                keyPoints: "<strong>Key Points:</strong> In intrinsic renal failure, dysfunctional tubules cannot absorb water and electrolytes efficiently. This results in dilute urine (osmolarity < 300 mosmol/L) and high urine sodium (> 20 mmol/L). The urine:plasma creatinine ratio is typically < 40.",
+                explanation: "<strong>Explanation:</strong> The history and blood/urine results indicate that this patient is in renal failure. In intrinsic renal failure, the tubules are dysfunctional and therefore electrolytes and water are not absorbed efficiently. This leads to dilute urine with an osmolarity of less than 300mosmol/L and urine Na+ loss of more than 20mmol/L. In pre-renal failure, renal tubules still work efficiently and therefore all the unwanted elements are excreted in the minimum possible volume in order to conserve water. This leads to very concentrated urine (high specific gravity >1.020, urine osmolarity >500). The tubules also absorb most of the filtered Na+ and urine Na+ is <20mmol/L. Both urea and creatinine are excreted in a small volume of urine and therefore the urine: plasma creatinine ratio is >40 and for urea >20."
+            },
+            {
+                question: "A 50-year-old male patient has been admitted to the high dependency unit following surgery for bilateral fractures of the lower limbs. His medical history includes bipolar disorder and mild hypertension, and he is treated with lithium 400mg per day and bendrofluazide 2.5mg per day. During the intra-operative period, gentamicin 240mg and flucloxacillin 1g is administered as antibiotic prophylaxis. Since admission to the unit he has developed significant polyuria with a urine output of 200-400ml per hour for the past 6 hours. There is no myoglobin in the urine. The most likely cause for his polyuria is:",
+                options: ["Rhabdomyolysis.", "Central diabetes insipidus.", "Nephrogenic diabetes insipidus.", "Bendrofluazide.", "Antibiotic therapy."],
+                answer: "Nephrogenic diabetes insipidus.",
+                keyPoints: "<strong>Key Points:</strong> Lithium is a common cause of nephrogenic diabetes insipidus (DI). It reduces the responsiveness of the distal tubules to ADH by decreasing ADH-regulated water channels (aquaporin-2), leading to polyuria.",
+                explanation: "<strong>Explanation:</strong> Diabetes insipidus (DI) can be classified as central or nephrogenic. Central DI is caused by reduced or absent synthesis or release of antidiuretic hormone (ADH, vasopressin), whereas nephrogenic DI is caused by the reduced responsiveness of distal tubules and collecting ducts to ADH. A common side effect of lithium is nephrogenic DI; about one third of patients on long-term lithium develop diabetes insipidus. Lithium may reduce the number of ADH-regulated water channels (aquaporin-2) in the collecting ducts, thereby reducing water absorption in the distal tubules with resulting polyuria and polydypsia. Rhabdomyolysis due to associated crush injury may result in acute renal failure and low urine output. Urine testing is positive for blood and myoglobin. Bendrofluazide can cause a diuresis but is unlikely to cause such a marked polyuria as this. Gentamicin, an aminoglycoside antibiotic, can cause impaired renal function."
+            },
+            {
+                question: "You have been asked to review a 67-year-old patient on the fourth postoperative day, who is complaining of severe back pain and increasing numbness in both legs developing over the previous few hours. He has had an epidural in situ since his operation; the epidural infusion was switched off 8 hours ago as his blood pressure had been low. For the last few hours his temperature has been 38°C. Your first step in the management of this patient should be:",
+                options: ["Give an epidural top-up using 0.5% bupivacaine.", "Remove the epidural catheter and start morphine PCA.", "Arrange for an MRI scan of the spine.", "Arrange for surgical review as soon as possible.", "Start multimodal analgesia and broad spectrum antibiotics."],
+                answer: "Arrange for an MRI scan of the spine.",
+                keyPoints: "<strong>Key Points:</strong> The clinical triad of fever, back pain, and neurologic deficit in a patient with an epidural is highly suggestive of an epidural abscess. This is a neurological emergency. An urgent MRI scan is required for definitive diagnosis to prevent permanent neurological damage.",
+                explanation: "<strong>Explanation:</strong> The clinical triad of fever, back pain, and neurologic deficit is suggestive of an epidural abscess. A sequential evolution of symptoms and signs has been described, with localised spinal pain, radicular pain and paresthesiae, muscular weakness, sensory loss, sphincter dysfunction, and, finally, paralysis. The incidence is extremely rare but is partly affected by the time the epidural catheter has been in situ, and the general health of the patient. In order to prevent permanent neurological sequelae, an early definitive diagnosis by MRI scan and surgical decompression of the spinal cord and drainage of the abscess is essential. Consultation with a neurosurgeon or spinal surgeon should be requested when a spinal epidural abscess is detected or strongly suspected. Increasing neurological deficit, persistent severe pain, or persistent fever and leukocytosis are all indications for surgery."
+            },
+            {
+                question: "A 75-year-old male patient had a transurethral resection of the prostate under spinal anaesthesia 2 weeks ago. He now presents with weakness of the left foot. On clinical examination he has loss of sensation over the dorsum of the left foot and motor power is grade 3/5 for dorsiflexion of the left foot. The most useful investigation in establishing the diagnosis would be:",
+                options: ["MRI scan of the lumbar spine.", "Fasting blood glucose.", "A complete neurological examination.", "CT scan of the lumbar spine.", "Electromyography."],
+                answer: "Electromyography.",
+                keyPoints: "<strong>Key Points:</strong> The symptoms (foot drop, sensory loss on dorsum) point to a common peroneal nerve injury, possibly from positioning (lithotomy). Electromyography (EMG) is the most useful investigation to confirm a peripheral neuropathy, distinguish it from a central cause like nerve root compression, and localize the lesion.",
+                explanation: "<strong>Explanation:</strong> Nerve conduction studies include tests for both sensory and motor components. The likely cause for weakness of the foot in this patient is compression of the common peroneal nerve by the lithotomy leg holder. A detailed history and complete neurological examination is essential prior to any investigations. Injury to the common peroneal nerve causes foot drop and loss of sensation over the dorsum of the foot. Electromyography involves recording the electrical activity in the muscle. It is useful in distinguishing peripheral neuropathy from nerve root compression from a more central cause and establishing the site of the lesion. The other differential diagnosis includes a lumbar disc prolapse causing nerve root compression for which CT and MRI scans are useful investigations. Spontaneous foot drop in a previously healthy patient may be due to a metabolic cause such as diabetes mellitus."
+            },
+            {
+                question: "A 65-year-old female patient with a history of ischaemic heart disease is scheduled for a laparoscopic cholecystectomy. A 12-lead ECG has been performed as part of a routine pre-operative assessment. Which of the following abnormal findings is most likely to be present on the ECG?",
+                options: ["Tall R waves in leads V5 and V6.", "ST-T wave abnormalities.", "Pathological Q waves.", "Right bundle branch block.", "Deep S waves in lead V1."],
+                answer: "ST-T wave abnormalities.",
+                keyPoints: "<strong>Key Points:</strong> While a pre-operative ECG in a patient with ischaemic heart disease (IHD) can be normal (~50% of cases), ST-T wave abnormalities are the most frequently observed finding (65-90%). Other findings like LVH or pathological Q waves are less common.",
+                explanation: "<strong>Explanation:</strong> In about 50% of patients with ischaemic heart disease, the ECG may be normal. ST-T wave abnormalities are the most commonly observed ECG findings (65-90%). Tall R waves in V5 and V6, and deep S waves in lead V1 indicate left ventricular hypertrophy which may be seen in 10-20% of abnormal ECGs. Pathological Q waves account for 0.5 to 8% of ECG abnormalities."
+            },
+            {
+                question: "A 45-year-old man presents to the emergency department with severe constant epigastric pain radiating to the back and flanks, and vomiting. Examination reveals pyrexia, abdominal distension, rebound tenderness and discolouration of the flanks. Blood tests reveal elevated lipase and amylase levels. Which one of the following is the recommended investigation for an initial assessment?",
+                options: ["Biliary tract ultrasound.", "X-ray abdomen.", "Angiography.", "CT scan.", "MRI scan."],
+                answer: "Biliary tract ultrasound.",
+                keyPoints: "<strong>Key Points:</strong> The clinical picture is classic for acute pancreatitis. Biliary tract ultrasound is recommended as the initial investigation in all cases to identify a potential cause (e.g., gallstones). A CT scan is reserved for diagnostic uncertainty or to stage complications like necrosis, typically after 48-72 hours.",
+                explanation: "<strong>Explanation:</strong> This patient is displaying the signs and symptoms of acute pancreatitis, supported by the blood results. Biliary tract ultrasound is recommended in the initial assessment of all cases of acute pancreatitis. It is non-invasive, relatively inexpensive and may be performed at the bedside. The sensitivity of this study in detecting pancreatitis is 62 to 95%. A CT scan is indicated if the diagnosis is equivocal, to rule out alternative intra-abdominal catastrophes, and to detect and stage regional complications such as pancreatic necrosis. If the diagnosis is clear, it may be appropriate to delay CT imaging for at least 48-72 hours after the onset of symptoms because the full extent of pancreatic necrosis cannot be determined until this time. A contrast-enhanced CT scan is useful to assess the severity by detecting pancreatic necrosis and the degree of peri-pancreatic collection. A plain X-ray of the abdomen may show a gas-filled duodenum secondary to obstruction, but this is not a specific diagnostic test."
+            },
+            {
+                question: "A 30-year-old male is undergoing a laparotomy for a ruptured spleen, liver laceration and bowel injury following a road traffic accident. The estimated blood loss so far is 4L. During the procedure 8 units of packed red cells and 3L of Hartmann’s solution have been infused. There is increased bleeding from the wound edge and from the site of venous access. The following laboratory test supports the diagnosis of DIC rather than dilutional coagulopathy:",
+                options: ["Haemoglobin.", "D-Dimer.", "Platelet count.", "Bleeding time.", "INR."],
+                answer: "D-Dimer.",
+                keyPoints: "<strong>Key Points:</strong> Disseminated intravascular coagulation (DIC) involves widespread activation of both coagulation and fibrinolysis. This leads to elevated fibrin degradation products, specifically D-Dimers. In a simple dilutional coagulopathy from massive transfusion, D-Dimers would not be significantly elevated.",
+                explanation: "<strong>Explanation:</strong> Fibrinolysis is an important component of disseminated intravascular coagulation (DIC). Breakdown products of fibrin, fibrin degradation products (FDPs) and D-Dimers are therefore elevated. The specificity of these tests is, however, limited because other conditions such as venous thrombo-embolism, trauma and recent surgery can lead to elevated FDPs and D-Dimers. The ongoing consumption of coagulation factors leads to elevated global clotting times (aPTT and PT). The diagnosis of DIC should be based on both clinical history and laboratory tests. The laboratory tests include FDPs, D-Dimers, fibrinogen level, PT and aPTT. D-Dimers would not be elevated in dilutional coagulopathy."
+            },
+            {
+                question: "A 48-year-old male lorry driver presents with severe right-sided sciatica which he has suffered from for the last 9 months. He has already tried treatment with analgesics, physiotherapy and acupuncture. His MRI scan shows moderate disc prolapse at the L5-S1 level. He does not wish to undergo any surgical intervention. The most suitable treatment is:",
+                options: ["Stronger opioid medication.", "Facet joint injection.", "Epidural steroid injection.", "Traction therapy to the lumbar spine.", "Six weeks’ bed rest."],
+                answer: "Epidural steroid injection.",
+                keyPoints: "<strong>Key Points:</strong> For persistent sciatica due to disc prolapse where conservative measures have failed and surgery is declined, epidural steroid injection is a suitable treatment option. It can provide pain relief, although evidence for its long-term effectiveness is limited. Strong opioids should be avoided if possible in a professional driver.",
+                explanation: "<strong>Explanation:</strong> Sciatica is defined as the pain caused by compression or irritation of the sciatic nerve or one of the five nerve roots from which it originates. The pain is felt in the lower back, buttock, posterior aspect of the thigh, or posterolaterally in the leg and foot. The patient may experience numbness, muscular weakness, pins and needles or tingling. Sciatica can be caused by various factors. If caused by lumbar disc prolapse or herniation, it will resolve in about 90% of patients over a few weeks with no specific intervention. Persistent sciatica pain can be treated with different modalities. These include simple analgesics such as paracetamol and NSAIDs, sodium and calcium channel blockers, tricyclic antidepressants, opioids, physiotherapy, epidural steroids, and surgical intervention. Evidence of effectiveness for these measures is, however, limited. Surgery speeds up the resolution of pain; however, 2 years post-surgery, outcomes are equivalent, so patient preference is an important factor when deciding treatment. Long-term bed rest as a treatment in sciatica is rarely practised conservative treatment nowadays and, commonly, patients are advised bed rest for a few days only. In this patient, as he is a lorry driver, it would be wise to avoid strong opioids if possible as these could affect his driving. Epidural steroids are used in the treatment of sciatica with limited effectiveness."
+            },
+            {
+                question: "A 50-year-old female patient has had a parathyroidectomy for hyperparathyroidism secondary to chronic renal failure. She has a history of arthritis, backache and neck pain. In the recovery room, she complains of weakness in all four limbs. The clinical examination reveals reduced power in all four limbs and reduced sensation below the C6 dermatome. The most useful investigation in establishing the cause of weakness would be:",
+                options: ["CT scan of the head.", "MRI scan of the cervical spine.", "Serum calcium level.", "MRI scan of the head.", "Electromyography."],
+                answer: "MRI scan of the cervical spine.",
+                keyPoints: "<strong>Key Points:</strong> The patient has risk factors for cervical spine disease (chronic renal failure, arthritis). Neck hyperextension during surgery can cause spinal cord injury in such patients. The symptoms of tetraparesis and a sensory level strongly suggest a cervical cord lesion, which is best visualized with an MRI scan.",
+                explanation: "<strong>Explanation:</strong> This patient has had a parathyroidectomy. During surgical positioning, the neck is usually hyper-extended to improve surgical access. In a patient with pre-existing cervical spine disease, such as disc prolapse and spinal canal stenosis, extension manoeuvres during laryngoscopy and positioning may damage the spinal cord leading to tetraparesis. Patients with chronic renal failure are prone to degenerative disease of the spinal cord. In addition, extradural deposition of amyloid is seen in patients on long-term dialysis which can result in spinal canal stenosis. The neurological symptoms of hypocalcaemia include numbness, a tingling sensation in the peri-oral area and fingers and toes, muscle cramps and carpopedal spasm (tetany). Hypocalcaemia following parathyroidectomy usually occurs 12-24 hours after surgery. A CT scan of the head would be useful in assessing intracranial lesions, but would not identify lesions of the cervical spine, which would be best identified with an MRI of the spine itself."
+            },
+            {
+                question: "A 4-week baby with a history of projectile vomiting for the last few days has been diagnosed with pyloric stenosis. Which one of the following parameters is most likely to suggest severe volume depletion?",
+                options: ["Urine output of 0.5ml/hour.", "Serum sodium 129mmol/L.", "Metabolic alkalosis with alkaline urine.", "Metabolic alkalosis with acidic urine.", "Serum chloride 100mmol/L."],
+                answer: "Metabolic alkalosis with acidic urine.",
+                keyPoints: "<strong>Key Points:</strong> In pyloric stenosis, vomiting causes loss of H+, K+, and Cl-, leading to metabolic alkalosis. Initially, the kidneys excrete bicarbonate, producing alkaline urine. In severe volume depletion, the kidneys switch to conserving Na+ (and water) at the expense of H+ ions, resulting in 'paradoxical' aciduria despite systemic alkalosis.",
+                explanation: "<strong>Explanation:</strong> Infantile pyloric stenosis is a medical emergency requiring surgical intervention for definitive treatment. It usually presents between the 3rd and 5th week of life and is more common in males (M:F 4:1). Projectile vomiting causes loss of K+, H+, Cl-, Na+ and water, leading to metabolic alkalosis. Initially, alkaline urine is produced as excess plasma bicarbonate is excreted. If severe volume depletion occurs with continuing vomiting, the kidney conserves Na+ (and water) in exchange for H+ and K+ ions. This causes ‘paradoxical’ acid urine in the presence of metabolic alkalosis."
+            },
+            {
+                question: "A 60-year-old male patient with a history of hypertension and ischaemic heart disease is scheduled for a carotid endarterectomy under general anaesthesia. Which of the following would be the most appropriate monitor of peri-operative cerebral ischaemia?",
+                options: ["Electro-encephalography.", "Somatosensory evoked potentials.", "Transcranial Doppler.", "Motor evoked potentials.", "Auditory evoked potentials."],
+                answer: "Transcranial Doppler.",
+                keyPoints: "<strong>Key Points:</strong> The most common cause of stroke during carotid endarterectomy (CEA) is embolization. Transcranial Doppler (TCD) is extremely sensitive for detecting cerebral emboli by measuring blood flow velocity in the middle cerebral artery. While EEG is sensitive for ischemia, TCD is more specific for the primary risk of CEA.",
+                explanation: "<strong>Explanation:</strong> Stroke is the most common major complication of carotid endarterectomy (CEA). Embolisation of thrombus or air during manipulation is the most likely cause of cerebral ischaemia. Transcranial Doppler measures the blood flow velocity in the middle cerebral artery on the operative side. It is an extremely sensitive detector of cerebral embolisation. Electro-encephalography (EEG) is the most sensitive method for the detection of cerebral ischaemia in the unconscious patient, demonstrated by changes such as reduced amplitude, decreased frequency and burst suppression. Intra-operative EEG monitoring is, however, too complex to use in a theatre environment and requires specialist experience to interpret the findings. A unilateral decrease in amplitude and an increase in latency of somatosensory evoked potentials (SSEP) indicate ischaemia, but SSEP are less sensitive than EEG for detecting ischaemia."
+            },
+            {
+                question: "A 68-year-old male with known hypertension and a long-term smoker has been diagnosed with bronchogenic carcinoma and is being assessed for his suitability for a right-sided pneumonectomy. His post-bronchodilator FEV1 is 1.6L. Which one of the following tests should be performed next to assess suitability for the pneumonectomy?",
+                options: ["Best distance on two shuttle walk test.", "Arterial blood gas analysis.", "Cardiopulmonary exercise test.", "Pulmonary function tests to estimate postoperative FEV1.", "CT scan of the chest."],
+                answer: "Pulmonary function tests to estimate postoperative FEV1.",
+                keyPoints: "<strong>Key Points:</strong> According to BTS/SCTS guidelines, a patient with a pre-operative FEV1 < 2.0L requires further assessment. The next step is to calculate the predicted postoperative FEV1 (ppoFEV1) and transfer factor (ppoTLCO), often using a quantitative isotope perfusion scan, to determine surgical risk.",
+                explanation: "<strong>Explanation:</strong> A joint initiative by the British Thoracic Society and the Society of Cardiothoracic Surgeons of Great Britain and Ireland (SCTS) has produced detailed recommendations for the selection and management of patients with potentially operable lung cancer. According to these, the pulmonary function of the patient undergoing pneumonectomy should be assessed as follows: w No further respiratory function tests are required in patients undergoing pneumonectomy if the post-bronchodilator FEV1 is >2.0L, provided that there is no evidence of interstitial lung disease or unexpected disability due to shortness of breath. w All patients with a post-bronchodilator FEV1 <2.0L should have: • full pulmonary function tests including estimation of the transfer factor for carbon monoxide (TLCO); • measurement of oxygen saturation on air at rest; • a quantitative isotope perfusion scan. w Estimated postoperative FEV1 >40% of predicted and estimated postoperative TLCO >40% of predicted and oxygen saturation (SaO2) >90% on air indicates average risk. w Estimated postoperative FEV1 <40% of predicted and estimated postoperative TLCO <40% of predicted indicates high risk."
+            },
+            {
+                question: "A 7-year-old boy is in severe pain and distress in the recovery room following urgent open reduction and internal fixation of a fractured radius. He is awake and is tachycardic. Intra-operative analgesia included fentanyl 3μg/kg I.V., paracetamol 500mg rectally and diclofenac 25mg rectally. What would be the most appropriate analgesic option for him now?",
+                options: ["Intravenous morphine infusion at 10μg/kg/hour.", "Intramuscular codeine phosphate 1mg/kg.", "Axillary brachial plexus block.", "Morphine 100μg/kg as an intravenous bolus.", "Administer entonox until he calms down."],
+                answer: "Morphine 100μg/kg as an intravenous bolus.",
+                keyPoints: "<strong>Key Points:</strong> The child has severe, acute pain that needs rapid treatment. An intravenous bolus of morphine (100 mcg/kg) is the most appropriate choice as it provides fast and effective analgesia. An infusion would be too slow, IM injections are painful, and a block is difficult in a distressed child.",
+                explanation: "<strong>Explanation:</strong> This child needs treatment of his pain as soon as possible. A morphine bolus is the most appropriate as the onset time of pain relief will be shorter than most of the other mentioned options. Intramuscular codeine is painful and its slower onset may make it inadequate. Performing an axillary plexus block in a distressed child is not an ideal option; it has a delayed onset and potential for failure. Although entonox has a rapid onset of action it may be difficult to administer and only lasts for a short time. It may also cause dizziness, nausea and vomiting. Pain after open reduction of a fracture in children can usually be adequately managed by regular paracetamol and ibuprofen with PRN Oramorph. A morphine infusion is rarely needed and would require a bolus prior to its administration."
+            },
+            {
+                question: "A 57-year-old female is due to undergo urgent surgery for internal fixation of a fractured humerus. She is known to have primary hyperparathyroidism. Pre-operative blood results and the ECG are unremarkable except for a serum calcium level of 3.3mmol/L. Which initial therapy should be used to treat hypercalcaemia in this patient?",
+                options: ["Intravenous corticosteroids.", "Intravenous saline and furosemide.", "Intravenous calcitonin.", "Haemodialysis.", "Intravenous biphosphonates."],
+                answer: "Intravenous saline and furosemide.",
+                keyPoints: "<strong>Key Points:</strong> The initial and most important step in managing hypercalcaemia is aggressive hydration with intravenous saline. This dilutes serum calcium and increases renal calcium clearance. Loop diuretics like furosemide can be added to further enhance calcium excretion and prevent fluid overload.",
+                explanation: "<strong>Explanation:</strong> Hypercalcaemia most commonly occurs due to either malignancy or primary hyperparathyroidism. The normal range of serum calcium levels is 2.1 to 2.5mmol/L. Approximately 40% of calcium is bound to albumin, 50% is ionised and is in the physiologically active form, and the remaining 10% forms complexes with anions. Plasma calcium is regulated by parathyroid hormone (PTH), vitamin D and calcitonin. Calcium enters the body through the small intestine and is eventually excreted via the kidney. Bone can act as a storage depot. This entire system is controlled through a feedback loop; individual hormones respond as needed to increase or decrease the serum calcium concentration. The initial step in the treatment of hypercalcaemia is hydration with saline; this helps to decrease the calcium level by dilution. The expansion of extracellular volume also increases renal calcium clearance. Loop diuretics may be used in conjunction with intravenous hydration to increase calcium excretion. This may also prevent volume overload during the therapy. The rate of fluid therapy depends on the degree of hypercalcaemia, severity of dehydration, and the ability of the patient to tolerate rehydration. Haemodialysis may be necessary to correct hypercalcaemia in patients with renal failure. Intravenous bisphosphates and calcitonin should be considered for the management of symptomatic hypercalcaemia. Corticosteroids tend to be more effective in patients with hypercalcaemia due to myeloma, sarcoidosis and vitamin D excess."
+            },
+            {
+                question: "A 53-year-old female patient is undergoing a total hip replacement under spinal anaesthesia. She has a history of bipolar disorder and has been on lithium for the last 2 years. Half-way through the procedure she complains of discomfort in the chest and the ECG shows irregular, broad complexes (Torsade de pointes). Her blood pressure is 100/70mmHg. Which of the following anti-arrhythmic treatment should be administered to this patient?",
+                options: ["Isoprenaline infusion.", "Intravenous lidocaine 2mg/kg.", "Intravenous phenytoin 15mg/kg.", "Intravenous magnesium 2g.", "Intravenous potassium chloride."],
+                answer: "Intravenous magnesium 2g.",
+                keyPoints: "<strong>Key Points:</strong> Torsade de pointes is a polymorphic ventricular tachycardia associated with a prolonged QT interval. Lithium is a known cause of QT prolongation. Intravenous magnesium is the first-line treatment for Torsade de pointes, even in patients with normal magnesium levels.",
+                explanation: "<strong>Explanation:</strong> Torsade de pointes is a type of ventricular tachycardia in which the morphology of the QRS complexes varies from beat to beat. The ventricular rate can vary between 150 to 250 beats per minute. The definition also requires that the QT interval be increased markedly (usually to 600msec or greater). The underlying basis for rhythm disturbance is a delay in phase III of the action potential. Prolongation of the QT interval may be congenital (e.g. Romano Ward syndrome). The acquired conditions that predispose to Torsade de pointes are hypokalaemia, hypomagnesaemia, cirrhosis and hypothyroidism. Some drugs can prolong the QT interval; these include phenothiazines, tricyclic antidepressants, lithium carbonate, cisapride, highly active antiretrovirals, some fluoroquinolones, and any other drugs using the CYP3A metabolic pathway. Risk factors for this condition are female gender, history of syncope, congenital deafness and a family history of sudden death. Magnesium is the treatment of choice for Torsade de pointes and is effective even in a patient with a normal magnesium level. Other therapies include overdrive pacing and isoprenaline infusion. A patient with unstable blood pressure should be treated with electrical cardioversion or defibrillation. Anecdotal evidence exists for successful conversion with phenytoin and lidocaine."
+            },
+            {
+                question: "A 73-year-old female was found collapsed at home. On admission to the emergency department she is confused and her core temperature is 33.2°C. Her other vital parameters are within the normal range. It is suspected that she has suffered a minor cerebrovascular event. Which of the following would be the best treatment of hypothermia in this patient?",
+                options: ["Oxygen supplementation with rapid re-warming using gastric and bladder warm fluid lavage.", "Oxygen supplementation with re-warming using warm intravenous fluid and warming blankets.", "Intubation and ventilation and rewarming using dialysis or cardiopulmonary bypass.", "Intubation and ventilation with rapid rewarming using gastric and bladder warm fluid lavage.", "Intubation and ventilation with warmed intravenous fluid/warming blankets."],
+                answer: "Oxygen supplementation with re-warming using warm intravenous fluid and warming blankets.",
+                keyPoints: "<strong>Key Points:</strong> The patient has mild hypothermia (32-35°C) and is hemodynamically stable. The appropriate management is active external rewarming (e.g., warming blankets) and minimally invasive core rewarming (warm IV fluids), along with supportive care like oxygen. More invasive methods are reserved for moderate to severe hypothermia.",
+                explanation: "<strong>Explanation:</strong> The body’s core temperature is closely regulated between 37.2°C +/- 0.4°C. The body maintains a stable core temperature by balancing heat production and heat loss. The hypothalamus controls thermoregulation via increased heat conservation (peripheral vasoconstriction, and behavioural responses) and heat production (shivering, and increasing levels of thyroxine and epinephrine). Depending on body temperature, hypothermia can be graded as mild hypothermia (32-35°C), moderate hypothermia (28-32°C), and severe hypothermia (<28°C). Treatment depends on the degree of hypothermia. Patients with mild hypothermia may be rewarmed using commonly available measures (warm I.V. fluids, warm blankets, removal of cold, wet clothing). Since the risk of cardiac dysrhythmia is low, surface rewarming is adequate. In severe hypothermia, the risk of cardiac arrhythmias is high and the treatment is aimed at maintaining or restoring cardiac perfusion and maximising oxygenation until the core temperature is at least 30°C."
+            },
+            {
+                question: "A 28-year-old female patient is scheduled for correction of kyphoscoliosis and insertion of Harrington rods. Which of the following intra-operative monitoring is most useful in detecting neurological injury during instrumentation of the spine?",
+                options: ["Wake-up test.", "Bispectral index.", "Somatosensory evoked potentials.", "Invasive blood pressure monitoring.", "Peripheral nerve stimulation."],
+                answer: "Somatosensory evoked potentials.",
+                keyPoints: "<strong>Key Points:</strong> Scoliosis surgery carries a risk of spinal cord injury. Somatosensory evoked potentials (SSEPs) monitor the integrity of the dorsal columns of the spinal cord. A decrease in amplitude or increase in latency of the SSEP signal can indicate nerve injury, allowing for immediate intervention.",
+                explanation: "<strong>Explanation:</strong> The ‘wake-up’ test involves reducing the depth of anaesthesia to a plane where the patient can respond to simple commands in order to assess motor function. The anaesthetic is then deepened to allow completion of the surgical procedure. Disadvantages include coughing, bucking and the risk of accidental extubation during this wake-up period. The bispectral index monitors the depth of anaesthesia. It is not specific to this surgical procedure but is useful in situations where awareness is a significant risk. Invasive blood pressure monitoring and peripheral nerve stimulation are the essential components of monitoring during the above procedure but are not specific to the detection of nerve injury. Continuous intra-operative neurophysiological monitoring includes somatosensory evoked potentials (SSEP) and motor evoked potentials (MEP). SSEP involves stimulating peripheral nerves and detecting the response with epidural or scalp electrodes. Decreased amplitude and increased latency indicate nerve injury. SSEPs are useful to avoid spinal cord damage during insertion of Harrington rods, a specific complication related to this operation. MEP involves using a transcranial impulse to stimulate the motor cortex; the resulting signal is detected as compound muscle action potentials. MEPs are more challenging to apply and often require the use of TIVA with minimal or no muscle relaxants. Inhalational and intravenous anaesthetic agents can cause a significant decrease in the amplitude or latency of MEPs. A combination of an opioid, such as a remifentanil infusion, and a low dose of propofol is a particularly successful technique during the monitoring of MEPs."
+            },
+            {
+                question: "A 36-year-old male presents to the pain clinic with a history of pain in the left forearm associated with burning sensations, muscle spasm, swelling and discolouration. Three months before he suffered a fracture of the scaphoid bone of his left hand, which was treated surgically under general anaesthesia. The most likely diagnosis is:",
+                options: ["Complex regional pain syndrome type I.", "Post-surgical pain due to nerve damage.", "Complex regional pain syndrome type II.", "Peripheral vascular disease involving the upper limb.", "Peripheral nerve injury occurring during general anaesthesia."],
+                answer: "Complex regional pain syndrome type I.",
+                keyPoints: "<strong>Key Points:</strong> The patient presents with classic features of Complex Regional Pain Syndrome (CRPS): continuous pain disproportionate to the initial injury, sensory changes (burning), and autonomic signs (swelling, discoloration). Since it follows a fracture without a definable major nerve injury, it is classified as CRPS Type I.",
+                explanation: "<strong>Explanation:</strong> Complex regional pain syndrome (CRPS) type I consists of continuous pain in the extremity following trauma, including fractures. The pain does not, however, correspond to a particular dermatome. The pain is increased with movement and patients often complain of cool, clammy skin which later becomes pale, cold, stiff and atrophied. Many patients with CRPS will exhibit some type of movement disorder ranging from reduced strength to tremor, myoclonus and dystonia. CRPS II consists of pain and the symptoms described above in the distribution of a partially damaged peripheral nerve. The clinical features and management of CRPS I and CRPS II are similar. The only difference between the two types is the presence of a definable nerve injury in CRPS II. The International Association for the Study of Pain (IASP) lists the following diagnostic criteria for complex regional pain syndrome I (CRPS I): w The presence of an initiating noxious event or a cause of immobilization. w Continuing pain, allodynia (perception of pain from a non-painful stimulus), or hyperalgesia disproportionate to the initiating event. w Evidence of changes in skin blood flow, or abnormal sudomotor activity in the area of pain. w The diagnosis is excluded by the existence of any condition that would otherwise account for the degree of pain and dysfunction."
+            },
+            {
+                question: "A 24-year-old man presents for extraction of two upper molar teeth under general anaesthesia. He gives a history of episodes of haemarthrosis. Blood investigations have revealed an elevated activated partial thromboplastin time (aPTT), a normal platelet count and a normal prothrombin time (PT). Which of the following haematological disorders is most likely to be present in this patient?",
+                options: ["von Willebrand disease.", "Haemophilia A.", "Factor V deficiency.", "Afibrinogenaemia.", "Factor XIII deficiency."],
+                answer: "Haemophilia A.",
+                keyPoints: "<strong>Key Points:</strong> The combination of a history of haemarthrosis (bleeding into joints) and the laboratory findings of an isolated prolonged aPTT with a normal PT and platelet count is classic for Haemophilia A (Factor VIII deficiency) or Haemophilia B (Factor IX deficiency).",
+                explanation: "<strong>Explanation:</strong> Haemophilia A is the most common hereditary coagulation disorder. It is due to deficiency of Factor VIII and primarily affects males. Haemophilia A may present with haemarthrosis, bruising occurring easily, and potentially fatal haemorrhage following trauma and surgery. PT and platelet counts are normal but the aPTT is prolonged. Patients with severe haemophilia have Factor VIII levels less than 1% of normal. von Willebrand’s disease occurs due to the deficiency of von Willebrand Factor, which is necessary for the adherence of platelets to the exposed endothelium. The bleeding time is prolonged but the platelet count is normal. The clinical presentation includes bruising readily and bleeding from the mucosal surfaces (epistaxis). In Factor V deficiency, PT, PTT and bleeding times are all prolonged. The bleeding is most often from the mucosal membranes. Afibrinogenaemia is due to congenital absence of fibrinogen. Coagulation tests such as bleeding time, PT, PTT and thrombin time are usually prolonged."
+            },
+            {
+                question: "A 50-year-old female patient presents for decompression of a thoracic epidural abscess. Her weight is 96kg and height is 158cm. She has developed increasing weakness of both lower limbs over the past 2 days. General anaesthesia is induced with propofol, atracurium and remifentanil. Soon after tracheal intubation her oxygen saturation decreases to 89%, which does not respond to increasing the inspired oxygen concentration to 100%. On auscultation bilateral equal air entry is confirmed with no added sounds. Her EtCO2 decreases to 2.5kPa whilst her minute ventilation is maintained at 8L/minute. Which of these is the most likely cause of the hypoxia?",
+                options: ["Pulmonary embolism.", "Endobronchial intubation.", "Severe bronchospasm.", "Pulmonary oedema.", "Air embolism."],
+                answer: "Pulmonary embolism.",
+                keyPoints: "<strong>Key Points:</strong> The patient has significant risk factors for VTE (obesity, immobility from paraparesis). The clinical picture of refractory hypoxia, a sudden drop in EtCO2 (indicating increased dead space ventilation), and clear lungs on auscultation is highly suggestive of a massive pulmonary embolism.",
+                explanation: "<strong>Explanation:</strong> This patient is obese and suffers with immobility due to paraparesis; both are risk factors for pulmonary embolism. The causes of desaturation should be systematically considered starting from the anaesthetic machine all the way to the lungs. Once the oxygen delivery, integrity of the breathing system and airway patency are confirmed, any cause arising in the cardiorespiratory system, such as bronchospasm, pneumothorax, and endobronchial intubation should be diagnosed and corrected. In this scenario desaturation is associated with a low EtCO2. Other causes of low EtCO2, such as breathing system disconnection, a leak in the gas sampling line and hyperventilation, should be ruled out. Clinical examination has ruled out the two common causes, bronchospasm and endobronchial intubation, and also confirmed the correct placement of the endotracheal tube. The most likely cause is ventilation and perfusion mismatch, which would be a pulmonary embolism."
+            },
+            {
+                question: "A 26-year-old woman, on her first postnatal day, suffers a fit on the postnatal ward. The first step in the immediate management should be:",
+                options: ["Intravenous magnesium sulphate, with a loading dose of 4g over 10 minutes.", "Intravenous lorazepam 4mg.", "Rapid sequence induction with thiopentone and suxamethonium.", "Oxygen via a face mask with a reservoir bag at 15L/min.", "Phenytoin, with a loading dose of 18mg/kg over 1 hour."],
+                answer: "Oxygen via a face mask with a reservoir bag at 15L/min.",
+                keyPoints: "<strong>Key Points:</strong> In any seizure, the immediate priority is to ensure patient safety and manage the airway, breathing, and circulation (ABC). Administering high-flow oxygen is the first critical step before administering anticonvulsant medication. This helps prevent maternal hypoxia.",
+                explanation: "<strong>Explanation:</strong> Although magnesium sulphate is the treatment of choice for eclampsia, it is most important to administer oxygen immediately before implementing other therapy. Do not leave the woman alone but call for help, including a senior obstetrician. Ensure that it is safe to approach the woman and aim to prevent maternal injury during the convulsion. Place the woman in the left lateral position and administer oxygen. Assess the airway and breathing and check the pulse and blood pressure. Benzodiazepines and phenytoin should no longer be used as first-line drugs. A loading dose of 4g of magnesium should be administered by an infusion pump over 5-10 minutes, followed by a further infusion of 1g/hour, maintained for 24 hours following the most recent seizure. Recurrent seizures should be treated with a further bolus of 2g of magnesium sulphate."
+            },
+            {
+                question: "A 65-year-old male patient undergoing an arthroscopic procedure on the right shoulder under general anaesthesia and an interscalene block in the sitting position develops bradycardia and hypotension during the intra-operative period. The interscalene block was performed using 20ml of 1% lidocaine with epinephrine. The most appropriate treatment is:",
+                options: ["Ephedrine.", "Glycopyrrolate.", "Atropine.", "Metaraminol.", "Phenylephrine."],
+                answer: "Ephedrine.",
+                keyPoints: "<strong>Key Points:</strong> This is likely the Bezold-Jarisch reflex (BJR), a cardioinhibitory reflex causing bradycardia and hypotension, often triggered by reduced venous return in the sitting position. Ephedrine is the drug of choice as its mixed alpha and beta-agonist effects increase both heart rate and blood pressure.",
+                explanation: "<strong>Explanation:</strong> This is likely to be the Bezold-Jarisch reflex (BJR), a paradoxical activation of the left ventricular mechanoreceptors caused by reduced venous return, due to pooling of blood in the lower extremities in the sitting position. Ephedrine is the drug of choice. It is a sympathomimetic amine with both a and b effects. Via its b1 effects it causes positive chronotropy and inotropy which increases cardiac output, and through its a1 effects it causes peripheral vasoconstriction. Phenylephrine has predominantly a1 effects causing peripheral vasoconstriction. Metaraminol is also a potent vasoconstrictor. Both phenylephrine and metaraminol will increase blood pressure and can cause reflex bradycardia. Atropine alone is not effective in treating this condition. BJR, with bradycardia and hypotension, may progress to cardiovascular collapse, and is most commonly seen during surgery on the shoulder performed under an interscalene block in the sitting position. Peripheral vasodilatation, increased contractility from absorbed epinephrine and vigorous contractions of a relatively empty ventricle are three components that may contribute to BJR."
+            },
+            {
+                question: "A 78-year-old male presents with pain in the lower back which he has suffered for the last 2 years. The pain radiates bilaterally to the back of the thigh and groin and is increased by extension and twisting movements at the lumbar spine. The most likely cause of his pain is:",
+                options: ["Discogenic lower back pain.", "Referred pain from sacro-iliac joint arthropathy.", "Pain due to facet joint arthropathy.", "Pain due to spinal stenosis.", "Pain due to muscle spasm."],
+                answer: "Pain due to facet joint arthropathy.",
+                keyPoints: "<strong>Key Points:</strong> Pain that is worsened by lumbar extension and rotation is a classic feature of facet joint arthropathy. The facet joints are loaded during these movements. The radiation pattern to the groin and thigh is also consistent with facet-mediated pain.",
+                explanation: "<strong>Explanation:</strong> Low back pain (LBP) is a common musculoskeletal complaint, with a reported lifetime incidence of 60-90%. Various structures have been suggested as possible sources of chronic LBP and these include the posterior longitudinal ligament, dorsal root ganglia, dura, annular fibres, muscles of the lumbar spine, and the facet joints. Two medial branches of the dorsal rami innervate the facet joints. The presence of nociceptive nerve fibres in the various tissue structures of facet joints suggests that these structures may cause pain when placed under increased or abnormal loads. Biomechanically, facet joints assume a prominent role in resisting stress. During the rotation of the spine, the facet capsular ligaments protect the intervertebral discs by preventing excessive movement. There are no unique signs or symptoms identified which can help in diagnosing the pain originating from the facet joint. However, biomechanical studies of the facet joint during extension and rotation support the belief that facet joint pain is worse with extension and rotation. Lumbar facet joint pain is lateralised and can radiate to the groin and thigh."
+            },
+            {
+                question: "An 84-year-old woman with rheumatoid arthritis presents for an elective cholecystectomy. At the pre-anaesthetic assessment, she describes severe neck pain with numbness and tingling in both arms. Which of the following investigations is most useful in the further management of this case?",
+                options: ["Proceed with general anaesthesia with manual in-line stabilisation.", "Perform lateral cervical spine X-rays.", "Arrange nerve conduction studies.", "Perform a flexion view of the cervical spine.", "Perform an MRI scan of the cervical spine."],
+                answer: "Perform an MRI scan of the cervical spine.",
+                keyPoints: "<strong>Key Points:</strong> The patient has rheumatoid arthritis and neurological symptoms (numbness, tingling), suggesting atlanto-axial subluxation with spinal cord compromise. While flexion/extension X-rays can show instability, an MRI scan is the most useful investigation as it provides detailed information on spinal cord compression and nerve root involvement, which is critical for anaesthetic planning.",
+                explanation: "<strong>Explanation:</strong> These symptoms in a chronic rheumatoid patient with possible erosive disease are suggestive of atlanto-axial subluxation with spinal cord compromise. Associated symptoms include occipital headaches and motor weakness. Direct laryngoscopy and tracheal intubation may cause irreversible spinal cord damage if there is ligamentous instability. Elective surgery should be delayed and further investigations organised to confirm the diagnosis. Flexion and extension cervical spine X-rays demonstrate the subluxation and are the most appropriate initial investigation. However, in a patient with significant symptoms, an MRI scan provides more details, such as nerve root compression, spinal cord compression and spinal canal involvement. It may be necessary to arrange spinal stabilisation surgery prior to any other elective surgery. If the patient presents for emergency surgery, these investigations may not be possible, and the cervical spine should be treated as unstable."
+            },
+            {
+                question: "A 35-year-old female patient with Crohn’s disease presents for elective laparotomy and resection of a small bowel stricture. She has been taking 12.5mg prednisolone once a day for the last 6 months to control her disease. Which one of the following would be the most appropriate peri-operative management of her steroid treatment?",
+                options: ["Continuation only of 12.5mg prednisolone once a day.", "50mg intravenous hydrocortisone at induction and her usual steroid dose after surgery.", "Delay the surgery for 3 months.", "Usual steroid dose on the morning of surgery and hydrocortisone 50mg intravenously at induction, followed by 50mg three times a day by intravenous injection for 24 hours.", "Usual steroid dose on the morning of surgery and hydrocortisone 50mg intravenously at induction, followed by 50mg three times a day by intravenous injection for 48-72 hours."],
+                answer: "Usual steroid dose on the morning of surgery and hydrocortisone 50mg intravenously at induction, followed by 50mg three times a day by intravenous injection for 48-72 hours.",
+                keyPoints: "<strong>Key Points:</strong> Patients on long-term steroids (>10mg prednisolone equivalent) have adrenal suppression and require supplemental 'stress dose' steroids for major surgery. The recommended regimen for major surgery is the usual oral dose pre-op, IV hydrocortisone at induction, and continued IV hydrocortisone for 48-72 hours post-op.",
+                explanation: "<strong>Explanation:</strong> This patient is scheduled to have major elective surgery. During prolonged therapy with corticosteroids, adrenal atrophy develops. Abrupt withdrawal can lead to acute adrenal insufficiency. To compensate for diminished adrenocortical response caused by prolonged corticosteroid treatment, any significant intercurrent illness, trauma or surgical procedures, there should be a temporary increase in the dose. The British National Formulary recommends the following regimen for corticosteroid replacement in patients who have taken more than 10mg prednisolone daily (or equivalent) within 3 months of surgery: w Minor surgery: usual oral corticosteroid dose on the morning of surgery or hydrocortisone 25-50mg intravenously at induction; the usual oral corticosteroid dose is recommenced after surgery. w Moderate or major surgery: usual oral corticosteroid dose on the morning of surgery and hydrocortisone 25-50mg intravenously at induction, followed by hydrocortisone 25-50mg three times a day by intravenous injection for 24 hours after moderate surgery or for 48-72 hours after major surgery; the usual pre-operative oral corticosteroid dose is recommenced on stopping hydrocortisone injections."
+            },
+            {
+                question: "A woman delivers a baby by normal vaginal delivery. A needle-through-needle combined spinal and epidural (CSE) was inserted 2 hours prior to delivery to provide labour analgesia. An initial intrathecal dose of 5μg fentanyl and 2.5mg bupivacaine was given and nothing via the epidural component was required. Twenty-four hours after delivery, she has unilateral foot drop (no other neurology). The best course of action is:",
+                options: ["Reassurance that this is not due to the epidural.", "An MRI scan.", "A further review in 24 hours time.", "Immediate nerve conduction studies.", "A CT scan."],
+                answer: "An MRI scan.",
+                keyPoints: "<strong>Key Points:</strong> Unilateral foot drop can be a presenting sign of a serious neurological injury, such as damage to the conus medullaris, which is a risk with CSE. An urgent MRI scan is indicated to rule out a central lesion like a hematoma or abscess, or direct needle trauma. Other causes like disc prolapse must also be excluded.",
+                explanation: "<strong>Explanation:</strong> Unilateral foot drop may be the only presenting symptom of conus injury and a needle-through-needle technique for CSE technique carries a risk of this problem occurring. A CT scan is not the best imaging technique to look for this problem, so an MRI scan is indicated. Other pathologies which can cause foot drop in this situation include disc prolapse and space-occupying lesions (though other neurological signs and symptoms are more likely to be present with the latter). If the MRI scan is normal further management should include referral to a neurologist and possible nerve conduction studies."
+            },
+            {
+                question: "A 63-year-old male develops a brochopleural fistula following a pneumonectomy. He is ventilated on the ICU, but achieving adequate tidal volume is proving to be difficult due to an air leak of 2.5L/min through the fistula. Which one of the following would be most effective in achieving adequate ventilation in this patient?",
+                options: ["Adding PEEP of 7.5cm of H2O.", "Decreasing the inflation pressure.", "Increasing the flow rate by 2.5L/min.", "High frequency jet ventilation.", "Decreasing the respiratory rate."],
+                answer: "High frequency jet ventilation.",
+                keyPoints: "<strong>Key Points:</strong> A large bronchopleural fistula causes a significant loss of tidal volume during conventional positive pressure ventilation. High frequency jet ventilation (HFJV) uses very small tidal volumes at a high respiratory rate, which minimizes peak and mean airway pressures. This reduces the air leak through the fistula, allowing for more effective gas exchange.",
+                explanation: "<strong>Explanation:</strong> Bronchopleural fistula can occur after a pneumonectomy due to the failure of the bronchial stump to heal. As the bronchus is in direct connection with the pleural cavity, some of the tidal volume is lost into the pleural cavity affecting achievable lung ventilation. Management of a ventilated patient with a bronchopleural fistula is particularly challenging and it is often difficult to wean a patient from the ventilator. High frequency ventilation with small tidal volumes, low airway pressure and a high respiratory rate provides the best chance of ventilating the lungs in these patients if conventional ventilation fails."
+            }
+        ];
+
+        // DOM Elements
+        const quizContainer = document.getElementById('quiz-container');
+        const quizContent = document.getElementById('quiz-content');
+        const resultsContainer = document.getElementById('results-container');
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const feedbackEl = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const scoreText = document.getElementById('score-text');
+        const finalScoreEl = document.getElementById('final-score');
+        const wrongAnswersDetailsEl = document.getElementById('wrong-answers-details');
+        const wrongQuestionsListEl = document.getElementById('wrong-questions-list');
+        const allCorrectMsgEl = document.getElementById('all-correct-msg');
+
+        // State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            quizContent.style.display = 'block';
+            resultsContainer.style.display = 'none';
+            nextBtn.disabled = true;
+            updateScoreText();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            feedbackEl.classList.add('hidden');
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionEl.textContent = `Q${currentQuestionIndex + 1}: ${currentQuestion.question}`;
+            optionsEl.innerHTML = '';
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'p-4', 'text-left', 'bg-slate-50', 'border', 'border-slate-300', 'rounded-lg', 'hover:bg-slate-200', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-500');
+                button.addEventListener('click', selectAnswer);
+                optionsEl.appendChild(button);
+            });
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        function updateScoreText() {
+            scoreText.textContent = `Score: ${score}`;
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const correct = decodeHTMLEntities(selectedBtn.textContent) === decodeHTMLEntities(String(quizData[currentQuestionIndex].answer));
+
+            if (correct) {
+                score++;
+                updateScoreText();
+                feedbackEl.innerHTML = quizData[currentQuestionIndex].keyPoints;
+                feedbackEl.className = 'mt-6 p-4 rounded-lg text-sm bg-green-100 border border-green-300 text-green-800';
+            } else {
+                feedbackEl.innerHTML = quizData[currentQuestionIndex].explanation;
+                feedbackEl.className = 'mt-6 p-4 rounded-lg text-sm bg-red-100 border border-red-300 text-red-800';
+                wrongAnswers.push({ ...quizData[currentQuestionIndex], questionNumber: currentQuestionIndex + 1 });
+            }
+
+            Array.from(optionsEl.children).forEach(button => {
+                if (decodeHTMLEntities(button.textContent) === decodeHTMLEntities(String(quizData[currentQuestionIndex].answer))) {
+                    button.classList.add('correct');
+                } else if (button === selectedBtn) {
+                    button.classList.add('incorrect');
+                }
+                button.disabled = true;
+            });
+            
+            feedbackEl.classList.remove('hidden');
+            nextBtn.disabled = false;
+        }
+
+        function showResults() {
+            quizContent.style.display = 'none';
+            resultsContainer.style.display = 'block';
+            finalScoreEl.textContent = `${score} / ${quizData.length}`;
+            
+            wrongAnswersDetailsEl.innerHTML = '';
+            
+            if (wrongAnswers.length === 0) {
+                allCorrectMsgEl.style.display = 'block';
+                wrongQuestionsListEl.style.display = 'none';
+            } else {
+                allCorrectMsgEl.style.display = 'none';
+                wrongQuestionsListEl.style.display = 'block';
+                const wrongQuestionNumbers = wrongAnswers.map(q => q.questionNumber).join(', ');
+                wrongQuestionsListEl.innerHTML = `<strong>Questions answered incorrectly:</strong> ${wrongQuestionNumbers}`;
+
+                wrongAnswers.forEach(item => {
+                    const resultEl = document.createElement('div');
+                    resultEl.classList.add('p-4', 'bg-slate-50', 'rounded-lg', 'border');
+                    resultEl.innerHTML = `
+                        <p class="font-bold text-slate-700 mb-2">Q${item.questionNumber}: ${item.question}</p>
+                        <p class="text-green-700 font-semibold mb-2">Correct Answer: ${item.answer}</p>
+                        <div class="text-sm text-slate-600">${item.explanation}</div>
+                    `;
+                    wrongAnswersDetailsEl.appendChild(resultEl);
+                });
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+                nextBtn.disabled = true;
+            } else {
+                showResults();
+            }
+        });
+
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial load
+        startQuiz();
+    </script>
+</body>
+</html>

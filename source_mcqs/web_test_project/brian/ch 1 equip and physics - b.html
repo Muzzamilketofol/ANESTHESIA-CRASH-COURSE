@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesia Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option {
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .quiz-option.selected {
+            background-color: #e0f2fe; /* light blue */
+            border-color: #38bdf8; /* sky blue */
+        }
+        .quiz-option.correct {
+            background-color: #dcfce7; /* light green */
+            border-color: #4ade80; /* green */
+        }
+        .quiz-option.incorrect {
+            background-color: #fee2e2; /* light red */
+            border-color: #f87171; /* red */
+        }
+        .feedback-card {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-xl shadow-2xl overflow-hidden">
+        <div id="quiz-header" class="p-6 border-b border-slate-200">
+            <h1 class="text-2xl font-bold text-slate-800">Anesthesia Equipment & Physics Quiz</h1>
+            <p class="text-slate-500 mt-1">Select the best answer for each question.</p>
+            
+            <!-- Progress Bar -->
+            <div class="mt-4">
+                <div class="flex justify-between mb-1">
+                    <span id="progress-text" class="text-sm font-medium text-slate-600">Question 1 of 30</span>
+                    <span id="progress-percent" class="text-sm font-medium text-slate-600">0%</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="quiz-body" class="p-6">
+            <!-- Question and Options will be injected here -->
+        </div>
+
+        <div id="quiz-footer" class="p-6 bg-slate-50 border-t border-slate-200 flex justify-end">
+            <button id="submit-btn" class="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 disabled:bg-slate-400 disabled:cursor-not-allowed" disabled>Submit Answer</button>
+        </div>
+
+        <div id="summary-screen" class="hidden p-8">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">Quiz Completed!</h2>
+            <p id="summary-score" class="text-xl text-slate-600 mb-6">You scored 25 out of 30.</p>
+            
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold text-slate-700 mb-2">Incorrectly Answered Question Numbers:</h3>
+                <p id="wrong-question-numbers" class="text-red-600 font-mono text-lg p-4 bg-red-50 rounded-md"></p>
+            </div>
+
+            <h3 class="text-2xl font-bold text-slate-800 border-b pb-2 mb-4">Review Your Incorrect Answers</h3>
+            <div id="wrong-answers-summary" class="space-y-6">
+                <!-- Summary of wrong answers will be injected here -->
+            </div>
+            <div class="mt-8 text-center">
+                <button onclick="location.reload()" class="px-8 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700">Try Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "31. A mixture of 1% isoflurane, 70% N2O, and 30% O2 is administered to a patient for 30 minutes. The expired isoflurane concentration measured is 1%. N2O is shut off, and a mixture of 30% O2 and 70% N2 with 1% isoflurane is administered. The expired isoflurane concentration measured 1 minute after the start of this new mixture is 2.3%. The best explanation for this observation is",
+                options: ["A. Intermittent back pressure (pumping effect)", "B. Diffusion hypoxia", "C. Concentration effect", "D. Effect of N2O solubility in isoflurane"],
+                answer: "D",
+                explanation: "Vaporizer output can be affected by the composition of the carrier gas used to vaporize the volatile agent in the vaporizing chamber, especially when N2O is either initiated or discontinued. This observation can be explained by the solubility of N2O in the volatile agent. When N2O and oxygen enter the vaporizing chamber, a portion of the N2O dissolves in the liquid agent. Thus, the vaporizer output transiently decreases. Conversely, when N2O is withdrawn as part of the carrier gas, the N2O dissolved in the volatile agent comes out of solution, thereby transiently increasing the vaporizer output.",
+                keyPoints: [
+                    "Vaporizer output is influenced by the carrier gas composition.",
+                    "N2O is soluble in volatile anesthetic agents.",
+                    "When N2O is started, it dissolves into the liquid anesthetic, transiently *decreasing* vaporizer output.",
+                    "When N2O is stopped (withdrawn), the dissolved N2O comes out of solution, transiently *increasing* vaporizer output."
+                ]
+            },
+            {
+                question: "32. The capnogram waveform above represents which of the following situations?",
+                options: ["A. Kinked endotracheal tube", "B. Bronchospasm", "C. Incompetent inspiratory valve", "D. Incompetent expiratory valve"],
+                answer: "D",
+                explanation: "The capnogram can provide a variety of information... If the inspiratory baseline is elevated above 0, there is rebreathing of CO2. If this occurs, the differential diagnosis should include an incompetent expiratory valve, exhausted CO2 absorbent, or gas channeling through the CO2 absorbent. However, the inspiratory baseline may be elevated when the inspiratory valve is incompetent (e.g., there may be a slanted inspiratory downstroke).",
+                keyPoints: [
+                    "An elevated inspiratory baseline on a capnogram (above 0) indicates rebreathing of CO2.",
+                    "The primary differential diagnosis for CO2 rebreathing includes an incompetent expiratory valve.",
+                    "Other causes for an elevated baseline are an exhausted CO2 absorbent or gas channeling.",
+                    "An incompetent *inspiratory* valve typically causes a slanted inspiratory downstroke, not just a raised baseline."
+                ]
+            },
+            {
+                question: "33. Select the FALSE statement.",
+                options: ["A. If a Magill forceps is used for a nasotracheal intubation, the right nares is preferable for insertion of the nasotracheal tube", "B. Extension of the neck can convert an endotracheal intubation to an endobronchial intubation", "C. Bucking signifies the return of the coughing reflex", "D. Postintubation pharyngitis is more likely to occur in female patients"],
+                answer: "B",
+                explanation: "The most common complication that occurs while the endotracheal tube is in place is inadvertent endobronchial intubation. Flexion, not extension, of the neck or a change from the supine position to the head-down position can shift the carina upward, which may convert a midtracheal tube placement into a bronchial intubation. Extension of the neck can cause cephalad displacement of the tube into the pharynx.",
+                keyPoints: [
+                    "**Flexion** of the neck (chin to chest) can cause an endotracheal tube to advance into a mainstem bronchus.",
+                    "**Extension** of the neck (chin up) can cause the tube to be pulled upwards, potentially out of the trachea into the pharynx.",
+                    "Lateral head rotation can also displace the tube tip.",
+                    "Therefore, the statement that *extension* leads to *endobronchial* intubation is false."
+                ]
+            },
+            {
+                question: "34. Gas from an N2O compressed-gas cylinder enters the anesthesia machine through a pressure regulator that reduces the pressure to",
+                options: ["A. 60 psi", "B. 45 psi", "C. 30 psi", "D. 15 psi"],
+                answer: "B",
+                explanation: "Gas leaving a compressed-gas cylinder is directed through a pressure-reducing valve, which lowers the pressure within the metal tubing of the anesthesia machine to 45 to 55 psi.",
+                keyPoints: [
+                    "Gases from high-pressure cylinders (like N2O) must be pressure-regulated before entering the anesthesia machine's internal circuits.",
+                    "The pressure regulator reduces the high cylinder pressure to a safer, workable intermediate pressure.",
+                    "This intermediate pressure is typically in the range of 45-55 psi.",
+                    "The correct answer, 45 psi, falls within this standard range."
+                ]
+            },
+            {
+                question: "35. Eye protection for OR staff is needed when laser surgery is performed. Clear wraparound goggles or glasses are adequate with which kind of laser?",
+                options: ["A. Argon laser", "B. Nd:YAG (neodymium:yttrium-aluminum-garnet) laser", "C. CO2 laser", "D. None of the above"],
+                answer: "C",
+                explanation: "CO2 lasers can cause serious corneal injury, whereas argon, Nd:YAG, ruby, or potassium titanyl phosphate lasers can burn the retina. Use of the incorrect filter provides no protection! Clear glass or plastic lenses are opaque for CO2 laser light and are adequate protection for this beam (contact lenses are not adequate protection).",
+                keyPoints: [
+                    "Different lasers require specific types of filtered eye protection based on their wavelength.",
+                    "CO2 laser light is in the far-infrared spectrum and is blocked by clear glass or plastic.",
+                    "Therefore, clear goggles are sufficient protection for CO2 lasers.",
+                    "Other lasers like Argon (amber-orange filters) and Nd:YAG (green-tinted filters) can penetrate clear lenses and require specific colored filters to protect the retina."
+                ]
+            },
+            {
+                question: "36. Which of the following systems prevents attachment of gas-administering equipment to the wrong type of gas line?",
+                options: ["A. Pin index safety system", "B. Diameter index safety system", "C. Fail-safe system", "D. Proportion-limiting control system"],
+                answer: "B",
+                explanation: "The diameter index safety system prevents incorrect connections of medical gas lines. This system consists of two concentric and specific bores in the body of one connection, which correspond to two concentric and specific shoulders on the nipple of the other connection.",
+                keyPoints: [
+                    "The **Diameter Index Safety System (DISS)** is used for low-pressure gas connections, like the hoses from the wall outlet to the anesthesia machine.",
+                    "It uses non-interchangeable, diameter-specific threaded fittings for each gas.",
+                    "This physically prevents connecting a gas hose (e.g., Oxygen) to the wrong inlet on the machine (e.g., Nitrous Oxide).",
+                    "The Pin Index Safety System (PISS) serves a similar purpose but for high-pressure gas cylinders."
+                ]
+            },
+            {
+                question: "37. A patient with aortic stenosis is scheduled for laparoscopic cholecystectomy. Preoperative echocardiography demonstrated a peak velocity of 4 m/sec across the aortic valve. If her BP was 130/80 mm Hg, what was the peak pressure in the left ventricle?",
+                options: ["A. 145 mm Hg", "B. 160 mm Hg", "C. 194 mm Hg", "D. 225 mm Hg"],
+                answer: "C",
+                explanation: "The modified Bernoulli equation defines the pressure drop (or gradient) across an obstruction, narrowing, or stenosis as follows: ΔP = 4V² Where ΔP is the pressure gradient; V is the measured velocity across the stenosis using Doppler echocardiography. In this example, ΔP = 4 × 4² = 64. The peak pressure in the left ventricle is 130 + 64 = 194 mm Hg.",
+                keyPoints: [
+                    "The pressure gradient (ΔP) across a stenotic valve is calculated using the modified Bernoulli equation: **ΔP = 4V²**.",
+                    "V is the peak velocity measured by Doppler echo (in this case, 4 m/sec).",
+                    "Calculation: ΔP = 4 * (4 * 4) = 4 * 16 = 64 mm Hg.",
+                    "The peak LV pressure is the systemic systolic BP plus the pressure gradient: 130 mm Hg + 64 mm Hg = **194 mm Hg**."
+                ]
+            },
+            {
+                question: "38. The dial of an isoflurane-specific, variable bypass, temperature-compensated, flowover, out-of-circuit vaporizer (i.e., modern vaporizer) is set on 2%, and the infrared spectrometer measures 2% isoflurane vapor from the common gas outlet. The flowmeter is set at a rate of 700 mL/min during this measurement. The output measurements are repeated with the flowmeter set at 100 mL/min and 15 L/min (vapor dial still set on 2%). How will these two measurements compare with the first measurement taken?",
+                options: ["A. Output will be less than 2% in both cases", "B. Output will be greater than 2% in both cases", "C. Output will be 2% at 100 mL/min O2 flow and less than 2% at 15 L/min flow", "D. Output will be less than 2% at 100 mL/min and 2% at 15 L/min"],
+                answer: "A",
+                explanation: "The output of the vaporizer will be lower at flow rates less than 250 mL/min because there is insufficient pressure to advance the molecules of the volatile agent upward. At extremely high carrier gas flow rates (>15 L/min), there is insufficient mixing in the vaporizing chamber.",
+                keyPoints: [
+                    "Modern vaporizers are designed to be accurate within a specific range of fresh gas flows.",
+                    "At very low flows (<250 mL/min), vaporizer output becomes less than the dialed concentration.",
+                    "At very high flows (>15 L/min), insufficient mixing time in the vaporizing chamber also leads to an output that is less than the dialed concentration.",
+                    "Therefore, both at 100 mL/min and 15 L/min, the output will be less than 2%."
+                ]
+            },
+            {
+                question: "39. Which of the following would result in the greatest decrease in the arterial hemoglobin saturation (Spo2) value measured by the dual-wavelength pulse oximeter?",
+                options: ["A. Intravenous injection of indigo carmine", "B. Intravenous injection of indocyanine green", "C. Intravenous injection of methylene blue", "D. Elevation of bilirubin"],
+                answer: "C",
+                explanation: "Pulse oximeters can function accurately when only two hemoglobin species, oxyhemoglobin and reduced hemoglobin, are present. If any light-absorbing species other than oxyhemoglobin and reduced hemoglobin are present, the pulse oximeter measurements will be inaccurate... These dyes include methylene blue and indigo carmine. Methylene blue has the greatest effect on Sao2 measurements because the extinction coefficient is so similar to that of oxyhemoglobin.",
+                keyPoints: [
+                    "Pulse oximeters work by measuring light absorbance at two wavelengths (660nm and 940nm).",
+                    "Intravenous dyes that absorb light at these wavelengths interfere with SpO2 readings.",
+                    "Methylene blue absorbs light at the 660 nm wavelength, similar to deoxygenated hemoglobin.",
+                    "This interference causes a significant, transient, and false decrease in the SpO2 reading, making it the dye with the greatest effect."
+                ]
+            },
+            {
+                question: "40. Each of the following statements concerning nonelectronic conventional flowmeters (also called rotameters) is true EXCEPT",
+                options: ["A. Rotation of the bobbin within the Thorpe tube is important for accurate function", "B. The Thorpe tube increases in diameter from bottom to top", "C. Its accuracy is affected by changes in temperature and atmospheric pressure", "D. The rotameters for N2O and CO2 are interchangeable"],
+                answer: "D",
+                explanation: "The rate of gas flow through the tube depends on the pressure drop along the length of the tube, the resistance to gas flow through the tube, and the physical properties (density and viscosity) of the gas. Because few gases have the same density and viscosity, rotameters cannot be used interchangeably.",
+                keyPoints: [
+                    "Rotameters (flowmeters) are calibrated for a specific gas.",
+                    "The accuracy of a rotameter depends on the unique physical properties (density and viscosity) of the gas it measures.",
+                    "N2O and CO2 have different densities and viscosities.",
+                    "Therefore, their rotameters are not interchangeable; using one for the other gas would result in an inaccurate flow reading."
+                ]
+            },
+            {
+                question: "41. Which of the following combinations would result in delivery of a lower-than-expected concentration of volatile anesthetic to the patient?",
+                options: ["A. Sevoflurane vaporizer filled with desflurane", "B. Isoflurane vaporizer filled with sevoflurane", "C. Sevoflurane vaporizer filled with isoflurane", "D. All of the above would result in less than the dialed concentration"],
+                answer: "B",
+                explanation: "Because the bypass flow is adjusted for each vaporizer, putting a volatile anesthetic with a higher saturated vapor pressure would lead to a higher-than-expected concentration of anesthetic delivered from the vaporizer, whereas putting a drug with a lower saturated vapor pressure would lead to a lower-than-expected concentration of drug delivered from the vaporizer.",
+                keyPoints: [
+                    "Vaporizer output depends on the agent's saturated vapor pressure (SVP).",
+                    "Isoflurane SVP at 20°C is ~240 mmHg.",
+                    "Sevoflurane SVP at 20°C is ~160 mmHg.",
+                    "Placing a lower SVP agent (Sevoflurane) into a vaporizer calibrated for a higher SVP agent (Isoflurane) will result in a lower-than-dialed output concentration."
+                ]
+            },
+            {
+                question: "42. At high altitudes, the flow of a gas through a rotameter will be",
+                options: ["A. Greater than expected", "B. Less than expected", "C. Less than expected at high flows but greater than expected at low flows", "D. Greater than expected at high flows but accurate at low flows"],
+                answer: "D",
+                explanation: "At low gas flows, the pattern of gas flow is laminar. Atmospheric pressure will have little effect on the accurate function of rotameters at low gas flows because laminar gas flow is influenced by gas viscosity (which is minimally affected by atmospheric pressure), not by gas density. However, at high gas flows, the gas flow pattern is turbulent and is influenced by gas density. At high altitudes (i.e., low atmospheric pressure), the gas flow through the rotameter will be greater than expected at high flows but accurate at low flows.",
+                keyPoints: [
+                    "At low flows, flow is laminar and depends on gas viscosity, which is unaffected by altitude.",
+                    "At high flows, flow becomes turbulent and depends on gas density.",
+                    "At high altitude, atmospheric pressure is lower, and thus gas density is lower.",
+                    "Because the gas is less dense, more of it will flow past the bobbin at a given setting, so the actual flow will be **greater than expected** at high flow rates."
+                ]
+            },
+            {
+                question: "43. A patient presents for knee arthroscopy and tells his anesthesiologist that he has a VDD pacemaker. Select the true statement regarding this pacemaker.",
+                options: ["A. It senses and paces only the ventricle", "B. It paces only the ventricle", "C. Its response to a sensed event is always inhibition", "D. It is not useful in a patient with atrioventricular (AV) nodal block"],
+                answer: "B",
+                explanation: "Pacemakers have a three- to five-letter code... The first letter identifies the chamber(s) paced: A for atrial, V for ventricle, and D for dual chamber (A + V). The second letter identifies the chamber where endogenous current is sensed: A,V, D, and O for none sensed. The third letter describes the response to sensing: O for none, I for inhibited, T for triggered, and D for dual (I + T)... A VDD pacemaker is used for patients with AV node dysfunction but intact sinus node activity.",
+                keyPoints: [
+                    "The first letter of the pacemaker code indicates the chamber **Paced**.",
+                    "The second letter indicates the chamber **Sensed**.",
+                    "The third letter indicates the **Response** to sensing.",
+                    "For a **VDD** pacemaker: V = Ventricle Paced, D = Dual (Atrium & Ventricle) Sensed, D = Dual (Inhibited & Triggered) Response. Therefore, it paces only the ventricle."
+                ]
+            },
+            {
+                question: "44. All of the following would result in less trace gas pollution of the OR atmosphere EXCEPT",
+                options: ["A. Use of a high gas flow in a circular system", "B. Tight mask seal during mask induction", "C. Use of a scavenging system", "D. Allow patient to breathe 100% O2 as long as possible before extubation"],
+                answer: "A",
+                explanation: "The use of high gas flows in a circle system will not reduce trace gas contamination of the OR atmosphere. In fact, this could contribute to the contamination if there is a leak in the circle system.",
+                keyPoints: [
+                    "Trace gas pollution is minimized by containing and removing waste anesthetic gases.",
+                    "A scavenging system, tight mask seal, and flushing the circuit with O2 before extubation all reduce pollution.",
+                    "Using high fresh gas flows increases the amount of excess gas that must be vented by the scavenging system.",
+                    "If there is any leak in the system, high flows will exacerbate the amount of gas escaping into the OR atmosphere, increasing pollution."
+                ]
+            },
+            {
+                question: "45. The greatest source for contamination of the OR atmosphere is leakage of volatile anesthetics",
+                options: ["A. Around the anesthesia mask", "B. At the vaporizer", "C. At the CO2 absorber", "D. At the endotracheal tube"],
+                answer: "A",
+                explanation: "Although periodic equipment maintenance should be performed to make sure the anesthetic equipment is operating properly, leakage around an improperly sealed face mask as well as the face mask not applied to the face during airway manipulations (placement of an airway) poses the greatest risk of OR contamination from inhaled anesthetics.",
+                keyPoints: [
+                    "The anesthesia circuit is a low-pressure system.",
+                    "The most common site for leaks in the low-pressure system is the patient interface.",
+                    "An ill-fitting mask or a mask held away from the face during induction allows large volumes of anesthetic gas to escape directly into the room.",
+                    "This is a far more significant source of pollution than minor leaks from well-maintained equipment components."
+                ]
+            },
+            {
+                question: "46. Uptake of sevoflurane from the lungs during the first minute of general anesthesia is 50 mL. How much sevoflurane would be taken up from the lungs between the 16th and 36th minutes?",
+                options: ["A. 25 mL", "B. 50 mL", "C. 100 mL", "D. 500 mL"],
+                answer: "C",
+                explanation: "The amount of volatile anesthetic taken up by the patient in the first minute is equal to the amount taken up between the squares of any two consecutive minutes (square root of time equation). Thus, if 50 mL is taken up in the first minute, 50 mL will be taken up between the first (1 squared) and fourth (2 squared) minutes... In this example, we are looking for the uptake between the 16th (4 squared) and 36th (6 squared) minutes, which would be 2 consecutive minutes squared, or 2 × 50 mL = 100 mL.",
+                keyPoints: [
+                    "Anesthetic uptake follows the 'square root of time' principle.",
+                    "The uptake in the first minute (t=0 to t=1) is a baseline unit (50 mL).",
+                    "The period from 16 min (4²) to 36 min (6²) covers two 'time squared' intervals: (4² to 5²) and (5² to 6²).",
+                    "Each of these intervals accounts for an uptake of 50 mL.",
+                    "Total uptake = 2 intervals * 50 mL/interval = 100 mL."
+                ]
+            },
+            {
+                question: "47. Which of the drugs below would have the LEAST impact on somatosensory evoked potentials (SSEPs) monitoring in a 15-year-old patient undergoing scoliosis surgery?",
+                options: ["A. Midazolam", "B. Propofol", "C. Isoflurane", "D. Vecuronium"],
+                answer: "D",
+                explanation: "In evaluating SSEPs, one looks at both the amplitude or voltage of the recorded response wave and the latency... All of the volatile anesthetics and the barbiturates cause a decrease in amplitude as well as an increase in latency. Propofol affects both latency and amplitude... Midazolam decreases the amplitude but has little effect on latency... Muscle relaxants have no effect on SSEPs.",
+                keyPoints: [
+                    "SSEPs monitor the integrity of the sensory pathway from a peripheral nerve to the cerebral cortex.",
+                    "This pathway does not involve the neuromuscular junction.",
+                    "Muscle relaxants (like Vecuronium) act at the neuromuscular junction to prevent muscle contraction.",
+                    "Since they don't affect nerve conduction or cortical processing, muscle relaxants have no effect on SSEP signals."
+                ]
+            },
+            {
+                question: "48. Which of the following is NOT found in the low-pressure circuit on an anesthesia machine?",
+                options: ["A. Oxygen supply failure alarm", "B. Flowmeters", "C. Vaporizers", "D. Vaporizer check valve"],
+                answer: "A",
+                explanation: "The higher-pressure circuits consist of the gas supply from the pipelines and tanks... the oxygen pressure-sensor shutoff valve (also called the oxygen failure cutoff or fail-safe valve), the oxygen supply failure alarm... The low-pressure circuit starts with and includes the gas flow control valves, flowmeters, vaporizers, and vaporizer check valve and goes to the machine common gas outlet.",
+                keyPoints: [
+                    "The anesthesia machine is divided into high, intermediate, and low-pressure circuits.",
+                    "The low-pressure circuit begins at the flow control valves (flowmeter knobs).",
+                    "It includes the flowmeters, vaporizers, and check valves before the common gas outlet.",
+                    "The oxygen supply failure alarm is a pressure-sensitive device located in the intermediate-pressure circuit, upstream of the flowmeters."
+                ]
+            },
+            {
+                question: "49. Frost develops on the outside of an N2O compressed-gas cylinder during general anesthesia. This phenomenon indicates that",
+                options: ["A. The saturated vapor pressure of N2O within the cylinder is rapidly increasing", "B. The cylinder is almost empty", "C. There is a rapid transfer of heat to the cylinder", "D. The flow of N2O from the cylinder into the anesthesia machine is rapid"],
+                answer: "D",
+                explanation: "Vaporization of a liquid requires the transfer of heat from the objects in contact with the liquid (e.g., the metal cylinder and surrounding atmosphere). For this reason, at high gas flows, atmospheric water will condense as frost on the outside of compressed-gas cylinders.",
+                keyPoints: [
+                    "N2O exists as a liquid under pressure in the cylinder.",
+                    "For gas to flow out, the liquid N2O must vaporize (boil).",
+                    "Vaporization is an endothermic process, meaning it requires energy in the form of heat.",
+                    "Rapid flow causes rapid vaporization, which draws a large amount of heat from the metal cylinder, making it intensely cold and causing atmospheric water vapor to freeze on its surface."
+                ]
+            },
+            {
+                question: "50. The LEAST reliable site for central temperature monitoring is the",
+                options: ["A. Pulmonary artery", "B. Skin on the forehead", "C. Distal third of the esophagus", "D. Nasopharynx"],
+                answer: "B",
+                explanation: "Temperature measurements of the pulmonary artery, esophagus, axilla, nasopharynx, and tympanic membrane correlate with central temperature in patients undergoing noncardiac surgery. Skin temperature does not reflect central temperature and does not warn adequately of malignant hyperthermia or excessive hypothermia.",
+                keyPoints: [
+                    "Central (core) temperature is the temperature of the body's vital organs.",
+                    "Pulmonary artery, distal esophagus, and nasopharynx are all sites that provide a good reflection of core temperature.",
+                    "Skin temperature is highly influenced by ambient temperature, vasoconstriction, and local blood flow.",
+                    "Because of this variability, skin temperature is not a reliable indicator of core body temperature."
+                ]
+            },
+            {
+                question: "51. Of the following medical lasers, which laser light penetrates tissues the most?",
+                options: ["A. Argon laser", "B. Helium–neon laser (He–Ne)", "C. Nd:YAG (neodymium:yttrium-aluminum-garnet) laser", "D. CO2 laser"],
+                answer: "C",
+                explanation: "Nd:YAG laser light is the most powerful medical laser and can penetrate tissues from 2 to 6 mm. Nd:YAG laser light is in the near infrared range, with a wavelength of 1064 nm... CO2 laser light is in the far infrared range, with a long wavelength of 10,600 nm. Because CO2 laser light penetrates tissues poorly, it can vaporize superficial tissues with little damage to underlying cells.",
+                keyPoints: [
+                    "Tissue penetration by laser light depends on its wavelength and absorption by tissue components.",
+                    "The Nd:YAG laser (1064 nm) has the deepest tissue penetration (2-6 mm) among the options.",
+                    "The CO2 laser (10,600 nm) has the shallowest penetration, making it ideal for precise superficial work.",
+                    "The Argon laser (488-514 nm) has intermediate penetration (0.05-2.0 mm)."
+                ]
+            },
+            {
+                question: "52. The reason Heliox (70% helium and 30% oxygen) is more desirable than a mixture of 70% nitrogen and 30% oxygen for a spontaneously breathing patient with tracheal stenosis is that",
+                options: ["A. Helium has a lower density than nitrogen", "B. Helium is a smaller molecule than O2", "C. Absorption atelectasis is decreased", "D. Helium has a lower critical velocity for turbulent flow than does O2"],
+                answer: "A",
+                explanation: "Normal gas flow is laminar within the trachea, but with tracheal stenosis, airflow is more turbulent. Resistance during turbulent flow depends on gas density, and helium has a lower gas density than nitrogen. Thus, there is less work of breathing when helium is substituted for nitrogen.",
+                keyPoints: [
+                    "Flow through a stenosis (narrowing) tends to be turbulent, not laminar.",
+                    "The primary determinant of resistance in turbulent flow is the **density** of the gas.",
+                    "Helium is significantly less dense than nitrogen.",
+                    "By replacing nitrogen with helium (in Heliox), the overall density of the inspired gas is reduced, which decreases the resistance to flow and the work of breathing."
+                ]
+            },
+            {
+                question: "53. The maximum Fio2 that can be delivered by a nasal cannula is",
+                options: ["A. 0.30", "B. 0.35", "C. 0.40", "D. 0.45"],
+                answer: "D",
+                explanation: "As a rule of thumb, assuming a normal breathing pattern, the Fio2 delivered by nasal prongs increases by approximately 0.04 for each L/min increase in O2 flow up to a maximal Fio2 of approximately 0.45 (at an O2 flow of 6 L/min).",
+                keyPoints: [
+                    "Nasal cannula is a low-flow oxygen delivery system.",
+                    "The delivered FiO2 depends on O2 flow rate, the patient's respiratory rate, and tidal volume.",
+                    "As a general rule, FiO2 increases by about 4% (0.04) for every 1 L/min of O2 flow.",
+                    "The practical maximum flow for a standard nasal cannula is 6 L/min, which delivers a maximum FiO2 of approximately 45% (0.45)."
+                ]
+            },
+            {
+                question: "54. General anesthesia is administered to an otherwise healthy 38-year-old patient undergoing repair of a right inguinal hernia. During mechanical ventilation, the anesthesiologist notices that the scavenging system reservoir bag is distended during inspiration. The most likely cause of this is",
+                options: ["A. An incompetent pressure-relief valve in the mechanical ventilator", "B. An incompetent pressure-relief valve in the patient’s breathing circuit", "C. An incompetent inspiratory unidirectional valve in the patient’s breathing circuit", "D. An incompetent expiratory unidirectional valve in the patient’s breathing circuit"],
+                answer: "A",
+                explanation: "In a closed scavenging system interface, the reservoir bag should expand during expiration and contract during inspiration. During the inspiratory phase of mechanical ventilation, the ventilator pressure-relief valve closes, thereby directing the gas inside the ventilator bellows into the patient’s breathing circuit. If the ventilator pressure-relief valve is incompetent, there will be a direct communication between the patient’s breathing circuit and the scavenging circuit. This will result in delivery of part of the mechanical ventilator VT directly to the scavenging circuit, causing the reservoir bag to inflate during the inspiratory phase of the ventilator cycle.",
+                keyPoints: [
+                    "Normally, the scavenger bag fills during patient **expiration**.",
+                    "During mechanical **inspiration**, the ventilator's pressure-relief valve should close, isolating the ventilator from the scavenger.",
+                    "If this valve is incompetent (leaky), some of the inspiratory breath from the ventilator bellows is incorrectly diverted into the scavenging system.",
+                    "This causes the scavenging reservoir bag to distend during the inspiratory phase."
+                ]
+            },
+            {
+                question: "55. Which color of nail polish would have the greatest effect on the accuracy of dual-wavelength pulse oximeters?",
+                options: ["A. Red", "B. Yellow", "C. Blue", "D. Green"],
+                answer: "C",
+                explanation: "The accurate function of dual-wavelength pulse oximeters is altered by nail polish. Because blue nail polish has a peak absorbance similar to that of adult deoxygenated hemoglobin (near 660 nm), it has the greatest effect on the Spo2 reading.",
+                keyPoints: [
+                    "Pulse oximeters use red light (660 nm) and infrared light (940 nm) to determine oxygen saturation.",
+                    "The oximeter interprets light absorption at 660 nm as deoxygenated hemoglobin.",
+                    "Blue nail polish absorbs light in the red spectrum (around 660 nm).",
+                    "The oximeter mistakes this absorption for deoxygenated blood, leading to a falsely low SpO2 reading."
+                ]
+            },
+            {
+                question: "56. The minimum macroshock current required to elicit ventricular fibrillation is",
+                options: ["A. 1 mA", "B. 10 mA", "C. 100 mA", "D. 500 mA"],
+                answer: "C",
+                explanation: "Leakage electric currents less than 1 mA are imperceptible to touch. The minimal ventricular fibrillation threshold of current applied to the skin is about 100 mA. If the current bypasses the high resistance of the skin and is applied directly to the heart via pacemaker, central line, etc. (microshock), currents as low as 100 μA (0.1 mA) may be fatal.",
+                keyPoints: [
+                    "**Macroshock** refers to a large current applied to the body surface (e.g., through the skin).",
+                    "The skin provides significant electrical resistance.",
+                    "The threshold for causing ventricular fibrillation via macroshock is approximately 100 milliamperes (mA).",
+                    "This is distinct from **microshock**, where a tiny current (as low as 100 microamperes, μA) applied directly to the heart can cause VF."
+                ]
+            },
+            {
+                question: "57. The line isolation monitor",
+                options: ["A. Prevents microshock", "B. Prevents macroshock", "C. Provides electric isolation in the OR", "D. Sounds an alarm when grounding occurs in the OR"],
+                answer: "D",
+                explanation: "The line isolation monitor gives an alarm when grounding occurs in the OR or when the maximum current that a short circuit could cause exceeds 2 to 5 mA. The line isolation monitor is purely a monitor and does not interrupt electric current. Therefore, the line isolation monitor will not prevent microshock or macroshock.",
+                keyPoints: [
+                    "ORs use isolated power systems to enhance electrical safety.",
+                    "A Line Isolation Monitor (LIM) continuously monitors the integrity of this isolated system.",
+                    "It does **not** prevent shock or interrupt power.",
+                    "It sounds an alarm if a piece of equipment creates the *first* fault (a connection to ground), warning staff of a potentially hazardous situation before a shock can occur."
+                ]
+            },
+            {
+                question: "58. Kinking or occlusion of the transfer tubing from the patient’s breathing circuit to the closed scavenging system interface can result in",
+                options: ["A. Barotrauma", "B. Hypoventilation", "C. Hypoxia", "D. Hyperventilation"],
+                answer: "A",
+                explanation: "A scavenging system with a closed interface is one in which there is communication with the atmosphere through positive-pressure and negative-pressure relief valves... However, obstruction of the transfer tubing from the patient’s breathing circuit to the scavenging circuit is proximal to the interface. This will isolate the patient’s breathing circuit from the positive-pressure relief valve of the scavenging system interface. Should this occur, barotrauma to the patient’s lungs can result.",
+                keyPoints: [
+                    "The scavenging system removes excess gas from the breathing circuit's APL valve or ventilator relief valve.",
+                    "If the transfer tubing to the scavenger is blocked, waste gas has no escape route.",
+                    "Pressure will build up within the entire breathing circuit.",
+                    "This high pressure is transmitted directly to the patient's lungs, potentially causing barotrauma."
+                ]
+            },
+            {
+                question: "59. The reason a patient is not burned by the return of energy from the patient to the ESU (electrosurgical unit, Bovie) is that",
+                options: ["A. The coagulation side of this circuit is positive relative to the ground side", "B. Resistance in the patient’s body attenuates the energy", "C. The exit current density is much less", "D. The overall energy delivered is too small to cause burns"],
+                answer: "C",
+                explanation: "Whenever a current passes through a resistance such as tissue, heat is generated and is inversely proportional to the surface area through which the current passes. At the point of entry to the body from the small active electrode or cautery tip, a fair amount of heat is generated. For the current to complete its circuit, the return electrode plate or dispersive pad... has a large surface area, where very little heat develops.",
+                keyPoints: [
+                    "Heat generation from electricity is proportional to current density (current per unit area).",
+                    "The active ESU tip has a very small surface area, creating a high current density and intense heat for cutting/coagulation.",
+                    "The return pad has a very large surface area.",
+                    "This large area disperses the same amount of current, resulting in a very low current density at the exit point, which generates negligible heat and prevents a burn."
+                ]
+            },
+            {
+                question: "60. Select the FALSE statement regarding noninvasive arterial BP monitoring devices.",
+                options: ["A. If the width of the BP cuff is too narrow, the measured BP will be falsely lowered", "B. The width of the BP cuff should be 40% of the circumference of the patient’s arm", "C. If the BP cuff is wrapped around the arm too loosely, the measured BP will be falsely elevated", "D. Frequent cycling of automated BP monitoring devices can result in edema distal to the cuff"],
+                answer: "A",
+                explanation: "The width of the BP cuff should be approximately 40% of the circumference of the patient’s arm. If the BP cuff is too narrow or if the BP cuff is wrapped too loosely around the arm, the BP measurement by the device will be falsely elevated.",
+                keyPoints: [
+                    "A BP cuff that is too **narrow** for the arm requires more pressure to occlude the artery.",
+                    "This results in a falsely **elevated** blood pressure reading.",
+                    "Conversely, a cuff that is too wide can give a falsely low reading.",
+                    "The statement that a narrow cuff causes a falsely *lowered* BP is therefore false."
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let wrongAnswers = [];
+
+        const quizBody = document.getElementById('quiz-body');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const progressPercent = document.getElementById('progress-percent');
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryScreen = document.getElementById('summary-screen');
+
+        function loadQuestion() {
+            selectedOption = null;
+            submitBtn.disabled = true;
+            const currentQuestion = quizData[currentQuestionIndex];
+
+            let optionsHtml = currentQuestion.options.map((option, index) => {
+                const optionLetter = String.fromCharCode(65 + index);
+                return `
+                    <div class="quiz-option p-4 border-2 border-slate-300 rounded-lg mb-3 cursor-pointer hover:bg-slate-100" data-option="${optionLetter}">
+                        <span class="font-bold mr-3">${option.substring(0, 2)}</span>
+                        <span>${option.substring(3)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            quizBody.innerHTML = `
+                <h2 class="text-xl font-semibold text-slate-700 mb-5">${currentQuestion.question}</h2>
+                <div id="options-container">
+                    ${optionsHtml}
+                </div>
+                <div id="feedback-container" class="mt-4"></div>
+            `;
+
+            document.querySelectorAll('.quiz-option').forEach(item => {
+                item.addEventListener('click', event => selectOption(event.currentTarget));
+            });
+
+            updateProgress();
+        }
+
+        function selectOption(optionElement) {
+            document.querySelectorAll('.quiz-option').forEach(item => item.classList.remove('selected'));
+            optionElement.classList.add('selected');
+            selectedOption = optionElement.dataset.option;
+            submitBtn.disabled = false;
+        }
+
+        function checkAnswer() {
+            submitBtn.disabled = true;
+            document.querySelectorAll('.quiz-option').forEach(item => item.style.pointerEvents = 'none');
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.answer;
+            const selectedElement = document.querySelector(`[data-option="${selectedOption}"]`);
+            const correctElement = document.querySelector(`[data-option="${currentQuestion.answer}"]`);
+            const feedbackContainer = document.getElementById('feedback-container');
+
+            let feedbackHtml = '';
+            if (isCorrect) {
+                score++;
+                selectedElement.classList.add('correct');
+                feedbackHtml = `
+                    <div class="feedback-card p-4 bg-green-50 border-l-4 border-green-500 rounded-r-lg">
+                        <h3 class="font-bold text-green-800 text-lg">Correct!</h3>
+                        <p class="text-green-700 mt-2 font-semibold">Key Exam Points:</p>
+                        <ul class="list-disc list-inside mt-2 text-green-700 space-y-1">
+                            ${currentQuestion.keyPoints.map(p => `<li>${p}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            } else {
+                selectedElement.classList.add('incorrect');
+                correctElement.classList.add('correct');
+                wrongAnswers.push(currentQuestion);
+                feedbackHtml = `
+                    <div class="feedback-card p-4 bg-red-50 border-l-4 border-red-500 rounded-r-lg">
+                        <h3 class="font-bold text-red-800 text-lg">Incorrect</h3>
+                        <p class="text-red-700 mt-2 font-semibold">Explanation:</p>
+                        <p class="mt-1 text-red-700">${currentQuestion.explanation}</p>
+                    </div>
+                `;
+            }
+
+            feedbackContainer.innerHTML = feedbackHtml;
+            submitBtn.textContent = 'Next Question';
+            submitBtn.disabled = false;
+            submitBtn.onclick = nextQuestion;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+                submitBtn.textContent = 'Submit Answer';
+                submitBtn.onclick = checkAnswer;
+            } else {
+                showSummary();
+            }
+        }
+        
+        function updateProgress() {
+            const percent = Math.round(((currentQuestionIndex) / quizData.length) * 100);
+            progressBar.style.width = `${percent}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            progressPercent.textContent = `${percent}%`;
+        }
+        
+        function showSummary() {
+            // Final progress update
+            progressBar.style.width = '100%';
+            progressPercent.textContent = '100%';
+
+            document.getElementById('quiz-header').style.display = 'none';
+            document.getElementById('quiz-body').style.display = 'none';
+            document.getElementById('quiz-footer').style.display = 'none';
+            
+            summaryScreen.style.display = 'block';
+            document.getElementById('summary-score').textContent = `You scored ${score} out of ${quizData.length}.`;
+
+            if (wrongAnswers.length > 0) {
+                const wrongNumbers = wrongAnswers.map(q => q.question.split('.')[0]).join(', ');
+                document.getElementById('wrong-question-numbers').textContent = wrongNumbers;
+
+                let summaryHtml = wrongAnswers.map(q => `
+                    <div class="p-4 border border-slate-200 rounded-lg bg-slate-50">
+                        <p class="font-semibold text-slate-800">${q.question}</p>
+                        <p class="mt-2 text-red-600 font-medium">Your answer was incorrect.</p>
+                        <p class="mt-1 text-green-600 font-medium">Correct Answer: ${q.answer}</p>
+                        <div class="mt-3 p-3 bg-amber-50 border-l-4 border-amber-400 rounded-r-lg">
+                            <p class="font-semibold text-amber-800">Explanation:</p>
+                            <p class="text-amber-700 mt-1">${q.explanation}</p>
+                        </div>
+                    </div>
+                `).join('');
+                document.getElementById('wrong-answers-summary').innerHTML = summaryHtml;
+            } else {
+                 document.getElementById('wrong-answers-summary').innerHTML = `
+                    <div class="p-6 text-center bg-green-50 border border-green-200 rounded-lg">
+                        <h3 class="text-2xl font-bold text-green-700">Congratulations!</h3>
+                        <p class="mt-2 text-green-600">You answered all questions correctly!</p>
+                    </div>
+                 `;
+                 document.getElementById('wrong-question-numbers').parentElement.style.display = 'none';
+            }
+        }
+
+        submitBtn.onclick = checkAnswer;
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>

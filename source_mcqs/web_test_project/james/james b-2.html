@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Knowledge Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .quiz-option.selected {
+            background-color: #3b82f6; /* blue-500 */
+            color: white;
+            border-color: #3b82f6;
+        }
+        .progress-bar-fill {
+            transition: width 0.5s ease-in-out;
+        }
+        /* Custom scrollbar for explanations */
+        .explanation-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        .explanation-content::-webkit-scrollbar-track {
+            background: #f1f5f9; /* slate-100 */
+        }
+        .explanation-content::-webkit-scrollbar-thumb {
+            background-color: #94a3b8; /* slate-400 */
+            border-radius: 10px;
+            border: 2px solid #f1f5f9; /* slate-100 */
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Quiz Header -->
+        <div id="quiz-header" class="mb-6">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Medical Quiz</h1>
+            <p class="text-slate-500">Select the best answer for each question.</p>
+            <div class="mt-4">
+                <div class="flex justify-between mb-1">
+                    <span class="text-base font-medium text-blue-700">Progress</span>
+                    <span id="progress-text" class="text-sm font-medium text-blue-700">Question 1 of 23</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full progress-bar-fill" style="width: 4%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Content -->
+        <div id="quiz-content">
+            <div id="question-container">
+                <!-- Question will be dynamically inserted here -->
+            </div>
+            <div id="options-container" class="space-y-3 mt-6">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+            <div class="mt-8 flex justify-end">
+                <button id="submit-btn" class="bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition duration-300 disabled:bg-slate-400 disabled:cursor-not-allowed">Submit</button>
+            </div>
+        </div>
+
+        <!-- Final Summary -->
+        <div id="summary-container" class="hidden">
+            <h2 class="text-3xl font-bold text-slate-900 mb-4">Quiz Complete!</h2>
+            <p id="score-text" class="text-lg text-slate-600 mb-6">You scored 18 out of 23.</p>
+            
+            <div id="wrong-answers-summary">
+                <h3 class="text-2xl font-semibold text-slate-800 border-b-2 border-slate-200 pb-2 mb-4">Review of Incorrect Answers</h3>
+                <p id="no-wrong-answers" class="text-slate-500 hidden">Congratulations! You answered all questions correctly.</p>
+                <div id="wrong-questions-list" class="space-y-6">
+                    <!-- Incorrect questions will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                 <button id="restart-btn" class="bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition duration-300">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedback-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-2xl w-full transform transition-all scale-95 opacity-0" id="modal-content">
+            <h3 id="feedback-title" class="text-3xl font-bold mb-4"></h3>
+            <div id="feedback-content" class="text-slate-600 space-y-3 max-h-[60vh] overflow-y-auto explanation-content pr-2">
+                <!-- Feedback text/points will be inserted here -->
+            </div>
+            <div class="mt-6 text-right">
+                <button id="next-btn" class="bg-green-500 text-white font-semibold py-2 px-6 rounded-lg hover:bg-green-600 focus:outline-none focus:ring-4 focus:ring-green-300 transition duration-300">Next Question</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                questionNumber: 115,
+                question: "Regarding heparin-induced thrombocytopenia (HIT) the following statements are true EXCEPT which one?",
+                options: {
+                    a: "The patient receiving low molecular weight heparin is less likely to develop HIT than the patient receiving unfractionated heparin",
+                    b: "A diagnosis of HIT is more likely if the platelet count falls to 50 x10^9/L than falls to 10 x10^9/L",
+                    c: "The assays used to make a diagnosis of HIT have a higher specificity than they do sensitivity",
+                    d: "A patient with HIT is more likely to develop thrombosis than a similar patient without HIT",
+                    e: "Prophylactic platelet transfusions should be avoided in a patient with HIT"
+                },
+                answer: "c",
+                keyPoints: [
+                    "HIT is an immune-mediated reaction to heparin, more common with unfractionated heparin.",
+                    "It causes increased platelet activation, leading to a higher paradoxical risk of thrombosis, not just bleeding.",
+                    "Diagnosis involves the '4Ts' score because assays are extremely sensitive but NOT specific.",
+                    "Treatment involves immediate cessation of heparin and avoiding platelet transfusions."
+                ],
+                explanation: "Heparin-induced thrombocytopenia is defined as a decrease in platelet count during or shortly after exposure to heparin. There are two types of HIT. HIT type 1 affects up to 10% of patients receiving treatment with heparin, is non-immune, is characterised by a mild and transient asymptomatic thrombocytopenia and disappears when the heparin is withdrawn. HIT type 2 is immune mediated and associated with thrombosis. The latter occurs in 1 to 5% of patients receiving unfractionated heparin. The risk is much lower with low molecular weight heparin. The increased thrombosis risk is due to the development of an antigen complex of heparin and platelet factor 4 (PF4). This leads to increased platelet activation thus predisposing to thrombosis. As the assays used to diagnose HIT are extremely sensitive but not specific it is important to limit testing to those patients deemed at highest risk of HIT type 2. Various HIT scoring systems exist to determine those patients who should be tested. These are based around the ‘4Ts’ – Thrombocytopenia, Timing, Thrombosis and the absence of oTher explanations. Mortality in HIT type 2 is high and treatment other than general supportive care starts with immediate cessation of heparin administration. Danaparoid, epoprostenol, lepirudin or argatroban may be used as alternative anticoagulants. There may be possible treatment benefit with plasmapheresis, aspirin, clopidogrel and glycoprotein IIb/IIIa inhibitors. Platelet transfusion and warfarin should both be avoided."
+            },
+            {
+                questionNumber: 116,
+                question: "The preoperative administration of carbohydrate-rich beverages has been shown to reduce all the following EXCEPT which one?",
+                options: {
+                    a: "Risk of significant aspiration",
+                    b: "Postoperative nausea and vomiting",
+                    c: "Insulin resistance",
+                    d: "Length of hospital stay",
+                    e: "Anxiety"
+                },
+                answer: "a",
+                keyPoints: [
+                    "Preoperative carbohydrate-rich (CHO) beverages can be given 2-3 hours before induction of anesthesia.",
+                    "Benefits include reduced postoperative nausea and vomiting (PONV), less insulin resistance, decreased thirst and anxiety, and a shorter hospital stay.",
+                    "Studies have NOT shown an increased risk of aspiration with this practice.",
+                    "This practice challenges the traditional 'nil by mouth' rules for clear fluids."
+                ],
+                explanation: "Following questioning of old received wisdom that all patients should be kept nil by mouth for six hours for solids and four hours for clear fluids pre-operatively, a number of research projects have examined the impact of allowing the consumption of carbohydrate-rich (CHO) beverages two to three hours before induction. Postoperative nausea and vomiting (PONV), insulin resistance, thirst and anxiety have all been shown to be improved by CHO drinks. In a small randomised controlled study by Noblett et al . (2006), a signi ficant decrease in hospital stay was demonstrated. No study has yet proven an increased aspiration risk."
+            },
+            {
+                questionNumber: 117,
+                question: "The following are recognised causes of a U wave on an electrocardiogram EXCEPT which one?",
+                options: {
+                    a: "Congenital long QT syndrome",
+                    b: "Hypercalcaemia",
+                    c: "Flecainide",
+                    d: "Thyrotoxicosis",
+                    e: "Hypokalaemia"
+                },
+                answer: "c",
+                keyPoints: [
+                    "A U wave is a small wave on the ECG that follows the T wave, usually with the same polarity.",
+                    "Common causes include hypokalaemia, thyrotoxicosis, digitalis toxicity, and congenital long QT syndrome.",
+                    "Class Ia and III antiarrhythmic agents can cause U waves.",
+                    "Flecainide is a Class Ic antiarrhythmic agent and does not cause U waves.",
+                    "Inverted U waves can signify significant underlying disease, such as myocardial infarction."
+                ],
+                explanation: "A U wave is a small wave on the ECG, which begins after the T wave terminates. The U wave usually has the same polarity as the T wave. A number of hypotheses explain their presence on an ECG. These include U waves representing repolarisation of the Purkinje fibres or that they may represent delayed after-potentials. They occur with the disturbances outlined above, on exposure to adrenaline or as part of digitalis toxicity. They are sometimes seen following an intracranial haemorrhage or mitral valve prolapse. They can be found with Class Ia and III antiarrhythmic agents. Flecainide is a Ic agent and does not cause U waves. Inverted U waves are sometimes seen following myocardial infarction or fluid overload of the left ventricle and have a high specificity for demonstrating significant underlying disease."
+            },
+            {
+                questionNumber: 118,
+                question: "The National Patient Safety Agency (NPSA) recommends a number of methods to reduce the risk of a throat pack (TP) being inadvertently left in situ. As part of these recommendations they suggest that one of two methods be used in all cases. Which of the following options contains BOTH of these suggested methods?",
+                options: {
+                    a: "Placing a visible label on the patient stating a TP is in situ and removing it when the TP is removed, or placing a label on the airway device (LMA or endotracheal tube) stating a TP is in situ.",
+                    b: "Tying one end of the TP to the airway device, or recording insertion and removal of the TP as part of the formal swab count",
+                    c: "Recording insertion and removal of the TP as part of the formal swab count, or performing a formalised two-person check of the insertion and removal of the TP",
+                    d: "Leaving part of the TP protruding externally, or putting a visible label or mark on the patient stating a throat pack is in situ",
+                    e: "Recording insertion and removal of the TP as part of the formal swab count, or attaching the TP securely to the artificial airway device"
+                },
+                answer: "c",
+                keyPoints: [
+                    "The NPSA has issued guidelines to prevent retained throat packs (TPs).",
+                    "The guidelines recommend using two methods to reduce retention risk for every TP insertion.",
+                    "Crucially, one of these methods MUST be either: 1) Recording the TP as part of the formal swab count, OR 2) Performing a formalised two-person check of insertion and removal.",
+                    "Other acceptable methods include labeling the patient/airway device, attaching the TP to the airway, or leaving part of it protruding externally."
+                ],
+                explanation: "A joint working party including the National Patient Safety Agency (NPSA), the Royal College of Anaesthetists, and the Association of Anaesthetists of Great Britain and Ireland has examined the evidence for and methods to prevent the inadvertent retention of throat packs (TPs). Of 63 270 recorded incidents in 2006 and 2007 the NPSA identified 38 that were related to TPs of which one resulted in moderate harm to the patient. Twenty-four of the incidents were related to inadvertent retention, the rest related to the act of insertion itself. The report questioned the need for a TP in the vast majority of cases. The working party recommended six methods to reduce TP retention, and that two methods should be employed for each TP insertion. Of these, one of either recording the TP insertion as part of the formal swab count, or performing a formalised two-person check of TP insertion and removal should be used in each case. The other four methods are putting a label or mark on the patient, putting a label or mark on the airway device, securely attaching the TP to the airway device, or leaving part of the TP protruding externally."
+            },
+            {
+                questionNumber: 119,
+                question: "According to the British Thoracic Society guidelines on non-invasive ventilation (2002), essential features of a non-invasive ventilator include the following EXCEPT which one?",
+                options: {
+                    a: "A disconnection alarm",
+                    b: "Internal battery with power for at least one hour",
+                    c: "Sensitive flow triggers",
+                    d: "Rate capability of at least 40 breaths/min",
+                    e: "Pressure control"
+                },
+                answer: "b",
+                keyPoints: [
+                    "The British Thoracic Society guidelines list essential features for non-invasive ventilators (NIV).",
+                    "Essential features include: a disconnection alarm, sensitive flow triggers, pressure control, and rate/pressure/flow capabilities.",
+                    "An internal battery is considered a desirable feature, not an essential one.",
+                    "Essential modes include assist-control and bi-level pressure support."
+                ],
+                explanation: "According to British Thoracic Society guidelines, the seven essential features of a non-invasive ventilator are a disconnection alarm, sensitive flow triggers, rate capability of at least 40 breaths/min, pressure control, a pressure capability of at least 30cmH2O, a capability of supporting flows of at least 60 L/min, and assist-control and bi-level pressure support modes. An internal battery was one of a further ten desirable features."
+            },
+            {
+                questionNumber: 120,
+                question: "Which one of the following clinical features is MOST LIKELY to distinguish myasthenia gravis from Lambert–Eaton myasthenic syndrome?",
+                options: {
+                    a: "Aged 55 at onset of symptoms",
+                    b: "An improvement of strength with the administration of intravenous edrophonium",
+                    c: "Involvement of facial muscles",
+                    d: "Finding of immunoglobulin G antibodies to the nicotinic acetylcholine receptor",
+                    e: "Presence of deep tendon reflexes"
+                },
+                answer: "d",
+                keyPoints: [
+                    "Myasthenia Gravis (MG) is caused by autoantibodies to the post-synaptic acetylcholine receptor.",
+                    "Lambert-Eaton Myasthenic Syndrome (LEMS) is caused by autoantibodies to the pre-synaptic voltage-gated calcium channels.",
+                    "While features like muscle weakness patterns and reflex changes can suggest one over the other, they can overlap.",
+                    "The most definitive distinguishing feature is the presence of anti-acetylcholine receptor autoantibodies, which is specific to MG."
+                ],
+                explanation: "Myasthenia gravis (MG) is an autoimmune disorder of the neuromuscular junction involving autoantibodies to the post-synaptic acetylcholine receptor. Given the amount of receptor redundancy at this site, receptors need to be reduced to less than 30% of their quantity in health before the typical weakness is manifest. Most commonly bulbar and eye muscles are affected but a fluctuating degree of generalised muscle weakness is seen, which at its greatest extreme (Grade IV) requires mechanical ventilation. Lambert–Eaton myasthenic syndrome (LEMS) is also an autoimmune disorder of the neuromuscular junction involving immunoglobulin G autoantibodies but these are to the pre-synaptic voltage-gated calcium channels, which ultimately cause defective release of acetylcholine from the terminal button of the motor neurone. It is associated with small cell lung cancer and the distribution of the weakness tends to favour proximal muscles of the lower limb. However, facial muscle weakness, diplopia and ptosis are seen with LEMS and this feature is not a reliable distinguisher. Classically, tendon reflexes are present in MG and absent in LEMS; however, LEMS weakness improves with exercise of the muscle at which point tendon reflexes may return. Myasthenia gravis weakness worsens with sustained or repeated use of the muscle – the so-called fatiguability. Edrophonium is a cholinesterase inhibitor, which via increasing the quantity of acetylcholine at the neuromuscular junction will cause a transient improvement of symptoms in MG. However, it is not uncommon for edrophonium to have a similar effect in LEMS. In LEMS, autonomic dysfunction is sometimes noted, in particular a dry mouth and, of course, if there is an underlying malignancy the patient may be cachectic and complain of B-symptoms. The presence of anti-acetylcholine receptor autoantibodies would allow the confident diagnosis of MG rather than LEMS (however, it is only identified in 90% of cases)."
+            },
+            {
+                questionNumber: 121,
+                question: "Regarding the soda lime in a circle system, the following statements are true EXCEPT which one?",
+                options: {
+                    a: "The granule diameter is 3 to 4mm",
+                    b: "If it contains Titan Yellow, the colour change will be from deep pink when fresh to off-white when exhausted",
+                    c: "It will contain water even in an unopened packet prior to use",
+                    d: "It will always contain calcium hydroxide",
+                    e: "As it is used there will be a steady decline in the amount of sodium hydroxide present"
+                },
+                answer: "e",
+                keyPoints: [
+                    "Soda lime is primarily composed of calcium hydroxide (~95%), with smaller amounts of sodium hydroxide and potassium hydroxide.",
+                    "The reaction to neutralize CO2 is a two-step process.",
+                    "First, CO2 reacts with sodium hydroxide. Then, the product reacts with calcium hydroxide, which regenerates the sodium hydroxide.",
+                    "Therefore, the concentration of sodium hydroxide does not steadily decline; it is maintained until the calcium hydroxide is nearly exhausted."
+                ],
+                explanation: "Soda lime is made up of calcium hydroxide (approximately 95% and always present), sodium hydroxide and sometimes some potassium hydroxide (e.g. in Baralyme). In addition there will be some silicates for binding, water (even prior to first use) and a colour indicator. Titan Yellow causes the soda lime to turn from deep pink to off-white (fresh to exhausted), and Ethyl Violet causes a change from white to purple (fresh to exhausted). Soda lime is capable of absorbing approximately 25 L of CO2 per 100 g. Carbon dioxide reacts with sodium (and potassium) hydroxide to form sodium carbonate. This then reacts with calcium hydroxide to reform the sodium hydroxide and produce calcium carbonate. Thus it is only at the very end of soda lime’s active life that the sodium hydroxide concentration falls. This reaction is exothermic and produces water, both of which may be beneficial especially at low flows as it will humidify and warm the inspired gases."
+            },
+            {
+                questionNumber: 122,
+                question: "A 15 kg two-year-old boy is being anaesthetised, spontaneously breathing on a laryngeal mask airway, for exploration and repair of a small umbilical hernia. The child is otherwise fit and well. Thirty minutes into the procedure, for no apparent reason, the child develops a bradycardia of 30bpm and end-tidal CO2 falls to zero. With regard to the choice of uncuffed endotracheal tube (internal diameter in mm) for initial intubation attempt, the bolus dose of intravenous adrenaline, and setting for the manual monophasic defibrillator, which of the following options describes the BEST practice?",
+                options: {
+                    a: "4.0 endotracheal tube, 300 mcg adrenaline, defibrillator set to 30 joules",
+                    b: "4.5 endotracheal tube, 150 mcg adrenaline, defibrillator set to 60 joules",
+                    c: "4.0 endotracheal tube, 150 mcg adrenaline, defibrillator set to 60 joules",
+                    d: "4.5 endotracheal tube, 150 mcg adrenaline, defibrillator set to 30 joules",
+                    e: "4.0 endotracheal tube, 300 mcg adrenaline, defibrillator set to 60 joules"
+                },
+                answer: "b",
+                keyPoints: [
+                    "ETT size (uncuffed) for >1 year old: (Age/4) + 4 = (2/4) + 4 = 4.5 mm.",
+                    "IV adrenaline dose in paediatric arrest: 10 mcg/kg. For a 15 kg child, this is 150 mcg.",
+                    "Initial defibrillation shock (monophasic): 4 J/kg. For a 15 kg child, this is 60 Joules.",
+                    "This scenario represents a cardiac arrest, requiring immediate PALS protocol application."
+                ],
+                explanation: "The age-based formula for endotracheal tube size of (age in years/4) + 4 is well known and well validated for children aged over one year. This formula gives a figure of 4.5. It is recommended that at least a tube size larger and smaller should be available. The problem with age-based formulae is that children come in such a range of sizes for any given age. This child, at 15 kg by two years old, is on the 95th centile on the UK growth charts, so having an even larger tube available would be wise. The intravenous bolus dose of adrenaline is 10mcg/kg. The 2005 Paediatric Advanced Life Support guidelines recommend an initial shock with 4 joules/kg. The previous guidelines had recommended 2 to 4 joules/kg but this has now been adjusted up to the higher figure as higher energies effectively defibrillated children with negligible adverse effects."
+            },
+            {
+                questionNumber: 123,
+                question: "Regarding methylene blue, the following statements are true EXCEPT which one?",
+                options: {
+                    a: "It has been used in cases of anaphylaxis previously unresponsive to standard treatment",
+                    b: "It has been used in combination with light to treat psoriasis",
+                    c: "It has been used to treat arsenic poisoning",
+                    d: "It has been used to treat methaemoglobinaemia",
+                    e: "It has been used to treat malaria"
+                },
+                answer: "c",
+                keyPoints: [
+                    "Methylene blue has a variety of medical uses.",
+                    "It is a primary treatment for methaemoglobinaemia.",
+                    "It has been used for refractory anaphylaxis, psoriasis (with light), and malaria.",
+                    "Historically, it was used for cyanide poisoning, but it is NOT used for arsenic poisoning.",
+                    "Ironically, methylene blue can sometimes contain trace amounts of arsenic as an impurity."
+                ],
+                explanation: "Methylene blue has had many uses in medicine. It has been used successfully in the treatment of anaphylaxis resistant to all other therapies, with light in the treatment of psoriasis, in managing methaemoglobinaemia and treating malaria. Its main historical indication in the management of poisons was to treat potassium cyanide toxicity. Cyanide inhibits mitochondrial cytochrome oxidase, causing cytotoxic hypoxia. Methylene blue is not now recommended as it may reverse treatment with nitrites, releasing free cyanide. It is not used in the treatment of arsenic poisoning. Methylene blue sometimes contains small quantities of arsenic as an impurity. This has been put forward as an explanation for the gastrointestinal symptoms some patients experience when treated with methylene blue."
+            },
+            {
+                questionNumber: 124,
+                question: "Regarding the arterial supply of the spinal cord, the following statements are true EXCEPT which one?",
+                options: {
+                    a: "There are two posterior spinal arteries and one anterior spinal artery, all derived from the vertebral arteries",
+                    b: "The great anterior radicular artery (spinal artery of Adamkiewicz) most often arises at T10 on the left",
+                    c: "Some radicular arteries derive their supply from intercostal arteries",
+                    d: "The pia mater does not cover the spinal vasculature",
+                    e: "The anterior inferior spinal cord is more vulnerable to ischaemia than the posterior cord"
+                },
+                answer: "d",
+                keyPoints: [
+                    "The spinal cord is supplied by one anterior and two posterior spinal arteries, originating from the vertebral arteries.",
+                    "This supply is augmented by segmental radicular arteries (e.g., from intercostal arteries).",
+                    "The anterior cord is more vulnerable to ischemia due to its single main artery, compared to the posterior plexus.",
+                    "The pia mater, the innermost meningeal layer, is closely adherent to the cord and DOES cover the spinal vessels."
+                ],
+                explanation: "The anterior spinal artery is unpaired, being formed by a branch from each vertebral artery anastomosing at the level of the foramen magnum. The two posterior spinal arteries are variably described as originating from the vertebral arteries or sometimes via the posterior inferior cerebellar arteries. These are branches of the vertebral arteries so Option (a) remains correct. These three arteries run the length of the spinal cord, augmented in a segmental fashion by radicular arteries at most (usually 21) spinal levels. The origin of the radicular arteries depends on the vertebral level at which they contribute to the anterior and posterior spinal arteries, thus they are derived from the vertebral, deep cervical, intercostal and lumbar arteries. Those radicular arteries that do not contribute to the longitudinal arteries directly supply the cord at that level. Posteriorly, a dense plexus of arterial anastomoses confer more reliable supply of oxygenated blood. Anteriorly, the single spinal artery means occlusion or hypoperfusion risks ischaemia. One radicular artery dominates supply to the inferior two thirds of the cord. This is known as the radicularis magna, great anterior radicular artery or spinal artery of Adamkiewicz. Aortic or spinal surgery or traumatic spinal cord injury may disrupt this supply with the consequence of flaccid paraplegia and symmetrical loss of pain and temperature perception below the level of the ischaemia, as these pathways run in the anterior part of the cord. The great anterior radicular artery arises in the lower thoracic or upper lumbar levels, but with greatest frequency arises on the left at T10. The pia mater is closely adherent to the substance of the cord, but does cover the spinal vessels and ensheathes the anterior spinal artery."
+            },
+            {
+                questionNumber: 125,
+                question: "A 23-year-old severely asthmatic primigravida suffers a major post-partum haemorrhage due to uterine atony following a vaginal delivery. As well as appropriate therapy of major haemorrhage she receives syntometrine intramuscularly, syntocinon intravenously as a bolus and then by infusion. Which one of the following would be the MOST SUITABLE agent for further pharmacological management of her condition?",
+                options: {
+                    a: "Carboprost",
+                    b: "Mifepristone",
+                    c: "Misoprostol",
+                    d: "Alprostadil",
+                    e: "Dinoprostone"
+                },
+                answer: "c",
+                keyPoints: [
+                    "The patient has uterine atony and severe asthma, which is a key consideration.",
+                    "Carboprost (prostaglandin F2α) and Dinoprostone (prostaglandin E2) are effective for PPH but should be avoided or used with caution in severe asthmatics due to risk of bronchospasm.",
+                    "Misoprostol is a prostaglandin E1 analogue and does not carry the same caution for asthmatics.",
+                    "Misoprostol is a suitable second or third-line agent for PPH in this clinical scenario."
+                ],
+                explanation: "All of the options are synthetic prostaglandin analogues except mifepristone, which is a competitive antagonist at the progesterone receptor (it is used in the induction of medical abortion and should be avoided in asthmatics). Carboprost (Hemabate®) is prostaglandin F2α and although is a suitable treatment for post-partum haemorrhage as an intramuscular injection, it should be avoided in severe asthmatics because of its side effect of bronchospasm. Dinoprostone (prostaglandin E2 – Prostin E2®) is used as a vaginal gel or pessary in the process of induction of labour. It should also be used with caution in asthmatics. Misoprostol (Cytotec®) and alprostadil (Prostin VR®) are both analogues of prostaglandin E1 and do not carry the same cautions for treatment of asthmatics. Alprostadil is used on the paediatric intensive care unit for maintaining patency of the ductus arteriosus in neonates with a duct-dependent circulation. Misoprostol is encountered in gastroenterology for prevention of peptic ulcers, but is also used in obstetrics orally, sublingually or often rectally as a second- or third-line agent in post-partum haemorrhage."
+            },
+            {
+                questionNumber: 126,
+                question: "Which of the following DECREASES the anticoagulant effect of warfarin?",
+                options: {
+                    a: "Garlic",
+                    b: "Glucosamine",
+                    c: "Echinacea",
+                    d: "Evening primrose oil",
+                    e: "St John’s wort"
+                },
+                answer: "e",
+                keyPoints: [
+                    "Warfarin metabolism is highly susceptible to interactions with other drugs and herbal remedies.",
+                    "St John's wort is a potent enzyme inducer of the cytochrome P450 system.",
+                    "By inducing these enzymes, St John's wort increases the metabolism of warfarin.",
+                    "Increased metabolism leads to a lower plasma concentration and therefore a decreased anticoagulant effect (lower INR).",
+                    "Garlic, glucosamine, and evening primrose oil may increase the anticoagulant effect."
+                ],
+                explanation: "St John’s wort is a herbal remedy used for earaches and depression. It contains around ten active ingredients. It is an enzyme inducer of cytochrome P450 and can therefore increase the metabolism and decrease the effect of warfarin. All of the other four herbal remedies have some level of evidence to support an increase in anticoagulant activity or contribute towards anticoagulation."
+            },
+            {
+                questionNumber: 127,
+                question: "Which one of the following statements regarding β-blockers is TRUE?",
+                options: {
+                    a: "When using esmolol, a loading dose of 0.1 mg/kg intravenously over one minute is reasonable",
+                    b: "Propranolol has high oral bioavailability",
+                    c: "Atenolol has high β1 receptor selectivity",
+                    d: "Metoprolol has low lipid solubility thus its absorption and bioavailability are limited",
+                    e: "Labetalol antagonises α1:β adrenoreceptorswith a ratio of 1:7 when administered orally"
+                },
+                answer: "c",
+                keyPoints: [
+                    "Atenolol is known for its high selectivity for β1 receptors ('cardioselectivity'), which is advantageous in avoiding β2-mediated bronchoconstriction.",
+                    "Propranolol and metoprolol are highly lipophilic but have low bioavailability due to significant first-pass metabolism.",
+                    "The oral α1:β antagonism ratio for labetalol is 1:3 (it is 1:7 when given IV).",
+                    "A typical loading dose for esmolol is 0.5 mg/kg, much higher than 0.1 mg/kg."
+                ],
+                explanation: "β-blockers are all competitive antagonists and demonstrate varying degrees of selectivity for the β1 adrenoreceptor. This ‘cardioselectivity’ is advantageous as β2 antagonism could potentially result in bronchoconstriction. Cardioselectivity can be expected from atenolol, esmolol and metoprolol at moderate therapeutic doses but is lost at higher doses. Propranolol and metoprolol are both highly lipophilic and are well absorbed from the gut; however, for both drugs, significant first-pass metabolism limits their bioavailability. Labetalol antagonises α1:β adrenoreceptors with a ratio of 1:7 when administered intravenously; when given orally the ratio is 1:3. With esmolol, a loading dose of 0.1 mg/kg would be unlikely to exert a clinically detectable effect. A bolus of 0.5 mg/kg is the recommended starting point and often needs repeating five minutes later before an infusion is started at 50 to 200 mcg/kg per min. Beware of the widely different presentation concentrations of esmolol where 10mL may contain 100mg (10 mg/mL) or 2.5 g (250 mg/mL)."
+            },
+            {
+                questionNumber: 128,
+                question: "Which one of the following statements regarding approaches to the blocking of the brachial plexus is TRUE?",
+                options: {
+                    a: "The axillary approach alone is sufficient for all aspects of awake hand surgery",
+                    b: "The interscalene approach blocks the plexus at the level of the trunks",
+                    c: "The vertical infraclavicular approach has the highest rate of pneumothorax",
+                    d: "An advantage of the supraclavicular approach is, being more distal, phrenic nerve block is not a complication",
+                    e: "The subclavian perivascular approach relies on the plexus being immediately posterior to the subclavian artery as it crosses the first rib in between the scalenus anterior and medius"
+                },
+                answer: "e",
+                keyPoints: [
+                    "The subclavian perivascular approach is a landmark variant of the supraclavicular block, targeting the plexus as it passes between the scalene muscles posterior to the artery.",
+                    "The interscalene approach blocks the plexus at the level of the roots (not trunks).",
+                    "The supraclavicular approach has the highest risk of pneumothorax (not vertical infraclavicular).",
+                    "The axillary approach often spares the musculocutaneous and intercostobrachial nerves, making it insufficient alone for some hand surgeries.",
+                    "Phrenic nerve block is a known complication of the supraclavicular approach due to proximal spread of local anesthetic."
+                ],
+                explanation: "The axillary approach to the brachial plexus is attractive because of the relative ease of the technique and low complication rate, but has some significant disadvantages. It will often spare the intercostobrachial and musculocutaneous nerves thus tourniquet pain in awake patients can be a problem if not addressed separately. The single-shot technique can also spare the radial nerve, again rendering it unsuitable for complete anaesthesia for hand surgery. These problems can be overcome with ultrasound-guided targeted nerve blocks at the same level. The interscalene approach blocks the plexus at the level of the roots and is likely to miss C8 and T1 giving rise to ulnar sparing. It is therefore excellent for shoulder surgery but should not be used as sole anaesthesia for hand surgery. The supraclavicular approach has the highest rate of pneumothorax (5% in one series) but when ultrasound guided it reliably blocks the whole of the brachial plexus as the hourglass nature of the plexus means that the trunks and proximal divisions are closely related here. It is sometimes referred to as the ‘spinal of the arm’. Back-tracking of the local anaesthetic means that phrenic nerve block is still encountered. The subclavian perivascular approach is a landmark variant of the supraclavicular block."
+            },
+            {
+                questionNumber: 129,
+                question: "Which one of the following gases is paramagnetic?",
+                options: {
+                    a: "Nitrogen",
+                    b: "Nitrous oxide",
+                    c: "Nitric oxide",
+                    d: "Nitrogen dioxide",
+                    e: "Dinitrogen tetroxide"
+                },
+                answer: "c",
+                keyPoints: [
+                    "Paramagnetism is a property of materials that are weakly attracted to a magnetic field.",
+                    "In anaesthesia and intensive care, only two common gases are paramagnetic: Oxygen (O2) and Nitric Oxide (NO).",
+                    "This property is the principle behind the paramagnetic oxygen analyser, which can measure O2 concentration in a gas mixture.",
+                    "Other nitrogen oxides like N2O, NO2, and N2O4 are not paramagnetic."
+                ],
+                explanation: "The only paramagnetic gases used in anaesthesia and intensive care are oxygen and nitric oxide. The application of this principle is used in the paramagnetic oxygen analyser – the concentration of oxygen in a mixture of gases may be measured regardless of the other constituents of the mixture (providing one of them is not nitric oxide). The same cannot be said of other methods of gas analysis where reliability is impaired with particular constituents of a gas mixture. Some of the other gases in the question are higher oxides of nitrogen produced as byproducts in the manufacture of nitrous oxide. They must be removed before supply of nitrous oxide as they have serious toxicity if inhaled."
+            },
+            {
+                questionNumber: 130,
+                question: "While working abroad, at an altitude of 5000m, it becomes necessary to administer a general anaesthetic with an FiO2 of 0.9, to a healthy patient who lives locally. The operating theatre is heated and equipped with an anaesthetic machine that uses variable orifice flowmeters and a Tec5 isoflurane vaporiser, out of circuit. Regarding your anaesthetic management, the following statements are true EXCEPT for which one?",
+                options: {
+                    a: "The delivered concentration of isoflurane will be more than that shown on the dial of the vaporiser",
+                    b: "The oxygen rotameter will accurately read the delivered flow of oxygen",
+                    c: "The alveolar concentration of isoflurane will need to be higher than at sea level to achieve the same degree of anaesthesia",
+                    d: "The partial pressure of isoflurane in the vaporiser is the same as it would be if you returned with the same vaporiser to sea level",
+                    e: "The patient’s oxygen saturation is more likely to be 90% than 96%"
+                },
+                answer: "b",
+                explanation: "In individuals living at altitude a number of compensatory changes occur including hyperventilation, increased erythropoietin secretion, increased 2,3-diphosphoglycerate, adaptation of the respiratory centre to a lower PaCO2 and an increase in peripheral capillaries. At altitude there are a number of issues pertinent to giving an anaesthetic. The first is that although the FiO2 remains constant at any altitude the PO2 decreases the higher you go. The sigmoid-shaped oxyhaemoglobin dissociation curve compensates for this, maintaining haemoglobin saturation in the high nineties up to about 3000m when the PO2 hits the steep part of the curve and haemoglobin saturation starts to fall. The position of the oxyhaemoglobin dissociation curve does not shift much as the respiratory alkalosis shifts it to the left and the hypoxia shifts it to the right. In terms of delivering an inhalational anaesthetic agent at altitude it is important to remember a few basic principles. The first is that the saturated vapour pressure of a volatile agent, while affected by temperature, is unaffected by atmospheric pressure hence at altitude the partial pressure of the isoflurane in the vaporiser is the same as at sea level. This means that the delivered concentration (or minimum alveolar concentration (MAC)) of isoflurane the patient receives will be more than is dialled up due to the drop in atmospheric pressure (as explained by Dalton’s law). However, the action of an anaesthetic agent depends on the effect site concentration, which is determined by the alveolar partial pressure not the concentration. Although the MAC is up, the effect will be the same so dialling up the same amount as at sea level will have the same effect. At altitude due to the reduced atmospheric pressure there are fewer gas or vapour molecules per unit volume. This means that at a given flow rate dialled up on a rotameter fewer molecules pass the bobbin per unit time, therefore the bobbin will under-read at altitude due to fewer molecules hitting the underside of the bobbin per unit time.",
+                keyPoints: [
+                    "At high altitude, the atmospheric pressure is lower.",
+                    "Variable orifice flowmeters (rotameters) are affected by gas density. At altitude, the less dense gas results in the rotameter under-reading the actual flow.",
+                    "The delivered concentration (%) from a variable-bypass vaporizer increases at altitude, but the partial pressure delivered remains the same, resulting in a similar clinical effect.",
+                    "At 5000m, the ambient PO2 is significantly lower, so a native resident's baseline oxygen saturation will be lower (e.g., ~90%) than at sea level.",
+                    "The statement that the rotameter will be accurate is false; it will under-read."
+                ]
+            },
+            {
+                questionNumber: 131,
+                question: "You are ventilating a patient in theatre using a simple bag-in-bottle ventilator connected to the common gas outlet. You are using a fresh gas flow of 1 L/min, a circle breathing system and volume control ventilation mode. Using spirometry connected to your anaesthetic machine you note a tidal volume of 500 mL, a respiratory rate of 12 breaths per minute and an I:E ratio of 1:2. You need to rapidly affect a change in circuit concentration of volatile anaesthetic agent. You increase your fresh gas flow to 4 L/min. You leave all the ventilator settings unchanged. One minute later, what delivered minute volume would you expect the spirometry to be registering?",
+                options: {
+                    a: "5 L/min",
+                    b: "6 L/min",
+                    c: "7 L/min",
+                    d: "8 L/min",
+                    e: "9 L/min"
+                },
+                answer: "c",
+                explanation: "This question regards gas flow coupling in bag-in-bottle ventilators. As these are still among the commonest ventilators used on anaesthetic machines it is a phenomenon that can be witnessed in our daily work. Fresh gas flow is delivered into the bellows of the ventilator, which are themselves contained within a glass chamber (so the bellows can be visualised to be filling and moving appropriately). A separate gas source provides an intermittent pneumatic pressure into the chamber, which when applied to the bellows causes them to collapse (to a controllable extent), ejecting a proportion of their contents into the breathing system.Aspill valve in the chamber then opens during expiration allowing the pressure to drop and the bellows to refill from the fresh gas flow. During inspiration the volume delivered to the breathing circuit will be that volume set on the ventilator (and consequently delivered to the chamber) PLUS whatever volume of fresh gas flow is delivered to the bellows and circuit during this inspiratory phase. This is because during inspiration the spill valve in the chamber is closed to allow the necessary pressurisation of the chamber such that the fresh gas flow, which is being delivered continuously, must enter the bellows and breathing system thus augmenting the volume delivered on that breath. In the example here, the fresh gas flow has been increased by 3 L/min. With an I:E ratio of 1:2, one third of every minute is spent in inspiration, during which time the fresh gas flow is added to the set volume. One third of 3 L is 1 L, so our measured minute volume will be seen to increase by 1 L/min. Prior to the increase it was 500mL × 12 = 6 L/min, so now it is 7 L/min. Incidentally, during the expiratory phase once the volume to the bellows is restored any excess fresh gas flow will be vented to the scavenging (to avoid pressurising the system), which is neither economical nor environmentally sound.",
+                keyPoints: [
+                    "This phenomenon is called Fresh Gas Flow (FGF) coupling or decoupling.",
+                    "In a bag-in-bottle ventilator, the FGF continuously fills the bellows.",
+                    "During the inspiratory phase, this continuous FGF is added to the set tidal volume delivered to the patient.",
+                    "Initial minute volume = 500 mL/breath * 12 breaths/min = 6 L/min.",
+                    "With an I:E of 1:2, inspiration is 1/3 of the cycle. The added volume from the increased FGF (3 L/min) is 3 L/min * (1/3) = 1 L/min. The new total minute volume is 6 + 1 = 7 L/min."
+                ]
+            },
+            {
+                questionNumber: 132,
+                question: "A 55-year-old man is awaiting a transjugular intrahepatic portosystemic shunt procedure. Considering the Child–Pugh classification of liver disease, of the following clinical features, which one does NOT score two points?",
+                options: {
+                    a: "Ascites controlled with diuretics",
+                    b: "Encephalopathy grade II",
+                    c: "Bilirubin 42 micromol/L",
+                    d: "Albumin 27 g/L",
+                    e: "INR 2.4"
+                },
+                answer: "e",
+                explanation: "The Child–Pugh (or Child–Turcotte–Pugh) score is a risk-stratification tool used to predict mortality associated with surgical procedures on patients with liver disease, although originally was described for use with patients awaiting portocaval shunt surgery. Five criteria each score one to three points giving a summed score with a minimum of five and a maximum of fifteen. A score of five to six is labelled Child’s A, seven to nine is Child’s B and ten to fifteen is Child’s C with a progressively worse prognosis and mortality as the score rises. Other factors determining outcome are the patient’s comorbidity and the nature of the proposed surgery. An INR of 2.4 would score three points. The patient in the question would, with those features described, score eleven translating to Child’s C liver disease and a peri-operative mortality of >75% (for intra-abdominal surgery). Child’s C one-year mortality, without intervention, is 50%. In many spheres the Child–Pugh score is being replaced by the MELD score (Model for End-stage Liver Disease). This excludes subjective assessment of the degree of ascites and encephalopathy, requiring only the patient’s bilirubin, INR and creatinine (adjusted for use of renal replacement therapy). These data are inserted into a formula as their natural logarithms and a score is generated. Originally introduced for prognostication following transjugular intrahepatic portosystemic shunt (TIPS), MELD has been applied and validated to most surgeries contemplated for patients with active liver disease. Transjugular intrahepatic portosystemic shunt is associated with poor outcome if the MELD score is >24, thus historically would be avoided in these circumstances. Regarding the patient in the question, their serum creatinine would have to be less than 140 micromol/L to achieve a MELD score of <24.",
+                keyPoints: [
+                    "The Child-Pugh score assesses the severity of chronic liver disease using five criteria.",
+                    "Scoring for 2 points includes: Moderate ascites (controlled with diuretics), Grade I-II encephalopathy, Bilirubin 34-50 micromol/L, Albumin 28-35 g/L, and INR 1.7-2.3.",
+                    "An INR of 2.4 is in the >2.3 range, which scores three points, not two.",
+                    "The MELD score is another important tool, often used for prognostication in TIPS procedures."
+                ]
+            },
+            {
+                questionNumber: 133,
+                question: "Regarding the anatomy and regional anaesthesia of the lumbar plexus, the following statements are true EXCEPT which one?",
+                options: {
+                    a: "The lumbar plexus is described as being derived from spinal nerve roots T12–L4",
+                    b: "The genitofemoral nerve is of L1–2 spinal root origin",
+                    c: "The lumbar plexus is embedded in the psoas major muscle",
+                    d: "A lumbar plexus block combined with a proximal sciatic nerve block can provide complete anaesthesia for all leg and foot surgery",
+                    e: "As the skin on the back is less sensitive, a lumbar plexus block is one which is better tolerated by patients without the need for sedation/analgesia"
+                },
+                answer: "e",
+                explanation: "Sources vary on the spinal nerve roots that contribute to the lumbar plexus but plenty, including Gray’s Anatomy, include a branch from T12 contributing to the subcostal nerve. Other sources identify L1–L4 only. The spinal roots exit the intervertebral foraminae and penetrate the psoas major muscle in which they make some of their divisions and coalitions. When performed well by an experienced practitioner, combined with a sciatic nerve block and allowing at least 20 minutes onset time, the block is adequate for sole anaesthesia for the leg and foot. A lumbar plexus block provides excellent analgesia for hip surgery but due to the many components of innervation of the hip, complete anaesthesia for hip surgery cannot be guaranteed. The lumbar plexus block is emerging as a block amenable to ultrasound-guided regional anaesthesia but currently is mostly performed with a peripheral nerve stimulator. As the needle passes through the paravertebral muscles and into psoas major, the stimulation of these large muscles is distinctly uncomfortable and a small dose of alfentanil is recommended as well as some sedation as necessary.",
+                keyPoints: [
+                    "The lumbar plexus is formed from spinal nerve roots (T12) L1-L4 within the psoas major muscle.",
+                    "A lumbar plexus block (covering the anterior thigh) combined with a sciatic nerve block (posterior thigh and lower leg) can provide comprehensive anesthesia for the leg and foot.",
+                    "The procedure involves passing a needle through large paravertebral muscles to reach the psoas compartment.",
+                    "Stimulation of these large muscles is distinctly uncomfortable for the patient, and sedation/analgesia is recommended for patient comfort."
+                ]
+            },
+            {
+                questionNumber: 134,
+                question: "The MOST COMMON cause for an anaphylactic reaction under anaesthesia is which one of the following?",
+                options: {
+                    a: "Antibiotics",
+                    b: "Latex",
+                    c: "Neuromuscular blocking drugs",
+                    d: "Colloid solutions",
+                    e: "Radiocontrast media"
+                },
+                answer: "c",
+                explanation: "Neuromuscular blocking drugs account for around 60 to 75% of anaphylactic reactions under anaesthesia. After that comes latex and then antibiotics, although the incidence of latex anaphylaxis is reducing.",
+                keyPoints: [
+                    "Anaphylaxis is a severe, life-threatening allergic reaction.",
+                    "Under general anaesthesia, several agents can act as triggers.",
+                    "The most frequent cause of anaphylaxis in the perioperative setting is neuromuscular blocking drugs (NMBDs).",
+                    "NMBDs account for the majority (60-75%) of cases, followed by latex and antibiotics."
+                ]
+            },
+            {
+                questionNumber: 135,
+                question: "A 30-year-old Jehovah’s Witness presents for emergency surgery. Which of the following options is likely to be LEAST ACCEPTABLE to this patient during the perioperative period?",
+                options: {
+                    a: "Transfusion of pre-operatively donated autologous blood",
+                    b: "Transfusion of human albumin solution",
+                    c: "Epidural blood patch",
+                    d: "Intraoperative cell salvage",
+e: "Cardiac bypass"
+                },
+                answer: "a",
+                explanation: "An adult patient with capacity is entitled to refuse to consent to medical treatment for good reason, bad reason or no reason at all, and no opinion should be attributed to a patient simply because they are a member of a religious group. Patients are entitled to change their minds at any time and the only thing that matters is what treatment the patient wishes to have at the time when the decision has to be taken. Due to an interpretation of several biblical texts the established Jehovah’s Witnesses’ view is that an individual’s life is represented by their blood and that the prohibition of blood transfusion is a deeply held core value and a sign of respect for the sanctity of life. As a result of this a number of treatments are either regarded as unacceptable or a matter for personal belief. The former group includes transfusion of whole blood, packed red cells, white cells, plasma, platelets and preoperative autologous blood collection and storage for later reinfusion (also known as pre-deposit). The latter group includes blood salvage (intra- and postoperative, e.g. intraoperative cell salvage or blood collected in drains), haemodilution, haemodialysis, and cardiac bypass, blood ‘fractions’ of plasma or cellular components (e.g. albumin, immunoglobulins, clotting factors), transplantation, including solid organ, bone, tissue, etc, and epidural blood patch. Jehovah’s Witnesses often have advanced directives detailing their specific beliefs and requests and these should be identified wherever possible.",
+                keyPoints: [
+                    "Jehovah's Witnesses' beliefs regarding blood are based on biblical interpretations.",
+                    "Treatments are divided into 'unacceptable' and 'matter for personal belief'.",
+                    "Pre-operative autologous blood donation (pre-deposit), where blood is stored and later reinfused, is uniformly unacceptable as it involves storing blood outside the body.",
+                    "Techniques where the circulatory circuit remains continuous (like cell salvage or cardiac bypass) and the use of blood fractions (like albumin) are often matters of individual conscience and may be acceptable to some patients."
+                ]
+            },
+            {
+                questionNumber: 136,
+                question: "A patient with known variegate porphyria presents with suspected acute appendicitis and requires a laparoscopy. The patient is fasted, in pain and extremely anxious. Which one of the following options describes the BEST peri-operative management?",
+                options: {
+                    a: "Fluid: Hartmanns + 10% glucose; Premedication: Midazolam; Induction agent: Propofol; Maintenance anaesthetic agent: Isoflurane",
+                    b: "Fluid: Hartmanns; Premedication: none; Induction agent: Thiopentone; Maintenance anaesthetic agent: Propofol",
+                    c: "Fluid: Hartmanns + 10% glucose; Premedication: none; Induction agent: Propofol; Maintenance anaesthetic agent: Sevoflurane",
+                    d: "Fluid: 5% dextrose; Premedication: none; Induction agent: Propofol; Maintenance anaesthetic agent: Isoflurane",
+                    e: "Fluid: Hartmanns + 10% glucose; Premedication: none; Induction agent: Thiopentone; Maintenance anaesthetic agent: Isoflurane"
+                },
+                answer: "a",
+                explanation: "The porphyrias are due to deficiencies in activity of one or more of the enzymes required for normal haem synthesis, which results in an overproduction of porphyrins and porphyrin precursors. Most types of porphyria are inherited, although the most common type, porphyria cutanea tarda, is usually an acquired disorder associated with liver disease and iron overload. Porphyrias can be classified in a number of ways but from an anaesthetic point of view classification by whether or not they cause acute symptoms is of most use as those that do are the only ones of major anaesthetic relevance. The porphyrias causing acute symptoms are acute intermittent porphyria, variegate porphyria, hereditary coproporphyria and plumboporphyria. Symptoms of an acute attack vary but include abdominal pain, autonomic disturbance, electrolyte abnormalities, neuropsychiatric manifestations and neuromuscular weakness. A number of factors precipitate or exacerbate attacks, including starvation, poor intake of carbohydrates, drugs, alcohol, smoking, infections and other forms of stress. Although the pathogenesis is not completely understood, it appears likely that many aspects of such an attack are due to adverse effects of excess 5-aminolevulinic acid (ALA), which is structurally similar to γ-aminobutyric acid, the major inhibitory neurotransmitter. Diagnosis is made by the measurement of ALA and porphobilinogen in urine or serum. A variety of drugs are known to precipitate attacks and an up-to-date list may be found via the website listed below. For the purposes of answering this question the patient should have a source of carbohydrate perioperatively, hence Option (b) is false. Thiopentone is on the list of drugs that carry a risk of precipitating a porphyric crisis, so ruling out Option (e). Hyponatraemia is known to precipitate a crisis, so fluid therapy consisting of solely 5% dextrose would be unwise, thus ruling out Option (d). Option (c) is incorrect as Sevoflurane may carry some risk (see website) and the lack of a premedication will increase the risk of anxiety precipitating a crisis.",
+                keyPoints: [
+                    "Acute porphyric attacks are precipitated by stressors like fasting, pain, anxiety, and certain drugs.",
+                    "Management aims to mitigate these triggers: provide carbohydrates (glucose), manage pain and anxiety (premedication), and avoid unsafe drugs.",
+                    "Thiopentone is a known trigger and must be avoided.",
+                    "Using only 5% dextrose risks hyponatremia, another trigger.",
+                    "The best option includes glucose, anxiolysis (midazolam), and uses drugs considered safe (Propofol, Isoflurane)."
+                ]
+            },
+            {
+                questionNumber: 137,
+                question: "Regarding temperature measurement, the following statements are true EXCEPT which one?",
+                options: {
+                    a: "Rectal temperature tends to be higher than oesophageal temperature",
+                    b: "Oesophageal probes most commonly incorporate a thermistor to transduce temperature to electrical changes",
+                    c: "A thermopile is a collection of thermocouples connected in parallel",
+                    d: "Tympanic membrane thermometers often employ the Seebeck effect",
+                    e: "Miniaturised temperature measurement probes typically have response times of around one second"
+                },
+                answer: "e",
+                explanation: "Given the importance of intraoperative temperature management and temperature measurement incorporated into other devices, familiarity with thermometers will not be limited to the Primary exam. Local bacterial fermentation in the rectum renders its temperature slightly higher than core temperature. Oesophageal temperature may also be falsely lowered if the probe (which does indeed incorporate a thermistor) is too superficially inserted, as the proximal oesophagus is subject to the cooling effect of respiratory gas exchanges in the trachea. The lower third (sometimes quoted as 35 to 45 cm insertion depth) is in closer proximity to the great vessels and thus the core temperature of interest. Nasopharyngeal temperature measurement is accurate if an airway management device has eliminated cooling gas flow in the nasopharynx that might otherwise lower measured temperature. Tympanic membrane thermometers transduce infrared radiation (produced by most objects at around body temperature) to measurable electrical change either via a thermopile or a pyroelectric sensor. A thermocouple employs the Seebeck effect (the induction of a potential difference at the junction of two dissimilar metals that varies with temperature). When connected in parallel the sensitivity and response time are improved and this is called a thermopile. A pyroelectric sensor involves a crystal of variable measurable polarisation where the degree of polarisation varies with the level of infrared radiation to which it is exposed. Temperature probes miniaturised for use in, for example, intravascular catheters must have a much faster response time (e.g. 100ms) in order to be useful for thermodilution techniques.",
+                keyPoints: [
+                    "A thermopile is indeed multiple thermocouples connected in parallel to increase sensitivity.",
+                    "Tympanic thermometers use infrared detection, often via a thermopile which utilizes the Seebeck effect.",
+                    "Rectal temperature is often slightly higher than core temperature due to local bacterial activity.",
+                    "Miniaturized probes for intravascular use (e.g., in a PAC for thermodilution) must have a very fast response time (e.g., 100 milliseconds), not one second, to accurately measure rapid temperature changes in blood."
+                ]
+            },
+            {
+                questionNumber: 138,
+                question: "The following nerves must be anaesthetised when performing regional anaesthesia of the foot. Which nerve is readily amenable to location using the peripheral nerve stimulator?",
+                options: {
+                    a: "Superficial peroneal (fibular) nerve",
+                    b: "Deep peroneal (fibular) nerve",
+                    c: "Tibial nerve",
+                    d: "Sural nerve",
+                    e: "Saphenous nerve"
+                },
+                answer: "c",
+                explanation: "The ankle block can be performed by a surface landmark technique or be ultrasound guided. The approach to the component nerves is different according to the technique selected. This is because the level at which the nerves are blocked using the surface landmark technique precludes easy ultrasonographical visualisation. The nerves are either too indistinct there or the footprint of the probe prevents consistent skin contact. For this reason, ultrasound-guided ankle blocks involve anaesthetising the saphenous nerve at the medial knee, the superficial peroneal at the lateral calf, the deep peroneal on the lower third of the shin (lateral to the anterior tibial artery) and the sural and tibial nerves in similar locations to the landmark technique. The tibial nerve is located just posterior to the palpable pulse of the posterior tibial artery and peripheral nerve stimulation here will cause plantar-flexion of the toes. The saphenous and sural nerves are purely sensory. As well as its cutaneous sensation role, the superficial peroneal nerve gives motor supply to peroneus longus and brevis. The lateral branch of the deep peroneal nerve innervates the extensor digitorum brevis muscle, although the deep peroneal nerve is largely sensory, supplying skin of the first webspace and innervation to many of the small joints of the foot. Despite their motor components, peripheral nerve stimulation of the peroneal nerves is not described.",
+                keyPoints: [
+                    "An ankle block requires anesthetizing five separate nerves.",
+                    "Peripheral nerve stimulators work by eliciting a motor response when a mixed (motor and sensory) nerve is stimulated.",
+                    "The saphenous and sural nerves are purely sensory and will not produce a motor response.",
+                    "The tibial nerve has a significant motor component supplying the plantar flexors of the toes. Stimulating it reliably produces a visible motor response (toe plantar-flexion), making it easy to locate with a nerve stimulator."
+                ]
+            },
+            {
+                questionNumber: 139,
+                question: "Regarding the measurement of biopotentials, which one of the following statements is TRUE?",
+                options: {
+                    a: "Signal-to-noise ratio must be minimised to optimise fidelity of displayed biopotential",
+                    b: "Electrocardiogram electrodes generate potential as well as conduct current",
+                    c: "Input impedance at the amplifier must be minimised in order to maximise the potential measured",
+                    d: "The bandwidth of frequencies over which an electromyogram must consistently amplify is 0.5 to 100 Hz",
+                    e: "Gain and common-mode rejection ratio are measured in Sone units"
+                },
+                answer: "b",
+                explanation: "Capacitance and inductance coupling as well as extrinsic electromagnetic interference are responsible for unwanted frequencies that disrupt the transmission and reception of biopotentials, which are small in magnitude. The use of physical shields and electronic filters serves to maximise signal-to-noise ratio to reduce disruption of the displayed potential. With electrocardiogram electrodes, the combination of a metal and its chloride (usually silver) making electrical contact with tissues containing electrolytes (which may conduct current) means that chemical changes at the interface may render the electrodes the equivalent of an electrochemical cell. They may generate their own potential and where conduction is available, current will flow. Electrodes may become polarised as a result of this process. Input impedance to an amplifier must be large to avoid a step-down effect on the measured potential. It is the electrode impedance that must be small; 0.5 to 100Hz is the necessary bandwidth for accurate reception and display of an electrocardiogram. Electromyograms have extremely sharp spikes that require a very high frequency capability in their processing because Fourier analysis of the waveform reveals very high frequency harmonics. The Sone is a unit of perceived loudness. Sound intensity is often expressed in decibels, which is also the unit used to express gain and common-mode rejection ratio.",
+                keyPoints: [
+                    "ECG electrodes (e.g., silver/silver chloride) interact with electrolytes in the skin, creating an electrochemical half-cell. This interface not only conducts the body's current but can also generate its own small potential.",
+                    "Signal-to-noise ratio must be MAXIMIZED, not minimized, for a clear signal.",
+                    "Amplifier input impedance must be very HIGH to accurately measure the small biopotential without drawing significant current.",
+                    "Gain and common-mode rejection ratio (CMRR) are expressed in decibels (dB), not Sones (a unit of loudness).",
+                    "The typical bandwidth for an ECG is 0.5-100 Hz; an EMG requires a much wider bandwidth due to its sharp spikes."
+                ]
+            },
+            {
+                questionNumber: 140,
+                question: "A British anaesthetist working in the United Kingdom suffering a needle stick injury with a bloody, hollow sharp from a patient known to have hepatitis B, has serum tests at ten weeks post-inoculation. Which of the following is LEAST LIKELY to be found?",
+                options: {
+                    a: "Positive for antibody to hepatitis B surface antigen",
+                    b: "Positive for IgM for anti-hepatitis D virus",
+                    c: "Positive for anti-hepatitis B surface antigen",
+                    d: "Positive for hepatitis B virus DNA",
+                    e: "Positive for hepatitis B e antigen"
+                },
+                answer: "b",
+                explanation: "Anti-hepatitis B surface antigen is found early in the disease and may test positive before symptoms start. It often disappears from the blood during the recovery phase from the disease, around five months after exposure. Hepatitis B e antigen (HBeAg) is only detected when the virus is present. Once recovery starts and the viral load falls, HBeAg levels drop off until it becomes undetectable at around the three-month stage. It is often used to indicate whether a patient is infective. Hepatitis B virus DNA is generally on the wane by the three-month stage but remains detectable longer than HBeAg. It is a more sensitive test of the presence of hepatitis virus in the serum than HBeAg. Both of these markers of the presence of virus may persist if the person goes on to develop chronic contagious hepatitis B. Antibody to hepatitis B surface antigen typically is found from 24 weeks after exposure. However, it is also found following immunisation with hepatitis B vaccine, which is widespread throughout British healthcare workers at high risk of needle stick injury. Hepatitis D infection may be detected by testing for IgM that is anti-hepatitis D virus. Hepatitis D is found in patients with hepatitis B, so infection with hepatitis B puts a person at risk of concomitant infection with hepatitis D. In a recent study, however, only 13% of hepatitis B positive patients tested positive for hepatitis D.",
+                keyPoints: [
+                    "At 10 weeks post-exposure to Hepatitis B, markers of active infection like HBsAg, HBeAg, and HBV DNA are likely to be present.",
+                    "Anti-HBs (antibody to surface antigen) would likely be present due to prior immunization, which is standard for healthcare workers.",
+                    "Hepatitis D is a 'satellite' virus that requires the presence of Hepatitis B to replicate.",
+                    "However, co-infection with Hepatitis D is not universal. Studies show only a minority (e.g., 13%) of Hepatitis B patients are also positive for Hepatitis D, making it the least likely finding among the options."
+                ]
+            },
+            {
+                questionNumber: 141,
+                question: "Regarding the drug sodium nitroprusside (SNP), the following statements are correct EXCEPT which one?",
+                options: {
+                    a: "SNP ultimately causes vasodilation via increased concentration of intracellular cyclic guanylate monophosphate (cGMP)",
+                    b: "Dicobalt edetate has a place in the management of toxicity induced by SNP",
+                    c: "Vitamin B12 deficiency may predispose to SNP toxicity",
+                    d: "SNP causes increased right-to-left intrapulmonary shunt",
+                    e: "Thiocyanate, produced during one pathway of SNP metabolism, is non-toxic"
+                },
+                answer: "e",
+                explanation: "Sodium nitroprusside is metabolised in the erythrocytes. Sodium nitroprusside and oxyhaemoglobin react to produce methaemoglobin plus nitric oxide and five molecules of cyanide ions. It is the nitric oxide that is responsible for the clinical effect of the drug, and the cyanide ions and their metabolites that potentially cause toxicity. Nitric oxide is usually produced in the vascular endothelial cells via the action of nitric oxide synthetase (inducible or constitutive) on L-arginine, an amino acid. In vascular smooth muscle cells, nitric oxide avidly binds and activates guanylyl cyclase, which dephosphorylates guanylate triphosphate (GTP) to cyclic guanylate monophosphate (cGMP). It is the cGMP that precipitates a number of intracellular events that result in smooth-muscle relaxation and thus vasodilation. Some of the cyanide ions produced combine with the evolved methaemoglobin to produce cyanomethaemoglobin, which is non-toxic. Residual cyanide ions combine with vitamin B12 to form the non-toxic cyanocobalamin; others are converted in the liver mitochondria by rhodanase to thiocyanate via the addition of a sulphydryl moiety. Thiocyanate itself is toxic and when these pathways of elimination are exhausted, cyanide ions accumulate further contributing to the toxicity. If toxicity develops, SNP therapy should be discontinued and the cyanide chelator dicobalt edetate administered. Depleted sulphydryl stores may be supplemented via the infusion of sodium thiosulphate. Intrapulmonary shunt may be worsened by SNP by causing pulmonary vasodilation thus disrupting hypoxic pulmonary vasoconstriction.",
+                keyPoints: [
+                    "SNP metabolism releases nitric oxide (NO) and five cyanide ions.",
+                    "NO causes vasodilation via the cGMP pathway.",
+                    "The cyanide ions are the source of toxicity.",
+                    "One metabolic pathway converts cyanide to thiocyanate using the enzyme rhodanase.",
+                    "Thiocyanate itself is toxic (though less so than cyanide) and can accumulate, especially in renal failure. Therefore, the statement that it is non-toxic is false."
+                ]
+            },
+            {
+                questionNumber: 142,
+                question: "Regarding invasive arterial blood pressure monitoring, which one of the following statements is TRUE?",
+                options: {
+                    a: "An overdamped waveform underestimates diastolic pressure",
+                    b: "An anacrotic notch is a sign of severe aortic stenosis",
+                    c: "A rapid systolic upstroke is associated with a high systemic vascular resistance",
+                    d: "The dicrotic notch appears later in the waveform complex if measured at the radial artery compared to the dorsalis pedis",
+                    e: "Critical damping refers to the perfect level of damping and is the desired set-up for the system"
+                },
+                answer: "b",
+                explanation: "An overdamped waveform underestimates systolic pressure and overestimates diastolic pressure. The opposite is the case for an underdamped waveform. An anacrotic notch is a sudden fall on the upstroke of the arterial waveform and is seen in severe aortic stenosis limiting the upstroke. A slow systolic upstroke is associated with a high systemic vascular resistance or poor myocardial contractility. The waveform changes morphology the further it travels away from the heart with the dicrotic notch appearing later in the complex. Optimal damping in the context of arterial lines refers to the perfect level of damping and is the desired set-up for the system. Critical damping (a damping coefficient of 1.0) is when deflection returns as quickly as possible to the null point without any overshoot. However, a critically damped system would have a slow response time and may not show maximal amplitude. Optimal damping (damping coefficient 0.69 or thereabouts) is a compromise between underdamping and overdamping. Underdamping allows some degree of overshoot in order to maximise response time and allows accurate display of magnitude. Overdamping keeps resonance to a minimum.",
+                keyPoints: [
+                    "An anacrotic notch is a small notch on the upstroke of the arterial pressure waveform. Its presence is a classic sign of severe aortic stenosis, reflecting the difficulty of ejecting blood through the narrowed valve.",
+                    "Overdamping underestimates systolic and overestimates diastolic pressure.",
+                    "A slow (not rapid) systolic upstroke is associated with high SVR or poor contractility.",
+                    "The dicrotic notch appears earlier in more central arteries. It would appear later at the dorsalis pedis compared to the radial artery.",
+                    "Optimal damping (coefficient ~0.7) is desired, not critical damping (coefficient 1.0), as a critically damped system has a slow response time."
+                ]
+            },
+            {
+                questionNumber: 143,
+                question: "Which of the following scenarios would give you MOST CONCERN that the patient lacked capacity to consent for the given procedure?",
+                options: {
+                    a: "A 51-year-old understands the risks of delaying the surgery for her aggressive bowel cancer but still maintains that she does not want an operation that may cure her",
+                    b: "For the fourth successive time a 63-year-old agrees to have surgery for a large incarcerated inguinal hernia, but on arriving in the anaesthetic room panics at the thought of the anaesthetic and refuses to have the operation",
+                    c: "A 38-year-old woman who is 16 weeks pregnant with worsening signs and symptoms of acute appendicitis has the risks and benefits of surgery including the risks to the foetus explained. She refuses to have surgery as she believes any medicines, including anaesthetics, may damage her baby",
+                    d: "An 87-year-old with mild dementia who is conversational and orientated but prone to being forgetful asks you twice to repeat the risks you have explained to him about the anaesthetic for his dynamic hip screw surgery",
+                    e: "A 24-year-old with depression thought to be at high risk of suicide who has benefited from electroconvulsive therapy (ECT) in the past, refuses ECT against the recommendations of two senior psychiatrists. Six months earlier, the patient, during a period when considered by her mental health team to be of sound mind, had legally signed an advanced directive stating that she did not wish to ever have ECT again"
+                },
+                answer: "e",
+                explanation: "The Mental Health Act (1983 and amended in 2007) and the Mental Capacity Act (2005) are important pieces of legislation that underpin the legal position regarding consent. An anaesthetist at Final FRCA level should have some grasp of the main points of these acts. A patient should be assessed as to whether they have capacity, and, if they do, they are the only ones who can consent for a planned procedure with only a very few exceptions. Capacity is based on determining whether the patient understands what a treatment involves including the risks and benefits, can understand the impact of not receiving the treatment, can then retain and consider the information and communicate their decision back to the medical team. If the patient has capacity, they are allowed to make what doctors might consider to be bad decisions, such as in the patient with bowel cancer refusing surgery. A pregnant woman has substantial rights to refuse any treatment even if it may be to the detriment of the foetus. The gentleman returning to theatre is complicated. He has capacity at the initial consent discussion and then suffers a panic attack. The question is whether a panic attack, which is a psychiatric diagnosis in which insight is usually preserved, removes capacity. This is controversial and right at the border of a possible answer. As this is a ‘single best answer’ question, and we are looking for the patient that would most concern us, let’s keep looking. The elderly gentleman for hip surgery may lack capacity, but it would be too early to say from the information given.Hemay be hearing impaired, he may just need information imparted in a slow methodical manner or he may need formal assessment of capacity. Finally we arrive at the last scenario. This is a complex ethical and legal problem. However, the question asks you whether the patient has capacity, not whether her advanced directive allows her to decline electroconvulsive therapy (ECT). With severe depression she almost certainly lacks capacity. Regarding ECT, the amended 2007 Mental Health Act brought in two new safeguards. These were that if a patient has capacity, they may refuse treatment with ECT unless in an emergency, and that if a detained patient had signed a valid advanced directive opposed to ECT, then they cannot be treated with it, except in anemergency. It is clear that the decision about capacity in this question is fairly straightforward, but the decision about whether ECT should proceed is not.",
+                keyPoints: [
+                    "Capacity requires a patient to understand, retain, weigh, and communicate a decision.",
+                    "Making an 'unwise' decision (like options a, b, c) does not in itself mean a lack of capacity.",
+                    "The patient in option (e) is described as having severe depression, a condition that can directly impair the cognitive functions required for capacity.",
+                    "While the presence of an advanced directive complicates the treatment decision, the question is about the patient's current capacity, which is most likely impaired by their severe mental illness."
+                ]
+            },
+            {
+                questionNumber: 144,
+                question: "At preoperative assessment it is noticed that a patient’s top teeth appear to be abnormally anterior to their bottom teeth. When asked to close their mouth, the tip of their top central incisors is 12mm anterior to the tip of their bottom central incisors. Which one of the following terms BEST describes the patient’s condition?",
+                options: {
+                    a: "Overbite",
+                    b: "Malocclusion",
+                    c: "Micrognathia",
+                    d: "Overjet",
+                    e: "Overclosure"
+                },
+                answer: "d",
+                explanation: "It is important to be able to recognise and accurately describe abnormal dentition. This scenario describes a substantial overjet. Overclosure is when the mandible rises an excessive vertical distance on occlusion, such as through the wearing down of teeth through grinding. Overbite is when the top incisors overlap the bottom incisors in a vertical plane and is commonly used incorrectly to describe an overjet. This patient may well have micrognathia and this is a cause of overjet, but there is not enough evidence to make that assumption here. Malocclusion is a broader term that describes all the dental conditions in which the teeth misalign on mouth closure. This patient does have a malocclusion, but describing it as such adds little.",
+                keyPoints: [
+                    "Overjet specifically refers to the horizontal distance between the upper and lower incisors when the mouth is closed.",
+                    "Overbite refers to the vertical overlap of the incisors.",
+                    "Malocclusion is a general term for any misalignment of teeth.",
+                    "Micrognathia (small jaw) can cause an overjet, but 'overjet' is the direct description of the sign presented.",
+                    "A measurement of 12mm represents a significant overjet."
+                ]
+            },
+            {
+                questionNumber: 145,
+                question: "A 69-year-old, 80 kg male is admitted to the intensive care unit with respiratory failure secondary to a lower respiratory tract infection. He has his trachea intubated and mechanical ventilation of the lungs is commenced. He has a PiCCO cardiac output monitor sited; an internal jugular central venous catheter and urinary catheter are also inserted. He receives antibiotics, intravenous fluid resuscitation and an infusion of noradrenaline. Three hours following admission to hospital, some of his clinical measurands are as follows: heart rate 110 bpm; mean arterial blood pressure 66mmHg; central venous pressure 10 mmHg; arterial oxygen saturation 93%; central venous oxygen saturation 68%; cardiac index 2.5 L/min per m2; urine output 30 mL/h; pH 7.23; PaCO2 6.0 kPa; PaO2 9.1 kPa; HCO3– 19 mmol/L; base excess −6.2 mmol/L; lactate 3.2 mmol/L; haematocrit 0.31; FiO2 0.7; MV 7.2 L/min; plateau pressure 29cmH2O. Which one of the following should be prioritised for the patient to receive NEXT?",
+                options: {
+                    a: "Increased rate of noradrenaline infusion",
+                    b: "Dobutamine infusion",
+                    c: "Further intravenous fluid",
+                    d: "Infusion of packed red cells",
+                    e: "Increased minute ventilation"
+                },
+                answer: "c",
+                explanation: "During the management of septic shock, mechanically ventilated patients should have a higher target central venous pressure: 12 to 15mmHg whereas the target would be 8 to 12mmHg in spontaneously ventilating patients. Low central venous pressure should prompt a fluid challenge of crystalloid or colloid. This may increase this patient’s cardiac output sufficiently to increase his central venous pressure, urine output (to >0.5 mL/kg/h) and central venous oxygen saturation (to >70%). A mean arterial pressure of >65mmHg is adequate and the noradrenaline need not be increased, as to do so may jeopardise microvascular flow. Dobutamine may be introduced if the cardiac output is low (as manifest via a number of indicators) and filling pressures are elevated but supranormal levels should not be targeted. Red cells may be transfused to maintain a haemoglobin concentration of >7 g/dL or a haematocrit of >0.3 but not before, unless there are mitigating circumstances. Increasing minute ventilation may risk increasing plateau pressure above 30cmH2O, further increasing the likelihood of acute respiratory distress syndrome. Permissive hypercapnia is acceptable where the pH is not grossly deranged. The candidate should be familiar with the 2008 surviving sepsis guidelines (see below).",
+                keyPoints: [
+                    "The patient is in septic shock, and management should follow Surviving Sepsis Campaign guidelines.",
+                    "The target CVP for a mechanically ventilated patient is 12-15 mmHg; this patient's CVP is 10 mmHg, suggesting relative hypovolemia.",
+                    "The urine output is low (<0.5 mL/kg/h) and ScvO2 is low (<70%), both indicating inadequate tissue perfusion and oxygen delivery.",
+                    "Despite a MAP >65 mmHg on noradrenaline, the priority is to optimize preload with a fluid challenge before adding inotropes or increasing vasopressors.",
+                    "The haematocrit is adequate (>0.3), and increasing minute ventilation risks lung injury."
+                ]
+            },
+            {
+                questionNumber: 146,
+                question: "The following statements regarding the features of local anaesthetic toxicity are true EXCEPT which one?",
+                options: {
+                    a: "Prilocaine toxicity may cause the pulse oximeter to read 85%",
+                    b: "At a plasma lidocaine concentration of 5 mg/mL, tinnitus may be present",
+                    c: "As toxicity develops, inhibitory pathway inhibition at first causes excitation",
+                    d: "Unconsciousness may precede convulsions",
+                    e: "Cardiac resting membrane potential is made more negative"
+                },
+                answer: "b",
+                explanation: "At a plasma concentration of 5 mcg/mL, tinnitus may well be present, but at a thousand times this level (as in Option (b)) the patient would not survive to report this symptom. Published data relates the increasing severity of manifestations of local anaesthetic toxicity to plasma concentrations of lidocaine. At 5mcg/mL circumoral paresthesia, light-headedness and numbness of the tongue would also be expected. At 5 to 10 mcg/mL, unconsciousness, muscle twitches or visual disturbance might be seen; at 10 to 20 mcg/mL we might see convulsions, myocardial depression and coma; and at >20 mcg/mL we would expect arrhythmias, respiratory arrest and cardiac arrest. Prilocaine, when metabolised to O-toluidine, can produce methaemoglobinaemia, which distorts pulse oximetry (but not the co-oximeter in a standard arterial blood gas analyser). Cardiac toxicity is via a number of mechanisms, not least of which is as a membrane stabiliser, local anaesthetics will hyperpolarise myocardial and conduction cells. This causes a prolonged PR interval, widened QRS complex and a prolonged ST segment before tachyarrhythmias supervene.",
+                keyPoints: [
+                    "The units are critical: local anesthetic toxicity symptoms (like tinnitus) occur at plasma concentrations of micrograms per mL (mcg/mL), not milligrams per mL (mg/mL).",
+                    "A concentration of 5 mg/mL is 1000 times the typical toxic dose and would be lethal.",
+                    "Prilocaine can cause methaemoglobinaemia, which characteristically causes pulse oximetry to read around 85% regardless of true saturation.",
+                    "Initial CNS toxicity involves inhibition of inhibitory pathways, leading to paradoxical excitation (e.g., seizures).",
+                    "Local anesthetics hyperpolarize the cardiac resting membrane potential, making it more negative and harder to depolarize."
+                ]
+            },
+            {
+                questionNumber: 147,
+                question: "Which of the following is NOT a basic SI unit?",
+                options: {
+                    a: "Candela",
+                    b: "Kelvin",
+                    c: "Mole",
+                    d: "Newton",
+                    e: "Ampere"
+                },
+                answer: "d",
+                explanation: "The basic SI units (Système Internationale d’Unités) are the metre, kilogram, second, kelvin, candela, mole and ampere. The candidate must know these and their definitions. All other units are derived and may be expressed in terms of these seven basic units. It is an interesting paper exercise to consolidate understanding of the subject by choosing any derived unit then by application of the laws of physics and conversion factors, prove that the unit may be expressed in terms of these basic seven units. For example, prove that 1mmHg = 133.3 kg/m/s2 or that 1 ohm = 1 kg.m2/s3/amp2.",
+                keyPoints: [
+                    "The International System of Units (SI) has seven base units from which all other units are derived.",
+                    "The seven base units are: metre (length), kilogram (mass), second (time), ampere (electric current), kelvin (thermodynamic temperature), mole (amount of substance), and candela (luminous intensity).",
+                    "The Newton is the SI unit of force.",
+                    "It is a derived unit, defined as 1 kg⋅m/s²."
+                ]
+            },
+            {
+                questionNumber: 148,
+                question: "Following a day case procedure under general anaesthesia, which one of the following is NOT a criterion for approval of discharge from the day surgery unit?",
+                options: {
+                    a: "Able to ambulate unassisted",
+                    b: "No pain or mild pain controllable with oral analgesia",
+                    c: "Agreed carer for 24 hours",
+                    d: "No bleeding or minimal bleeding or wound drainage",
+                    e: "Stable vital signs for one hour"
+                },
+                answer: "a",
+                explanation: "The British Association of Day Surgery publishes guidelines for discharge procedures from day surgery units on which, it is suggested, local guidelines should be based. The guidelines have the objective of ensuring safe, best practice but are pragmatic in their application of common sense. If a patient is unable to walk pre-operatively, insisting on postoperative ambulation may lead to prolonged admission. Also, if the patient has had lower limb orthopaedic surgery, many of which procedures may be performed as day cases, they will need assistance to ambulate but are perfectly fit for discharge. The main factors to consider when assessing suitability for discharge are vital signs, cognitive orientation, pain control (and analgesia to take home), wound status, nausea and vomiting, activity level (self-care/ambulation), micturition, oral intake, escort home and carer for 24 hours, written and verbal instructions and a ‘safety-net’ (i.e. ‘what to do if . . . ’). These have been structured into scoring systems where a patient must achieve a threshold score before being labelled suitable for discharge. However, the British Association of Day Surgery does not recommend these scoring systems over a simple tick list.",
+                keyPoints: [
+                    "Discharge criteria for day surgery aim for safety and practicality.",
+                    "Requiring unassisted ambulation is not a universal criterion.",
+                    "A patient may have been unable to walk pre-operatively, or may have had lower limb surgery preventing unassisted walking.",
+                    "The focus should be on returning to baseline mobility or having a safe plan with assistance.",
+                    "Other criteria like stable vitals, controlled pain, and having a carer are essential."
+                ]
+            },
+            {
+                questionNumber: 149,
+                question: "Which one of the following statements regarding calcium channel blocking drugs is TRUE?",
+                options: {
+                    a: "Most of these drugs act on the T-type calcium channel",
+                    b: "Nifedipine acts mainly by negative inotropy",
+                    c: "Nimodipine is a class III calcium channel blocking drug",
+                    d: "Verapamil is a suitable treatment for supraventricular tachycardia",
+                    e: "Heart block caused by calcium channel blocking drug overdose is treated with atropine"
+                },
+                answer: "d",
+                explanation: "Calcium ion flux is fundamental to excitable tissues. In the cardiovascular system, myocardial contractility, autorhythmicity and vessel tone may all be reduced by blocking calcium channels. They are classified according to their predominant effects. Class I: negative inotropy and chronotropy – useful for hypertension, angina and supraventricular tachycardia (e.g. verapamil). Class II: reduction in vessel tone with minimal direct cardiac effect except reflex tachycardia (e.g. nifedipine, nimodipine, nicardipine). Class III: negative inotropic effects (e.g. diltiazem). They mostly act on L-type channels and in overdose heart block is usually resistant to atropine. Overdose would be treated with intravenous calcium chloride, glucagon and catecholamines.",
+                keyPoints: [
+                    "Verapamil (a Class I CCB) has significant negative chronotropic effects (slowing heart rate) and is effective for rate control in supraventricular tachycardias (SVTs).",
+                    "Most CCBs act on L-type calcium channels, not T-type.",
+                    "Nifedipine (a Class II CCB) acts primarily as a vasodilator with minimal direct cardiac effects.",
+                    "Heart block from CCB overdose is often resistant to atropine and is treated with calcium, glucagon, and catecholamines."
+                ]
+            },
+            {
+                questionNumber: 150,
+                question: "A 31-year-old male with known haemophilia A presents with a fracture of his left tibia sustained while playing football. The orthopaedic surgeons propose operative application of an external fixation frame. The patient is unable to grade the severity of his haemophilia but has had two knee haemarthroses in the previous seven years. As part of the preoperative preparation of this patient, which one of the following should be administered intravenously?",
+                options: {
+                    a: "Fresh frozen plasma",
+                    b: "Cryoprecipitate",
+                    c: "Recombinant factor VIII concentrate",
+                    d: "Recombinant factor IX concentrate",
+                    e: "Desmopressin"
+                },
+                answer: "c",
+                explanation: "Haemophilia A is an X-linked recessive inherited coagulation disorder resulting in a congenital deficiency or absence of clotting factor VIII. One in 5000 males are affected, but the extent to which factor VIII plasma concentration is reduced dictates the severity of clinical manifestation. One in 100 000 females are symptomatic carriers with a demonstrable mild-to-moderate bleeding tendency; however, the functional gene on the unaffected X chromosome in females makes severe bleeding diathesis very rare. Factor VIII is involved in the intrinsic coagulation pathway, so activated partial thromboplastin time is prolonged. Diagnosis is made by demonstrating reduced plasma factor VIII concentrations. Unaffected individuals will have a plasma factor VIII concentration of 0.5 to 1.5 units/mL (termed 50 to 150% activity). Mild haemophiliacs have 4 to 50% activity, moderate have 1 to 4%, and severe haemophiliacs have <1% of normal factor VIII activity. Patients with greater than 10 to 15% activity tend to be asymptomatic. Spontaneous bleeding is unlikely at levels greater than 5%. Haemorrhagic manifestations include haemarthroses, soft tissue haematomas and intracranial haemorrhages. Platelets, vasculature, extrinsic pathway and final common pathway are not affected, thus bleeding time, platelet count and prothrombin time will be normal. Significant haemarthroses indicate at least moderate disease and the planned surgery may well involve reasonable blood loss. The preoperative objective would be to raise plasma factor VIII concentration to 1 unit/mL (100%) with factor VIII concentrate, before proceeding. This is a recombinant engineered product that avoids the infective risks of blood component therapy that were previously associated with haemophilia. Cryoprecipitate would be a second-line alternative; it is sometimes used prior to dental procedures in moderate haemophiliacs. Desmopressin can be used to prevent bleeding complications in mild haemophiliacs.",
+                keyPoints: [
+                    "The patient has Haemophilia A, which is a deficiency of clotting Factor VIII.",
+                    "A history of haemarthroses suggests at least moderate disease, requiring significant factor replacement for major surgery like fracture fixation.",
+                    "The standard of care is to replace the specific missing factor. Therefore, recombinant Factor VIII concentrate is the correct treatment.",
+                    "Factor IX is for Haemophilia B. Desmopressin is only for mild Haemophilia A. Cryoprecipitate is a second-line option containing less concentrated Factor VIII."
+                ]
+            }
+        ];
+
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let wrongAnswers = [];
+
+        const questionContainer = document.getElementById('question-container');
+        const optionsContainer = document.getElementById('options-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const feedbackModal = document.getElementById('feedback-modal');
+        const modalContent = document.getElementById('modal-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryContainer = document.getElementById('summary-container');
+        const quizContent = document.getElementById('quiz-content');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function loadQuestion() {
+            selectedOption = null;
+            submitBtn.disabled = true;
+            const currentQuestion = quizData[currentQuestionIndex];
+
+            questionContainer.innerHTML = `
+                <h2 class="text-xl sm:text-2xl font-semibold text-slate-800">
+                    Question ${currentQuestion.questionNumber}
+                </h2>
+                <p class="mt-2 text-lg text-slate-700">${currentQuestion.question}</p>
+            `;
+
+            optionsContainer.innerHTML = '';
+            for (const key in currentQuestion.options) {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'quiz-option border-2 border-slate-300 p-4 rounded-lg cursor-pointer flex items-start';
+                optionElement.dataset.key = key;
+                optionElement.innerHTML = `
+                    <span class="font-bold text-lg mr-4">${key.toUpperCase()})</span>
+                    <span class="flex-1">${currentQuestion.options[key]}</span>
+                `;
+                optionElement.addEventListener('click', () => selectOption(optionElement, key));
+                optionsContainer.appendChild(optionElement);
+            }
+
+            updateProgress();
+        }
+
+        function selectOption(element, key) {
+            const allOptions = optionsContainer.querySelectorAll('.quiz-option');
+            allOptions.forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedOption = key;
+            submitBtn.disabled = false;
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        function handleSubmit() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.answer;
+            
+            if (isCorrect) {
+                score++;
+                feedbackTitle.textContent = 'Correct!';
+                feedbackTitle.className = 'text-3xl font-bold mb-4 text-green-600';
+                let pointsHTML = '<ul class="list-disc list-inside space-y-2">';
+                currentQuestion.keyPoints.forEach(point => {
+                    pointsHTML += `<li>${point}</li>`;
+                });
+                pointsHTML += '</ul>';
+                feedbackContent.innerHTML = pointsHTML;
+            } else {
+                feedbackTitle.textContent = 'Incorrect';
+                feedbackTitle.className = 'text-3xl font-bold mb-4 text-red-600';
+                const correctAnswerText = currentQuestion.options[currentQuestion.answer];
+                feedbackContent.innerHTML = `
+                    <p class="font-semibold">The correct answer was: (${currentQuestion.answer.toUpperCase()}) ${correctAnswerText}</p>
+                    <p class="font-semibold mt-4">Explanation:</p>
+                    <p>${currentQuestion.explanation}</p>
+                `;
+                wrongAnswers.push(currentQuestion);
+            }
+
+            showFeedbackModal();
+        }
+
+        function showFeedbackModal() {
+            feedbackModal.classList.remove('hidden');
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = 'Show Results';
+            } else {
+                nextBtn.textContent = 'Next Question';
+            }
+        }
+
+        function handleNext() {
+            modalContent.classList.add('scale-95', 'opacity-0');
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            setTimeout(() => {
+                feedbackModal.classList.add('hidden');
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData.length) {
+                    loadQuestion();
+                } else {
+                    showSummary();
+                }
+            }, 300);
+        }
+
+        function showSummary() {
+            quizContent.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+            
+            document.getElementById('score-text').textContent = `You scored ${score} out of ${quizData.length}.`;
+            const wrongList = document.getElementById('wrong-questions-list');
+            const noWrongMsg = document.getElementById('no-wrong-answers');
+            wrongList.innerHTML = '';
+
+            if (wrongAnswers.length === 0) {
+                noWrongMsg.classList.remove('hidden');
+            } else {
+                noWrongMsg.classList.add('hidden');
+                const wrongQuestionNumbers = wrongAnswers.map(q => q.questionNumber).join(', ');
+                const summaryHeader = document.createElement('p');
+                summaryHeader.className = 'mb-6 text-slate-600';
+                summaryHeader.innerHTML = `You answered the following questions incorrectly: <strong>#${wrongQuestionNumbers}</strong>.`;
+                wrongList.appendChild(summaryHeader);
+
+                wrongAnswers.forEach(q => {
+                    const wrongQElement = document.createElement('div');
+                    wrongQElement.className = 'p-4 border border-slate-200 rounded-lg bg-slate-50';
+                    wrongQElement.innerHTML = `
+                        <h4 class="font-bold text-lg text-slate-800">Question ${q.questionNumber}: ${q.question}</h4>
+                        <p class="mt-2 text-green-700 font-semibold">Correct Answer: (${q.answer.toUpperCase()}) ${q.options[q.answer]}</p>
+                        <p class="mt-2 text-sm text-slate-600"><strong class="text-slate-700">Explanation:</strong> ${q.explanation}</p>
+                    `;
+                    wrongList.appendChild(wrongQElement);
+                });
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryContainer.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        submitBtn.addEventListener('click', handleSubmit);
+        nextBtn.addEventListener('click', handleNext);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Initial load
+        loadQuestion();
+    </script>
+</body>
+</html>

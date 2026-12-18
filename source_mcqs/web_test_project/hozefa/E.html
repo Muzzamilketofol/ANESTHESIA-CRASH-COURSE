@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRCA Practice Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* green-100 */
+            border-color: #22c55e !important; /* green-500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* red-100 */
+            border-color: #ef4444 !important; /* red-500 */
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        
+        <!-- Header and Progress Bar -->
+        <div id="quiz-header">
+            <div class="flex justify-between items-center mb-2">
+                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">FRCA Practice Quiz</h1>
+                <span id="question-counter" class="text-sm font-medium text-slate-500"></span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500 ease-in-out" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area" class="mb-6">
+            <p id="question-text" class="text-lg font-medium leading-relaxed"></p>
+        </div>
+
+        <!-- Options Area -->
+        <div id="options-container" class="grid grid-cols-1 gap-4">
+            <!-- Option buttons will be dynamically inserted here -->
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-container" class="mt-6 p-5 rounded-lg hidden">
+             <h3 id="feedback-title" class="text-xl font-bold mb-3"></h3>
+             <div id="feedback-text" class="text-base leading-relaxed space-y-2"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors duration-200 hidden">Next Question</button>
+        </div>
+
+        <!-- Final Score Screen -->
+        <div id="score-container" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-slate-900 mb-4">Quiz Complete!</h2>
+            <p class="text-xl mb-2">Your Score:</p>
+            <p id="final-score" class="text-5xl font-extrabold text-blue-600 mb-8"></p>
+            
+            <div id="summary-section" class="text-left">
+                <h3 class="text-2xl font-bold border-b pb-2 mb-4">Review Incorrect Answers</h3>
+                <p id="no-incorrect-message" class="text-slate-600 hidden">Great job! You answered all questions correctly.</p>
+                <p class="mb-4 text-slate-600">Questions answered incorrectly: <span id="incorrect-q-numbers" class="font-semibold"></span></p>
+                <div id="incorrect-answers-summary" class="space-y-6">
+                    <!-- Incorrect answers summary will be dynamically inserted here -->
+                </div>
+            </div>
+             <button id="restart-btn" class="mt-8 bg-slate-700 text-white font-bold py-3 px-8 rounded-lg hover:bg-slate-800 transition-colors duration-200">Restart Quiz</button>
+        </div>
+    </div>
+
+<script>
+    // --- QUIZ DATA ---
+    const quizData = [
+    {
+        question: "A 55-year-old male with chronic obstructive pulmonary disease is undergoing LASER surgery. A flash of light is noticed, and the airway is thought to be on fire. The reading on the pulse oximeter is 90%. Your first action is to:",
+        options: [
+            "Administer 100% oxygen and call for help",
+            "Administer steroids for airway oedema",
+            "Remove the endotracheal tube and assess the airway",
+            "Discontinue ventilation and disconnect oxygen",
+            "Flood the airway with sterile water"
+        ],
+        answer: "d",
+        explanation: "Fire in the airway is a potential problem with LASER surgery. The management of such an occurrence would include the following: Disconnect oxygen and stop ventilation. This will only exacerbate the fire. Irrigate the airway with sterile water if the fire persists. Remove the burnt endotracheal tube. Re-intubate and ventilate. Assess the airway with a bronchoscope. Assess the patient’s need for additional therapies such as steroids and antibiotics depending on the clinical need.",
+        keyPoints: [
+            "Immediately disconnect oxygen and stop ventilation to remove the fuel for the fire.",
+            "Irrigate the airway with sterile water to extinguish any persistent fire.",
+            "Remove the burnt endotracheal tube and re-intubate to secure the airway.",
+            "Perform bronchoscopy to assess the extent of airway damage.",
+        ]
+    },
+    {
+        question: "A 49-year-old male is on coronary care. He has suffered an ST-elevation myocardial infarction. Primary percutaneous coronary intervention was unsuccessful for anatomical reasons, and he therefore underwent thrombolysis. He continues to have pain at rest, but without further ECG changes. On examination he is pale, clammy and peripherally cool. Blood pressure is 80/30mmHg. The surgeons wish to have him transferred for stabilization and subsequent coronary artery bypass grafting. He should now be considered for:",
+        options: [
+            "Repeat thrombolysis",
+            "Further angioplasty",
+            "Insertion of intra-aortic balloon pump",
+            "Adrenaline infusion",
+            "GTN infusion"
+        ],
+        answer: "c",
+        explanation: "This patient has cardiogenic shock and ongoing coronary ischaemia without ECG changes. There is no indication for repeat thrombolysis on ECG criteria and the blood pressure is low. The treatment of choice is coronary artery bypass grafting. In order to stabilize the patient, placement of an intra-aortic balloon pump would increase coronary blood flow and reduce myocardial workload whilst augmenting the patient’s blood pressure. This would hopefully result in resolution of the patient’s symptoms and provide a period of stability. An adrenaline infusion may improve blood pressure but would have the effect of increasing myocardial workload and the resultant tachycardia would compromise coronary blood flow, so would not be the treatment of choice in this setting. The patient is too hypotensive to receive a GTN infusion.",
+        keyPoints: [
+            "The patient is in cardiogenic shock with ongoing ischemia, requiring stabilization before surgery.",
+            "An intra-aortic balloon pump (IABP) is the best choice to bridge to surgery.",
+            "IABP increases coronary blood flow (diastolic augmentation) and reduces myocardial workload (afterload reduction).",
+            "This stabilizes hemodynamics without significantly increasing myocardial oxygen demand, unlike an adrenaline infusion.",
+        ]
+    },
+    {
+        question: "A 44-year-old lady is scheduled for pituitary tumour resection under general anaesthesia. Over the past few years she has noticed her hands have got larger and her hats no longer fit. She has been diagnosed with acromegaly. Which of the following concurrent disorders is the patient most likely to exhibit?",
+        options: [
+            "Toxic thyroid goitre",
+            "Hypogonadism",
+            "Obstructive sleep apnoea",
+            "Impaired glucose tolerance",
+            "Hypertension"
+        ],
+        answer: "b",
+        explanation: "This lady has a growth hormone-secreting pituitary tumour that is causing acromegaly. In acromegaly benign thyroid goitre may be present in 30%–90% of patients; however, the incidence of toxic goitre is much less. Patients may report symptoms of obstructive sleep apnoea. While this is common in acromegalic patients as a group, it is much less common in women than in men. Impaired glucose tolerance may be present in up to 45% of cases with frank diabetes being slightly less. Hypogonadism may be present in greater than 50% of patients; a result of concomitant hyperprolactinaemia or gonadotrophin insufficiency.",
+        keyPoints: [
+            "Acromegaly is caused by a growth hormone-secreting pituitary tumor.",
+            "Hypogonadism is the most common concurrent disorder, present in >50% of patients.",
+            "This is often due to the tumor causing hyperprolactinaemia or gonadotrophin insufficiency.",
+            "While other conditions like impaired glucose tolerance and OSA are common, hypogonadism has the highest prevalence.",
+        ]
+    },
+    {
+        question: "Cardiopulmonary exercise testing is a reliable and objective test for assessing functional status prior to surgery. There are certain medical conditions, however, which are absolute contra-indications to undertaking the test. Which of the following lists includes conditions which are all absolute contra-indications?",
+        options: [
+            "Resting saturations <85%, unstable angina, thyrotoxicosis, syncope",
+            "Hyperkalaemia, pregnancy, tachyarrythmias, cognitive impairment",
+            "Pulmonary oedema, hypertension, obesity, renal failure",
+            "Hypomagnesaemia, anaemia, schizophrenia, peripheral vascular disease",
+            "Pulmonary embolus, unstable angina, pregnancy, Turner’s syndrome"
+        ],
+        answer: "a",
+        explanation: "Resting saturations <85%, unstable angina, thyrotoxicosis and syncope are all absolute contra-indications to cardiopulmonary exercise testing. Pulmonary oedema and cognitive disorders, if they impact on understanding, are also absolute contra-indications. Relative contra-indications include electrolyte abnormalities, advanced or complex pregnancy, tachyarrythmias and pulmonary hypertension. Cardiopulmonary exercise testing is likely to be of benefit in assessing those patients with hypertension, obesity, renal failure and peripheral vascular disease.",
+        keyPoints: [
+            "Absolute contraindications to CPET are conditions where the risk of testing outweighs the benefit.",
+            "Unstable angina presents a high risk of myocardial infarction during exercise.",
+            "Severe hypoxemia (sats <85%) indicates profound respiratory compromise.",
+            "Unexplained syncope and thyrotoxicosis are also absolute contraindications due to the risk of life-threatening events during testing.",
+        ]
+    },
+    {
+        question: "A 65-year-old male presents for emergency reduction of an incarcerated inguinal hernia. He has a history of resistant depression and is treated with phenelzine (a monoamine oxidase inhibitor). He receives 75 mg intravenous diclofenac and local anaesthetic infiltration to the wound intraoperatively. In recovery he complains of pain of moderate severity. Which of the following would be the most appropriate analgesic option?",
+        options: [
+            "Tramadol 100 mg iv and paracetamol 1 g iv",
+            "Morphine 0.1 mg/kg iv",
+            "Pethidine 1 mg/kg iv and paracetamol 1 g iv",
+            "Tramadol 100 mg iv",
+            "Morphine 0.1 mg/kg iv and tramadol 100 mg iv"
+        ],
+        answer: "b",
+        explanation: "Monoamine oxidase inhibitors (MAOI) such as phenelzine... may cause hypertensive crises or serotonin syndrome... The serotonin syndrome is caused by the co-administration of MAOIs and serotonin reuptake inhibitors... Some opioid analgesics have weak serotonin reuptake inhibitor actions. Case reports of serotonin toxicity exist for co-administration with MAOIs of pethidine, tramadol and dextromethorphan. These should be avoided in such patients. Morphine, fentanyl, codeine and remifentanil all appear to be safe. Paracetamol is safe in this case.",
+        keyPoints: [
+            "Patients on MAOIs (like phenelzine) are at risk of serotonin syndrome.",
+            "Pethidine and tramadol have serotonin reuptake inhibitor properties and must be avoided.",
+            "Morphine does not significantly interact with the serotonin system and is a safe opioid choice in this context.",
+            "Therefore, morphine is the most appropriate opioid for this patient.",
+        ]
+    },
+    {
+        question: "You are anaesthetizing a patient for an appendiceal carcinoid tumour resection when the patient suddenly becomes profoundly flushed and hypotensive. What would be the most appropriate therapy to stabilise the patient’s physiology?",
+        options: ["Adrenaline", "Noradrenaline", "Phenylephrine", "Octreotide", "Enoximone"],
+        answer: "d",
+        explanation: "Carcinoid tumours... secrete peptides and amines, many of which are vasoactive... When released into the systemic circulation, these can produce the ‘carcinoid syndrome’ with flushing, labile blood pressure, diarrhoea and bronchospasm... The syndrome can be triggered by... the handling of tumours, stress and catecholamine/histamine release. Octreotide produces pharmacological actions similar to the endogenous hormone somatostatin. It reduces the secretion of serotonin, as well as other hormones, from carcinoid tumours and is useful in reversing the effects of the carcinoid syndrome. It is used to stabilize patients’ physiology prior to operating and it can be used in 20–100 mcg boluses iv intraoperatively. Noradrenaline and adrenaline... have classically been avoided during carcinoid crises as they may activate kallikrein within the tumour... resulting in release of bradykinin, which may paradoxically worsen hypotension.",
+        keyPoints: [
+            "The patient is experiencing a carcinoid crisis, characterized by flushing and hypotension due to vasoactive substance release from the tumor.",
+            "Octreotide, a somatostatin analogue, is the first-line treatment.",
+            "It directly inhibits the release of vasoactive mediators (like serotonin) from the carcinoid tumor.",
+            "Catecholamines like adrenaline and noradrenaline should be avoided as they can paradoxically worsen hypotension by triggering bradykinin release.",
+        ]
+    },
+    {
+        question: "A 74-year-old male with long-standing Parkinson’s disease requires a general anaesthetic for a laparoscopic-assisted hemicolectomy. He tells you that he has had a general anaesthetic two years ago and was ‘unable to move’ afterwards. He was unable to tell you what drugs he was given and you do not yet have access to his old notes. Which of the following drugs may induce muscle rigidity in treated Parkinson’s disease?",
+        options: ["Metoclopramide", "Pethidine", "Amitriptyline", "Cyclizine", "Atropine"],
+        answer: "b",
+        explanation: "Opiates are often necessary after major surgery, but may worsen muscle rigidity... Pethidine should be avoided as it can cause hypertension and muscle rigidity in patients on selegiline, but will not cause extra-pyramidal side effects... Antiemetics deemed unsafe to use in PD are metoclopramide, droperidol and prochlorperazine, as these drugs will worsen PD symptoms and cause extrapyramidal effects. The antiemetic of choice is domperidone. 5-HT3 anatagonists (e.g. ondansetron, granisetron) can be used in patients with PD. The use of antihistamine anti-emetics (e.g. cyclizine) is also safe.",
+        keyPoints: [
+            "Certain opiates can worsen muscle rigidity in patients with Parkinson's disease.",
+            "Pethidine, in particular, is known to cause muscle rigidity and hypertension in patients on selegiline (an MAO-B inhibitor used in Parkinson's).",
+            "While dopamine antagonists like metoclopramide worsen Parkinson's symptoms, pethidine is the opiate listed that is known to induce rigidity.",
+        ]
+    },
+    {
+        question: "Beta-blockers may be used in the management of high-risk patients in the perioperative period to reduce cardiac risk. What is the main rationale behind this therapy?",
+        options: [
+            "To decrease myocardial oxygen consumption by reducing the heart rate",
+            "Redistribution of coronary flow to the subendocardium",
+            "Stabilisation of atheromatous plaques",
+            "An increase in the threshold for ventricular fibrillation",
+            "Better control of intraoperative blood pressure"
+        ],
+        answer: "a",
+        explanation: "The use of beta-blockers in the perioperative period provides a number of cardio-protective effects including redistribution of coronary blood flow to the subendocardium, plaque stabilization and an increase in the threshold for VF. However, the main rationale is to decrease myocardial oxygen consumption by controlling heart rate and decreasing myocardial contractility.",
+        keyPoints: [
+            "The primary benefit of perioperative beta-blockade is reducing the imbalance between myocardial oxygen supply and demand.",
+            "By reducing heart rate and contractility, beta-blockers directly decrease myocardial oxygen consumption (MVO2).",
+            "Slowing the heart rate also prolongs diastole, which increases the time available for coronary artery perfusion, improving oxygen supply.",
+            "While other benefits exist, decreasing oxygen demand is the main rationale.",
+        ]
+
+    },
+    {
+        question: "There are many ways to assess severity of aortic stenosis. Which is the most accurate?",
+        options: [
+            "Peak-to-peak gradient by left heart catheter",
+            "Mean gradient by trans-thoracic echocardiography (TTE)",
+            "Aortic valve area calculated by continuity equation during TTE and indexed to body surface area",
+            "NYHA class",
+            "Loudness of heart murmur with the presence of a plateau pulse"
+        ],
+        answer: "c",
+        explanation: "Aortic valve area is the best method. Gradients may be affected by LV systolic function such that the gradients across a stenotic valve will reduce as the ventricle begins to fail. A high gradient is suggestive of a tight valve (and the ability of the LV to generate sufficient pressure), but a low gradient may indicate impending LV failure. Symptoms and signs may be misleading as the patient adjusts to a more limited exercise capacity... The valve area – the orifice area – is what matters and constitutes the afterload against which the LV must generate work.",
+        keyPoints: [
+            "Aortic valve area (AVA) is the most accurate and flow-independent measure of aortic stenosis severity.",
+            "Pressure gradients can be misleadingly low in patients with poor left ventricular function ('low-flow, low-gradient' AS).",
+            "Symptoms (NYHA class) are subjective and can be unreliable.",
+            "Calculating AVA using the continuity equation during TTE and indexing it to body surface area provides the most objective assessment of the valve's orifice.",
+        ]
+    },
+    {
+        question: "You are called to assist with a 17-year-old patient with Down syndrome having an appendicectomy. He is known to have a ventricular septal defect with Eisenmenger’s syndrome and his saturations have dropped to 70% despite FiO2 of 100%. The most appropriate intervention is to:",
+        options: [
+            "Give a fluid challenge",
+            "Add positive end-expiratory pressure",
+            "Increase ventilation",
+            "Give vasoconstrictors",
+            "Give prostacyclin"
+        ],
+        answer: "d",
+        explanation: "Eisenmenger’s syndrome exists when there is a persistent communication between the systemic and pulmonary circulations... Once the pulmonary pressures exceed systemic pressures, a right-to-left shunt results... Any increases in pulmonary vascular resistance (PVR) or decreases in systemic vascular resistance (SVR) will worsen the right-to-left shunt. General anaesthesia will result in a drop in SVR, so this should anticipated and prevented. Metaraminol or noradrenaline can be used to maintain SVR, although they may also increase PVR to some extent.",
+        keyPoints: [
+            "In Eisenmenger's syndrome, a right-to-left shunt causes desaturated blood to enter systemic circulation.",
+            "General anaesthesia causes vasodilation, decreasing systemic vascular resistance (SVR).",
+            "A drop in SVR worsens the right-to-left shunt, leading to profound desaturation.",
+            "The most appropriate immediate intervention is to increase SVR with a vasoconstrictor (like metaraminol or noradrenaline) to reduce the shunt.",
+        ]
+    },
+    {
+        question: "You are asked to review a 55-year-old man in recovery following an uneventful, but prolonged, laparoscopic prostatectomy. He is acutely confused and has stridor. His past medical history includes hypertension, stable angina and a hiatus hernia. He had an uneventful general anaesthetic with transversus abdominis plane blocks and 10 mg of morphine intravenously. What is the most likely cause for the confusion and stridor?",
+        options: [
+            "Local anaesthetic toxicity",
+            "Anaphylaxis",
+            "Urinary retention",
+            "CO2 embolism",
+            "Cerebral and laryngeal oedema"
+        ],
+        answer: "e",
+        explanation: "Patient positioning is determined by the view that the surgeon is trying to optimize and often requires the extremes of the Trendelenburg or reverse Trendelenburg position with significant physiological effects... Prolonged steep Trendelenburg position increases the risk of cerebral oedema, in addition to the risk associated with pneumoperitoneum, and upper airway oedema, which can present with transient stridor and confusion postoperatively.",
+        keyPoints: [
+            "Laparoscopic prostatectomy requires a prolonged, steep Trendelenburg position.",
+            "This position, combined with CO2 insufflation, increases venous pressure in the head and neck.",
+            "Increased pressure can lead to both laryngeal oedema (causing stridor) and cerebral oedema (causing confusion).",
+            "This is a known complication of this specific surgical positioning.",
+        ]
+    },
+    {
+        question: "You are anaesthetizing a 4-year-old child for unilateral squint correction. Twenty minutes into the procedure, the child is breathing spontaneously on sevoflurane at a rate of 24 breaths per minute. Her heart rate drops to 40 bpm. You inform the surgeon, and ask her to stop operating. The next appropriate action is:",
+        options: [
+            "Administer atropine 20 mcg/kg and ask the surgeons to reschedule the case for another day",
+            "Allow surgery to continue once her heart rate improves",
+            "Administer adrenaline 10 mcg/kg, then allow surgery to continue",
+            "Administer atropine 20 mcg/kg, then allow surgery to continue",
+            "Paralyse and ventilate the patient, then allow the surgeons to continue once the end-tidal carbon dioxide is within normal limits"
+        ],
+        answer: "d",
+        explanation: "It is well known that strabismus surgery is associated with oculocardiac reflex. This is a bradycardic response to traction on any of the extraocular eye muscles... Afferent pathways are via the occipital branch of the trigeminal nerve and the efferent is via the vagus... Prevention will involve administering atropine 20 mcg/kg, which may be given at induction as a routine or following a reflex event in theatre... On removal of traction the bradycardia resolves almost instantaneously.",
+        keyPoints: [
+            "This is a classic presentation of the oculocardiac reflex (OCR), common in strabismus surgery.",
+            "The first step is to ask the surgeon to stop the stimulus (traction on the muscle).",
+            "If bradycardia persists or is severe, treatment with an anticholinergic like atropine (20 mcg/kg) is required.",
+            "Once the heart rate recovers and the patient is stable, surgery can usually continue, often with premedication before subsequent traction.",
+        ]
+    },
+    {
+        question: "You are asked to anaesthetize a patient with known aortic stenosis for an orthopaedic procedure. Midway through the procedure the ECG changes from sinus rhythm to an irregular narrow complex tachycardia. The blood pressure drops. The most important action would be to:",
+        options: [
+            "Administer vasopressors",
+            "Check electrolytes and correct any imbalances",
+            "Give a fluid bolus",
+            "Immediate cardioversion",
+            "Give 100% oxygen"
+        ],
+        answer: "d",
+        explanation: "The principles of anaesthetizing a patient with aortic stenosis are: Maintain SVR... Maintain normal sinus rhythm and promptly treat any arrhythmias. Avoid tachycardias which would reduce coronary artery filling time and reduce myocardial oxygenation. Maintain cardiac output... In this question it is essential to restore sinus rhythm, and as the patient is already anaesthetized, cardioversion is the best option. The other measures would be beneficial but definitive treatment is necessary.",
+        keyPoints: [
+            "Patients with severe aortic stenosis are highly dependent on atrial contraction ('atrial kick') to fill the stiff, non-compliant ventricle.",
+            "The onset of atrial fibrillation (an irregular narrow complex tachycardia) causes loss of this atrial kick and a rapid heart rate, leading to a dramatic drop in cardiac output and blood pressure.",
+            "In a hemodynamically unstable patient with AS and new AF, immediate restoration of sinus rhythm is critical.",
+            "Synchronized DC cardioversion is the definitive and most important action.",
+        ]
+    },
+    {
+        question: "Pregnancy causes a hypercoagulable state. Which of the following statements is most accurate?",
+        options: [
+            "Platelet count increases, with a maximal increase in the third trimester",
+            "Factors VII, VIII, X and XII increase during pregnancy, whilst von Willebrand factor decreases",
+            "Fibrinolysis is reduced in pregnancy due to an decrease in t-PA activity",
+            "Protein C and Protein S are decreased during pregnancy",
+            "D-Dimer levels decrease during pregnancy"
+        ],
+        answer: "c",
+        explanation: "Platelet count decreases in normal pregnancy, due to increased destruction and haemodilution. von Willebrand factor increases in pregnancy, as well as factors VII, VIII, X, XII and ristocetin co-factor. Protein C levels remain the same or slightly increase. Protein S decreases. d-dimer levels increase, probably originating from the uterus.",
+        keyPoints: [
+            "Pregnancy is a prothrombotic state, involving changes to all three parts of Virchow's triad.",
+            "There is an increase in pro-coagulant factors (e.g., Fibrinogen, VII, VIII, X, vWF).",
+            "There is a decrease in natural anticoagulants (Protein S decreases).",
+            "Fibrinolysis is reduced, partly due to increased levels of plasminogen activator inhibitor (PAI-1 and PAI-2), which inhibits tissue plasminogen activator (t-PA). This statement is the most accurate reflection of these changes.",
+        ]
+    },
+    {
+        question: "Regarding transdermal fentanyl preparations, which of the following statements is incorrect?",
+        options: [
+            "Fentanyl patches result in the formation of a fentanyl reservoir in the skin",
+            "Maximum plasma concentrations of fentanyl occur 12–24 h after patch application",
+            "Exposure to heat increases fentanyl delivery by up to one-third",
+            "Transdermal fentanyl can be used for acute pain control",
+            "Clarithromycin reduces the effectiveness of the fentanyl patch"
+        ],
+        answer: "e",
+        explanation: "Pharmacological interactions can affect the drug levels of fentanyl. Inhibitors of the enzyme CYP3A4, responsible for the metabolism of fentanyl, will prolong the action of fentanyl, possibly causing respiratory depression. These include clarithromycin, ketoconazole, amiodarone and the rate-limiting calcium channel blockers diltiazem and verapamil.",
+        keyPoints: [
+            "Fentanyl is metabolized by the cytochrome P450 enzyme CYP3A4.",
+            "Clarithromycin is a potent inhibitor of CYP3A4.",
+            "By inhibiting fentanyl's metabolism, clarithromycin increases fentanyl plasma levels and prolongs its action, increasing the risk of toxicity (e.g., respiratory depression).",
+            "Therefore, clarithromycin increases, not reduces, the effects of the fentanyl patch.",
+        ]
+    },
+    {
+        question: "Gabapentin is an anticonvulsant commonly used as an agent to treat neuropathic pain. Its mechanism of action is primarily due to effects at which of the following sites?",
+        options: [
+            "Calcium channels",
+            "GABAA-receptors",
+            "GABAB- receptors",
+            "NMDA-receptors",
+            "Sodium channels"
+        ],
+        answer: "a",
+        explanation: "Although structurally related to gamma amino-butyric acid (GABA), gabapentin does not bind to either of its receptors. Gabapentin (and pregabalin) binds to voltage-gated calcium channels at a particular subunit, the α2-δ subunit. This interaction inhibits neurotransmitter release and this is where its use as an agent for neuropathic pain management originates.",
+        keyPoints: [
+            "Despite its name, gabapentin does not act on GABA receptors.",
+            "Its primary mechanism is binding to the α2-δ subunit of voltage-gated calcium channels in the central nervous system.",
+            "This binding reduces the influx of calcium into presynaptic nerve terminals.",
+            "The reduced calcium influx leads to decreased release of excitatory neurotransmitters like glutamate and substance P, which is the basis for its analgesic effect in neuropathic pain.",
+        ]
+    },
+    {
+        question: "You are called to see a 5-year-old child in A&E who has respiratory distress. You note that she is stridulous, sitting in the upright position, drooling and using accessory muscles of respiration. She is febrile with a temperature of 39.5 °C. Which of the following statements is correct?",
+        options: [
+            "The most likely diagnosis is moderately severe croup and she should be treated with oral dexamethasone and admitted overnight to a paediatric ward",
+            "The history fits with a diagnosis of epiglottitis and she should be immediately intubated in the resuscitation room with a rapid sequence induction",
+            "She should be transferred to PICU for monitoring, cannulation, bloods, fluids and antibiotics",
+            "She is likely to have inhaled a foreign body and should be sent for inspiratory and expiratory chest films, after which she should be transferred to theatre for removal of the foreign body",
+            "Her airway may be precarious and she should be transferred to theatre for intubation with an inhalational induction and avoidance of the use of muscle relaxants"
+        ],
+        answer: "e",
+        explanation: "Epiglottitis is a medical emergency... presents with rapid onset of symptoms of high fever, dyspnoea, painful throat... the child will attempt to maximize air entry by sitting forward in the ‘tripod’ position and by extending the neck... Management involves keeping the child calm and using an inhalational induction to gain control of the airway. This should be performed in theatre if possible. It is imperative to have access to a range of smaller endotracheal tubes, difficult airway equipment and an experienced ENT surgeon ready to perform an urgent tracheostomy if required.",
+        keyPoints: [
+            "The classic '4 D's' of epiglottitis are Dysphagia, Dysphonia, Drooling, and Distress, along with high fever and tripod positioning. This child's presentation is typical.",
+            "Epiglottitis is a true airway emergency. The airway is precarious and can obstruct completely with minimal provocation.",
+            "The safest place to secure the airway is in the operating theatre with a controlled inhalational induction, with ENT surgeons on standby for a surgical airway.",
+            "Instrumentation in A&E or using muscle relaxants (which could lead to a 'can't intubate, can't ventilate' scenario) is extremely dangerous.",
+        ]
+    },
+    {
+        question: "The obstetricians have admitted a woman with pre-eclampsia to the high dependency unit. You have been asked to review her. Which of the following statements about pre-eclampsia is false?",
+        options: [
+            "A systolic blood pressure >170mmHg on two occasions with proteinuria ≥+++ constitutes severe pre-eclampsia",
+            "Spinal anaesthesia is relatively contra-indicated",
+            "Magnesium may be given prior to intubation",
+            "Labetalol is the first-line treatment for management of hypertension",
+            "Eclampsia can present postnatally"
+        ],
+        answer: "b",
+        explanation: "There has been controversy about the use of spinal anaesthesia in preference to epidural anaesthesia. However, recent studies have shown that blood pressure changes in pre-eclamptic patients following spinal anaesthesia are less than in normotensive patients and no differences in neonatal Apgar scores or umbilical artery pH between the two techniques.",
+        keyPoints: [
+            "Historically, spinal anaesthesia was feared in pre-eclampsia due to concerns about profound hypotension after sympathectomy.",
+            "Modern evidence shows that spinal anaesthesia is not contraindicated and can be safely performed in stable pre-eclamptic patients.",
+            "Pre-eclamptic patients often have a contracted intravascular volume and are hyper-responsive to catecholamines, but they paradoxically show less hypotension after a spinal than normotensive patients.",
+            "Therefore, the statement that spinal anaesthesia is relatively contraindicated is false.",
+        ]
+    },
+    {
+        question: "Which one of the following would be most appropriate for the treatment of portal hypertension?",
+        options: ["Vasopressin", "Octreotide", "Bisoprolol", "Propranolol", "Sodium and water restriction"],
+        answer: "d",
+        explanation: "Portal hypertension is defined as a portal pressure >10 mmHg... Reduction of portal pressure is believed to reduce the formation of new blood vessels and development of the above complications. The drug of choice for treatment of portal hypertension is a non-cardioselective β-blocker such as propranolol or carvedilol. Vasopressin and octreotide are used in the treatment of GI bleeding and ascites is treated with sodium and water restriction.",
+        keyPoints: [
+            "The goal of medical therapy for portal hypertension is to reduce portal pressure to prevent complications like variceal bleeding.",
+            "Non-selective beta-blockers, like propranolol, are the cornerstone of treatment.",
+            "They reduce portal pressure by two mechanisms: 1) β1 blockade reduces cardiac output, and 2) β2 blockade causes unopposed α-adrenergic-mediated splanchnic vasoconstriction, reducing portal inflow.",
+            "Cardioselective beta-blockers (like bisoprolol) are less effective as they lack the crucial β2 blockade effect.",
+        ]
+    },
+    {
+        question: "A 54-year-old female presents to the pain clinic with a 2-month history of episodic, severe stabbing pains in the left cheek. It can be brought on by innocuous factors such as light touch. There are no autonomic features. What is the most likely diagnosis?",
+        options: [
+            "Cluster headache",
+            "Trigeminal neuralgia",
+            "SUNCT (short-lasting, unilateral neuralgiform headaches with conjunctival tearing)",
+            "Paroxysmal hemicrania",
+            "Tempero-mandibular disorder"
+        ],
+        answer: "b",
+        explanation: "This patient’s symptoms and signs are typical of classic trigeminal neuralgia... it is the specific features of trigeminal neuralgia as described above that make it easily diagnosed with a careful pain history. Cluster headache usually affects males... SUNCT... is differentiated by its autonomic features, usually conjunctival tearing and injection. Paroxysmal hemicranias resemble cluster headaches... Temporomandibular disorder... involve continuous pain related to the masticatory muscles and/or the temporomandibular joint (TMJ).",
+        keyPoints: [
+            "The key features described are classic for trigeminal neuralgia.",
+            "These include: unilateral facial pain in a trigeminal nerve distribution, paroxysmal/episodic nature, severe 'stabbing' or 'electric shock' character.",
+            "A crucial diagnostic feature is the presence of triggers (allodynia) where non-painful stimuli like light touch, wind, or chewing provoke an attack.",
+            "The absence of autonomic features helps differentiate it from other trigeminal autonomic cephalalgias like SUNCT and cluster headache.",
+        ]
+    },
+    {
+        question: "A 9-month-old infant is brought into hospital by his parents with suspected meningitis. The paediatric registrar manages to site a cannula on the dorsum of his hand but is unable to obtain a blood sample. On examination, he is difficult to rouse, cool peripherally and has purpuric spots on his lower leg. His temperature has been measured at 39.5 °C. The next most appropriate action is:",
+        options: [
+            "Perform a lumbar puncture",
+            "Take blood cultures",
+            "Administer intravenous fluid bolus of 20 ml/kg",
+            "Administer iv paracetamol",
+            "Administer a dose of intravenous ceftriaxone"
+        ],
+        answer: "e",
+        explanation: "The most important thing is to give antibiotics and this should not be delayed by obtaining blood cultures or other investigations. It is also necessary to exclude raised intracranial pressure or coagulopathy before doing a lumbar puncture. In this case, he has an altered conscious level and a purpuric rash. Whole blood PCR testing for Neisseria meningitidis should be performed as soon as possible.",
+        keyPoints: [
+            "In suspected bacterial meningitis with signs of meningococcal septicaemia (purpuric rash, shock), time is critical.",
+            "The single most important intervention is the immediate administration of parenteral antibiotics.",
+            "Treatment should not be delayed by investigations like blood cultures or a lumbar puncture, especially as LP is contraindicated with signs of raised ICP (altered conscious level).",
+            "According to NICE guidelines, antibiotics must be given at the earliest opportunity.",
+        ]
+    },
+    {
+        question: "You have just performed brainstem death tests on a patient with a poor grade subarachnoid haemorrhage. You have discussed organ donation with the family and the transplant coordinator is on their way. The nurse reports that she is having to increase the patient’s nordrenaline infusion in order to maintain a MAP of 70mmHg. What is your next action?",
+        options: [
+            "Insert an oesophageal Doppler for cardiac output monitoring",
+            "Do not increase the current ICU support since it is not in the patient’s best interests",
+            "Start vasopressin",
+            "Start tri-iodothyronine",
+            "Give methylpredisolone 15 mg/kg iv"
+        ],
+        answer: "a",
+        explanation: "The management of the brainstem dead donor is directed at restoring stability and to maintain or improve organ function... Appropriate cardiovascular goals such as HR 60–100 bpm, CVP <12 mmHg, MAP 60–80 mmHg, cardiac index >2.4l/min per m2... should be aimed for. In terms of management, the first priority is to restore an effective circulating volume with either colloid or crystalloid. Failure to promptly respond to appropriate fluid administration should mandate the use of more advanced cardiac output monitoring.",
+        keyPoints: [
+            "After brainstem death, profound vasodilation and relative hypovolemia occur, often leading to hemodynamic instability.",
+            "The goal is to optimize organ perfusion for potential donation.",
+            "Before escalating vasopressors, it is crucial to ensure adequate fluid resuscitation and assess cardiac output.",
+            "Therefore, the next logical step is to institute advanced hemodynamic monitoring (like an oesophageal Doppler) to guide fluid and vasopressor therapy effectively.",
+        ]
+    },
+    {
+        question: "A 20-year-old cyclist is involved in a high-speed road traffic collision. On arrival to A&E, you note that he has some blood around his nose and mouth and you suspect a facial fracture. His respiratory rate is 12/min, but the pattern is irregular. The heart rate is 100/min and BP 100/40mmHg. Glasgow Coma Score is 9/15 (E2 V2 M5), pupils equal and reactive to light. He had a brief, self-terminating generalized tonic–clonic seizure witnessed on his arrival to the department. An arterial blood gas analysis gives the following results: pO2 12 kPa, pCO2 6.0 kPa on 15l/min O2 via face mask. The next most important step in the management plan would be to:",
+        options: [
+            "Organize for transfer of the patient to a Level 1 Trauma centre with an anaesthetic escort",
+            "Load the patient with iv phenytoin",
+            "Transfer the patient immediately for a CT head",
+            "Intubate and ventilate immediately",
+            "Complete the secondary survey"
+        ],
+        answer: "d",
+        explanation: "The clinical feature that determines his immediate management is the inadequate ventilation. He has an abnormal pattern of respiration and the ABG shows relative hypoxaemia and hypercarbia on high-flow oxygen therapy. The priority is to secure the airway in order to adequately ventilate the patient in the presence of a serious head injury... NICE Guidelines published for the management of head injury state that patients presenting with: coma (GCS ≤ 8), loss of protective laryngeal reflexes, ventilatory insufficiency (hypoxaemia (PaO2 < 13 kPa on oxygen) or hypercarbia (PaCO2 > 6 kPa); spontaneous hyperventilation... or irregular respirations should be intubated and ventilated immediately.",
+        keyPoints: [
+            "The patient has multiple indications for immediate intubation based on NICE head injury guidelines.",
+            "These include: GCS < 9 (often cited as ≤ 8), ventilatory insufficiency (hypercarbia despite high-flow O2), and an irregular respiratory pattern, all suggesting brainstem involvement.",
+            "Securing the airway is the highest priority to prevent secondary brain injury from hypoxia and hypercarbia.",
+            "All other actions (CT scan, transfer, medications) should only happen after the airway is secured.",
+        ]
+    },
+    {
+        question: "Acute lung injury (ALI) and acute respiratory distress syndrome (ARDS) are common in sick patients, particularly in those admitted to critical care units. Knowledge of the pathogenesis and treatment of these disorders is important in intensive care medicine. Which of the following represents current knowledge of lung injury?",
+        options: [
+            "Cardiomegaly is generally not a feature of ARDS",
+            "The proliferative phase of ALI is accompanied by an increase in lung compliance",
+            "Pleural effusions are commonly seen in ALI",
+            "The acute phase of ALI includes eosinophilic alveolar infiltrates",
+            "Ventilation should be aimed at normalising blood gases"
+        ],
+        answer: "a",
+        explanation: "Acute lung injury (ALI) is a poorly understood syndrome characterized by non-cardiogenic pulmonary oedema and respiratory failure in the presence of critical illness. Cardiomegaly does not necessarily preclude the diagnosis, but cardiac causes are more likely in the presence of LV dysfunction. ALI is divided into three phases. The acute, or exudative phase is characterized by hypoxaemia, and reduced lung compliance... The subacute or proliferative phase is characterized by continuing hypoxaemia and reduced lung compliance...",
+        keyPoints: [
+            "ARDS is defined as non-cardiogenic pulmonary edema.",
+            "This means the pulmonary edema is due to increased permeability of the alveolar-capillary membrane, not due to left heart failure.",
+            "Therefore, in classic ARDS, the heart size on a chest X-ray is typically normal, and the pulmonary capillary wedge pressure is low/normal (<18 mmHg).",
+            "The presence of cardiomegaly would suggest a cardiogenic cause for the pulmonary edema.",
+        ]
+    },
+    {
+        question: "A general surgeon asks your advice on the management of a patient with inoperable pancreatic carcinoma who is currently an outpatient. The patient has severe abdominal pain that has failed to respond to a combination of paracetamol, diclofenac and codeine. Appropriate pain control interventions for this patient would not include?",
+        options: [
+            "Amitriptyline in escalating doses at night",
+            "Gabapentin in escalating doses three times daily",
+            "Oral morphine dosed according to pain",
+            "Training in the use of transcutaneous electrical nerve stimulation (TENS)",
+            "Admittance for a trial of thoracic epidural pain relief"
+        ],
+        answer: "a",
+        explanation: "Cancer pain, especially in the retroperitoneum, will have a significant neuropathic component that may be addressed by amitriptyline and gabapentin. Amitriptyline should be started first due to the low cost of the drug and prominent secondary analgesic activity. Morphine will be required for acute pain control and later for breakthrough pain when slow release morphine is added. TENS may be effective and should be tried. The thoracic epidural should be reserved as an option if subcutaneous PCA should prove ineffective.",
+        keyPoints: [
+            "The question asks what would NOT be an appropriate intervention. All the options listed are valid pain management strategies for pancreatic cancer pain.",
+            "Pancreatic cancer pain is often a mix of visceral and neuropathic pain.",
+            "Following the WHO analgesic ladder, stepping up to a strong opioid like morphine is appropriate.",
+            "Adding adjuvants for neuropathic pain like amitriptyline or gabapentin is also appropriate.",
+            "TENS and epidural analgesia are also valid interventions.",
+            "The provided explanation states amitriptyline *should* be started, making the question's premise that one of these is *not* appropriate, flawed. However, in the context of a 'single best answer' format where one must be chosen, there may be a subtle reason, but based on the text, all are appropriate.",
+        ]
+    },
+    {
+        question: "A 6-year-old child is booked for a tonsillectomy. The nurse informs you that they have been unable to weigh the child but have managed to perform some routine observations. Which of the following is most consistent with a healthy 6-year-old at rest?",
+        options: [
+            "Weight 25 kg, Heart rate 100, Breaths per min 20",
+            "Weight 20 kg, Heart rate 100, Breaths per min 20",
+            "Weight 20 kg, Heart rate 70, Breaths per min 25",
+            "Weight 25 kg, Heart rate 70, Breaths per min 30",
+            "Weight 25 kg, Heart rate 110, Breaths per min 30"
+        ],
+        answer: "a",
+        explanation: "The formula ([age x 3] + 7) is now considered better for older children... For a 6-year-old: ([6 x 3] + 7) = 25 kg. For children aged 5-12 years, expected respiratory rate is 20-25 breaths/min and heart rate is 80-120 bpm.",
+        keyPoints: [
+            "Use standard formulas to estimate weight: For a 6-year-old, the APLS formula is (3 x age) + 7 = (3 x 6) + 7 = 25 kg.",
+            "Know the normal physiological parameters for age.",
+            "For a 6-year-old (age 5-12), normal resting heart rate is 80-120 bpm.",
+            "For a 6-year-old (age 5-12), normal resting respiratory rate is 20-25 breaths/min.",
+            "Option 'a' (Weight 25kg, HR 100, RR 20) fits all these criteria perfectly.",
+        ]
+    },
+    {
+        question: "A 46-year-old mechanic is referred to the chronic pain clinic. He has a 6-month history of altered sensation, pain and reduced function in his right hand. His general practitioner has diagnosed complex regional pain syndrome (CRPS). He has been prescribed amitriptyline, gabapentin and nifedipine, the pain has improved slightly and he is receiving no other treatment. What treatment would you offer first at clinic today?",
+        options: [
+            "Prescribe 50% dimethyl sulfoxide cream",
+            "Offer a TENS machine and instruction in its use",
+            "Prescribe transdermal fentanyl",
+            "Offer intravenous guanethidine block",
+            "Request a course of physiotherapy"
+        ],
+        answer: "e",
+        explanation: "Physiotherapy is of benefit in maintaining and improving limb function and preventing secondary atrophy. The earlier it is commenced the better. It should be goal-directed and implemented such as to not aggravate the pain. This should be one of the first interventions offered.",
+        keyPoints: [
+            "The cornerstone of CRPS management is early mobilization and physical therapy.",
+            "Physiotherapy helps to maintain limb function, prevent contractures and muscle atrophy, and can aid in desensitization.",
+            "It is a crucial, non-pharmacological intervention that should be started as early as possible alongside medical management.",
+            "While other treatments have a role, physiotherapy is considered a first-line and essential component of a multidisciplinary approach.",
+        ]
+    },
+    {
+        question: "A 56-year-old female is undergoing posterior fossa craniotomy in the sitting position for debulking of a clival tumour. Thirty minutes after commencement of surgery, there is an abrupt fall in end-tidal carbon dioxide concentration from 4.5 kPa to 2 kPa accompanied by an audible change in the precordial Doppler signal. Which of the following interventions should be performed first?",
+        options: [
+            "Reposition the patient with the left side down",
+            "Administer an intravenous fluid bolus",
+            "Inform the surgeon and ensure the surgical field is covered with saline-soaked swabs",
+            "Aspirate immediately from the central venous catheter",
+            "Temporarily compress the patient’s jugular veins"
+        ],
+        answer: "c",
+        explanation: "The initial treatment priority in VAE is preventing the further entrainment of air, therefore communication with the operating surgeon and ensuring flooding of the operative site is essential. Other initial steps should proceed as follows: Increase FiO2 to 1.0, Lower patient’s head to raise venous pressure, Attempt aspiration of air from a right atrial catheter where present...",
+        keyPoints: [
+            "The presentation (sitting position, sudden drop in ETCO2, Doppler change) is pathognomonic for a venous air embolism (VAE).",
+            "The absolute first priority is to stop more air from entering the circulation.",
+            "This is achieved by immediately informing the surgeon, who must flood the surgical field with saline or wax the bone edges to cover the open venous sinus or vein that is the source of the air entry.",
+            "All other maneuvers (aspiration, positioning, fluids) are secondary to stopping the source.",
+        ]
+    },
+    {
+        question: "Peripheral nerve blocks can often be used in place of neuraxial blocks, and may reduce the need for postoperative opiates and their accompanying side effects. Which of the following is true?",
+        options: [
+            "Most operations on the foot can be performed under sciatic block",
+            "The saphenous nerve is a branch of the obturator nerve and supplies the medial area between the knee and the ankle",
+            "The sciatic nerve contains branches from L2–4 and S1–3",
+            "Clonidine is of no benefit in sciatic blocks",
+            "The Labat approach to the sciatic nerve requires the patient to be supine"
+        ],
+        answer: "a",
+        explanation: "In the majority of patients the sciatic nerve supplies the lateral aspect of the leg below the knee and most of the foot. In about 10% of individuals the saphenous nerve supplies a portion of the foot below the medial malleolus and must therefore be blocked if operating on this area. The saphenous nerve is a branch of the femoral nerve... The sciatic nerve is composed of branches from L4–5 and S1–3... Clonidine increases the duration of peripheral nerve blocks... In order to block the sciatic nerve using Labat’s approach, the patient must be semi-prone...",
+        keyPoints: [
+            "The sciatic nerve provides the vast majority of sensory innervation to the foot via its terminal branches (tibial and common peroneal nerves).",
+            "For most foot surgery, a sciatic nerve block alone is sufficient.",
+            "The exception is a small area on the medial aspect of the foot/ankle, which is supplied by the saphenous nerve (a branch of the femoral nerve). This may require a separate block for complete anaesthesia.",
+            "The other statements are false: saphenous nerve is from femoral, sciatic nerve roots are L4-S3, clonidine is a useful adjunct, and the Labat approach is done prone/lateral.",
+        ]
+    },
+    {
+        question: "A 33-year-old previously healthy female with a history of moderate alcohol use presents to the Emergency Department with 2 weeks of abdominal pain, constipation, abdominal distension and jaundice. Blood results revealed abnormal liver function tests and deranged clotting. Paracentesis is performed; the neutrophil count is 330mm−3. The most likely diagnosis is:",
+        options: [
+            "Klinefelter syndrome",
+            "Perforated small bowel",
+            "Hepatitis C",
+            "Spontaneous bacterial peritonitis",
+            "Haemochromatosis"
+        ],
+        answer: "d",
+        explanation: "The most likely diagnosis, given the history of alcohol excess, is alcoholic liver disease resulting in portal hypertension, ascites and a spontaneous bacterial peritonitis. This is confirmed by the elevated ascitic neutrophil count.",
+        keyPoints: [
+            "The patient has signs of decompensated liver disease (jaundice, ascites, coagulopathy) likely secondary to alcohol.",
+            "Spontaneous bacterial peritonitis (SBP) is a common and serious complication in patients with cirrhosis and ascites.",
+            "The diagnosis of SBP is confirmed by analysis of the ascitic fluid.",
+            "An ascitic fluid neutrophil count > 250 cells/mm³ is diagnostic for SBP.",
+        ]
+    }
+];
+
+
+    // --- DOM ELEMENTS ---
+    const quizContainer = document.getElementById('quiz-container');
+    const quizHeader = document.getElementById('quiz-header');
+    const questionCounter = document.getElementById('question-counter');
+    const progressBar = document.getElementById('progress-bar');
+    const questionArea = document.getElementById('question-area');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const feedbackContainer = document.getElementById('feedback-container');
+    const feedbackTitle = document.getElementById('feedback-title');
+    const feedbackText = document.getElementById('feedback-text');
+    const nextBtn = document.getElementById('next-btn');
+    const scoreContainer = document.getElementById('score-container');
+    const finalScore = document.getElementById('final-score');
+    const summarySection = document.getElementById('summary-section');
+    const noIncorrectMessage = document.getElementById('no-incorrect-message');
+    const incorrectQNumbers = document.getElementById('incorrect-q-numbers');
+    const incorrectAnswersSummary = document.getElementById('incorrect-answers-summary');
+    const restartBtn = document.getElementById('restart-btn');
+
+    // --- QUIZ STATE ---
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let incorrectAnswers = [];
+
+    // --- FUNCTIONS ---
+
+    function startQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        incorrectAnswers = [];
+        scoreContainer.classList.add('hidden');
+        quizHeader.classList.remove('hidden');
+        questionArea.classList.remove('hidden');
+        optionsContainer.classList.remove('hidden');
+        nextBtn.textContent = 'Next Question';
+        showQuestion();
+    }
+
+    function showQuestion() {
+        resetState();
+        const currentQuestion = quizData[currentQuestionIndex];
+        const questionNumber = currentQuestionIndex + 1;
+
+        // Update progress
+        questionCounter.innerText = `Question ${questionNumber} of ${quizData.length}`;
+        progressBar.style.width = `${(questionNumber / quizData.length) * 100}%`;
+        
+        // Display question
+        questionText.innerText = `E${questionNumber}\n${currentQuestion.question}`;
+
+        // Create and display options
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerHTML = `<span class="font-bold mr-3">${String.fromCharCode(97 + index)}.</span> ${option}`;
+            button.classList.add('option-btn', 'w-full', 'p-4', 'text-left', 'bg-white', 'border', 'border-slate-300', 'rounded-lg', 'hover:bg-slate-100', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400', 'disabled:cursor-not-allowed', 'disabled:opacity-70');
+            button.dataset.answer = String.fromCharCode(97 + index);
+            button.addEventListener('click', selectAnswer);
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    function resetState() {
+        nextBtn.classList.add('hidden');
+        feedbackContainer.classList.add('hidden');
+        feedbackContainer.classList.remove('bg-green-50', 'bg-red-50', 'border-green-500', 'border-red-500');
+        feedbackText.innerHTML = '';
+        while (optionsContainer.firstChild) {
+            optionsContainer.removeChild(optionsContainer.firstChild);
+        }
+    }
+
+    function selectAnswer(e) {
+        const selectedBtn = e.currentTarget;
+        const selectedAnswer = selectedBtn.dataset.answer;
+        const currentQuestion = quizData[currentQuestionIndex];
+        const correctAnswer = currentQuestion.answer;
+
+        // Disable all buttons
+        Array.from(optionsContainer.children).forEach(button => {
+            button.disabled = true;
+            // Highlight the correct answer
+            if (button.dataset.answer === correctAnswer) {
+                button.classList.add('correct');
+            }
+        });
+
+        if (selectedAnswer === correctAnswer) {
+            score++;
+            selectedBtn.classList.add('correct');
+            showFeedback(true, currentQuestion);
+        } else {
+            selectedBtn.classList.add('incorrect');
+            incorrectAnswers.push(currentQuestionIndex);
+            showFeedback(false, currentQuestion);
+        }
+
+        if (currentQuestionIndex === quizData.length - 1) {
+            nextBtn.textContent = 'Show Results';
+        }
+        nextBtn.classList.remove('hidden');
+    }
+
+    function showFeedback(isCorrect, question) {
+        feedbackContainer.classList.remove('hidden');
+        if (isCorrect) {
+            feedbackContainer.classList.add('bg-green-50', 'border', 'border-green-500');
+            feedbackTitle.textContent = 'Correct!';
+            feedbackTitle.classList.add('text-green-700');
+            feedbackTitle.classList.remove('text-red-700');
+            const pointsList = question.keyPoints.map(point => `<li><span class="text-green-600 font-bold mr-2">✔</span>${point}</li>`).join('');
+            feedbackText.innerHTML = `<p class="font-semibold mb-2">Key Exam Points:</p><ul class="list-none space-y-2">${pointsList}</ul>`;
+        } else {
+            feedbackContainer.classList.add('bg-red-50', 'border', 'border-red-500');
+            feedbackTitle.textContent = 'Incorrect';
+            feedbackTitle.classList.add('text-red-700');
+            feedbackTitle.classList.remove('text-green-700');
+            feedbackText.innerHTML = `<p class="font-semibold mb-2">Explanation:</p><p>${question.explanation}</p>`;
+        }
+    }
+
+    function showScore() {
+        resetState();
+        quizHeader.classList.add('hidden');
+        questionArea.classList.add('hidden');
+        optionsContainer.classList.add('hidden');
+        scoreContainer.classList.remove('hidden');
+
+        const scorePercent = Math.round((score / quizData.length) * 100);
+        finalScore.innerText = `${scorePercent}%`;
+        finalScore.style.color = scorePercent >= 70 ? '#2563eb' : (scorePercent >= 50 ? '#f59e0b' : '#ef4444');
+
+        if (incorrectAnswers.length === 0) {
+            noIncorrectMessage.classList.remove('hidden');
+            incorrectQNumbers.parentElement.classList.add('hidden');
+            incorrectAnswersSummary.innerHTML = '';
+        } else {
+            noIncorrectMessage.classList.add('hidden');
+            incorrectQNumbers.parentElement.classList.remove('hidden');
+            const qNumbers = incorrectAnswers.map(index => `E${index + 1}`).join(', ');
+            incorrectQNumbers.innerText = qNumbers;
+            
+            let summaryHTML = '';
+            incorrectAnswers.forEach(index => {
+                const q = quizData[index];
+                const qNum = index + 1;
+                const correctOptionLetter = q.answer;
+                const correctOptionIndex = correctOptionLetter.charCodeAt(0) - 97;
+                const correctOptionText = q.options[correctOptionIndex];
+
+                summaryHTML += `
+                    <div class="p-4 border border-slate-200 rounded-lg bg-slate-50">
+                        <p class="font-bold text-lg mb-2">E${qNum}: ${q.question}</p>
+                        <p class="mb-2"><span class="font-semibold">Correct Answer:</span> <span class="text-green-700 font-medium">${correctOptionLetter.toUpperCase()}. ${correctOptionText}</span></p>
+                        <p><span class="font-semibold">Explanation:</span> ${q.explanation}</p>
+                    </div>
+                `;
+            });
+            incorrectAnswersSummary.innerHTML = summaryHTML;
+        }
+    }
+
+    function handleNextButton() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            showQuestion();
+        } else {
+            showScore();
+        }
+    }
+
+    // --- EVENT LISTENERS ---
+    nextBtn.addEventListener('click', handleNextButton);
+    restartBtn.addEventListener('click', startQuiz);
+
+    // --- INITIALIZE QUIZ ---
+    startQuiz();
+</script>
+
+</body>
+</html>

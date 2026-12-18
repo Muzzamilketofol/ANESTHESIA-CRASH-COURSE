@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesiology Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* green-100 */
+            border-color: #22c55e !important; /* green-500 */
+            color: #166534; /* green-800 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* red-100 */
+            border-color: #ef4444 !important; /* red-500 */
+            color: #991b1b; /* red-800 */
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Header -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2 text-sm text-slate-600">
+                <p>Anesthesiology Board Review</p>
+                <p id="question-counter">Question 1 / 33</p>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 3%"></div>
+            </div>
+        </div>
+
+        <!-- Question -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-xl md:text-2xl font-semibold mb-6">Loading question...</h2>
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+        
+        <!-- Feedback -->
+        <div id="feedback-area" class="mt-6 hidden">
+            <div id="feedback-content" class="p-4 rounded-lg">
+                <!-- Feedback content goes here -->
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors duration-200 hidden">Next Question</button>
+        </div>
+    </div>
+
+    <div id="summary-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg hidden">
+        <h2 class="text-3xl font-bold text-center mb-4">Quiz Complete!</h2>
+        <p id="score-text" class="text-center text-xl text-slate-700 mb-6">Your score: 0 / 33</p>
+        
+        <div id="wrong-answers-summary" class="mb-6">
+            <!-- Summary of wrong answers will be inserted here -->
+        </div>
+
+        <div id="wrong-questions-list-container" class="mb-8">
+             <h3 class="text-xl font-semibold mb-3">Questions answered incorrectly:</h3>
+             <p id="wrong-questions-list" class="text-slate-600 bg-slate-100 p-3 rounded-md"></p>
+        </div>
+
+        <div class="text-center">
+            <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors duration-200">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: 1,
+                question: "After inguinal hernia surgery under general anesthesia a patient complains of paresthesias in the right hand. Which one of these pairings accounts for the most likely nerve damaged and area of concern?",
+                options: {
+                    A: "Ulnar nerve—second and third digits",
+                    B: "Ulnar nerve—fourth and fifth digits",
+                    C: "Median nerve—first and second digits",
+                    D: "Median nerve—fourth and fifth digits",
+                    E: "Ulnar nerve—third and fourth digits"
+                },
+                answer: "B",
+                keyPoints: [
+                    "Perioperative ulnar neuropathy is a surprisingly common and potentially preventable perioperative injury, accounting for roughly one-third of all nerve injury claims.",
+                    "Risk factors include male gender, hospitalization longer than 14 days, and patients who are very thin or obese.",
+                    "The ulnar nerve is responsible for sensation over the dorsal and palmar aspects of the fifth and half of the fourth finger.",
+                    "The median nerve innervates the palmar aspect of the thumb through the fourth digit (half) and the dorsal tips of the same fingers."
+                ],
+                explanation: "Perioperative ulnar neuropathy is a surprisingly common and potentially preventable perioperative injury. According to the American Society of Anesthesiologists Closed Claims Study Database, ulnar injury accounts for roughly one-third of all nerve injury claims. A review of over 1 million patients by Prielipp et al. found the incidence of ulnar neuropathy to be 1 per 2,729 patients. 9% of these had bilateral neuropathies. Factors associated with persistent ulnar neuropathy included male gender and a duration of hospitalization of more than 14 days ( p < 0.01). Neuropathy was more likely to develop in very thin and obese patients than in patients with average body habitus. Neither the type of anesthetic technique nor the patient position was found to be associated with this neuropathy. The ulnar nerve is responsible for sensation over the dorsal and palmar aspects of the fifth and half of the fourth finger with some variation. The motor supply is to the intrinsic muscles of the hand as well as the finger and wrist flexors. The median nerve innervates the entire palmar aspect of the thumb through fourth digit (half), and the dorsal tips (distal to the PIP [proximal interphalangeal] joint) of the same fingers. Its motor supply is to the forearm pronators and the muscles of the thumb, as well as some of the hand intrinsics. Injury most often occurs as the nerve passes through the carpal tunnel. Injury is manifested as thenar muscle wasting, numbness in the distribution described above, and paresthesias in the distribution of the nerve."
+            },
+            {
+                id: 2,
+                question: "A morbidly obese 32-year-old woman undergoes laparoscopic gastric banding under general anesthesia. A few hours after the procedure, she complains of wrist drop and weakness with thumb abduction. Which of these causes would likely explain her clinical scenario?",
+                options: {
+                    A: "Median nerve damage during technically difficult arterial line placement in the wrist",
+                    B: "Ulnar nerve damage due to excessively tight arm restraints",
+                    C: "Musculocutaneous nerve damage due to inadequate padding at the radial head",
+                    D: "Radial nerve damage due to excessive cycling of her blood pressure cuff",
+                    E: "Radial nerve damage during antecubital fossa IV placement"
+                },
+                answer: "D",
+                keyPoints: [
+                    "According to the ASA Closed Claims Database, the most frequent sites of perioperative nerve injury are the ulnar nerve (28%), brachial plexus (20%), lumbosacral nerve root (16%), and spinal cord (13%).",
+                    "Neuropathy is more likely to develop in very thin and obese patients.",
+                    "Radial nerve compression can occur from pressure from anesthesia screen bars or from frequent cycling of a blood pressure cuff.",
+                    "Radial nerve injury manifests as wrist drop and weakness with thumb abduction."
+                ],
+                explanation: "Patient positioning is often a compromise between the posture necessary for surgical exposure and the anatomic and physiologic arrangement that the patient can tolerate. The brachial plexus is a source of injury. According to a review of the American Society of Anesthesiologists (ASA) Closed Claims Database from 1999, 670 (16% of 4183) claims were for anesthesia-related nerve injury. The most frequent sites of injury were the ulnar nerve (28%), brachial plexus (20%), lumbosacral nerve root (16%), and spinal cord (13%). Ulnar nerve (85%) injuries were more likely to have occurred in association with general anesthesia, whereas spinal cord (58%) and lumbosacral nerve root (92%) injuries were more likely to occur with regional techniques. Ulnar nerve injury occurred predominately in men (75%) and was also more apt to have a delayed onset of symptoms (62%) than other nerve injuries. Spinal cord injuries were the leading cause of claims for nerve injury that occurred in the 1990s. Radial nerve compression can occur as the nerve passes dorsolaterally around the middle and lower portions of the humerus in the musculospiral groove. This can occur during periods of pressure from the vertical bars of an anesthesia screen or from frequent cycling of a blood pressure cuff. The radial nerve is responsible for wrist extension and thumb abduction as well as sensation to the “snuff box,” the webspace between the thumb and index finger. Medial nerve dysfunction may be a result of trauma to the antecubital fossa, such as during a difficult intravenous catheter placement. The mechanism for ulnar neuropathy is often compression at the cubital tunnel by the cubital tunnel retinaculum with elbow flexion, or, in elbow extension, compression of the ulnar nerve around the medial epicondyle."
+            },
+            {
+                id: 3,
+                question: "You are called to the bedside of a diabetic patient who has a continuous epidural catheter in place, 4 days after exploratory laparotomy for a small bowel obstruction. He has appropriate abdominal pain relief but notes significant back pain at the insertion site as well as fever and an inability to move his legs. What is the next step of action?",
+                options: {
+                    A: "Halve the epidural rate and re-evaluate the patient in 4 hours.",
+                    B: "Continue the epidural and obtain a stat neurosurgical consult.",
+                    C: "Stop the epidural and perform stat plain film x-rays.",
+                    D: "Stop the epidural and perform an emergent MRI.",
+                    E: "Stop the epidural and administer oral opioids."
+                },
+                answer: "D",
+                keyPoints: [
+                    "Epidural abscess often presents days to weeks after neuraxial blockade.",
+                    "Key risk factors include diabetes, alcoholism, malignancy, or an immunocompromised state.",
+                    "If an epidural abscess is suspected (back pain at site, fever, neurological deficit), immediate evaluation with an emergent MRI is warranted.",
+                    "Definitive treatment is urgent laminectomy and decompression, along with antibiotic therapy covering S. aureus."
+                ],
+                explanation: "Epidural abscess is a rare but potentially catastrophic complication of neuraxial anesthesia. Most epidural abscesses present days to weeks after neuraxial blockade, in contrast to localized skin infections, which typically present sooner, with more local tissue edema and drainage. Most patients with spinal epidural abscesses have other comorbidities such as diabetes, alcoholism, malignancy, or an immunocompromised state. If an epidural abscess is suspected, immediate evaluation with MRI is warranted. If confirmatory, an urgent laminectomy and decompression would be the definitive treatment. Antibiotic therapy, pending microbiology results, should be initiated to cover both S. aureus, the most common pathogen, as well as gram-negative bacilli due to the risk of catastrophic consequences. Benzon et al. relate that the pathology of an epidural abscess most often results from one of five mechanisms: “(1) direct inoculation of bacteria either at the time of epidural catheter insertion or by contaminated injection/infusion; (2) contiguous spread from a nearby site of infection; (3) spinal instrumentation/neurosurgery; (4) lymphatic spread from a paraspinous lesion; or (5) hematogenous spread, which is thought to be the most common mechanism.”"
+            },
+            {
+                id: 4,
+                question: "Which of these mechanisms is responsible for the effect of nonsteroidal anti-inflammatory drugs (NSAIDs) on the peripheral nervous system?",
+                options: {
+                    A: "NSAIDs work to prevent sensitization of the peripheral nociceptors by affecting prostaglandin formation.",
+                    B: "Most of the COX-inhibitory activity lies within the R enantiomer.",
+                    C: "NSAIDs are rapidly absorbed and highly dependent on renal elimination.",
+                    D: "The toxicity of NSAIDs is unrelated to their plasma half-lives.",
+                    E: "NSAIDs’ ability to affect pain depends on their COX-1 modulatory properties."
+                },
+                answer: "A",
+                keyPoints: [
+                    "The primary mechanism of NSAIDs is preventing the sensitization of peripheral nociceptors by diminishing prostaglandin formation through COX enzyme inhibition.",
+                    "COX-1 regulates renal, vascular, and gastric homeostasis, while COX-2 primarily affects pain.",
+                    "NSAIDs are metabolized in the liver with little dependence on renal elimination.",
+                    "Most COX-inhibitory activity lies within the S form (S enantiomer), not the R form."
+                ],
+                explanation: "NSAIDs are characterized by their ability to inhibit the COX enzyme. The most commonly known mechanism of action is the prevention of sensitization of the peripheral nociceptors by diminishing prostaglandin formation. As different NSAIDs block COX to different degrees, membrane stabilization has also been suggested as a mechanism of action. COX-1 produces prostaglandins that regulate renal, vascular, and gastric homeostasis, while COX-2 affects pain. NSAIDs have multiple sites of action in the central nervous system as well. They have been shown to reduce hyperalgesia evoked by substance P and NMDA. Most of the COX-inhibitory activity lies within the S form. NSAIDs are metabolized in the liver with little dependence on renal elimination. The toxicity may be related to their plasma half-lives; the greater the half-life, the greater the risk of toxicity."
+            },
+            {
+                id: 5,
+                question: "Which of these guidelines is NOT included in the Federation of State Medical Boards “Model Guidelines for the Use of Controlled Substances for the Treatment of Pain”?",
+                options: {
+                    A: "Periodic review of medications and implementation of personalized treatment plans for each patient",
+                    B: "Informed consent and agreement for treatment",
+                    C: "Proper documentation for opioid efficacy and safety and review of untoward side effects",
+                    D: "Responsibility of prescribing provider to prescribe opioids for aberrant patients to avoid withdrawal",
+                    E: "All items above are included in the FSMB guidelines."
+                },
+                answer: "D",
+                keyPoints: [
+                    "Chronic opioids are generally a second-line therapy after nonopioid medications or other interventions have failed.",
+                    "The Federation of State Medical Boards (FSMB) guidelines include: patient evaluation, individualized treatment plans, informed consent, periodic review, consultation, and proper documentation.",
+                    "There are no FSMB guidelines stating that opioids must be prescribed to a patient to avoid withdrawal; this is determined on a case-by-case basis."
+                ],
+                explanation: "Opioids are a common component of pain-management plans throughout the United States; as the use has increased, more stringent guidelines have been put in place to help avoid diversion and misuse as complications of therapy. Opioid use in chronic nonmalignant pain (CNMP) has been controversial, in part due to these issues. Generally, opioids are used as a second-line therapy once nonopioid medications or other therapeutic interventions have failed. In 1998 the House of Delegates of the Federation of State Medical Boards of the United States established and adopted the “Model Guidelines for the Use of Controlled Substances for the Treatment of Pain.” Section III outlines these guidelines: 1. Evaluation of the Patient—a complete medical history and physical exam must be conducted and documented in the medical record; 2. Treatment Plan—this should outline objectives that will determine treatment success and should be individualized for each patient; 3. Informed Consent and Agreement for Treatment—risks and benefits should be discussed and an agreement (with monitoring details such as urine drug screens) should be implemented; 4. Periodic Review—at reasonable intervals a physician should review the plan and evaluation toward initially stated objectives; 5. Consultation—the physician should be willing to refer the patient to other providers as necessary; 6. Medical Records—records should contain documentation of the previous guidelines and should be readily available for review; 7. Compliance with Controlled Substances Laws and Regulations—the physician should be licensed within the state and comply with federal and state regulations. Regarding patients who have been aberrant, the physician must determine the appropriate course of action on a case-by-case basis. There are no guidelines stating that opioids must be prescribed to a patient to avoid withdrawal."
+            },
+            {
+                id: 6,
+                question: "A 78-year-old woman presents to the pain clinic with vague abdominal pain of 2 months’ duration; on further questioning, the description of her symptoms is concerning for abdominal malignancy. Which of these statements is least likely to occur with malignant visceral pain?",
+                options: {
+                    A: "She complains of a 20-lb unintentional weight loss over the past 6 months that has not improved with dietary supplementation.",
+                    B: "Pain is highly specific, noted as a periumbilical “burning” pain.",
+                    C: "Eating causes bouts of severe pain; at times of fasting the pain is more dull in nature.",
+                    D: "She is able to function with oral NSAIDs during the day but at night complains that the pain intensifies significantly.",
+                    E: "The patient notes that her pain is continuous, but typically worse at night."
+                },
+                answer: "B",
+                keyPoints: [
+                    "Most visceral pain is described as crampy and difficult to localize due to a lack of specificity in innervation.",
+                    "Somatic pain, in contrast, presents as sharp, throbbing pain that is easily localized.",
+                    "A change in constitutional symptoms (e.g., unintentional weight loss) is suspicious for malignancy.",
+                    "Most cancer pain is continuous with varying intensity, and is often worse at night."
+                ],
+                explanation: "In assessing cancer pain patients, it is important to get a focused history and physical to include all symptoms a patient may be experiencing. For most cancer pain patients, there are multiple factors contributing to the overall picture, and it is important to note whether the presentation is chronic or acute and also whether the symptoms are related to cancer progression, related to therapeutic intervention (medication side effects), or completely unrelated to their disease (another comorbidity). The severity and temporal profile of each complaint should be assessed. Change in constitutional symptoms, such as unintentional weight loss, is suspicious for malignancy. Most visceral pain is described as crampy and difficult to localize as there is a lack of specificity for innervation as compared with somatic pain, which presents as sharp, throbbing pain that is easily localized. Most cancer pain is continuous with variation in intensity, often worse at night. Cancer pain is often associated with paroxysms of pain with certain movements."
+            },
+            {
+                id: 7,
+                question: "A 42-year-old woman has recently been diagnosed with stage 2 orofacial cancer and presents to the pain clinic with continued pain despite 800 mg of ibuprofen three times daily and 1,000 mg of acetaminophen three times daily. Which of these would be considered next step for her pain management according to the World Health Organization (WHO) ladder?",
+                options: {
+                    A: "Sustained-release oxycodone 10 mg twice daily",
+                    B: "Neurolytic maxillary nerve block",
+                    C: "Hydrocodone/acetaminophen 7.5 mg/500 mg three times daily",
+                    D: "Immediate-release morphine 50 mg three times daily",
+                    E: "Gabapentin 600 mg twice daily"
+                },
+                answer: "C",
+                keyPoints: [
+                    "The WHO three-step ladder is a template for cancer pain management based on pain severity.",
+                    "Step 1: Non-opioids like acetaminophen and NSAIDs for mild pain.",
+                    "Step 2: 'Weak' opioids (e.g., hydrocodone, codeine), often in combination with non-opioids, for mild to moderate pain.",
+                    "Step 3: 'Strong' opioids (e.g., morphine, fentanyl) for moderate to severe pain.",
+                    "The patient is on Step 1 medications; the next step for persisting pain is a Step 2 'weak' opioid like hydrocodone/acetaminophen."
+                ],
+                explanation: "The use of oral analgesics is considered essential to management of cancer pain. In 1988 the WHO first promoted the Canadian three-step ladder for cancer pain management. It provides a template that can be used according to the severity of the patient’s pain. Step 1 includes acetaminophen and NSAIDs. These are available without prescription and are used as first-line therapy for mild pain. Step 2 includes “weak” opioids available as combinations with acetaminophen or aspirin such as hydrocodone/acetaminophen and oxycodone/acetaminophen, which have a ceiling amount due to the safe amount of acetaminophen that can be administered. Step 3 is used for severe pain or when the medications from Step 2 are ineffective in controlling pain. Step 3 includes fentanyl and hydromorphone. Interventions are not noted on the WHO ladder but are informally referenced as “Step 4.”"
+            },
+            {
+                id: 8,
+                question: "A 58-year-old patient presents to the pain clinic for interventional treatment of a known malignancy. Which of these pairings would be an appropriate treatment for the stated cancer?",
+                options: {
+                    A: "A neurolytic celiac plexus block used for the treatment of sacral metastases",
+                    B: "A therapeutic superior hypogastric plexus block used for the treatment of a large pancreatic neoplasm",
+                    C: "A neurolytic superior hypogastric plexus block used for the treatment of primary mesothelioma",
+                    D: "A neurolytic celiac plexus block used for a pancreatic head neoplasm",
+                    E: "None of the above"
+                },
+                answer: "D",
+                keyPoints: [
+                    "Neurolytic blocks are not commonly used for nonmalignant pain due to risk of denervation dysesthesia.",
+                    "The celiac plexus is located at the level of T12-L1 and provides autonomic supply to the liver, pancreas, gallbladder, stomach, spleen, kidneys, intestines, and adrenal gland.",
+                    "A celiac plexus block is appropriate for pain control in pancreatic cancer.",
+                    "The superior hypogastric plexus is located at L5-S1 and a block can be used for cancer of the pelvis."
+                ],
+                explanation: "Neurolytic visceral nerve blocks can be performed for both cancer and noncancer pain; however, due to the regrowth of axons and the risk for development of central pain mechanisms (denervation dysthesia), these are not commonly performed for nonmalignant pain. Also, pain in cancer patients is often mediated through multiple mechanisms, which may involve a combination of somatic and neuropathic pain. Thus, visceral nerve blocks are often used in conjunction with medications and other therapies. The celiac plexus is located in the retroperitoneum at the level of the T12 and L1 vertebrae. The technique sometimes involves placing bilateral needles. The plexus itself can be approached anteriorly or posteriorly; however, the classic technique involves needle placement anterior to the body of L1. Alternatively, a splanchnic nerve block can be performed at the anterolateral surface of T12 and/or T11. The celiac plexus provides autonomic supply to the liver, pancreas, gallbladder, stomach, spleen, kidneys, intestines, and adrenal gland. The superior hypogastric plexus is located in the retroperitoneum, extending from the fifth lumbar vertebral body to the upper third of the first sacral vertebral body. A superior hypogastric plexus block can be utilized in cancer of the pelvis."
+            },
+            {
+                id: 9,
+                question: "A 46-year-old patient status post Morton’s neuroma reconstruction presents 1 week later with pain out of proportion to exam. Which of these symptoms is LEAST likely to be associated with complex regional pain syndrome (CRPS), type I?",
+                options: {
+                    A: "Color change in the affected extremity",
+                    B: "Poor nail growth and hair loss in the affected extremity",
+                    C: "Depression and anger in conjunction with physical findings",
+                    D: "A known injury to a peripheral nerve",
+                    E: "Diffuse foot pain extending beyond the immediate area of the reconstruction"
+                },
+                answer: "D",
+                keyPoints: [
+                    "CRPS describes a phenomenon previously called reflex sympathetic dystrophy.",
+                    "Symptoms are often non-dermatomal and extend beyond the area of initial injury.",
+                    "Most patients exhibit pain out of proportion to exam, sensory changes, trophic changes (hair/nail growth), inflammatory changes, motor involvement, and psychological components (anxiety/depression).",
+                    "CRPS Type I occurs *without* a definable nerve lesion. CRPS Type II (causalgia) occurs when a definable nerve lesion *is* present."
+                ],
+                explanation: "CRPS is a term that describes a phenomenon that was previously called reflex sympathetic dystrophy. Complex describes the varied nature of the syndrome, as some patients present with greatly differing states of involvement. Regional implies that the symptoms are often non-dermatomal, and often extend beyond the area of initial injury. Syndrome notes the constellation of symptoms associated with the injury. As “sympathetic” dysfunction may or may not be present, it has been removed from the revised definition. Most patients exhibit pain out of proportion to exam, a variable clinical course, sensory changes, trophic and inflammatory changes, and some type of motor involvement. A psychological component such as anxiety and depression is often present as well. The exact mechanism for CRPS is unknown. However, it is theorized that an initial injury activates nociceptors that subsequently develop adrenergic sensitivity; this activity maintains the central nervous system in a sensitized state. Continued input from ectopic generators or coupling between sensory afferent fibers and sympathetic fibers maintains the state of hyperexcitability."
+            },
+            {
+                id: 10,
+                question: "A 67-year-old man presents 2 months after ankle reconstruction with continued severe pain, swelling, and functional loss in the affected foot. His presentation is suspicious for complex regional pain syndrome. Which of these procedures would be effective in targeting the sympathetic fibers to the foot?",
+                options: {
+                    A: "Celiac plexus block",
+                    B: "Stellate ganglion sympathetic block",
+                    C: "Lumbar sympathetic block",
+                    D: "Ganglion impar sympathetic block",
+                    E: "Lumbar epidural steroid injection"
+                },
+                answer: "C",
+                keyPoints: [
+                    "Peripheral sympathetic blocks are used in the treatment of CRPS.",
+                    "A lumbar sympathetic block targets the sympathetic chain along the L2 and L3 vertebral bodies and is used for sympathetically mediated pain in the lower extremities.",
+                    "A stellate ganglion block targets the cervicothoracic ganglion and is used for CRPS of the hand or arm.",
+                    "A celiac plexus block is used for visceral pain (e.g., pancreas).",
+                    "A ganglion impar block is used for sympathetically mediated perineal pain."
+                ],
+                explanation: "Peripheral sympathetic blocks have been used in the treatment of complex regional pain syndrome (CRPS) or for cases suspicious for sympathetic involvement. Patients exhibiting symptoms of CRPS may exhibit sensory changes such as allodynia and hyperalgesia; autonomic dysfunction with swelling, color change, or decreased temperature; motor impairment; psychological issues such as anxiety or depression; and trophic and inflammatory changes such as poor nail and hair growth. The indications for lumbar sympathetic blocks include sympathetically mediated pain in the lower extremities, vascular insufficiency syndromes, and for management of neuralgic pain after trauma or limb amputation. The lumbar sympathetic chain lies along the anterolateral surface of the L2 and L3 vertebral bodies. Celiac plexus blockade is used for visceral pain, including the gallbladder, stomach, and pancreas. The stellate ganglion block targets the cervicothoracic ganglion. Indications include head or facial pain, neck pain, Raynaud’s disease, circulatory pain, and CRPS of the hand or arm. The ganglion impar is the termination of the sympathetic chains, located just anterior to the sacrococcygeal junction. Indications include sympathetically mediated perineal pain."
+            },
+            {
+                id: 11,
+                question: "Immediately after undergoing a sympathetic blockade for pancreatic cancer, a patient notices difficulty breathing and is noted to be hypoxic. What is the most likely cause of this clinical presentation?",
+                options: {
+                    A: "Pneumonia",
+                    B: "Pulmonary embolism",
+                    C: "Diaphragmatic paralysis",
+                    D: "Respiratory depression from procedural sedation",
+                    E: "Pneumothorax"
+                },
+                answer: "E",
+                explanation: "Visceral pain from pancreatic cancer is mediated by the celiac plexus. The plexus lies at the level of the T12 and L1 vertebrae, anterior to the crura of the diaphragm, and encases the anterolateral abdominal aorta. It is composed of both sympathetic and parasympathetic nerve fibers and provides autonomic supply to the liver, pancreas, gallbladder, stomach, kidneys, spleen, intestines, and adrenal glands. Neurolytic blocks are performed for carcinomas of these organs. A meta-analysis done in 1995 by Eisenberg et al. on neurolytic celiac plexus blocks showed partial to complete pain relief in 90% of patients 3 months after treatment and 70% to 90% of patients up to death. Even under fluoroscopy or CT guidance, complications may occur with this procedure. Pneumothorax is a known complication of the block if the needle placement is too cephalad; however, pneumonia is unlikely to present this acutely during a procedure. This patient is at risk for pulmonary embolism given his cancer diagnosis, but it would be unlikely to be associated with the celiac plexus blockade. Diaphragmatic paralysis is a complication of phrenic nerve blockade after an interscalene brachial plexus block."
+            },
+            {
+                id: 12,
+                question: "The patient continues to cough and complain of dyspnea despite supplemental O2 administration per nasal cannula. He is noted to have distended neck veins and tracheal deviation with decreased breath sounds over the left chest. What would be the most appropriate next step?",
+                options: {
+                    A: "Needle decompression with a 14- to 16-gauge intravenous cannula inserted into the second rib space in the left mid-clavicular line",
+                    B: "Immediate induction and endotracheal intubation",
+                    C: "Positive-pressure bag-mask ventilation with cricoid pressure",
+                    D: "Obtain a chest x-ray and proceed with chest tube insertion at the right fifth intercostal space slightly anterior to the mid-axillary line.",
+                    E: "Immediate consultation of general surgery"
+                },
+                answer: "A",
+                keyPoints: [
+                    "The celiac plexus lies at the level of T12-L1, anterior to the diaphragm's crura.",
+                    "Pneumothorax is a known complication of a celiac plexus block if the needle placement is too cephalad.",
+                    "Signs of tension pneumothorax include distended neck veins, tracheal deviation, tachypnea, hypoxia, and hypotension.",
+                    "Hemodynamic decompensation is an indication for immediate needle decompression.",
+                    "The technique for needle decompression is using a 14- to 16-gauge intravenous cannula inserted into the second rib space in the mid-clavicular line."
+                ],
+                explanation: "This patient has developed a tension pneumothorax after a celiac plexus block. Distended neck veins, tracheal deviation, tachypnea, hypoxia, and hypotension are all ominous signs. Additionally, he may present with anxiety. Hemodynamic decompensation is an indication for immediate needle decompression. Immediate endotracheal intubation may be avoided if the decompression is successful. Positive-pressure ventilation may be necessary if the patient continues to decline. A chest x-ray is appropriate but may delay treatment if tension pneumothorax is clinically suspected."
+            },
+            {
+                id: 13,
+                question: "A patient has undergone neurolytic celiac plexus block for gastric carcinoma and is now complaining of weakness and dizziness on standing. After a celiac plexus block, what would be the most common expected side effects?",
+                options: {
+                    A: "Nausea and vomiting",
+                    B: "Diarrhea and gastroesophageal reflux",
+                    C: "Hypotension and diarrhea",
+                    D: "Hypotension and vomiting",
+                    E: "Permanent motor paralysis"
+                },
+                answer: "C",
+                keyPoints: [
+                    "Due to sympathetic blockade of the bowel during a celiac plexus block, common side effects include diarrhea (up to 50% of patients) and orthostatic hypotension (1-3% of patients).",
+                    "Procedure-related hypotension may be ameliorated by administering preprocedural IV fluids.",
+                    "Loperamide or other antidiarrheal agents may be used for the treatment of block-induced diarrhea.",
+                    "Other complications include backache, retroperitoneal hemorrhage, and transient motor paralysis."
+                ],
+                explanation: "Despite using fluoroscopic or CT guidance, complications may arise with celiac plexus blockade. Diarrhea due to the sympathetic blockade of the bowel is common, occurring in up to 50% of patients. Orthostatic hypotension may occur in 1% to 3% of patients after the block for up to 5 days. Treatments for both include increased fluid intake and bedrest. Loperamide or other antidiarrheal agents may also be used. Given the risk of diarrhea, this block should be avoided in patients with bowel obstructions. Other complications include backache from needle trauma, retroperitoneal hemorrhage, vascular injury, thoracic duct injury, and transient motor paralysis thought due to spasm of the lumbar segmental arteries that perfuse the spinal cord."
+            },
+            {
+                id: 14,
+                question: "A 43-year-old patient has been prescribed baclofen for acute muscle spasms and low back pain. What is the mechanism of baclofen?",
+                options: {
+                    A: "It blocks the release of calcium in the sarcoplasmic reticulum.",
+                    B: "It acts as a GABA-B receptor agonist.",
+                    C: "It is a centrally acting alpha 2 adrenergic agonist.",
+                    D: "It is a benzodiazepine that has antispastic effect on the spinal cord.",
+                    E: "It acts on ventral roots of the spinal cord."
+                },
+                answer: "B",
+                keyPoints: [
+                    "Baclofen is a GABA-B receptor agonist.",
+                    "It binds to presynaptic GABA receptors in the dorsal horn of the spinal cord, decreasing the release of excitatory neurotransmitters.",
+                    "It is often used to treat spasticity of spinal cord origin.",
+                    "Intrathecal baclofen withdrawal can present with hallucinations, psychosis, hyperthermia, seizures, and autonomic dysfunction, resembling sepsis or neuroleptic malignant syndrome."
+                ],
+                explanation: "Baclofen is a GABA-B receptor agonist; it binds to presynaptic GABA receptors in the dorsal horn of the spinal cord. By binding to GABA-B receptors, it decreases the release of excitatory neurotransmitters at the spinal cord level. It is often used to treat spasticity of spinal cord origin. Usual starting dose is 5 mg three times daily, titrated upward to a maximum daily dose of 80 to 100 mg. It is rapidly absorbed and only a small amount crosses the blood–brain barrier. Baclofen can also be administered intrathecally, which provides a faster route to the CSF and also may avoid systemic side effects as compared with oral administration. Rare complications of intrathecal baclofen administration include sedation, orthostatic hypotension, and pump-related complications. Intrathecal baclofen withdrawal can present with hallucinations, psychosis, hyperthermia (classically cyclic fevers), seizures, tachycardia, muscle rigidity, or autonomic dysfunction. It can resemble both sepsis and neuroleptic malignant syndrome."
+            },
+            {
+                id: 15,
+                question: "A 25-year-old patient with acute-onset cervical pain after heavy lifting has been given a prescription for tramadol in the emergency room. Which of these is NOT associated with tramadol administration and ingestion?",
+                options: {
+                    A: "Tramadol is a schedule II substance, necessitating frequent review and documentation from the prescribing physician.",
+                    B: "Tramadol has several mechanisms of activity, including μ agonist activity and inhibition of serotonin reuptake.",
+                    C: "Tramadol 1 to 2 mg/kg has been used successfully in the pediatric population.",
+                    D: "Tramadol has been associated with seizure activity in those with a history of alcohol abuse.",
+                    E: "Tramadol is one-tenth as potent as morphine."
+                },
+                answer: "A",
+                keyPoints: [
+                    "Tramadol is a weak opioid agonist at the μ receptor and also inhibits norepinephrine and serotonin reuptake.",
+                    "It is one-tenth as potent an analgesic as morphine.",
+                    "Tramadol is NOT a schedule II narcotic (it is Schedule IV).",
+                    "Caution should be used in patients taking SSRIs or SNRIs.",
+                    "Patients with a history of alcohol abuse are at higher risk for seizures when taking tramadol."
+                ],
+                explanation: "Tramadol is a weak opioid agonist at the μ receptor but also has properties of inhibition of norepinephrine and serotonin reuptake. It is one-tenth as potent an analgesic as morphine and has fewer respiratory effects than morphine. It is not a schedule II narcotic, and was initially thought to have little abuse potential. However, this may not be completely true for a small population of patients. It has been used successfully in pediatric pain, osteoarthritis of adults, fibromyalgia, and diabetic neuropathy. Side effects include sedation, nausea, headache. Caution should be used in patients taking other selective serotonin reuptake inhibitors (SSRIs) or other selective serotonin and norepinephrine inhibitors (SNRIs). Patients with a history of alcohol abuse are at higher risk for seizures."
+            },
+            {
+                id: 16,
+                question: "Which of these statements best describes cocaine’s mechanism of action?",
+                options: {
+                    A: "Prevents dopamine reuptake, resulting in increased neurotransmitter concentrations",
+                    B: "Promotes dopamine uptake in the neurosynapse, potentiating transmission in the ventral tegmental region",
+                    C: "Enhances norepinephrine uptake",
+                    D: "Prevents nitric oxide reuptake, leading to sensitization in the amygdala",
+                    E: "Decreases dopamine concentrations in the brain"
+                },
+                answer: "A",
+                explanation: "Cocaine is a prevalent drug of abuse in the American population. In the early 2000s, more than 23 million Americans were estimated to have used cocaine at some time in their lives. Cocaine effectively blocks the transporter that allows reuptake of dopamine from the synapse, leading to increased dopamine concentrations in the brain. Dopamine also blocks both norepinephrine and serotonin uptake, leading to increased postsynaptic concentrations of these excitatory neurotransmitters."
+            },
+            {
+                id: 17,
+                question: "A 25-year-old man presents in the trauma bay after sustaining a gunshot wound to the left abdomen. He is tachycardic and hypotensive and noted to have a rapidly expanding abdomen, with concern for hemoperitoneum. A urine drug screen is positive for cocaine metabolites. Which of these statements about cocaine use in anesthesia is FALSE?",
+                options: {
+                    A: "The addition of epinephrine to cocaine to promote vasoconstriction during local anesthesia is superfluous.",
+                    B: "Ephedrine is indicated treatment for hypotension in chronic cocaine addicts.",
+                    C: "Cocaine can facilitate the development of epinephrine-induced cardiac dysrhythmias under halothane anesthesia.",
+                    D: "Patients with a history of cocaine abuse may exhibit bradycardia with severe hypovolemia.",
+                    E: "Cocaine has both local anesthetic and vasoconstrictive properties."
+                },
+                answer: "B",
+                keyPoints: [
+                    "Cocaine prevents the reuptake of dopamine, serotonin, and norepinephrine, increasing their postsynaptic concentrations.",
+                    "Cocaine is the only local anesthetic that inherently produces vasoconstriction.",
+                    "Chronic cocaine use leads to postsynaptic receptor downregulation, making direct-acting vasoconstrictors more effective than indirect-acting agents like ephedrine.",
+                    "Sympathomimetics can exacerbate the effects of cocaine and should not be used in patients with acute intoxication."
+                ],
+                explanation: "Cocaine’s mechanism of action involves preventing the reuptake of multiple neurotransmitters (dopamine, serotonin, and norepinephrine), thus increasing their postsynaptic concentrations. Chronic use of cocaine leads to postsynaptic receptor downregulation. Direct-acting vasoconstrictors may be more effective in these cases than the indirect-acting ephedrine. Although in acute intoxication cocaine causes tachycardia and hypertension, in chronic abuse patients may exhibit bradycardia during severe hypovolemia. Cocaine also has local anesthetic properties and is the only local anesthetic that inherently produces vasoconstriction. Therefore, the addition of epinephrine would be superfluous. Animal studies have shown that after pretreatment with epinephrine, cocaine facilitates the development of epinephrine-induced cardiac dysrhythmias during halothane anesthesia. Cocaine is contraindicated in hypertensive patients or in patients on monoamine oxidase inhibitor therapy or tricyclic antidepressants. Sympathomimetics can exacerbate the effects of cocaine and should not be used in patients who have been abusing the drug, especially during periods of acute intoxication."
+            },
+            {
+                id: 18,
+                question: "A 56-year-old woman with a 20-year history of diabetes mellitus presents to an outpatient surgery center for carpal tunnel release. Which of these statements is correct regarding metabolic causes of peripheral neuropathies?",
+                options: {
+                    A: "Carpal tunnel syndrome occurs more than twice as frequently in the diabetic population.",
+                    B: "Along with associations with acute lymphocytic lymphoma, amyloidosis can contribute to a severe, progressive polyneuropathy involving motor fibers.",
+                    C: "Thallium ingestion may lead to an insidious, chronic polyneuropathy.",
+                    D: "AIDS-related polyneuropathy typically presents as allodynia in the feet with normal electromyographic (EMG) studies.",
+                    E: "Diseases characterized by inflammation, such as rheumatoid arthritis, can exert pressure on the median nerve but rarely cause carpal tunnel syndrome."
+                },
+                answer: "A",
+                keyPoints: [
+                    "Diabetic neuropathy has multiple causes and presentations, from distal sensory loss to truncal neuropathy.",
+                    "Entrapment neuropathies, like carpal tunnel syndrome, are more frequent in diabetics.",
+                    "Diabetic neuropathy typically presents with sensory alterations in a 'stocking-and-glove' distribution.",
+                    "Up to 30% of patients with AIDS may develop painful neuropathy and allodynia, with EMG studies often revealing denervation."
+                ],
+                explanation: "Peripheral polyneuropathy in diabetics is associated with multiple causes. Likewise, it can have multiple presentations, ranging from distal sensory loss that usually begins in the lower extremities to truncal neuropathy that may mimic a myocardial infarction. Entrapment neuropathies are known to be more frequent in diabetics than in nondiabetics. Amyloidosis refers to a range of clinical conditions characterized by the deposition of amyloid proteins in various tissues throughout the body. It can be primary or familial in nature. Primary amyloidosis (AL) involves overproduction of proteins by plasma cells and is often treated with chemotherapy. Amyloidosis can also be a result of multiple myeloma (AA), familial, or associated with other chronic illnesses. As the neuropathy progresses, sensorimotor function is affected and there is loss of reflexes. Thallium ingestion is associated with an acute onset of gastrointestinal symptoms. Confusion, psychosis, and convulsions may occur within seven days of exposure. One of the earliest findings, within 2 to 3 days, is a rapidly progressive peripheral neuropathy. Alopecia is noted within weeks after the exposure. As many as 30% of patients with AIDS may develop painful neuropathy. Allodynia may occur, resulting in affected gait. Other neurologic symptoms include paresthesias in a “stocking-and-glove” distribution and autonomic dysfunction. EMG studies often reveal evidence of denervation. Disease states that are characterized by inflammation, such as rheumatoid arthritis or infections, can exert pressure on the median nerve, leading to exacerbation of carpal tunnel. Additionally, alterations in the balance of body fluids during pregnancy or menopause or due to kidney failure may also increase the pressure within the carpal tunnel and lead to median nerve irritation. Of note, carpal tunnel associated with pregnancy typically resolves without treatment after the pregnancy has concluded."
+            },
+            {
+                id: 19,
+                question: "A 20-year-old G1P0 undergoes an emergency cesarean section under general anesthesia due to fetal distress. Which of fentanyl’s pharmacokinetic properties would place the fetus at risk for opioid-induced respiratory depression?",
+                options: {
+                    A: "Fentanyl has decreased plasma binding, increasing the free fraction of the drug.",
+                    B: "Fentanyl exhibits increased lipid solubility, promoting placental transfer.",
+                    C: "Fentanyl is 90% ionized at pH 7.4 and thus crosses membranes rapidly.",
+                    D: "Fentanyl is highly hydrophilic, promoting placental transfer.",
+                    E: "Fentanyl induces histamine-mediated respiratory depression."
+                },
+                answer: "B",
+                keyPoints: [
+                    "Factors influencing placental drug transfer include drug physicochemical properties, maternal plasma concentrations, and placental properties.",
+                    "The nonionized form of a drug is more lipophilic and crosses the placenta more easily.",
+                    "Fentanyl is highly lipophilic and highly protein-bound, allowing it to cross the placenta more rapidly than meperidine.",
+                    "Chronic maternal opioid use can lead to fetal dependence and neonatal abstinence syndrome."
+                ],
+                explanation: "The placenta offers only a partial barrier to transport of drugs from mother to fetus. The factors that influence placental transfer include the physicochemical properties of the drug, maternal drug concentrations in the plasma, and the hemodynamic and anatomic properties of the placenta. Depression of the neonate can occur and it is important to note the dosage and timing of maternal opioids in regard to the time of birth. The nonionized moiety of a drug is more lipophilic than the ionized one. Opioids are weak bases, with a low degree of ionization. Fentanyl is highly lipophilic and highly bound to albumin; in animal models it crosses the placenta much more rapidly than meperidine. Chronic maternal use of opioids can lead to fetal dependence; neonatal naloxone administration can lead to a life-threatening neonatal abstinence syndrome. Compared to morphine, fentanyl tends to provoke less histamine-mediated pruritus and bronchoconstriction."
+            },
+            {
+                id: 20,
+                question: "Which of these symptoms are not associated with the diagnosis of fibromyalgia?",
+                options: {
+                    A: "Painful tender points at the muscle–tendon junction",
+                    B: "Subjective swelling",
+                    C: "Depression",
+                    D: "Insomnia",
+                    E: "Irritable bowel syndrome"
+                },
+                answer: "D",
+                explanation: "Fibromyalgia is a syndrome characterized by diffuse pain along with fatigue, emotional distress, and other associated features such as headaches and irritable bowel syndrome. The pain often accompanies a state of heightened soft tissue tenderness. The diagnosis as per the American College of Rheumatology (1990) involves the following criteria: (1) chronic widespread pain (CWP) of at least 3 months’ duration, present above and below the diaphragm, on both sides of the body, plus axial pain; and (2) painful tender points (TPs) in at least 11 out of 18 characteristic locations. Patients are typically female, with higher levels of psychological illness. Associated conditions include irritable bowel syndrome, migraine headaches, and TMJ disorders. Ulcerative colitis is not commonly associated with fibromyalgia. The goal of treatment is to emphasize functional improvement and quality of life rather than “cure.” Medications are often used in the treatment of fibromyalgia. Care plans should be evaluated often due to the risk that side effects may worsen the patient’s fatigue."
+            },
+            {
+                id: 21,
+                question: "A 32-year-old G1P0 at 24 weeks presents to the pain clinic with headaches and muscle fatigue. She has been taking acetaminophen but would like to know if there are any other medications that she can take while pregnant. Which of these statements is FALSE about pain management during pregnancy?",
+                options: {
+                    A: "Acetaminophen is a category C medication, as animal studies have shown adverse fetal effects.",
+                    B: "Ergotamine is contraindicated in pregnancy as it may be teratogenic.",
+                    C: "Back pain is very common in pregnancy secondary to widening of the pelvic joints.",
+                    D: "During maternal steroid therapy, less than 1% of the maternal dose of prednisone or prednisolone is recovered in breast milk.",
+                    E: "Opioids are excreted into breast milk."
+                },
+                answer: "A",
+                keyPoints: [
+                    "The FDA uses a Pregnancy Category System (A, B, C, D, X) to label drugs.",
+                    "Acetaminophen is considered category B and is the safest pain medication for nursing mothers.",
+                    "Ergotamine is category X and is contraindicated in pregnancy as it can be teratogenic and cause uterine contractions.",
+                    "The amount of drug an infant receives during lactation depends on maternal dose, dosing interval, and drug properties."
+                ],
+                explanation: "Pain during pregnancy is very common and treatment should be carefully examined, as many medications have teratogenic side effects and interventional treatment options are limited due to the deleterious effects of radiation on the developing fetus. The U.S. FDA requires labeling of drugs using the Pregnancy Category System. While 20 to 30 commonly used drugs are proven human teratogens, over 70 are listed as category X (teratogenic) and all new medications are listed as category C. Acetaminophen is considered category B; it is also considered the safest medication for nursing mothers. Ergotamine is contraindicated in pregnancy (category X) as it may be teratogenic and can also cause uterine contractions. During lactation, the amount of drug that the infant receives is dependent on maternal dose and dosing interval as well as the pharmacodynamic properties of the drug itself. Overall, the safest drug should be chosen; otherwise, the mother should take the medication just after nursing. Less than 1% of prednisone or prednisolone is recovered in breast milk and even at high doses is unlikely to suppress infant adrenal function. Although opioids are excreted into breast milk, the amounts are minimal and therefore thought to be compatible with breastfeeding."
+            },
+            {
+                id: 22,
+                question: "A 56-year-old man taking chronic opioids for arachnoiditis complains of abdominal fullness with constipation, which he thinks is a side effect of his medications. Which of these statements is INCORRECT regarding opioid-induced bowel dysfunction?",
+                options: {
+                    A: "Constipation is the most common dose-dependent side effect of opioids.",
+                    B: "Minimal to no tolerance develops to opioid-induced constipation.",
+                    C: "Lack of constipation may suggest the dose is being diverted.",
+                    D: "Lactulose as a stimulating laxative may help alleviate symptoms.",
+                    E: "Methylnaltrexone may be helpful in reducing opioid-induced constipation."
+                },
+                answer: "D",
+                keyPoints: [
+                    "Constipation is the most common dose-dependent side effect of opioids, and minimal tolerance develops to this effect.",
+                    "μ-opioid receptors mediate analgesia, respiratory depression, euphoria, sedation, and gastrointestinal dysmotility.",
+                    "Lactulose is an osmotic laxative, not a stimulating laxative. Senna and bisacodyl are stimulating laxatives.",
+                    "Methylnaltrexone is a peripherally acting μ-opioid antagonist that can reverse opioid-induced constipation without affecting analgesia."
+                ],
+                explanation: "Constipation is the most common dose-dependent side effect of opioids. μ-opioid receptors mediate analgesia, respiratory depression, euphoria, sedation, and gastrointestinal dysmotility. Because minimal gastrointestinal tolerance develops with opioids, it should be an expected side effect of treatment. Lack of side effect may suggest the dose is inadequate or there may be an issue of diversion of medications. Morphine and other opioids also affect gastric and pancreatic secretions via the different receptor sites throughout the spinal cord and muscle. Although tone in the bowel is increased, propulsive activity is decreased. There are many medications used in the treatment of opioid-induced constipation. Laxatives soften stool by affecting water and electrolyte transfer. Lactulose is an osmotic laxative, which is minimally absorbed; it increases stool propulsion but can cause flatulence and abdominal cramping. Senna and bisacodyl are stimulating laxatives that work directly on the myenteric plexus. Methylnaltrexone (Relistor) is a newer drug that is indicated for opioid-induced constipation. The drug is a peripherally acting μ-opioid antagonist that can reverse a number of opioid side effects, including constipation, without affecting analgesia or leading to withdrawal."
+            },
+            {
+                id: 23,
+                question: "Taking into account the multisystem effects of ketorolac, which of these patients would be at LEAST risk following postoperative ketorolac administration?",
+                options: {
+                    A: "A 85-year-old man with a history of chronic renal failure, post cholecystectomy repair",
+                    B: "A 20-year-old boy post open reduction and internal fixation of a traumatic tibial plateau fracture under general anesthetic",
+                    C: "A 45-year-old woman with a history of gastric ulcers post liposuction under general anesthetic",
+                    D: "A 60-year-old man post thoracotomy for right upper lobe resection under general endotracheal anesthesia",
+                    E: "A 57-year-old woman presents for three-level lumbar fusion."
+                },
+                answer: "D",
+                explanation: "Ketorolac is currently the only parenteral NSAID available for clinical use in the United States. It has been useful in providing postoperative pain relief both on its own and also as an adjunct with opioid medications. The anti-inflammatory properties alone are significant and the analgesia it provides is 50 times that of naproxen. It also has antipyretic effects 20 times those of aspirin. However, there are side effects noted that should be taken into account prior to administration. There are case reports of postoperative prolonged bleeding time due to ketorolac administration. Also, there is a risk of NSAID renal toxicity, especially in the setting of reduced renal blood flow from anesthesia and blood loss during surgery. Nonselective NSAIDs can also cause gastropathy with gastroduodenal ulcers. Both COX-1 and COX-2 receptors have been shown to play a role in bone healing and osteogenesis. Although studies have failed to show any impact of NSAIDs on fracture healing, in animal studies and retrospective human lumbar fusion studies it has been suggested that perioperative NSAID use could reduce the rate of successful fusion."
+            },
+            {
+                id: 24,
+                question: "Which of these statements is FALSE concerning the risk of renal dysfunction in patients taking NSAIDs?",
+                options: {
+                    A: "Nonaspirin NSAIDs cause a reversible platelet inhibition that resolves once the drug is eliminated from the body.",
+                    B: "The most common side effects are renal, presenting as hematuria and dysuria.",
+                    C: "Allergic nephritis can appear within 2 to 14 days after NSAID ingestion.",
+                    D: "Minimal-change nephrotic syndrome has been reported in 10% to 20% of patients on NSAIDs.",
+                    E: "NSAID-induced nephrotoxicity may be worsened by concomitant sepsis."
+                },
+                answer: "B",
+                keyPoints: [
+                    "The most frequent adverse reaction to NSAIDs is dyspepsia; renal impairment is the next most common.",
+                    "In healthy individuals, NSAIDs have no adverse effects on renal function, but risk increases in patients with CHF, liver disease, diabetes, or other conditions with decreased renal blood flow.",
+                    "NSAID-induced nephrotoxicity can be heightened by hypovolemia, sepsis, or other nephrotoxic agents.",
+                    "Non-aspirin NSAIDs cause reversible platelet inhibition, while aspirin causes irreversible inhibition."
+                ],
+                explanation: "The most frequent adverse reaction to NSAIDs is dyspepsia; renal impairment is the next most common, although the effects are often unrecognized. Renal impairment has been noted to appear in up to 18% of patients using ibuprofen. In healthy individuals, NSAIDs have no adverse effects on renal function. This does not hold true for patients with congestive heart failure, liver disease, diabetes mellitus, and other conditions that lead to decreased levels of renal blood flow. NSAID-induced nephrotoxicity can be heightened with concomitant hypovolemia, diabetes mellitus, sepsis, or a combination with other nephrotoxic agents. Although aspirin causes irreversible inhibition of COX, the large release of uninhibited platelets that occurs in response to the physiological stress of surgery tends to normalize clinically significant bleeding times sooner than expected. Non-aspirin NSAIDs have been shown to induce a reversible platelet inhibition. Due to the inaccuracies of the bleeding time test it is not often performed to quantitate the effect."
+            },
+            {
+                id: 25,
+                question: "A 5-kg, 1-month-old boy is undergoing hypospadias repair under general anesthetic with isoflurane. He has had a preoperative caudal epidural block placed with 15 cc of 0.25% bupivacaine. 5 minutes into the case ventricular tachycardia is noted on the EKG. Which of the following statements would have contributed to this adverse outcome?",
+                options: {
+                    A: "Isoflurane is more arrhythmogenic than sevoflurane in infants.",
+                    B: "Metabolism and elimination of local anesthetics may be delayed in neonates.",
+                    C: "Infants with hypospadias are at higher risk for intrinsic arrhythmias.",
+                    D: "Neonates exhibit a lower half-life of local anesthetics due to differences in relative plasma volume.",
+                    E: "Bupivacaine typically causes central nervous system effects at low concentrations."
+                },
+                answer: "B",
+                keyPoints: [
+                    "Larger relative volumes of local anesthetics are used in infants and neonates compared with adults.",
+                    "Neonates exhibit delayed metabolism and elimination of local anesthetics due to an immature liver.",
+                    "Decreased protein binding in neonates leads to an increase in unbound (active) drug.",
+                    "These factors contribute to a higher risk of local anesthetic systemic toxicity (LAST) in this population."
+                ],
+                explanation: "Local anesthetic toxicity in infants and children is a rare phenomenon in anesthetic practice despite the increasing use of regional anesthesia in this patient population. Larger relative volumes of local anesthetics are used in infants and neonates as compared with adults and older children. Neonates exhibit delayed metabolism and elimination of local anesthetics, and decreased protein binding in these patients also leads to an increase in unbound drug. The neonatal liver is also immature and has a significantly lower ability to oxidize and reduce local anesthetics compared with the adult liver. Older children absorb local anesthetic more rapidly than in adults; thus, higher drug levels have been found during comparison."
+            },
+            {
+                id: 26,
+                question: "What property is responsible for the relative differences in potency between bupivacaine and lidocaine?",
+                options: {
+                    A: "Lipid solubility",
+                    B: "Concentration",
+                    C: "pKa",
+                    D: "Protein binding",
+                    E: "None of the above"
+                },
+                answer: "A",
+                keyPoints: [
+                    "Lipid solubility is the primary determinant of intrinsic local anesthetic potency.",
+                    "Speed of onset is related to the pKa (a lower pKa leads to a faster onset).",
+                    "Protein binding is implicated in the duration of action (high protein binding increases duration)."
+                ],
+                explanation: "The potency of a drug refers to the dose required to produce a given effect. It is usually expressed as the amount needed to produce a given effect in 50% of subjects—the ED50. Lipid solubility is the primary determinant of intrinsic local anesthetic potency. Lipid solubility is also important in the redistribution of the drug. High partition coefficients mean that the drug passes easily into the lipid membrane. Speed of onset is related to the pKa; a lower pKa increases tissue penetration and shortens onset of action as there are more lipid-soluble nonionized particles. Protein binding is implicated in the duration of action; high protein binding increases the duration of action."
+            },
+            {
+                id: 27,
+                question: "A 28-year-old manual laborer has been on short-term disability for 3 months secondary to low back pain... A urine drug screen performed today in the office is negative for opioids. What is the most likely diagnosis?",
+                options: {
+                    A: "Opioid abuse",
+                    B: "Opioid diversion",
+                    C: "Pseudoaddiction",
+                    D: "Opioid tolerance",
+                    E: "Opioid-induced hyperalgesia"
+                },
+                answer: "B",
+                keyPoints: [
+                    "Opioid misuse and diversion should be considered in patients with early refills, multiple ER visits, abnormal urine drug screens, and pain out of proportion to the inciting event.",
+                    "A negative urine drug screen despite a recent prescription fill is a strong indicator of diversion (selling the medication).",
+                    "Risk factors for opioid misuse include young age, male gender, and tobacco abuse.",
+                    "Pseudoaddiction is characterized by drug-seeking behavior that ceases once pain is adequately controlled."
+                ],
+                explanation: "Opioid misuse and diversion is rapidly becoming an epidemic in the United States. Hydrocodone and oxycodone are reported to sell for $1/mg on the street, making sale of the medications lucrative, particularly for patients in difficult economic times. Although short-acting opioids may be detected in a urine drug screen for only 1 to 3 days after ingestion, the fact that this patient received 10 hydrocodone the day before the visit makes it unlikely that he would have had a negative urine drug screen if he were taking the medications as prescribed for pain. Conversely, if he had been abusing them, ingestion of all of the prescribed tablets would likely provide a level of hydrocodone above the level of detection less than 24 hours later. This patient does have risk factors for opioid abuse, however, and it should be considered. Often abuse and diversion go hand in hand. Young age, male gender, and tobacco abuse are three of this patient’s risk factors. Other red flags for opioid misuse and/or diversion include multiple early refills, multiple ER visits, refusal to consider other treatment options, anger, and catastrophizing. Other risk factors not mentioned in this scenario include a history of polysubstance abuse. Other than marijuana, prescription opioids are the most commonly abused illicit substance, more than cocaine, heroin, and methamphetamine combined. Among new users of illicit substances ages 12 to 17, more are likely to try prescription opioids to get high than any other drug, including marijuana. Up to 8% of patients in some states report using prescription opioids for nonmedical purposes, so this should always be considered in patients who are not getting better and have risk factors for opioid misuse. When patients repeatedly take more opioids than prescribed, the diagnosis of pseudoaddiction should also be considered. However, pseudoaddictive aberrant behavior will cease with increased dosing of opioids, once the pain becomes better controlled. Opioid tolerance and hyperalgesia are possibilities with chronic use of opioids. Opioid tolerance is marked by initial analgesia that seems to wane over time. Whether or not this decreased effect is secondary to increased pain-generating activity in a more functional patient, disease progression, or a biochemical tolerance is somewhat controversial. However, this patient has never reported adequate analgesia, so tolerance is less likely. Opioid-induced hyperalgesia (OIH) may be difficult to distinguish from opioid tolerance, but as opposed to tolerance, patients with OIH develop worsening pain with increased opioid dosing, while those with tolerance should improve. Many addicts may ultimately develop pain secondary to OIH, so this is certainly in the differential for this patient. Detoxification from opioids would be the preferred route for addiction and OIH. However, this patient had a negative urine drug screen and no clinical signs of withdrawal, again making abuse and/or OIH less likely than diversion in this scenario."
+            },
+            {
+                id: 28,
+                question: "A 48-year-old patient with low back pain and chronic left L5 radiculopathy... After increasing his oxycodone to 60 mg po BID, he notes that his pain is no better, and even with less activity, seems to be getting worse. What is the LEAST appropriate course of action?",
+                options: {
+                    A: "Increase his oxycodone to 80 mg BID.",
+                    B: "Transition to methadone 20 mg BID.",
+                    C: "Increase his gabapentin to 1,200 mg TID.",
+                    D: "Discontinue his oxycodone by taper.",
+                    E: "Spinal cord stimulation"
+                },
+                answer: "A",
+                keyPoints: [
+                    "Opioid tolerance is characterized by decreasing efficacy of a drug, which can be overcome by increasing the dose.",
+                    "Opioid-induced hyperalgesia (OIH) is a form of central pain sensitization where pain worsens with increased opioid dosing and improves by reducing or eliminating the opioid.",
+                    "If OIH is suspected, further increasing the opioid dose is the least appropriate action.",
+                    "Appropriate actions for suspected OIH include transitioning to an opioid with NMDA receptor antagonism (methadone), increasing neuropathic agents (gabapentin), or tapering the opioid."
+                ],
+                explanation: "Opioid-induced hyperalgesia (OIH) demonstrated extensively in the laboratory setting, in both acute and chronic timeframes, but there are also reports of clinical correlation. For instance, significant pain reduction has been demonstrated in patients who have been detoxified from high-dose opioids. A number of case reports also demonstrated a worsening sensitivity to pain with escalating opioid dosing. This patient is opioid-tolerant and physically (though not psychologically) dependent after 2 years of therapy; therefore, increasing his opioids is an appropriate first step to address this possibility. However, an opioid-tolerant patient will typically report increased analgesia and functionality with the dose increase, as opposed to an increase in pain. Increase in pain in this scenario, coupled with worsening allodynia on the scar, suggests a central sensitization of nociceptive pathways, which is thought to be the mechanism of OIH. Increasing opioids further is not likely to help in this scenario. Since tolerance is characterized by decreasing efficacy of a drug, caused by central desensitization of opioid receptors, it can be overcome by increasing the dose. However, unlike tolerance, OIH cannot be overcome by increasing dosage since OIH is a form of pain sensitization induced by the drug that occurs within the CNS. Pain is worsened with increased opioid dosing and is improved by reducing or eliminating the opioid. If OIH is suspected, modulation of the CNS pathways propagating excitatory neurotransmission should be attempted. This can be accomplished by NMDA receptor blockade, as with the transition to methadone. Increase in gabapentin may also modulate the alpha 2D subunit of the calcium channel and block excitatory neurotransmission at the dorsal horn of the spinal cord, thus improving the central sensitization in hyperalgesic states. The most common indication for spinal cord stimulation is postlaminectomy pain with radiculopathy. The patient has been highly functional and compliant with a stable medication and therapy regimen, and is experiencing worsening pain that has been refractory to pharmacologic manipulation. In this scenario, neuromodulation to facilitate inhibitory pathways at the level of the dorsal horn may improve the patient’s pain and focal hyperalgesia. Detoxification from opioids is another viable option in the setting of a clinical suspicion of OIH, and pain has been clinically reported to improve after detoxification from opioids as the sole intervention. Many patients may be resistant to this idea, especially if nothing else is offered “in its place.” However, especially in patients with decreasing function despite increased opioid dose, and in those with other unsavory side effects from opioids, like constipation, pruritus, fatigue, sedation, low testosterone/libido, and urinary retention, detoxification in the setting of hyperalgesia may be the first-line approach."
+            },
+            {
+                id: 29,
+                question: "Opioid-induced hyperalgesia is primarily mediated by excitation of which of the following receptors?",
+                options: {
+                    A: "NMDA receptors in CNS",
+                    B: "Peripheral NMDA receptors",
+                    C: "CNS μ-opioid receptors",
+                    D: "Peripheral μ-opioid receptors",
+                    E: "None of the above"
+                },
+                answer: "A",
+                keyPoints: [
+                    "Opioid-induced hyperalgesia (OIH) is a type of central sensitization.",
+                    "The excitatory neurotransmitter NMDA plays a central role in the development of OIH.",
+                    "Activation of central NMDA receptors by glutamate and other excitatory neurotransmitters is a key mechanism.",
+                    "Inhibiting these receptors can prevent the development of tolerance and OIH."
+                ],
+                explanation: "Sensitization to pain can occur in several areas of the nervous system. Peripheral sensitization involves mediators of inflammation and has been well documented in the setting of peripheral nerve injury. Central sensitization, on the other hand, occurs proximally in the CNS even though the nociceptive stimulus is often a peripheral injury. In the spinal cord, wide-dynamic-range neurons become sensitized through a variety of mechanisms, which may be mediated by neurotransmitters such as calcitonin-gene-related peptide, vasoactive intestinal peptide (VIP), cynorphin (DYN), cholecystokinin (CCK), neuropeptide Y (NPY), and N-methyl-d-aspartate (NMDA). The excitatory neurotransmitter NMDA plays a central role in the development of opioid-induced hyperalgesia (OIH). The current data suggest that opioid-induced desensitization (pharmacologic tolerance) and sensitization (OIH), while distinct processes, may share common cellular mechanisms mediated in part through activation of the central glutamatergic system. NMDA receptors become activated by glutamate and other excitatory neurotransmitters, and when inhibited, prevent the development of tolerance and OIH."
+            },
+            {
+                id: 30,
+                question: "The diagnosis of complex regional pain syndrome (CRPS) requires all of the following EXCEPT",
+                options: {
+                    A: "Exclusion of another etiology for the symptoms",
+                    B: "Relief of pain by sympathetic blockade",
+                    C: "Pain in a nondermatomal distribution",
+                    D: "Pain out of proportion to inciting event",
+                    E: "Predominance of vasomotor, sudomotor, and/or trophic findings"
+                },
+                answer: "B",
+                keyPoints: [
+                    "The diagnosis of CRPS requires sensory, vasomotor, sudomotor/edema, and motor/trophic signs and symptoms.",
+                    "Pain must be out of proportion to the inciting event and not better explained by another diagnosis.",
+                    "Not all CRPS pain is sympathetically maintained, so relief of pain by sympathetic blockade is NOT a required diagnostic criterion.",
+                    "CRPS type I has no definable nerve lesion, while CRPS II (causalgia) does."
+                ],
+                explanation: "A group of pain physicians met in Budapest in 2003 to form a consensus group in order to better define and delineate criteria for the clinical diagnosis of CRPS. The resulting “Budapest Criteria,” as published by Harden et al., are as follows: “General Definition of the Syndrome: CRPS describes an array of painful conditions that are characterized by a continuing (spontaneous and/or evoked) regional pain that is seemingly disproportionate in time or degree to the usual course of any known trauma or other lesion. The pain is regional (not in a specific nerve territory or dermatome) and usually has a distal predominance of abnormal sensory, motor, sudomotor, vasomotor, and/or trophic findings. The syndrome shows variable progression over time. To make the clinical diagnosis, the following criteria must be met: 1. Continuing pain, which is disproportionate to any inciting event 2. Must report at least one symptom in three of the four following categories: Sensory: Reports of hyperesthesia and/or allodynia; Vasomotor: Reports of temperature asymmetry and/or skin color changes and/or skin color asymmetry; Sudomotor/Edema: Reports of edema and/or sweating changes and/or sweating asymmetry; Motor/Trophic: Reports of decreased range of motion and/or motor dysfunction (weakness, tremor, dystonia) and/or trophic changes (hair, nail, skin) 3. Must display at least one sign at time of evaluation in two or more of the following categories: Sensory: Evidence of hyperalgesia (to pinprick) and/or allodynia (to light touch and/or temperature sensation and/or deep somatic pressure and/or joint movement); Vasomotor: Evidence of temperature asymmetry (>1°C) and/or skin color changes and/or asymmetry; Sudomotor/Edema: Evidence of edema and/or sweating changes and/or sweating asymmetry; Motor/Trophic: Evidence of decreased range of motion and/or motor dysfunction (weakness, tremor, dystonia) and/or trophic changes (hair, nail, skin) 4. There is no other diagnosis that better explains the signs and symptoms. For research purposes, diagnostic decision rule should be at least one symptom in all four symptom categories and at least one sign (observed at evaluation) in two or more sign categories.” The pathogenesis of CRPS is unclear but appears to involve the formation of a reflex pathway after an inciting event. This pathway follows the routes of the sympathetic nervous system and probably involves central and cortical feedback to produce peripheral vascular disturbances. The pain sensation in response to injury may lead to increased sensitivity of injured axons to epinephrine and other substances released by local sympathetic nerves. The name “CRPS” evolved from the nomenclature of reflex sympathetic dystrophy (RSD), as it became apparent that there are types of CRPS in which the pain is sympathetically maintained and those in which the pain is sympathetically independent. Although autonomic dysfunction likely plays a predominant role at the central level in the pathophysiology of CRPS, not all pain will be responsive to peripheral sympathetic blockade. The term “sympathetically maintained pain” (SMP) is considered to be a variable phenomenon associated with a variety of disorders, including CRPS types I and II. Two types of CRPS have been recognized: Type I corresponds to patients with CRPS without a definable nerve lesion and represents about 90% of clinical presentations. Type II was formerly termed “causalgia” and refers to cases where a definable nerve lesion is present."
+            },
+            {
+                id: 31,
+                question: "Two weeks after arthroscopic knee surgery, a patient reports excruciating pain from the medial aspect of her knee down to her medial malleolus. She has allodynia and numbness in the same distribution. Her knee is swollen with normal range of motion. There is no fever or erythema. Her calf and ankle are nontender. Her surgeon finds no operatively correctable reason for her pain. Hydrocodone is ineffective in relieving her pain. What is the next best step in management?",
+                options: {
+                    A: "Schedule for a lumbar sympathetic block.",
+                    B: "Order physical therapy.",
+                    C: "Trial of high-dose opioids.",
+                    D: "Trial of gabapentin",
+                    E: "Sciatic nerve block with local anesthetic and steroid"
+                },
+                answer: "D",
+                keyPoints: [
+                    "This patient likely has saphenous neuralgia (a type of neuropathic pain) from nerve damage during surgery.",
+                    "The pain distribution follows the saphenous nerve.",
+                    "Since the pain is neuropathic and unresponsive to opioids, the next best step is a trial of an antineuropathic agent like gabapentin.",
+                    "This is not CRPS as it does not meet the clinical criteria."
+                ],
+                explanation: "This patient has a saphenous neuralgia, with neuropathic pain and sensory deficit in the distribution of the saphenous nerve. This can occur from damage to the nerve from an incision or trocar, entrapment of the nerve in a suture or scar, or development of a neuroma. Given the acuity of the injury, and the absence of any other issues like a surgical site hematoma or deep venous thrombosis, an injury to the nerve is the most likely etiology of the patient’s pain. Swelling in the knee and limited range of motion are normal in the acute postoperative period. Although physical therapy is important for rehabilitation of the knee, it is unlikely to improve the pain in her leg. This, however, is not CRPS, as it does not meet the clinical criteria outlined in Question 30. Nor are there indications of regional sympathetic dysfunction that could be contributing to the pain and amenable to a sympathetic nerve block. As the saphenous nerve is derived from the femoral nerve, a sciatic nerve block would not be helpful. However, a saphenous nerve block or scar injection with corticosteroids might be useful both diagnostically and therapeutically in this setting, where there is likely to be ongoing inflammation and peripheral sensitization contributing to the pain. Given that this is neuropathic pain and has been unresponsive to opioids, the next best approach is a trial of an antineuropathic agent like gabapentin."
+            },
+            {
+                id: 32,
+                question: "Which of the following is not typical of chronic, or stage III, CRPS?",
+                options: {
+                    A: "Atrophic skin with brittle nails",
+                    B: "Limited range of motion in affected extremity",
+                    C: "Decreased sympathetic outflow to extremity",
+                    D: "Decreased reactivity of adrenergic receptors in affected limb",
+                    E: "Patchy subchondral osteopenia in affected limb on plain radiographs"
+                },
+                answer: "D",
+                keyPoints: [
+                    "CRPS has been described in three stages, though this is evolving to 'warm' vs 'cold' variants.",
+                    "Stage I (acute/'warm'): Burning pain, sensitivity, edema, vasomotor changes.",
+                    "Stage II (dystrophic): Progressive swelling, skin thickening, muscle wasting.",
+                    "Stage III (atrophic/'cold'): Joint contractures, limited range of motion, trophic skin changes, brittle nails, severe bone demineralization.",
+                    "In Stage III, there is decreased sympathetic outflow but *increased* sensitivity to catecholamines (hypersensitivity), not decreased reactivity."
+                ],
+                explanation: "Three clinical stages of CRPS have been described. The clinical existence and utility of “staging” has been recently questioned, and if anything, understanding of CRPS is evolving into categorization based on “warm” and “cold” variants. Nevertheless, the traditional explanation of stages is as follows. Stage 1—Pain develops in a limb either following an injury or spontaneously. CRPS type I is the most common type. It occurs in 90% of cases and has no known inciting injury or event. CRPS II, or causalgia, occurs in the setting of a defined injury, such as a trauma or fracture. The essential features include burning throbbing aching pain, sensitivity to touch or cold, and edema. The distribution of the pain is not compatible with a single peripheral nerve, trunk, or root lesion. Vasomotor disturbances can occur, producing color and temperature variations. The radiograph of the affected limb is usually normal but may show patchy demineralization. Stage 2—The second stage is characterized by disease progression and may last for 3 to 6 months. Progressive soft-tissue swelling, thickening of the skin and periarticular tissues, and muscle wasting are characteristic manifestations. Stage 3—The third stage is characterized by joint contractures, limited range of motion, further trophic skin changes, and brittle nails. Severe bone demineralization can be seen on radiographic studies. Independent of stage, there is decreased, rather than increased, sympathetic outflow to the affected limb; autonomic manifestations previously ascribed to sympathetic overactivity are currently suspected to be due to catecholamine hypersensitivity, which may result in a cool, cyanotic extremity. Despite decreased endogenous sympathetic mediators in the periphery, application of exogenous catecholamines or anything triggering increased sympathetic outflow to the periphery, like cold temperatures, will result in an exaggerated effect and increased pain. Among the mechanisms proposed for the persistent pain and allodynia is release of inflammatory mediators and pain-producing peptides by peripheral nerves. One theory is that these are then transported up the nociceptive axon into the dorsal horn of the spinal cord, where these excitatory neuropeptides facilitate further release of more excitatory neuropeptides peripherally in a feed-forward cycle. There are also data to support a role for neuropeptides and for inflammation or other immunologic abnormalities in the pathophysiology of CRPS. Genetic factors have also been implicated. There is also some evidence of cortical restructuring in patients with persistent pain from CRPS."
+            },
+            {
+                id: 33,
+                question: "Which of the following is likely to be the LEAST effective pharmacologic treatment of a patient with CRPS?",
+                options: {
+                    A: "IV bisphosphonates",
+                    B: "Oral corticosteroids",
+                    C: "Amitriptyline",
+                    D: "Gabapentin",
+                    E: "High-dose vitamin C"
+                },
+                answer: "E",
+                keyPoints: [
+                    "CRPS is typically treated like other neuropathic pain with anticonvulsants (gabapentin), antidepressants (amitriptyline), and NSAIDs.",
+                    "Oral corticosteroids can be a reasonable option in the acute stage.",
+                    "Bisphosphonates may be helpful for patients refractory to other therapies.",
+                    "Vitamin C may be useful prophylactically to prevent CRPS after a fracture, but there is no evidence it is an effective treatment after CRPS has developed."
+                ],
+                explanation: "Few of the pharmacologic treatments for CRPS have been studied in well-designed, randomized, placebo-controlled trials. Much of clinical practice is based on utilization of medications with known efficacy in other neuropathic pain states, such as diabetic peripheral neuropathy or postherpetic neuralgia. Topical agents like capsaicin, clonidine, and lidocaine are also commonly employed secondary to the low-risk side-effect profile and reported efficacy in some patients with neuropathic pain and CRPS. Most experts suggest initial therapy with anticonvulsant and/or antidepressant agents with known efficacy in other chronic neuropathic pain. Examples of such commonly used medications are gabapentin, pregabalin, amitriptyline, and NSAIDs. As with other neuropathic pain states, the use of opioids is somewhat controversial; however, since the primary goal of CRPS treatment is to allow sufficient pain control for critical rehabilitative physical therapy, opioids are commonly used in patients with CRPS, especially if treatment with antineuropathic agents has been ineffective. Corticosteroids have been used orally, IV, peripherally, and neuraxially for the management of CRPS. Oral prednisone in divided doses, particularly in the acute stage of CRPS with inflammatory features, is a reasonable option backed by limited evidence. The most thoroughly studied therapy has been the bisphosphonate-type compounds, which target the process of bone resorption. The use of intranasal calcitonin, intravenous clodronate and intravenous alendronate has resulted in improvement in functionality in patients with CRPS. Expert recommendations suggest consideration of this type of therapy in patients with CRPS who have been refractory to other pharmacologic therapy. Side effects of bisphosphonates include hypocalcemia, osteonecrosis of the jaw, and GI ulceration. A large multicenter study that randomized patients with wrist fracture to prophylactic therapy with either vitamin C or placebo reported that significantly fewer patients developed CRPS after 50 days of vitamin C therapy. However, there is currently no evidence that treatment with vitamin C after development of CRPS is useful in pain management or functional recovery."
+            }
+        ];
+
+        // DOM Elements
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryContainer = document.getElementById('summary-container');
+        const questionCounterEl = document.getElementById('question-counter');
+        const progressBarEl = document.getElementById('progress-bar');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackAreaEl = document.getElementById('feedback-area');
+        const feedbackContentEl = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const scoreTextEl = document.getElementById('score-text');
+        const wrongAnswersSummaryEl = document.getElementById('wrong-answers-summary');
+        const wrongQuestionsListEl = document.getElementById('wrong-questions-list');
+        const wrongQuestionsListContainer = document.getElementById('wrong-questions-list-container');
+
+
+        // Quiz State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset UI for the new question
+            feedbackAreaEl.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            optionsContainerEl.innerHTML = '';
+
+            const currentQuestion = quizData[currentQuestionIndex];
+
+            // Update question text and counter
+            questionTextEl.textContent = `${currentQuestion.id}. ${currentQuestion.question}`;
+            questionCounterEl.textContent = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+            
+            // Update progress bar
+            const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBarEl.style.width = `${progress}%`;
+
+            // Create and append option buttons
+            for (const key in currentQuestion.options) {
+                const option = currentQuestion.options[key];
+                const button = document.createElement('button');
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-slate-300', 'rounded-lg', 'hover:bg-slate-100', 'hover:border-blue-500', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400');
+                button.innerHTML = `<span class="font-bold mr-3">${key}.</span> ${option}`;
+                button.dataset.answer = key;
+                button.addEventListener('click', selectAnswer);
+                optionsContainerEl.appendChild(button);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.currentTarget;
+            const selectedAnswer = selectedBtn.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const correctAnswer = currentQuestion.answer;
+
+            // Disable all option buttons
+            const optionButtons = optionsContainerEl.querySelectorAll('.option-btn');
+            optionButtons.forEach(btn => {
+                btn.disabled = true;
+            });
+
+            // Check if the answer is correct
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                selectedBtn.classList.add('correct');
+                showFeedback(true, currentQuestion);
+            } else {
+                selectedBtn.classList.add('incorrect');
+                // Highlight the correct answer
+                const correctBtn = optionsContainerEl.querySelector(`[data-answer="${correctAnswer}"]`);
+                correctBtn.classList.add('correct');
+                wrongAnswers.push(currentQuestionIndex);
+                showFeedback(false, currentQuestion);
+            }
+
+            // Show the next button
+            if (currentQuestionIndex < quizData.length - 1) {
+                nextBtn.textContent = "Next Question";
+            } else {
+                nextBtn.textContent = "View Summary";
+            }
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, question) {
+            feedbackContentEl.innerHTML = '';
+            if (isCorrect) {
+                feedbackContentEl.parentElement.className = 'mt-6 p-5 rounded-lg bg-green-50 border border-green-200';
+                let content = '<h3 class="text-lg font-bold text-green-800 mb-2">Correct!</h3>';
+                if(question.keyPoints && question.keyPoints.length > 0) {
+                    content += '<p class="text-green-700 mb-3">Key Exam Points:</p><ul class="list-disc list-inside space-y-2 text-green-700">';
+                    question.keyPoints.forEach(point => {
+                        content += `<li>${point}</li>`;
+                    });
+                    content += '</ul>';
+                }
+                feedbackContentEl.innerHTML = content;
+            } else {
+                feedbackContentEl.parentElement.className = 'mt-6 p-5 rounded-lg bg-red-50 border border-red-200';
+                feedbackContentEl.innerHTML = `
+                    <h3 class="text-lg font-bold text-red-800 mb-2">Incorrect</h3>
+                    <p class="text-red-700 mb-2 font-semibold">Explanation:</p>
+                    <p class="text-red-700">${question.explanation}</p>
+                `;
+            }
+            feedbackAreaEl.classList.remove('hidden');
+        }
+
+        function showSummary() {
+            quizContainer.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            scoreTextEl.textContent = `Your score: ${score} / ${quizData.length}`;
+            wrongAnswersSummaryEl.innerHTML = '';
+            
+            if (wrongAnswers.length === 0) {
+                wrongAnswersSummaryEl.innerHTML = '<p class="text-center text-green-600 font-semibold text-lg">Congratulations! You answered all questions correctly.</p>';
+                wrongQuestionsListContainer.classList.add('hidden');
+            } else {
+                wrongQuestionsListContainer.classList.remove('hidden');
+                let summaryHTML = '<h3 class="text-2xl font-bold mb-4 border-b pb-2">Review Incorrect Answers</h3>';
+                let questionNumbers = [];
+
+                wrongAnswers.forEach(index => {
+                    const question = quizData[index];
+                    questionNumbers.push(question.id);
+                    summaryHTML += `
+                        <div class="mb-6 p-4 border border-slate-200 rounded-lg">
+                            <p class="font-semibold mb-2">${question.id}. ${question.question}</p>
+                            <p class="text-green-700 bg-green-100 p-2 rounded-md mb-3">
+                                <span class="font-bold">Correct Answer: ${question.answer}.</span> ${question.options[question.answer]}
+                            </p>
+                            <p class="text-sm text-slate-600"><span class="font-semibold">Explanation:</span> ${question.explanation}</p>
+                        </div>
+                    `;
+                });
+                wrongAnswersSummaryEl.innerHTML = summaryHTML;
+                wrongQuestionsListEl.textContent = questionNumbers.join(', ');
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial load
+        startQuiz();
+    </script>
+</body>
+</html>

@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Medical Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn.selected {
+            background-color: #3b82f6; /* bg-blue-500 */
+            color: white;
+            border-color: #3b82f6; /* border-blue-500 */
+        }
+        .option-btn.correct {
+            background-color: #22c55e; /* bg-green-500 */
+            color: white;
+            border-color: #22c55e; /* border-green-500 */
+        }
+        .option-btn.incorrect {
+            background-color: #ef4444; /* bg-red-500 */
+            color: white;
+            border-color: #ef4444; /* border-red-500 */
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-4xl bg-white rounded-xl shadow-2xl p-6 md:p-10">
+        
+        <!-- Progress Bar and Counter -->
+        <div id="progress-section" class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <h2 class="text-xl font-bold text-gray-800">Medical Quiz</h2>
+                <span id="question-counter" class="text-sm font-medium text-gray-600"></span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question and Options -->
+        <div id="question-area">
+            <p id="question-text" class="text-lg md:text-xl font-medium text-gray-900 mb-6 leading-relaxed"></p>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 hidden">
+            <div id="feedback-content" class="p-4 rounded-lg">
+                <h3 id="feedback-title" class="text-lg font-bold mb-2"></h3>
+                <div id="feedback-text" class="text-sm space-y-2"></div>
+            </div>
+        </div>
+        
+        <!-- Navigation Buttons -->
+        <div class="mt-8 flex justify-end">
+            <button id="submit-btn" class="px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-75 disabled:bg-gray-400 disabled:cursor-not-allowed" disabled>Submit</button>
+            <button id="next-btn" class="hidden px-6 py-2 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-opacity-75">Next Question</button>
+        </div>
+
+        <!-- Final Summary -->
+        <div id="summary-area" class="hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4 text-center">Quiz Complete!</h2>
+            <p id="score-text" class="text-xl text-center text-gray-700 mb-6"></p>
+            
+            <div id="wrong-answers-summary">
+                <h3 class="text-2xl font-semibold text-gray-800 mb-4 border-b pb-2">Review of Incorrect Answers</h3>
+                <div id="wrong-questions-list" class="mb-6 bg-gray-50 p-4 rounded-lg">
+                    <p class="font-semibold">You answered the following questions incorrectly:</p>
+                    <p id="wrong-question-numbers" class="text-red-600 font-bold text-lg"></p>
+                </div>
+                <div id="wrong-answers-container" class="space-y-6">
+                    <!-- Incorrect answers will be dynamically inserted here -->
+                </div>
+            </div>
+            <div class="mt-8 text-center">
+                 <button id="restart-btn" class="px-8 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-75">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "A 44-year-old woman is on the intensive care unit having had a grade 3 subarachnoid haemorrhage secondary to an anterior communicating artery aneurysm one day ago. She is currently stable neurologically. Her past medical history comprises of hypercholesterolaemia, hypertension and smoking. She has a drug history of simvastatin and lisinopril. Which of the following would most likely prevent the development of delayed cerebral ischaemia in this patient?",
+                options: ["‘Triple H therapy’", "Magnesium administration", "Statin administration", "Nimodipine administration", "Antiplatelet therapy"],
+                answer: "Nimodipine administration",
+                keyPoints: [
+                    "Delayed cerebral ischaemia (DCI) is a major complication of subarachnoid haemorrhage (SAH), with the highest risk between days 3-10.",
+                    "Nimodipine, a calcium antagonist, is the only treatment with level 1 evidence proving it improves outcomes by protecting against vasospasm.",
+                    "‘Triple H therapy’ (hypertension, hypervolaemia, haemodilution) is now controversial and lacks conclusive evidence of benefit.",
+                    "While statins and magnesium have been studied, major trials (STASH, IMASH) have not shown significant benefits in preventing DCI.",
+                    "Antiplatelet therapy is generally restricted to patients who have undergone endovascular stenting due to the increased risk of haemorrhage."
+                ],
+                explanation: "Delayed cerebral ischaemia describes neurological deterioration that occurs secondary to ischaemia alone (i.e. not hydrocephalus or seizure activity) and persists for greater than 1 hour. It develops in more than 60% of subarachnoid haemorrhage (SAH) patients and confers a less favourable outcome. Patients are at greatest risk of ischaemia from day 3 to day 10 post-SAH... The only proven effective treatment in the prevention of delayed cerebral ischaemia is nimodipine. As a calcium antagonist it is thought to protect against vasospasm and there is level 1 evidence that it improves outcome. Every patient with a diagnosis of SAH should be started on nimodipine (60 mg every 4 hours) for a course of 21 days."
+            },
+            {
+                question: "A 29-year-old woman who suffered a blow to the left side of her skull vault with a resulting depressed fracture is awaiting transfer to a tertiary centre. She lost consciousness for approximately 1 minute after the incident. Her GCS is currently 14/15 (E4 V4 M6). Which of the following, in isolation, indicates that intubation is essential before transfer?",
+                options: ["Pao₂ of 13 kPa an Fio₂ of 0.6", "A discrete and short-lived seizure en route to your hospital", "Drop in GCS from E4 V4 M6 to E3 V4 M5 in the emergency department", "An increase in respiratory rate leading to a Paco₂ of 4.0kPa", "Blood in the oropharynx"],
+                answer: "A discrete and short-lived seizure en route to your hospital",
+                keyPoints: [
+                    "Safe transfer of head-injured patients requires avoiding secondary brain injury by maintaining physiology (airway, ventilation, blood pressure).",
+                    "AAGBI guidelines provide clear indications for intubation before transfer to maintain stability.",
+                    "Seizure activity after a head injury is a mandatory indication for intubation as it implies severe injury, increases intracranial pressure, and raises cerebral metabolic demand.",
+                    "Other factors like a GCS drop, hypoxia, or hypocapnia are concerning and may warrant intubation, but a seizure makes it essential.",
+                    "The goal is to prevent further rises in ICP and ensure adequate cerebral perfusion during transfer."
+                ],
+                explanation: "The AAGBI has published guidelines for the safe transfer of head injured patients and they include indications that should initiate intubation and ventilation before any journey: Glasgow coma score < 8/15; Glasgow coma score drop of 2 points in the motor score; Pao₂ < 13kPa with oxygen administration; Paco₂ < 4.0 or > 6.0 kPa; Concern regarding laryngeal reflexes; Seizure(s) since the injury; Bilaterally fractured mandible; Significant bleeding threatening the airway. Seizures in the period following head trauma imply increased severity of the injury and may recur to further increase intracranial pressure and cerebral metabolic requirements. All of the options could trigger a decision to secure the airway before transfer, but seizure activity makes it essential."
+            },
+            {
+                question: "A 65-year-old man presents to the emergency department with acute central chest pain radiating to the back. He has a history of hypertension and smoking. The ECG shows evidence of left ventricular hypertrophy and his blood pressure is 190/100 mmHg, heart rate 105 beats per minute. There is a collapsing pulse and an early diastolic murmur. What is the next most appropriate management step?",
+                options: ["Commencement of sodium nitroprusside infusion", "Site an arterial line", "Arrange urgent aortography", "Titrate intravenous morphine", "Arrange transfer to a cardiothoracic centre"],
+                answer: "Titrate intravenous morphine",
+                keyPoints: [
+                    "The clinical picture strongly suggests an acute aortic dissection (Type A), a surgical emergency.",
+                    "Initial management priorities are pain control and reduction of aortic wall stress (lowering heart rate and blood pressure).",
+                    "Pain exacerbates hypertension and tachycardia, so titrating IV morphine is the most appropriate first step to address both.",
+                    "Beta-blockers are the first-line antihypertensives, used before vasodilators like nitroprusside, to avoid reflex tachycardia.",
+                    "While invasive monitoring and transfer are necessary, immediate pain relief is the priority to stabilize the patient."
+                ],
+                explanation: "The history and clinical signs are suggestive of aortic dissection with aortic regurgitation. The priorities are to make an accurate diagnosis, limit the stress on the aortic lumen (by lowering systolic blood pressure and left ventricular contractility) and forming a definitive treatment plan... The management steps outlined by the European Society of Cardiology guidance are: Detailed medical history and physical examination; Intravenous line, blood samples, cardiac enzymes; ECG, heart rate and blood pressure monitoring (both sides); Pain relief; Reduction of systolic blood pressure using beta-blockers/calcium channel blockers + additional vasodilators if needed; Diagnostic imaging; Intensive care level monitoring... Although pharmacological control of systolic hypertension may be required, a large proportion of patients will have pain which may of course exacerbate hypertension. Titrated morphine is therefore the most appropriate first step in this scenario."
+            },
+            {
+                question: "A 65-year-old woman is recovering from an uneventful total thyroidectomy as treatment for a large substernal goitre. On the third postoperative day, she becomes progressively more stridulous and wheezy. She is tachypnoeic, confused and complaining of circumoral paraesthesia. There is no obvious neck swelling or pain. What is the most likely cause of her symptoms?",
+                options: ["Bilateral vocal cord paralysis", "Tracheomalacia", "Haematoma", "Tracheal necrosis", "Hypocalcaemia"],
+                answer: "Hypocalcaemia",
+                keyPoints: [
+                    "Hypocalcaemia is the most common complication after total thyroidectomy due to inadvertent damage or devascularisation of the parathyroid glands.",
+                    "Symptoms typically appear 24-48 hours post-op and stem from increased neuromuscular excitability.",
+                    "The combination of respiratory distress (stridor from laryngospasm) and neurological symptoms (circumoral paraesthesia, confusion) is classic for hypocalcaemia.",
+                    "A haematoma would typically cause neck swelling and present earlier. Bilateral vocal cord paralysis usually presents immediately post-extubation.",
+                    "Tracheomalacia is rare and doesn't explain the paraesthesia."
+                ],
+                explanation: "Hypocalcaemia is the most common complication following thyroidectomy and the most likely cause of the clinical picture described. Since the parathyroid glands are located on the posterior surface of the thyroid gland, these can be damaged or devascularised following surgery to this area. The fall in calcium levels generally occurs within 24–48 hours post-operatively and can be sufficient to produce symptoms. Hypocalcaemia directly increases neuromuscular excitability and many of the clinical manifestations stem from this underlying problem. The stridor described in the above case is due to laryngospasm which is an exaggeration of the normal glottic closure reflex. Circumoral paraesthesia and bronchospasm also arise as a consequence of neuromuscular irritability."
+            },
+            {
+                question: "A 36-year-old woman with an impacted food bolus needs to go to theatre imminently. She has been unable to swallow her saliva for 24 hours. On inquiring about her anaesthetic history she reports collapsing due to a severe allergic reaction under anaesthesia, but she is unsure which agent was responsible. There are no notes available, nor relatives to elaborate on the history. Which of the following should you avoid as the most likely causative agent?",
+                options: ["Rocuronium", "Latex", "Morphine", "Chlorhexidine", "Gelofusine"],
+                answer: "Rocuronium",
+                keyPoints: [
+                    "Anaphylaxis during anaesthesia is a severe, IgE-mediated immune reaction.",
+                    "Neuromuscular blocking agents (muscle relaxants) are the most common cause of perioperative anaphylaxis, accounting for 60-70% of cases.",
+                    "Rocuronium is an aminosteroid muscle relaxant and is a frequent trigger.",
+                    "While other agents like latex, antibiotics, and colloids can cause anaphylaxis, muscle relaxants are statistically the most likely culprits.",
+                    "Given the unknown history, it is safest to avoid the most common trigger class if possible."
+                ],
+                explanation: "This patient’s limited anaesthetic history raises the suspicion of a previous episode of anaphylaxis. Without prior records available it is prudent to avoid agents most likely to cause such a reaction... The following table (Table 6.4) lists the most commonly known triggers for anaphylaxis and their proposed incidence when associated with anaesthesia... Muscle relaxants 60–70%... As muscle relaxants are reported to be the agents with the highest risk of triggering anaphylaxis, rocuronium should be avoided in this scenario if at all possible."
+            },
+            {
+                question: "A 34-year-old man presents for laparoscopic excision of his left adrenal gland for phaeochromocytoma. During your preoperative assessment, he tells you that he has been taking medication for blood pressure for about a month. Which of the following is most likely to indicate that he is prepared for surgery?",
+                options: ["Good exercise tolerance, but a history of dizziness on standing", "Lack of a history of palpitations, and a normal ECG", "A normal echocardiogram, and chest X-ray", "History of dizziness on standing, a 5-minute ECG with no premature ventricular complexes, and nasal congestion", "Several blood pressure recordings of < 160/90 mmHg"],
+                answer: "History of dizziness on standing, a 5-minute ECG with no premature ventricular complexes, and nasal congestion",
+                keyPoints: [
+                    "Preoperative preparation for phaeochromocytoma surgery focuses on adequate alpha-blockade to control hypertension and prevent intraoperative haemodynamic instability.",
+                    "Classic criteria for adequate preparation (Roizen criteria) include a combination of blood pressure control, freedom from arrhythmias, and signs of alpha-blockade.",
+                    "Signs of effective alpha-blockade include postural hypotension (dizziness on standing) and nasal congestion.",
+                    "Cardiac stability is indicated by the absence of significant arrhythmias (e.g., no more than one PVC every 5 minutes).",
+                    "This option combines the key elements of blood pressure control, signs of successful pharmacological blockade, and cardiac stability."
+                ],
+                explanation: "Preoperative assessment and preparation is of paramount importance, and focuses on assessment for pathology associated with the tumour, namely endorgan damage caused by hypertension, and pharmacological suppression. With pharmacological suppression the classic target criteria are: Blood pressure < 160/90 mmHg; Postural hypotension, but not severe (< 80/45 mmHg); ECG free from ST/T wave changes for 7 days; No greater than one premature ventricular contraction on ECG every 5 minutes; Nasal congestion. Agents used include the non-specific α-blocker phenoxybenzamine... Some of the stems in this question look for signs of α blockade. These may include postural hypotension, and nasal congestion. Lack of cardiac irritability feature in B and D, and are also reassuring... but the stem with both reassuring symptoms and physiological investigations is option D."
+            },
+            {
+                question: "A 45-year-old man is admitted to the surgical ward with a fever, toothache and neck discomfort. Whilst waiting for surgery you are called to his bedside as he is more breathless and complaining of substernal pain. On examination he is hypotensive and there is tender, ’woody‘ induration of his neck. On auscultation you hear a pericardial rub. Which investigation is most appropriate to guide management in this scenario?",
+                options: ["Cervical and chest ultrasound", "Cervical and chest computed tomography", "Cervical and chest magnetic resonance imaging", "Cervical and chest radiograph", "Echocardiogram"],
+                answer: "Cervical and chest computed tomography",
+                keyPoints: [
+                    "The clinical presentation is classic for Ludwig's angina, a rapidly spreading cellulitis of the submandibular space, often from a dental infection.",
+                    "A life-threatening complication is descending necrotising mediastinitis, where the infection spreads down fascial planes into the chest.",
+                    "Computed Tomography (CT) is the imaging modality of choice for deep neck space infections.",
+                    "A CT of the neck and chest provides a rapid, comprehensive assessment of the extent of infection, presence of abscesses for drainage, and degree of mediastinal and pericardial involvement.",
+                    "While other imaging has a role, CT is superior for urgent surgical planning in this critical scenario."
+                ],
+                explanation: "The above case describes Ludwig’s angina which is an aggressive, rapidly spreading “woody” cellulitis of the submandibular space... Two life-threatening complications of Ludwig’s angina are upper airway obstruction and descending necrotising mediastinitis... Computed tomography is the imaging modality of choice for acute deep-seated neck infections and the correct answer to the above scenario. Imaging the neck allows a rapid assessment of the depth of involvement as well as the presence of abscesses which may be amenable to surgical drainage. Chest imaging provides confirmation and allows an assessment of the extent of mediastinal involvement which is important for surgical planning."
+            },
+            {
+                question: "A 35-year-old cyclist suffered a severe traumatic brain injury with a large subdural haematoma and an associated C2–C3 cervical spine fracture. He is comatose and apnoeic, with neurosurgeons confirming that he is not a candidate for surgery due to poor prognosis. Confirmation of brainstem death is underway, with examination of cranial nerves just being completed. What is the next most appropriate test that will support the neurological diagnosis of death?",
+                options: ["Apnoea testing", "Somatosensory evoked potentials", "No further tests necessary", "A second neurological examination of the cranial nerves", "Electroencephalogram"],
+                answer: "Electroencephalogram",
+                keyPoints: [
+                    "Brainstem death testing requires fulfilling preconditions (irreversible brain injury, apnoeic coma) and then performing two sets of clinical tests (cranial nerve reflexes and apnoea test).",
+                    "A high cervical spine injury (like C2-C3) can cause apnoea due to spinal cord damage, not necessarily brainstem failure.",
+                    "This spinal injury confounds the apnoea test, making it unreliable as a sole indicator of brainstem death.",
+                    "In such cases, an ancillary test is required to confirm the diagnosis.",
+                    "An Electroencephalogram (EEG) showing absent cortical electrical activity is the most widely used and validated ancillary test to support the diagnosis of death by neurological criteria in this specific situation."
+                ],
+                explanation: "The patient fulfils the prerequisites for brainstem testing because he has suffered irreversible brain injury and he is in an apnoeic coma. The neurological confirmation of death consists of cranial nerve II – XI examination and apnoea testing performed by two doctors at two different times. At the end of each set of cranial nerves examinations an apnoea test occurs. In a patient with a high cervical spine injury, apnoea might not be due to a central cause but due to spinal cord injury, therefore ancillary tests are employed to confirm de the diagnosis. Electroencephalogram (EEG) is the most widely used and validated assessment in this circumstance. The second battery of brainstem tests cannot be performed in isolation without the apnoea testing; therefore an EEG is the next most appropriate step to support the diagnosis of death by neurological criteria."
+            },
+            {
+                question: "An 84-year-old woman with an extracapsular hip fracture is scheduled for a dynamic hip screw on your morning trauma list. On examination she has an ejection systolic murmur in the aortic area and anaemia with a haemoglobin of of 90 g/L. She has previously had a coronary stent and is on both aspirin and clopidogrel. Your hospital's echocardiogram technician is unavailable. How do you proceed?",
+                options: ["Postpone the surgery until an echocardiogram can be performed urgently", "Proceed with the case under general anaesthesia and invasive blood pressure monitoring, with one unit of packed red blood cells", "Perform a spinal anaesthetic after administration of one pool of platelets", "Insert a lumbar epidural and use small volume incremental top-ups to achieve a surgical block", "Proceed with the case under general anaesthesia and an ultrasound-guided fascia iliaca block with invasive blood pressure monitoring"],
+                answer: "Proceed with the case under general anaesthesia and a ultrasound-guided fascia iliaca block with invasive blood pressure monitoring",
+                keyPoints: [
+                    "Delaying hip fracture surgery beyond 48 hours increases mortality; lack of an echocardiogram is an unacceptable reason for delay.",
+                    "Assume moderate aortic stenosis and plan accordingly with invasive blood pressure monitoring to manage haemodynamics carefully.",
+                    "Dual antiplatelet therapy (aspirin + clopidogrel), likely for a drug-eluting stent, makes neuraxial anaesthesia (spinal/epidural) contraindicated due to the high risk of spinal haematoma.",
+                    "A peripheral nerve block, like a fascia iliaca block, is a safer analgesic option as the bleeding risk is lower and compressible.",
+                    "Therefore, the safest plan combines general anaesthesia with a peripheral nerve block for analgesia and invasive monitoring for haemodynamic stability."
+                ],
+                explanation: "The first issue relates to lack of echo, which is listed by the AAGBI as an ‘unacceptable reason to delay hip fracture surgery’. One has to assume a moderate degree of AS, and proceed accordingly with invasive blood pressure monitoring... The next problem relates to the dual antiplatelet therapy... Thus central neuraxial blocks are contraindicated, whereas the use of peripheral nerve blocks is more judged on risk versus benefit for every case. In this case, the proposed fascia iliaca block is one with a relatively low risk of bleeding, as with ultrasound it can be reliably sited without immediate needle proximity to the femoral artery. Therefore, the most appropriate course of action in this patient would be to proceed with the operation under general anaesthesia and a ultrasound-guided fascia iliaca block with invasive blood pressure monitoring."
+            },
+            {
+                question: "A 35-year old man for elective ankle surgery is to have an ultrasound guided popliteal nerve block. What is the most frequently used combination of ultrasound view and needle visualisation for this nerve block?",
+                options: ["Short-axis view with in-plane needle approach", "Long-axis view with out-of-plane needle approach", "Short-axis view with out-of-plane needle approach", "Long-axis view with in-plane needle approach", "Any of the above combinations"],
+                answer: "Short-axis view with in-plane needle approach",
+                keyPoints: [
+                    "Ultrasound-guided nerve blocks rely on visualizing the nerve and the needle.",
+                    "A 'short-axis' view shows the nerve as a circular or oval structure (like a slice of a cable), which is a stable and easy-to-identify target.",
+                    "An 'in-plane' needle approach means the entire needle (shaft and tip) is visible within the ultrasound beam as it advances towards the target.",
+                    "This combination provides the best and safest view, allowing continuous visualization of the needle tip in relation to the nerve, minimizing the risk of nerve injury.",
+                    "A long-axis view of the nerve is unstable, and an out-of-plane needle approach only shows the tip as a dot, making its exact location less certain."
+                ],
+                explanation: "In the short-axis view, the nerves and the blood vessels are visualised in section (sliced across their diameter), nerves are easier to find, and the US image is relatively stable making this view ideal for introducing a needle. With an in-plane approach, the needle is visualised entirely throughout the block and produces good views of needle-nerve proximity. Therefore this is the safest approach. With an out-of-plane technique, the needle crosses the US beam as a bright dot and the accurate location of the needle tip is uncertain... In this example, the combination of short-axis view and in-plane needle visualisation is the safest approach for the above reasons."
+            },
+            {
+                question: "You are called to the emergency department to assess a young woman that was rescued from a house fire following a gas leak after being trapped confined in a room. She is awake, with normal observations but suffered 10% body surface area (BS) partial thickness burns over her arms and face. You are asked to transfer her to the nearest burns unit that is 2 hours away. On examination she has singed nasal hair, a normal airway and no change in voice. Burns resuscitation is underway with intravenous fluids and analgesia. What is the next step in ensuring her safe transfer?",
+                options: ["Add the operating department practitioner to your transfer team", "Full monitoring including invasive blood pressure measurement", "Prepare difficult airway equipment for the transfer", "Prepare Intubating equipment and drugs", "Elective intubation of the patient"],
+                answer: "Elective intubation of the patient",
+                keyPoints: [
+                    "Patients with facial burns, singed nasal hairs, and exposure to an enclosed space fire are at high risk for inhalational injury and progressive airway oedema.",
+                    "The onset of airway oedema is often unpredictable and can be rapid, worsened by fluid resuscitation.",
+                    "A long transfer time (2 hours) means there is a significant risk of airway compromise en route, where managing a difficult airway would be catastrophic.",
+                    "The safest course of action is to secure the airway via elective intubation in a controlled environment (the ED) before the transfer begins.",
+                    "While preparing equipment is part of the process, the definitive action is to intubate."
+                ],
+                explanation: "This patient has a high risk of inhalation injury due to an enclosed space fire with significant burns to the face. The onset of airway oedema is often unpredictable, but fluid resuscitation is likely to worsen any impending oedema, while the relatively long duration of transfer indicates the need to have a secure airway during transfer. Therefore it is appropriate to plan elective intubation of the patient in controlled circumstances with senior support, a difficult airway trolley and skilled assistance... the most appropriate approach would be to ensure a secure airway prior to transfer."
+            },
+            {
+                question: "A 72-year-old man has been on the intensive care unit after being treated for an infective exacerbation of his chronic obstructive pulmonary disease. He has been mechanically ventilated for 5 days and has acceptable gas exchange. He has been weaned to pressure support ventilation requiring 12 cmH2O inspiratory support and 5 cmH2O of positive end-expiratory pressure (PEEP) with an inspired oxygen concentration of 0.35. He is currently obeying commends. How would you best assess his suitability for extubation?",
+                options: ["Change the patient to continuous positive airway pressure (CPAP) and assess ventilation and cardiovascular parameters for 30 minutes", "Reduce the pressure support gradually over the next 48 hours by 2 cmH2O per 12 hours and assess ventilation and cardiovascular parameters", "Reduce the inspired oxygen fraction to 0.25 and repeat an arterial blood gas 30 minutes later", "Repeat a chest radiograph to ensure resolution of his consolidative process", "Assess the patient’s sputum production and send a repeat sample for microscopy to ensure clearance of the infective process"],
+                answer: "Change the patient to continuous positive airway pressure (CPAP) and assess ventilation and cardiovascular parameters for 30 minutes",
+                keyPoints: [
+                    "Assessing readiness for extubation involves a Spontaneous Breathing Trial (SBT).",
+                    "An SBT tests the patient's ability to breathe with minimal or no ventilator support.",
+                    "Common methods for an SBT include using low-level pressure support (e.g., 5 cmH2O), a T-piece, or Continuous Positive Airway Pressure (CPAP).",
+                    "The patient's clinical parameters (respiratory rate, oxygen saturation, heart rate, blood pressure) are monitored for at least 30 minutes during the trial.",
+                    "If the patient successfully passes the SBT without signs of distress, they are considered a candidate for extubation."
+                ],
+                explanation: "Weaning involves progression from a controlled mode of ventilation to a support mode and then reduction of support delivered until a trial of readiness for extubation. This trial is termed a spontaneous breathing trial (SBT). Typical readiness criteria for attempted weaning include... Once deemed suitable, a SBT may be initiated with minimal pressure support such as 5 cmH2O, CPAP or a T-piece... A SBT should be attempted for a minimum of 30 minutes... In the patient above, the criteria for initiating a SBT is met and if successful, a trial of extubation is warranted."
+            },
+            {
+                question: "You are asked to review a 72-year-old man who was admitted to your intensive care unit 6 hours ago following elective coronary artery bypass grafts. He is haemodynamically stable with no evidence of end organ hypoperfusion. The concern is that he has been slowly bleeding into his drains (total 570 mL since theatre) and has slow oozing through his sternotomy wound and around his lines and drains. His core temperature is 36.2°C and pH 7.32. An urgent full blood count and clotting tests were sent 30 minutes ago and the results have just come back and show: Haemoglobin concentration 78 g/L; platelet count 102 ×109/L; INR 1.4; aPTTr 1.6; fibrinogen 1.8 g/L; and ionised calcium 0.9 mmol/L. The patient is on long-term aspirin 75 mg daily (not stopped for surgery). He received heparin in theatre that was reversed with protamine. He also received a single dose of 1 g tranexamic acid. Given this information the most appropriate treatment strategy is:",
+                options: ["1 unit packed red blood cells (pRBC) + 1 pool of platelets + 15 mL/kg fresh frozen plasma (FFP) + 1 dose of cryoprecipitate", "20 mmol of calcium chloride + protamine + 1 pool of platelets + tranexamic acid", "2 units packed red blood cells (pRBC)", "20 mmol of calcium chloride + 1 pool of platelets + 15 mL/kg fresh frozen plasma (FFP)", "Perform a thromboelastogram"],
+                answer: "20 mmol of calcium chloride + 1 pool of platelets + 15 mL/kg fresh frozen plasma (FFP)",
+                keyPoints: [
+                    "The patient has a multifactorial coagulopathy post-cardiac surgery, not a surgical bleed.",
+                    "Key lab abnormalities to address are: low ionized calcium (0.9), prolonged clotting times (INR 1.4, aPTTr 1.6), and likely platelet dysfunction (from aspirin and bypass).",
+                    "Treatment should target the specific deficiencies: Calcium chloride for the hypocalcaemia, FFP to replace clotting factors (addressing INR/aPTT), and platelets for the functional defect.",
+                    "The haemoglobin is above the typical transfusion trigger of 70 g/L in this context.",
+                    "Giving more protamine is risky (can cause anticoagulation) and cryoprecipitate is not yet indicated as FFP also contains fibrinogen."
+                ],
+                explanation: "The clinical scenario described suggests that there is ongoing bleeding due to a coagulopathy rather than a failure of surgical haemostasis... the patient has been receiving long term antiplatelet therapy and has been on cardiopulmonary bypass, thus, in the absence of a platelet function test it is reasonable to deduce that platelet transfusion is warranted to correct the coagulopathy. The clotting tests suggest there is a consumptive and /or dilutional component to this coagulopathy. Given the degree of abnormality, a dose of FFP should elevate the levels of all factors, including fibrinogen... Administration of FFP and platelets is likely to result in a further drop in ionised calcium, it would be prudent to administer a replacement dose."
+            },
+            {
+                question: "A 60 kg, 55-year-old woman has been admitted to the intensive care unit with severe community acquired pneumonia. Two days later she develops worsening hypoxaemia with new bilateral infiltrates on chest radiography. She is currently ventilated with the following settings: Fio2 1.0, Inspiratory pressure (Pinsp) 35 cmH2O, Positive end expiratory pressure (PEEP) 12 cmH2O, Inspiratory:expiratory (I:E) ratio 1:1, Tidal volume (Vt) 250 mL. An arterial blood gas reveals pH 7.28, Paco2 8.6 kPa, Pao2 7.1 kPa. Based on current evidence, which of the following would be an appropriate next step to improve her oxygenation and reduce mortality?",
+                options: ["Extracorporeal membrane oxygenation", "Prone positioning", "Inhaled nitric oxide", "High frequency oscillation ventilation", "Increase Pinsp"],
+                answer: "Prone positioning",
+                keyPoints: [
+                    "The patient meets the Berlin criteria for severe Acute Respiratory Distress Syndrome (ARDS).",
+                    "Management focuses on lung-protective ventilation and 'rescue' therapies for refractory hypoxaemia.",
+                    "Prone positioning is a key rescue therapy that improves oxygenation by recruiting non-dependent lung areas and reducing V/Q mismatch.",
+                    "The PROSEVA trial (2013) demonstrated a significant mortality benefit for early prone positioning in patients with severe ARDS.",
+                    "Other options like ECMO are more invasive, while inhaled nitric oxide and HFOV have not shown a mortality benefit in large trials."
+                ],
+                explanation: "The worsening hypoxaemia, new bilateral radiology infiltrates and low Pao2:Fio2 (P:F ratio) within one week of the onset of severe pneumonia suggests acute respiratory distress syndrome (ARDS)... Prone positioning is based on the theory of recruiting areas of lung that are non-dependent in the supine position, leading to reduced ventilation-perfusion mismatching... PROSEVA (2013) was a landmark prospective, multicenter randomised control trial investigating early prone positioning in moderate to severe ARDS. It suggests benefit in terms of oxygenation and mortality... Of the options given in this question, based on current evidence the options for refractory hypoxaemia in ARDS appear to be prone positioning and ECMO. Given that ECMO remains controversial and requires a specialist centre, prone positioning would be the most appropriate option in this patient."
+            },
+            {
+                question: "A 58-year-old man is brought in by ambulance following a house fire in an enclosed area. He is confused with a GCS 14/15. On examination he has singed facial hair with voice changes. He is noted to have partial thickness burns to the front of his torso, bilateral palms and palmar aspect of upper limbs. His body weight is 70 kg. According to the Parkland formula his estimated fluid requirement in the first 8 hours following his burn is:",
+                options: ["7560 mL", "4850 mL", "4620 mL", "3780 mL", "780 mL"],
+                answer: "3780 mL",
+                keyPoints: [
+                    "The Parkland formula is used to estimate fluid requirements for burn resuscitation in the first 24 hours.",
+                    "Formula: Total fluid (mL) = 4 x Body Weight (kg) x % Total Body Surface Area (TBSA) burned.",
+                    "First, calculate the %TBSA using the 'Rule of Nines': Anterior torso = 18%, both upper limbs (palmar aspect) = 9% (4.5% each). Total TBSA = 27%.",
+                    "Calculate total 24-hour fluid: 4 mL x 70 kg x 27% = 7560 mL.",
+                    "Half of this total volume is given in the first 8 hours from the time of the burn: 7560 mL / 2 = 3780 mL."
+                ],
+                explanation: "The Parkland formula is widely used in the UK for calculation of fluid resuscitation... It calculates the fluid requirement for the first 24 hours, from the time of injury... Parkland formula for fluid requirement = 4 mL/kg/% BSA. The body surface area (BSA) takes into account partial and full thickness burns and can be calculated using the ‘rule of 9s’. In this patient the burn to the anterior torso represents 18% BSA and bilateral palmar surfaces of upper limbs represent a further 9% (i.e. 2 x 4.5%); the total BSA is 27%. Fluid requirement in this patient = 4 mL x 70 kg x 27% = 7560 mL. According to the Parkland formula, half of this volume should be given in the first 8 hours making 3780 mL correct."
+            },
+            {
+                question: "A male motorcyclist of unknown age has been transferred to hospital after having a high-speed accident. The paramedics report states that the patient is unresponsive, has chest, abdominal, pelvic injuries and a traumatic right leg amputation currently secured with a tourniquet. The respiratory rate is 10 breaths per minute, there is a weak carotid pulse and the Glasgow coma score is 3. The trauma team members are present and you decide to prepare to intubate the patient. What technique is most appropriate?",
+                options: ["Modified rapid sequence with rocuronium 1 mg/kg and midazolam 0.05 mg/kg", "Rapid sequence induction with thiopentone 3 mg/kg and suxamethonium 1 mg/kg", "Modified rapid sequence induction with midazolam 0.05 mg/kg, fentanyl 1–3 μg/kg and rocuronium 1 mg/kg", "Modified rapid sequence induction with propofol 1–2 mg/kg, fentanyl 1–3 μg/kg and rocuronium 1 mg/kg", "Modified rapid sequence with ketamine 2 mg/kg, fentanyl 1–3 μg/kg and rocuronium 1 mg/kg"],
+                answer: "Modified rapid sequence with ketamine 2 mg/kg, fentanyl 1–3 μg/kg and rocuronium 1 mg/kg",
+                keyPoints: [
+                    "In a severely injured, haemodynamically unstable trauma patient, the primary goal of induction is to secure the airway while maintaining cardiovascular stability.",
+                    "Agents like propofol and thiopentone can cause significant hypotension and are best avoided.",
+                    "Ketamine is the induction agent of choice in this setting as it maintains or increases systemic vascular resistance and blood pressure, providing haemodynamic stability.",
+                    "Fentanyl is added to blunt the sympathetic response to laryngoscopy, which is crucial to prevent rises in intracranial pressure.",
+                    "High-dose rocuronium provides rapid onset of paralysis similar to suxamethonium without its adverse effects. The combination (often remembered as 3-2-1 for fentanyl/ketamine/rocuronium) is a standard pre-hospital and in-hospital trauma induction technique."
+                ],
+                explanation: "Cardiovascular stability is the most important aspect of this situation. Therefore the use of anaesthetic agents known to cause vasodilatation and decreased myocardial contractility should be avoided... Ketamine is a non-competitive N-methyl-D-aspartate (NMDA) receptor antagonist... It has become the drug of choice in the prehospital setting in combination with fentanyl due to its cardiovascular effect profile. It causes an increase in systemic vascular resistance and maintains blood pressure via this mechanism... Pre-hospital care consensus has advocated the use of fentanyl 3 μg/kg, ketamine 2 mg/kg and rocuronium 1 mg/kg (remembered as 3/2/1). This is considered the safest induction technique at the scene of the accident for the reasons described above."
+            },
+            {
+                question: "The obstetric registrar has asked you to review a 22-year-old woman on the postnatal ward who underwent a Category 2 Caesarean section for chorioamnionitis 2 days ago. She was otherwise previously fit and well. She has a respiratory rate of 28 breaths per minute, a heart rate of 100 beats per minute, blood pressure of 92/50 mmHg and oxygen saturations of 91% on air. She was prescribed intravenous antibiotics postoperatively, but had only received one dose before being changed to oral antibiotics as her cannula had tissued and the team had been unable to re-site another. Her temperature is 38.7°C and she is complaining of abdominal tenderness. What is the next most appropriate line of management?",
+                options: ["High flow oxygen, blood cultures, intravenous fluids and urgent discussion with microbiology consultant", "High flow oxygen, intravenous fluids and intravenous broad spectrum antibiotics", "High flow oxygen, intravenous fluids and intravenous paracetamol", "High flow oxygen, blood cultures, intravenous fluids and oral antibiotics", "High flow oxygen, blood cultures and intravenous fluids"],
+                answer: "High flow oxygen, blood cultures, intravenous fluids and urgent discussion with microbiology consultant",
+                keyPoints: [
+                    "The patient meets the criteria for sepsis (fever, tachycardia, tachypnoea) and is showing signs of organ dysfunction (hypotension, hypoxia), indicating severe sepsis.",
+                    "Genital tract sepsis is a leading cause of maternal death, often caused by aggressive pathogens like Group A Streptococcus.",
+                    "The 'Sepsis Six' bundle should be initiated: give high-flow oxygen, take blood cultures, administer IV fluids, and give IV antibiotics within one hour.",
+                    "Given her recent, inadequate antibiotic therapy and deteriorating condition, an urgent discussion with a consultant microbiologist is crucial to guide the choice of appropriate broad-spectrum antibiotics.",
+                    "Simply giving broad-spectrum antibiotics without this consultation (Option B) is less optimal due to the risk of resistance or inappropriate coverage."
+                ],
+                explanation: "With a temperature > 38.3°C, a heart rate > 90 beats per minute and tachypnoea, this lady meets the diagnostic criteria for sepsis... She is also at risk of developing severe sepsis, as her blood pressure and oxygen saturations are low... Recommendations were made that high dose intravenous broad spectrum antibiotics should be administered within 1 hour of recognition of sepsis... In this case, the patient has been on antibiotics via an inadequate route. She has become more unwell, and blood cultures should be taken and an urgent discussion with the consultant microbiologist made to determine the most appropriate antibiotics given her recent antibiotic therapy. This treatment should ideally be commenced within 1 hour."
+            },
+            {
+                question: "A 4-year-old 18 kg girl is scheduled for elective squint surgery. She was born at 31 week gestation, was ventilated for 1 week, and then was on CPAP for a month. She now suffers from recurrent episodes of wheeze and hospital admissions requiring nebuliser therapy. She takes salbutamol and beclomethasone inhalers regularly. Her mother reported she had just recovered from another viral respiratory tract infection a week ago, but no longer had any cough or coryzal symptoms. On examination, she is comfortable with no respiratory distress. Her respiratory rate is 16 breaths per minute and her oxygen saturation is 98% on air. On auscultation, there is a soft bilateral expiratory wheeze. The most appropriate management plan for this patient is:",
+                options: ["Ask the mother to give the patient an extra dose of her salbutamol inhaler before induction of anaesthesia", "Give the patient nebulised salbutamol before induction of anaesthesia", "Reschedule the surgery for when the patient is 6 weeks from the most recent viral respiratory illness", "Give the patient a dose of intravenous steroid intraoperatively", "Refer the patient to the paediatric respiratory team for further management"],
+                answer: "Reschedule the surgery for when the patient is 6 weeks from the most recent viral respiratory illness",
+                keyPoints: [
+                    "Children with asthma or reactive airway disease are at increased risk of perioperative respiratory complications like bronchospasm.",
+                    "A recent viral upper respiratory tract infection (URTI) significantly increases this risk due to heightened airway reactivity.",
+                    "The presence of a wheeze on examination, even if the child appears well, indicates ongoing airway irritability.",
+                    "For elective surgery, it is safest to postpone the procedure for 4-6 weeks after a URTI to allow airway inflammation to resolve.",
+                    "Proceeding with surgery, even with pre-treatment, carries a high risk of bronchospasm in this scenario."
+                ],
+                explanation: "Although otherwise healthy children can often be anaesthetised safely during an acute upper respiratory infection, the risk of bronchospasm in asthmatics is very high. They should ideally be postponed 4–6 weeks after such an event, particularly if the surgery is non-urgent, as is the case with the patient in this question."
+            },
+            {
+                question: "A 10-year-old 24kg girl is scheduled on your day surgery list for an upper gastrointestinal endoscopy to investigate her unexplained recurrent abdominal pain. There is no other significant past medical history. On preassessment, the patient was anxious but both mother and patient agreed to a gaseous induction of anaesthesia. On arrival in the anaesthetic room, the child is crying, combative and refusing to cooperate. After 10 minutes in the anaesthetic room, the child only allowed you to put on a pulse oximeter. She is the final patient on the morning list, and the endoscopist has a clinic to attend in the afternoon. Your best plan of action is:",
+                options: ["Send the child back to the waiting area to have a sedative pre-medication", "Ask the mother to help restrain the child for a quick gas induction", "Give the child a dose of sublingual midazolam in the anaesthetic room as premedication before induction of anaesthesia", "Give the child a dose of intramuscular ketamine in the anaesthetic room as premedication before induction of anaesthesia", "Reschedule for another day with a plan for midazolam pre-medication on the ward"],
+                answer: "Reschedule for another day with a plan for midazolam pre-medication on the ward",
+                keyPoints: [
+                    "Forcing anaesthesia on an uncooperative child (e.g., via restraint) is traumatic and should be a last resort, especially for elective procedures.",
+                    "The primary goal is to ensure a safe and positive experience for the child.",
+                    "Giving premedication in the anaesthetic room or a day surgery waiting area is often not appropriate or effective once the child is highly distressed.",
+                    "The safest and most compassionate approach for this elective procedure is to postpone and reschedule.",
+                    "The new plan should include premedication (e.g., oral midazolam) administered on the ward in a calm environment well before coming to the anaesthetic room, potentially as an inpatient to ensure adequate time."
+                ],
+                explanation: "If the surgery is elective, as in the case above, then the option of postponing the procedure should be considered. Postponing the procedure gives more time for planning, but may not be convenient for the parents. Giving premedication in a day surgery environment may not be appropriate, so rescheduling the operation for another day, as inpatient, is the best plan of action in this case."
+            },
+            {
+                question: "A 6-year-old 20 kg girl is scheduled to have an emergency laparoscopic appendicectomy. She is clinically stable and appears comfortable at rest. You discover in your preoperative assessment that the patient’s maternal uncle has a possible history of malignant hyperthermia, but the patient and both her parents have not been investigated for malignant hyperthermia susceptibility (MHS). The most appropriate anaesthetic management is:",
+                options: ["Postpone anaesthesia and surgery until the possibility of MHS in the patient has been investigated", "Postpone anaesthesia and surgery until more information is available about the uncle’s history of malignant hyperthermia", "Proceed with anaesthesia and surgery, but with modified anaesthesia technique to avoid known triggers for malignant hyperthermia", "Proceed with anaesthesia and surgery. Malignant hyperthermia is not maternally inherited, so modification of anaesthetic technique is not required.", "Proceed with anaesthesia and surgery, but with a high vigilance for malignant hyperthermia."],
+                answer: "Proceed with anaesthesia and surgery, but with modified anaesthesia technique to avoid known triggers for malignant hyperthermia",
+                keyPoints: [
+                    "Malignant Hyperthermia (MH) is a potentially fatal, autosomal dominant inherited disorder of skeletal muscle.",
+                    "A family history of possible MH, even in a maternal uncle, means the patient must be considered susceptible until proven otherwise.",
+                    "The surgery is an emergency (appendicectomy) and cannot be postponed for investigation.",
+                    "The correct approach is to proceed with a 'trigger-free' or 'MH-safe' anaesthetic.",
+                    "This involves avoiding all volatile anaesthetic agents (e.g., sevoflurane) and the depolarizing muscle relaxant suxamethonium, and instead using an intravenous technique (e.g., propofol, opioids, non-depolarizing relaxants)."
+                ],
+                explanation: "Malignant hyperthermia susceptibility (MHS) is inherited in an autosomal dominant fashion. However, a parent with MHS may not necessarily have a positive history of MH. Anaesthetic technique must be modified to avoid known triggers for MH (halothane, enflurane, isoflurane, sevoflurane, desflurane, and succinylcholine) in any cases of suspected or confirmed MHS... Postponing surgery for further information and investigation is not an option in this case due to the urgency of the surgery. Proceeding with an 'MH-safe' anaesthetic is the most appropriate approach in this clinical scenario."
+            },
+            {
+                question: "A 73-year-old woman suffering with depression and poorly controlled chronic back pain who is taking paracetamol, diclofenac and fluoxetine is started on tramadol. The following day, she presents to the emergency department with tremor, confusion and restlessness. On examination she is febrile, hyperreflexic and has mydriasis. What is the most likely cause of her symptoms?",
+                options: ["Opioid toxicity", "Opioid withdrawal", "Hyponatraemia", "Serotonin syndrome", "Anaphylaxis"],
+                answer: "Serotonin syndrome",
+                keyPoints: [
+                    "Serotonin syndrome is a potentially lethal condition caused by excess serotonergic activity in the central nervous system.",
+                    "It is often triggered by the interaction of two or more serotonergic drugs.",
+                    "Fluoxetine is a selective serotonin reuptake inhibitor (SSRI), and tramadol also inhibits serotonin reuptake.",
+                    "The combination of these two drugs significantly increases the risk.",
+                    "The clinical presentation is a classic triad of: altered mental status (confusion, restlessness), autonomic hyperactivity (fever, mydriasis), and neuromuscular excitability (tremor, hyperreflexia)."
+                ],
+                explanation: "Serotonin syndrome is a potentially lethal condition resulting from excess agonist activity at central and peripheral serotonergic receptors. It can result from... interactions between drugs... The syndrome is characterised by neuromuscular excitability, autonomic hyperactivity, and altered mental status... Tramadol is a commonly prescribed analgesic and works by activation of central μ-opioid receptors. In addition to its opioid receptor effects, tramadol also inhibits neuronal reuptake of serotonin and noradrenaline... When tramadol is taken in conjunction with serotonergic agents like SSRIs (such as in the case above), this risk increases."
+            },
+            {
+                question: "A 41-year-old woman presents for repeated wide local excision for breast cancer, and is due to have adjuvant radiotherapy. Her past medical history includes diabetes and depression. She is worried about the operation, especially pain after her surgery. Which of the following is not a risk factor for chronic post-surgical pain?",
+                options: ["Diabetes", "Fear of surgery", "Repeated surgery", "Younger age", "Adjuvant radiotherapy"],
+                answer: "Diabetes",
+                keyPoints: [
+                    "Chronic Post-Surgical Pain (CPSP) is pain that develops after surgery and lasts for at least 2 months.",
+                    "Surgical risk factors include the type of surgery (e.g., breast surgery, thoracotomy), repeat operations for the same issue, and adjuvant radiotherapy.",
+                    "Patient-related risk factors include younger age and psychosocial factors like fear, anxiety, and depression.",
+                    "The severity of acute postoperative pain is also a strong predictor of developing CPSP.",
+                    "Diabetes is a risk factor for neuropathic pain in general, but it is not specifically recognized as a risk factor for developing CPSP."
+                ],
+                explanation: "Risk factors for development of CPSP can be patient factors or surgical factors. Surgical factors include type of procedure (breast surgery, amputation, thoracotomy), length of surgery and repeat surgery for the same pathology... The use of adjuvant radiotherapy is also associated with a significantly increased risk of CPSP. Patient factors include age (CPSP after breast cancer surgery decreases by 5% for each yearly increase in the patient’s age ), genetic susceptibility and psychosocial risk factors. For example, fear of surgery after breast surgery is associated with worse pain and a higher risk of progression to CPSP... Diabetes is not a recognised risk factor for the development of CPSP."
+            },
+            {
+                question: "A 65-year-old man presents to the pain clinic with long-standing poorly controlled lower back pain. He is frightened by the painful sensations and admits to feeling depressed since he is no longer able to walk unaided. Which of the following is the most appropriate assessment tool to evaluate his painful experience?",
+                options: ["Numeric rating scale", "Visual analog scale", "Verbal descriptor scale", "McGill pain questionnaire", "Wong–Baker FACES scale"],
+                answer: "McGill pain questionnaire",
+                keyPoints: [
+                    "Chronic pain is a complex, multidimensional experience that involves sensory, affective (emotional), and cognitive components.",
+                    "Unidimensional scales (like numeric, visual analog, or verbal scales) are good for assessing acute pain intensity but are inadequate for chronic pain.",
+                    "The McGill Pain Questionnaire is a multidimensional tool specifically designed to capture the different facets of the chronic pain experience.",
+                    "It assesses the sensory qualities of pain (e.g., 'throbbing', 'sharp'), the affective qualities (e.g., 'tiring', 'frightening'), and the overall intensity.",
+                    "This makes it the most appropriate tool for a patient expressing fear and depression related to their long-standing pain."
+                ],
+                explanation: "Pain is a complex, subjective experience which often requires specialised assessment tools to fully evaluate and quantify... Unidimensional pain scales are useful for evaluating acute pain... However, they are less effective in evaluating chronic pain, since they often fail to measure the associated affective and disabling components. Multidimensional pain scales are more appropriate in these cases... The McGill pain questionnaire is one of the most extensively tested multidimensional scales, and is the most appropriate tool to use in the above clinical scenario. The three-part questionnaire assesses not only the sensory aspects but also the affective component of pain which the above patient is suffering from."
+            },
+            {
+                question: "You are asked to review an 84-year-old woman overnight on the ward with a right hip fracture. The orthopaedic core trainee is unable to control her pain despite administering paracetamol and 15 mg Oramorph. What is the most appropriate next step for managing this patient’s pain?",
+                options: ["Add gabapentin", "Give a stat one off dose of ibuprofen", "Start a patient controlled analgesia (PCA)", "This patient needs emergency surgery", "Perform a nerve block"],
+                answer: "Perform a nerve block",
+                keyPoints: [
+                    "Effective and timely pain management for hip fracture patients is crucial and improves outcomes.",
+                    "National guidelines (NICE) recommend a stepwise approach to analgesia for hip fractures.",
+                    "The recommended sequence is: 1. Paracetamol, 2. Add opioids if pain persists.",
+                    "If pain is still uncontrolled with paracetamol and opioids, the next step is to perform a nerve block.",
+                    "A femoral nerve block or fascia iliaca block provides excellent, targeted analgesia, reduces opioid requirements, and facilitates patient movement and care."
+                ],
+                explanation: "Preoperative pain management for fractured neck of femur patients is a significant problem. As such, the National Institute for Health and Care Excellence (NICE) have issued guidelines (CG124) aiming to optimise analgesic management... This guideline states: Offer immediate analgesia... Offer paracetamol... Offer additional opiates if paracetamol alone does not provide sufficient preoperative pain relief... Considering adding a nerve block if paracetamol and opioids do not provide sufficient preoperative pain relief, or to limit opioid dosage... This patient would therefore most likely benefit from an ultrasound-guided femoral nerve block or a fascia iliaca block."
+            },
+            {
+                question: "A 59-year-old man with a 2 year history of type I complex regional pain syndrome affecting his left leg presents to the pain clinic after a failed trial of epidural injections and physiotherapy. He has a fentanyl patch and is taking paracetamol, ibuprofen, amitriptyline and gabapentin. Despite this, he suffers from severe debilitating leg pain, allodynia and hyperalgesia. What intervention is the most appropriate next step in managing his symptoms?",
+                options: ["Spinal cord stimulation", "Radiofrequency lumbar sympathectomy", "Below knee amputation", "Guanethidine-sympathetic blockade", "Non-invasive brain stimulation"],
+                answer: "Spinal cord stimulation",
+                keyPoints: [
+                    "The patient has long-term, severe Complex Regional Pain Syndrome (CRPS) that is refractory to multimodal medical management and other interventions.",
+                    "Spinal Cord Stimulation (SCS) is a NICE-approved treatment for severe, refractory CRPS.",
+                    "SCS involves implanting electrodes in the epidural space to deliver an electrical current to the dorsal columns of the spinal cord, which modulates pain signals.",
+                    "It is considered when other appropriate integrated management strategies have failed.",
+                    "Other options like sympathectomy have no proven efficacy in controlled trials, and amputation is not a treatment for CRPS pain."
+                ],
+                explanation: "In the UK, the only National Institute for Health and Care Excellence (NICE) approved method to treat CRPS is spinal cord stimulation, and should be considered in patients who have not responded to appropriate integrated management. Stimulation of the spinal cord is achieved by application of an electrical current to the dorsal columns of the spinal cord through a catheter inserted into the epidural space... In the above case where simple analgesia and medication targeting neuropathic pain have failed, spinal cord stimulation is an appropriate next management step."
+            },
+            {
+                question: "You are pre-assessing a 6-year-old child in the day unit for re-do strabismus surgery to the right eye. The mother tells you that the child underwent the procedure six months prior and had to stay overnight due to intractable postoperative nausea and vomiting. Which of the following is least likely to prevent a repeat of this?",
+                options: ["Avoidance of perioperative opioids", "Atropine 20 μg/kg at induction", "Ondansetron 0.15 mg/kg", "Sevoflurane maintenance over desflurane", "Ondansetron 0.15 mg/kg plus dexamethasone 0.15 mg/kg"],
+                answer: "Sevoflurane maintenance over desflurane",
+                keyPoints: [
+                    "Strabismus surgery has a very high incidence of postoperative nausea and vomiting (PONV) in children.",
+                    "A multimodal approach is needed for prevention in high-risk patients.",
+                    "Effective strategies include using antiemetics (ondansetron, dexamethasone), avoiding opioids, and attenuating the oculocardiac reflex with atropine.",
+                    "All volatile anaesthetic agents (like sevoflurane and desflurane) are known to increase the risk of PONV.",
+                    "There is no evidence that one volatile agent is significantly less emetogenic than another, so choosing sevoflurane over desflurane is the least likely strategy to be effective."
+                ],
+                explanation: "Strabismus surgery is one of the most common paediatric ophthalmic operations. The oculocardiac reflex and postoperative nausea and vomiting (PONV) are major anaesthetic concerns in this procedure... Intraoperative intravenous fluids, avoiding opioid analgesia and using antiemetic prophylaxis helps to reduce PONV incidence. Evidence suggests that ondansetron in combination with dexamethasone is more effective than ondansetron alone... All the volatile agents increase the risk of PONV and there is currently no evidence to show that any one is less emetogenic than the other, hence D is the correct answer."
+            },
+            {
+                question: "You are called to the emergency department to assess a 65-year-old noninsulin dependent diabetic man presenting with an ischaemic foot. He also has hypertension and exertional angina. He admits to getting progressively short of breath over the last 6 months but he is able to climb one flight of stairs without stopping. Physical examination reveals no basal crackles and heart sounds are normal. What is the next most appropriate step in the management of his acutely ischaemic foot?",
+                options: ["Delay surgery until an echocardiogram can be performed", "Proceed to surgery without delay", "Proceed to surgery after discussing the case with your consultant", "Proceed to surgery after booking a bed in HDU/ITU", "Delay surgery until an arteriogram to identify the location of the blockage can be performed"],
+                answer: "Proceed to surgery after discussing the case with your consultant",
+                keyPoints: [
+                    "The patient has an acutely ischaemic foot, which is a limb-threatening emergency that requires urgent surgery.",
+                    "However, the patient also has significant cardiac risk factors (stable angina, possible heart failure).",
+                    "Delaying limb-saving surgery for extensive cardiac workup would expose the patient to a higher risk of adverse events (limb loss) than proceeding.",
+                    "The situation is complex, balancing surgical urgency against medical risk. This requires senior input.",
+                    "Discussing the case with a consultant anaesthetist is the most appropriate step to formulate a safe intraoperative plan and ensure appropriate perioperative management."
+                ],
+                explanation: "This only applies to non-emergent situations. An emergency would override those considerations in view of the risk of MACE being higher if the operation would be delayed... Stable heart failure, stable angina... are risk factors for MACE and increase the burden of post-operative morbidity, however delaying life or limb saving operations to further investigate them would expose the patient to a higher than necessary risk of MACE... In this case it is a potential life or limb saving procedure has a lower risk than waiting for a cardiology opinion... Early senior involvement is the most likely step towards a safe and effective intra-operative management for this patient."
+            },
+            {
+                question: "An obese 45-year old patient has undergone an inguinal hernia repair under general anaesthesia and a first generation supraglottic airway device was used. In recovery, he becomes hypoxic and short of breath. You are suspecting a pulmonary aspiration of gastric contents. Which of the following lung segments is most likely to be contaminated following an episode of aspiration during a general anaesthetic?",
+                options: ["Apical segments of the lower lobes", "Posterior basal segments of the lower lobes", "Lateral segment of the right middle lobe", "Lateral basal segments of the lower lobes", "Apical segments of the upper lobes"],
+                answer: "Apical segments of the lower lobes",
+                keyPoints: [
+                    "The distribution of aspirated material in the lungs is gravity-dependent and determined by the patient's position at the time of aspiration.",
+                    "During general anaesthesia, patients are typically in the supine (lying on their back) position.",
+                    "In the supine position, the most dependent parts of the lung are the apical (superior) segments of the lower lobes and the posterior segments of the upper lobes.",
+                    "Due to the anatomy of the bronchial tree, the apical segments of the lower lobes are a very common site for contamination in a supine patient.",
+                    "The right lung is more commonly affected than the left due to the wider, shorter, and more vertical right main bronchus."
+                ],
+                explanation: "Zonal contamination of the lung lobes and the bronchopulmonary segments after aspirating is dependent on the patient’s position during the aspiration. In a supine patient the apical segment of the lower lobe is more likely to be contaminated because of the direct posterior orientation of the segment."
+            },
+            {
+                question: "A 17-year-old girl with a body mass index (BMI) of 15 has been brought to the emergency department with a heart rate of 42 beats per minute and a blood pressure of 76/34mmHg. Her respiratory rate is 10 breaths per minute and she is complaining of epigastric discomfort. Her investigations reveal an atrioventricular block and her blood gases demonstrate a metabolic alkalosis. Her mother states that she has lost weight and has had amenorrhoea for the past six months. The most likely diagnosis is:",
+                options: ["Ectopic pregnancy", "Duodenal perforation", "Anorexia nervosa", "Acute hypothyroidism", "Opioid overdose"],
+                answer: "Anorexia nervosa",
+                keyPoints: [
+                    "Anorexia nervosa is a psychiatric disorder with severe systemic physiological consequences due to malnutrition and weight-loss behaviours.",
+                    "The diagnosis is supported by the key criteria: low BMI (<17.5), self-induced weight loss, distorted body image, and endocrine dysfunction (amenorrhoea).",
+                    "The clinical signs presented are classic for severe anorexia: profound bradycardia, hypotension, and arrhythmias (AV block).",
+                    "Metabolic alkalosis is also common, often due to self-induced vomiting.",
+                    "Other diagnoses do not fit the complete clinical picture (e.g., perforation would cause tachycardia, opioid overdose would cause respiratory acidosis)."
+                ],
+                explanation: "Anorexia nervosa is a psychiatric disorder which affects numerous systems in the body and involves the following diagnostic criteria: Body weight is less than 15% of expected or body mass index (BMI) less than or equal to 17.5; Self-induced weight loss...; Distorted body image; Multiple endocrine dysfunctions... The condition affects numerous physiological systems in the body including: Cardiovascular – hypotension, bradycardia... arrhythmias; Respiratory – metabolic alkalosis..."
+            },
+            {
+                question: "A 33-year-old man who suffers from chronic alcohol and drug abuse was admitted to the intensive care unit with a head injury 5 days ago. He has been intubated and ventilated since admission and has been receiving enteral nutrition. Whilst on the unit he has developed refeeding syndrome. Which of the following is the most appropriate management in this patient?",
+                options: ["Omitting fluids containing potassium", "Avoiding thiamine in his enteral feed", "Infusion of 10% dextrose to correct hypoglycaemia", "Infusion of phosphate", "Infusion of calcium chloride to counter hyperkalaemia"],
+                answer: "Infusion of phosphate",
+                keyPoints: [
+                    "Refeeding syndrome occurs in severely malnourished patients (like chronic alcoholics) when nutrition is reintroduced.",
+                    "The reintroduction of carbohydrates causes an insulin surge, driving electrolytes (phosphate, potassium, magnesium) from the serum into cells for metabolic processes.",
+                    "The hallmark biochemical feature of refeeding syndrome is severe hypophosphataemia.",
+                    "Management involves careful monitoring and aggressive replacement of depleted electrolytes.",
+                    "Therefore, the most appropriate and critical management step is the infusion of phosphate."
+                ],
+                explanation: "Refeeding syndrome is defined as the shift of electrolytes and fluids that can occur in patients who are malnourished and have been started on artificial feeding... The hallmark feature is hypophosphatemia but may also include hypokalaemia, hypomagnesaemia... On refeeding, glycaemia causes insulin secretion which stimulates glycogen, fat and protein synthesis. This leads to consumption of minerals like phosphate and magnesium... Management of refeeding syndrome consists of sequential screening of serum levels... The levels of phosphate, potassium, magnesium and calcium need to be replenished... In this patient, it is therefore most appropriate to supplement the probable hypophosphatemia with a phosphate infusion."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let wrongAnswers = [];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const progressSection = document.getElementById('progress-section');
+        const questionArea = document.getElementById('question-area');
+        const summaryArea = document.getElementById('summary-area');
+        
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        
+        const scoreText = document.getElementById('score-text');
+        const wrongAnswersSummary = document.getElementById('wrong-answers-summary');
+        const wrongQuestionNumbers = document.getElementById('wrong-question-numbers');
+        const wrongAnswersContainer = document.getElementById('wrong-answers-container');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            selectedAnswer = null;
+            
+            summaryArea.classList.add('hidden');
+            progressSection.classList.remove('hidden');
+            questionArea.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state from previous question
+            selectedAnswer = null;
+            feedbackArea.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+            submitBtn.disabled = true;
+            submitBtn.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update question text and counter
+            questionText.textContent = `${currentQuestionIndex + 1}. ${currentQuestion.question}`;
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+
+            // Update progress bar
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            // Create option buttons
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-2">${String.fromCharCode(65 + index)}.</span> ${option}`;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-gray-300', 'rounded-lg', 'hover:bg-blue-100', 'hover:border-blue-400', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-300');
+                button.dataset.answer = option;
+                
+                button.addEventListener('click', () => {
+                    // Remove 'selected' from any other button
+                    document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected'));
+                    // Add 'selected' to the clicked button
+                    button.classList.add('selected');
+                    selectedAnswer = button.dataset.answer;
+                    submitBtn.disabled = false;
+                });
+
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function checkAnswer() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedAnswer === currentQuestion.answer;
+            
+            if (isCorrect) {
+                score++;
+                feedbackTitle.textContent = "Correct!";
+                feedbackContent.className = 'p-4 rounded-lg bg-green-100 border border-green-300';
+                feedbackTitle.className = 'text-lg font-bold mb-2 text-green-800';
+                
+                const keyPointsList = document.createElement('ul');
+                keyPointsList.classList.add('list-disc', 'list-inside', 'space-y-1', 'text-green-900');
+                currentQuestion.keyPoints.forEach(point => {
+                    const li = document.createElement('li');
+                    li.textContent = point;
+                    keyPointsList.appendChild(li);
+                });
+                feedbackText.innerHTML = '<p class="font-semibold mb-2">Key Exam Points:</p>';
+                feedbackText.appendChild(keyPointsList);
+
+            } else {
+                wrongAnswers.push({ ...currentQuestion, selected: selectedAnswer });
+                feedbackTitle.textContent = "Incorrect";
+                feedbackContent.className = 'p-4 rounded-lg bg-red-100 border border-red-300';
+                feedbackTitle.className = 'text-lg font-bold mb-2 text-red-800';
+                feedbackText.innerHTML = `<p class="font-semibold text-red-900">Explanation:</p><p class="text-red-900">${currentQuestion.explanation}</p>`;
+            }
+
+            // Show feedback and update button states
+            feedbackArea.classList.remove('hidden');
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+
+            // Visually mark the answers
+            document.querySelectorAll('.option-btn').forEach(button => {
+                button.disabled = true;
+                if (button.dataset.answer === currentQuestion.answer) {
+                    button.classList.add('correct');
+                    button.classList.remove('selected');
+                } else if (button.dataset.answer === selectedAnswer) {
+                    button.classList.add('incorrect');
+                }
+            });
+            
+            // Final progress bar update
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+
+        function showSummary() {
+            progressSection.classList.add('hidden');
+            questionArea.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            summaryArea.classList.remove('hidden');
+
+            scoreText.textContent = `Your final score is ${score} out of ${quizData.length}.`;
+
+            if (wrongAnswers.length === 0) {
+                wrongAnswersSummary.innerHTML = '<p class="text-center text-green-600 font-semibold text-lg">Congratulations! You answered all questions correctly.</p>';
+            } else {
+                wrongAnswersSummary.classList.remove('hidden');
+                wrongQuestionNumbers.textContent = wrongAnswers.map(q => quizData.indexOf(q) + 1).join(', ');
+                wrongAnswersContainer.innerHTML = '';
+                
+                wrongAnswers.forEach((item, index) => {
+                    const questionIndex = quizData.indexOf(item);
+                    const div = document.createElement('div');
+                    div.className = 'p-4 bg-red-50 border border-red-200 rounded-lg';
+                    div.innerHTML = `
+                        <p class="font-bold text-gray-800 mb-2">${questionIndex + 1}. ${item.question}</p>
+                        <p class="text-sm text-red-700 mb-1"><span class="font-semibold">Your Answer:</span> ${item.selected}</p>
+                        <p class="text-sm text-green-700 mb-2"><span class="font-semibold">Correct Answer:</span> ${item.answer}</p>
+                        <p class="text-sm text-gray-700"><span class="font-semibold">Explanation:</span> ${item.explanation}</p>
+                    `;
+                    wrongAnswersContainer.appendChild(div);
+                });
+            }
+        }
+
+        submitBtn.addEventListener('click', checkAnswer);
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial load
+        startQuiz();
+    </script>
+
+</body>
+</html>

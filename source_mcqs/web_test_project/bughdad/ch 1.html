@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Medical Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #d1fae5 !important;
+            border-color: #10b981 !important;
+            color: #065f46;
+        }
+        .incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b;
+        }
+        .progress-bar-inner {
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="quiz-container">
+        <!-- Quiz Header -->
+        <div id="quiz-header" class="p-6 border-b border-slate-200">
+            <h1 class="text-2xl font-bold text-slate-800">Medical Knowledge Quiz</h1>
+            <p class="text-slate-500 mt-1">Mock Paper 1, Chapter 1</p>
+        </div>
+
+        <!-- Quiz Body -->
+        <div id="quiz-body" class="p-6">
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-slate-600">Progress</span>
+                    <span id="progress-text" class="text-sm font-medium text-slate-600">Question 1 of 30</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full progress-bar-inner" style="width: 3.33%"></div>
+                </div>
+            </div>
+
+            <!-- Question Area -->
+            <div id="question-area">
+                <p id="question-text" class="text-lg text-slate-700 leading-relaxed"></p>
+                <div id="options-container" class="mt-6 space-y-3"></div>
+            </div>
+
+            <!-- Feedback Area -->
+            <div id="feedback-area" class="hidden mt-6 p-4 rounded-lg">
+                <h3 id="feedback-title" class="text-lg font-bold mb-2"></h3>
+                <div id="feedback-content" class="text-sm leading-relaxed"></div>
+            </div>
+            
+            <!-- Navigation -->
+            <div class="mt-6 text-right">
+                <button id="next-btn" class="hidden bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Next Question</button>
+            </div>
+        </div>
+
+        <!-- Summary Screen -->
+        <div id="summary-screen" class="hidden p-6 md:p-8">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">Quiz Complete!</h2>
+            <p id="summary-score" class="text-xl text-slate-600 mb-6"></p>
+            
+            <div id="wrong-answers-summary">
+                <h3 class="text-2xl font-semibold text-slate-700 border-b pb-2 mb-4">Review Incorrect Answers</h3>
+                <div id="wrong-answers-list" class="space-y-6"></div>
+            </div>
+
+             <div id="wrong-questions-serial-numbers" class="mt-8">
+                <h3 class="text-xl font-semibold text-slate-700 mb-2">Incorrect Question Numbers:</h3>
+                <p id="serial-list" class="text-slate-600 text-lg"></p>
+            </div>
+
+            <div class="mt-8 text-center">
+                <button id="restart-btn" class="bg-blue-600 text-white font-semibold py-2 px-8 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // Note: Data extraction and structuring from the user's text.
+            // All questions, options, answers, and explanations are taken directly from the provided source.
+            {
+                questionNumber: 1,
+                question: "You are called to anaesthetise a claustrophobic patient who requires an MRI scan. The patient has a cervical fixation device in place to stabilise a recent C-spine fracture, and the neurosurgeons have requested that it remains in situ until after the scan results. Which of the following factors would most likely mean that an MRI scan is contraindicated?",
+                options: {
+                    A: "The provision of a standard anaesthetic machine in the MRI suite",
+                    B: "The patient having a permanent pacemaker (PPM) in situ",
+                    C: "The patient recalling that he has a foreign body in his eye",
+                    D: "The provision of standard infusion pumps in the MRI suite",
+                    E: "A Halo device for cervical stabilisation"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "<strong>MRI Safety Zones:</strong> MRI suites have powerful, always-on magnetic fields. A '5 Gauss line' marks the boundary beyond which no ferromagnetic material should be taken to prevent it from becoming a projectile.",
+                    "<strong>Equipment Compatibility:</strong> While standard equipment is a concern, MR-compatible anaesthetic machines and infusion pumps exist. Standard equipment can sometimes be used with long extensions outside the main magnetic field.",
+                    "<strong>Implanted Devices:</strong> Pacemakers were a strict contraindication, but some modern models are MR-compatible, and specific protocols can mitigate risks for others.",
+                    "<strong>Absolute Contraindication:</strong> A metallic foreign body in the eye is a critical contraindication. The magnetic field can cause it to move and lead to severe injury, such as vitreous hemorrhage and blindness."
+                ],
+                explanation: "Magnetic resonance imaging (MRI) scans are often utilised for investigating the central nervous system as they provide images that show improved distinction between tissue types compared with computed tomography (CT) scans. MRI scanners raise a number of safety concerns with regards to equipment. As the magnetic field is constantly present, anything containing ferromagnetic material will be attracted to it, turning them into projectiles. ... Foreign bodies in the eye have the potential to migrate and cause bleeding into the vitreous, therefore contraindicating an MRI scan."
+            },
+            {
+                questionNumber: 2,
+                question: "A 77-year-old man arrived in the intensive care unit 2 hours ago following coronary artery bypass grafting (CABG). He has a background of interstitial lung disease and hypertension. He is intubated, ventilated and sedated and on a noradrenaline infusion at 0.05 μg/kg/min. Atrial pacing wires are in situ. You are called to see him as the nurse looking after him thinks the ECG has changed. His blood pressure is 110/80 mmHg and the cardiac index reading on the PiCCO is 1.5 L/min/m2. The readings an hour ago were 130/80 and 2.4 L/min/m2 respectively. His 12-lead ECG is shown in Figure 1.1. What is the most appropriate course of action?",
+                options: {
+                    A: "1 mg intravenous metoprolol",
+                    B: "300 mg amiodarone over 30 minutes",
+                    C: "Synchronised DC cardioversion with 100J",
+                    D: "Atrial pacing at 100 beats per minute",
+                    E: "250 μg intravenous digoxin"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "<strong>Diagnosis:</strong> The ECG shows atrial flutter, a common arrhythmia post-CABG (up to 40% of patients).",
+                    "<strong>Haemodynamic Compromise:</strong> The patient shows clear signs of haemodynamic instability, with a significant drop in cardiac index from 2.4 to 1.5 L/min/m2.",
+                    "<strong>Goal of Treatment:</strong> In a haemodynamically compromised patient with atrial flutter, the primary goal is rapid restoration of sinus rhythm.",
+                    "<strong>Optimal Intervention:</strong> Synchronised DC cardioversion is the quickest and most effective method to achieve sinus rhythm in a sedated and ventilated patient.",
+                    "<strong>Alternative Considerations:</strong> While amiodarone or atrial pacing are options, they are slower and less reliable. Rate-controlling agents like metoprolol or digoxin are not optimal for restoring rhythm in this acute setting."
+                ],
+                explanation: "The ECG shows atrial flutter. Up to 40% of coronary artery bypass grafting (CABG) patients will develop postoperative atrial fibrillation or flutter. ... Although accompanied with reasonable haemodynamics, there is a clear fall in cardiac index (and hence output) as measured by the PiCCO. Atrial flutter may change to atrial fibrillation and rate control is rarely an option. Restoration of sinus rhythm should be the aim in this circumstance and this is best achieved with synchronised DC cardioversion."
+            },
+            {
+                questionNumber: 3,
+                question: "You are scheduled to anaesthetise an 80 kg man for aortic valve replacement. He is 73 years old and reports a rash upon administration of penicillin. His skin swab is positive for methicillin-resistant Staphylococcus aureus (MRSA) colonisation. Which of the following antibiotic regimens is most appropriate for the patient?",
+                options: {
+                    A: "Flucloxacillin 2 g, gentamicin 120 mg",
+                    B: "Vancomycin 1.5 g, gentamicin 400 mg",
+                    C: "Cefuroxime 1.5g, metronidazole 750 mg",
+                    D: "Co-amoxiclav 1.2 g, linezolid 600 mg",
+                    E: "Clindamycin 900 mg, ciprofloxacin 400 mg"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "<strong>Target Pathogens:</strong> Prophylaxis in cardiac surgery typically targets Staphylococcus aureus and Staphylococcus epidermidis.",
+                    "<strong>MRSA Coverage:</strong> This patient is a known MRSA carrier, so the antibiotic regimen must include MRSA coverage (e.g., vancomycin or linezolid).",
+                    "<strong>Gram-Negative Coverage:</strong> In addition to gram-positive coverage, most cardiac centers add gram-negative coverage, typically with an aminoglycoside like gentamicin.",
+                    "<strong>Dosing:</strong> Doses should be weight-based. For an 80kg man, vancomycin is ~15 mg/kg (1.2g, often rounded to 1.5g) and gentamicin is 5 mg/kg (400 mg).",
+                    "<strong>Penicillin Allergy:</strong> Given the reported rash, it is prudent to avoid penicillin-based antibiotics like flucloxacillin and co-amoxiclav."
+                ],
+                explanation: "Common pathogens in cardiac surgery are Staphylococcus aureus and Staphylococcus epidermidis. In addition, this man has evidence of methicillin-resistant staphylococcus aureus (MRSA) colonisation, so any prophylactic antibiotics must cover this organism (vancomycin or linezolid). Most centres also administer some gram negative cover such as an aminoglycoside (gentamicin at 5 mg/kg) or a fluoroquinolone (ciprofloxacin). ... Vancomycin 1.5 g with gentamicin 400 mg provides gram-positive (including MRSA) and gram-negative cover and is the correct regimen for this patient."
+            },
+            {
+                questionNumber: 4,
+                question: "A 76 year old woman who is spontaneously breathing through a temporary double lumen cuffed tracheostomy tube following a laryngectomy becomes acutely breathless. Help is on its way but despite application of high-flow oxygen, her oxygen saturations are 82% with a respiratory rate of 40 breaths per minute. What is the most appropriate next step in her airway management?",
+                options: {
+                    A: "Deflate the tracheostomy tube cuff",
+                    B: "Remove the inner cannula",
+                    C: "Hand ventilate through the tracheostomy tube",
+                    D: "Position the patient upright",
+                    E: "Remove the tracheostomy tube"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "<strong>Laryngectomy Anatomy:</strong> A critical point is that post-laryngectomy patients have no connection between their upper airway (mouth/nose) and their lungs. They can only be oxygenated via the stoma.",
+                    "<strong>Airway Emergency Algorithm:</strong> In a tracheostomy emergency, a structured approach is vital to assess patency.",
+                    "<strong>First Step for Double Lumen Tubes:</strong> The very first step for a double-lumen tube is to remove the inner cannula. This immediately resolves obstructions caused by secretions or mucus plugs within it.",
+                    "<strong>Subsequent Steps:</strong> If removing the inner cannula doesn't work, the next steps are to attempt to pass a suction catheter, then deflate the cuff, and finally, if the patient continues to deteriorate, remove the entire tube.",
+                    "<strong>Hazard of Premature Ventilation:</strong> Attempting to hand-ventilate through a potentially displaced tube is dangerous and can cause massive surgical emphysema, making subsequent airway management much harder."
+                ],
+                explanation: "Tracheostomy airway emergencies can lead to significant morbidity and mortality if not managed correctly. Laryngectomy patients do not have an upper airway so crucially cannot be intubated or oxygenated orally. ... With double lumen tracheostomy tubes, the initial step is to remove the inner tube which will clear any secretions if these are causing a blockage. Following inner tube removal, passage of a suction catheter should be attempted to confirm airway patency..."
+            },
+            {
+                questionNumber: 5,
+                question: "A 28-year-old woman has an Achilles tendon repair under general anaesthesia as a day case. She has a BMI of 32 kg/m2 and is taking the oral contraceptive pill. She will need a below knee plaster cast for 6–8 weeks postoperatively. What is the best form of venous thromboembolism prophylaxis for her?",
+                options: {
+                    A: "Advice on mobilisation and fluid intake",
+                    B: "Graduated compression stockings and pneumatic compression device on day of surgery",
+                    C: "Graduated compression stockings post discharge for 7 days",
+                    D: "Single dose low molecular weight heparin on day of surgery",
+                    E: "Extended course of low molecular weight heparin post discharge"
+                },
+                correctAnswer: "E",
+                keyPoints: [
+                    "<strong>VTE Risk Assessment:</strong> This patient has multiple risk factors for venous thromboembolism (VTE).",
+                    "<strong>Identified Risk Factors:</strong> Key risk factors include obesity (BMI > 30), use of oestrogen-containing contraceptive therapy, and expected significant reduction in mobility due to the lower limb plaster cast.",
+                    "<strong>Indication for Pharmacological Prophylaxis:</strong> The presence of multiple risk factors, especially the prolonged immobility from the cast, indicates the need for pharmacological prophylaxis.",
+                    "<strong>Duration of Prophylaxis:</strong> For patients with a lower limb plaster cast, NICE guidelines recommend that prophylaxis should be continued until the cast is removed.",
+                    "<strong>Best Option:</strong> An extended course of low molecular weight heparin (LMWH) post-discharge is the most appropriate and effective form of VTE prevention for this high-risk patient."
+                ],
+                explanation: "The 2010 National Institute for Health and Care Excellence (NICE) guidelines for the prevention of VTE includes day surgery as a specific cohort of patients... Pharmacological prophylaxis should be continued for 5–7 days if significantly reduced mobility is expected. This patient has three risk factors and extended pharmacological prophylaxis is indicated. In addition she will have a lower limb plaster cast, where NICE recommends that prophylaxis should be continued until the cast is removed after discussion with the patient and evaluation of risks and benefits."
+            },
+            {
+                questionNumber: 6,
+                question: "A 65-year-old woman is scheduled for an extended abdominal hysterectomy. She is not on any anticoagulants but 2 years ago she developed a blood clot following a total hip replacement. At that time her treatment injections caused a wound haematoma, and she was put on a ‘blood thinning’ infusion for several days. At the end of the treatment she remembers having investigations for low platelets in her blood. These results are unavailable. For immediate perioperative prophylaxis this time the best treatment would be:",
+                options: {
+                    A: "A heparin infusion started 6 hours following surgery if bleeding is controlled",
+                    B: "Treatment dose low-molecular-weight heparin (LMWH) injection once daily",
+                    C: "Fondaparinux injection once daily",
+                    D: "Low-dose aspirin orally throughout the perioperative period",
+                    E: "A danaparoid infusion"
+                },
+                correctAnswer: "E",
+                keyPoints: [
+                    "<strong>Suspected Diagnosis:</strong> The history strongly suggests a previous episode of Heparin-Induced Thrombocytopenia (HIT), characterized by thrombosis, thrombocytopenia, and the use of heparin.",
+                    "<strong>Pathophysiology of HIT:</strong> HIT is an immune-mediated response to heparin that paradoxically increases the risk of thrombosis by up to 50%.",
+                    "<strong>Avoiding Heparins:</strong> If HIT is suspected, all forms of heparin (unfractionated and LMWH) must be avoided due to the risk of recurrence.",
+                    "<strong>Alternative Anticoagulants:</strong> Danaparoid is a heparinoid that inhibits factor Xa and is a suitable alternative for patients with HIT. It has replaced lepirudin in the UK.",
+                    "<strong>Why other options are incorrect:</strong> Fondaparinux has a long, irreversible half-life, making it unsuitable for the immediate post-op phase. Aspirin is not effective for VTE prophylaxis. Any heparin product is contraindicated."
+                ],
+                explanation: "The likely diagnosis in the above patient is an episode of heparin-induced thrombocytopenia (HIT). HIT is an immune-mediated IgG response to an immunogenic component of heparin, leading to thrombocytopenia. ... Paradoxically, the risk of thrombosis is increased to 50% at this time, so alternate forms of anticoagulation are needed. ... If HIT is a possibility then a heparin infusion should be avoided, as should LMWH... Danaparoid is a heparinoid that inhibits factor Xa, and can be used in patients with HIT."
+            },
+            {
+                questionNumber: 7,
+                question: "A 21-year-old woman is undergoing a Le Fort I transverse osteotomy to correct her maxillary retrusion. A nasal tube is used and anaesthesia is maintained by propofol and remifentanil infusions. During the down-fracture, her pulse rate falls to 29 bpm and her blood pressure reads 70/30 mmHg. Her oxygen saturation, end tidal CO2 and airway pressures remain unchanged. What is the most likely cause of her haemodynamic compromise?",
+                options: {
+                    A: "Haemorrhage",
+                    B: "Venous air embolus",
+                    C: "Endotracheal tube damage",
+                    D: "Trigeminocardiac reflex",
+                    E: "Remifentanil"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "<strong>Defining Feature:</strong> The key clinical feature is severe bradycardia (pulse 29 bpm) occurring at a specific surgical moment (maxillary down-fracture).",
+                    "<strong>The Trigeminocardiac Reflex:</strong> This is a brainstem reflex initiated by stimulation or pressure on any branch of the trigeminal nerve (cranial nerve V).",
+                    "<strong>Mechanism:</strong> The afferent pathway is the trigeminal nerve, and the efferent pathway is the vagus nerve (cranial nerve X), leading to sudden, profound bradycardia, hypotension, and sometimes asystole.",
+                    "<strong>Temporal Relationship:</strong> The direct link between the surgical manipulation (down-fracture) and the onset of bradycardia makes this reflex the most likely cause.",
+                    "<strong>Ruling out other causes:</strong> Haemorrhage would cause tachycardia. A venous air embolus would cause a drop in ETCO2. ETT damage would affect airway pressures/sats. While remifentanil can cause bradycardia, the timing points strongly to a surgical stimulus."
+                ],
+                explanation: "A recognised complication of the maxillary down-fracture in particular is the generation of the trigeminocardiac reflex. This reflex occurs as a result of pressure on the cranial nerve V (trigeminal nerve) initiating a vagal reflex causing a severe bradycardia which may even progress to asystole. Cessation of the down-fracture and return of the jaw to its original position can increase the heart rate, as can administration of anticholinergic drugs. The isolated bradycardia and hypotension in relation to the down-fracture in the above scenario makes this reflex the most likely cause."
+            },
+            {
+                questionNumber: 8,
+                question: "A 64-year-old man with no previous cardiac or respiratory morbidity is attending for his second treatment of electroconvulsive therapy (ECT). After his previous treatment, he had a supraventricular tachycardia with a peak blood pressure of 198/105 mmHg, which resolved spontaneously within 5 minutes. For his anaesthetic he had received propofol 90 mg and suxamethonium 40 mg. What is the most appropriate course of action for this second treatment?",
+                options: {
+                    A: "Perform procedure with defibrillation pads on his chest",
+                    B: "Pre-medicate with oral atenolol",
+                    C: "Use intravenous esmolol during procedure",
+                    D: "Use remifentanil infusion during procedure",
+                    E: "Use sublingual nifedipine during procedure"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "<strong>Physiology of ECT:</strong> ECT induces a biphasic response: an initial brief parasympathetic (vagal) stimulation causing bradycardia, followed by a more prominent sympathetic surge causing tachycardia and hypertension.",
+                    "<strong>Clinical Problem:</strong> This patient experienced a significant sympathetic response (tachycardia and hypertension) during his last ECT.",
+                    "<strong>Goal of Treatment:</strong> The goal is to attenuate this predictable sympathetic surge to prevent adverse cardiovascular events.",
+                    "<strong>Optimal Agent:</strong> Short-acting beta-blockers are most effective. Esmolol is preferred because its rapid onset and short duration of action effectively blunt the peak sympathetic response without prolonging the initial parasympathetic-induced bradycardia.",
+                    "<strong>Why other options are less ideal:</strong> Oral atenolol is long-acting and could worsen initial bradycardia. Remifentanil is an option but an infusion may be impractical. Nifedipine can cause reflex tachycardia."
+                ],
+                explanation: "This is followed by a more prominent catecholamine mediated sympathetic response, which peaks 3–5 minutes after therapy, causing a tachycardia, and hypertension and may give rise to tachyarrhythmias. This sympathetic response can be attenuated using a variety of agents. Beta blockers have been shown to be the most effective in controlling both heart rate and mean arterial pressure. Due to the risk of initial bradycardia short acting agents such as esmolol or labetalol given just prior or during the procedure may avoid accentuating the parasympathetic response compared to longer acting agents. Esmolol is preferred as it reduces the peak systolic blood pressure more than labetalol..."
+            },
+            {
+                questionNumber: 9,
+                question: "You are called to see a 65-year-old patient in the surgical ward 3 days following an elective abdominal aortic aneurysm repair. A thoracic epidural catheter is in situ. He is febrile and complains of back pain and lower limb weakness. What would be the most appropriate next step?",
+                options: {
+                    A: "Stop the epidural infusion and contact the neurosurgeon",
+                    B: "Stop the epidural infusion, do regular neurological observations and monitor the epidural catheter site",
+                    C: "Arrange an urgent MRI scan and inform the neurosurgeon",
+                    D: "Stop the epidural infusion and start empirical antibiotics",
+                    E: "Remove the epidural catheter and do a full neurological examination"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "<strong>Suspected Diagnosis:</strong> The classic triad of fever, back pain, and progressive neurological deficit (lower limb weakness) in a patient with an epidural strongly suggests an epidural abscess.",
+                    "<strong>Medical Emergency:</strong> An epidural abscess is a neurosurgical emergency that can lead to permanent neurological damage if not diagnosed and treated promptly.",
+                    "<strong>Key to Diagnosis:</strong> The definitive diagnostic investigation is an urgent MRI scan (with gadolinium contrast). This will confirm the diagnosis and help plan for drainage.",
+                    "<strong>Urgency is Paramount:</strong> Time is critical. Any delay in diagnosis and surgical decompression worsens the prognosis. Once muscle weakness is present, recovery is often incomplete.",
+                    "<strong>Immediate Actions:</strong> The most important next step is to arrange the urgent MRI while simultaneously contacting the neurosurgical team for an emergency consultation. Other actions like stopping the infusion and removing the catheter are also necessary but secondary to getting the definitive diagnosis and surgical input."
+                ],
+                explanation: "In the above scenario, the patient has signs and symptoms of an established epidural abscess that needs decompression immediately. ... The most important action when we suspect epidural abscess is to organise MRI with gadolinium. This will help to decide whether open or percutaneous drainage should be used. In this example, arranging an MRI scan and informing the neurosurgeons are the first and most important steps to perform because early diagnosis and surgical decompression is needed."
+            },
+            {
+                questionNumber: 10,
+                question: "A 70 kg, 36-year-old man is scheduled for foot surgery under a regional anaesthetic approach. Which of the following needles would you use to perform a lateral popliteal nerve block?",
+                options: {
+                    A: "50 mm length, short bevel peripheral nerve block needle",
+                    B: "50 mm length, long bevel peripheral nerve block needle",
+                    C: "150 mm length, short bevel peripheral nerve block needle",
+                    D: "100 mm length, short bevel peripheral nerve block needle",
+                    E: "100 mm length, long bevel peripheral nerve block needle"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "<strong>Needle Length Selection:</strong> The length of the needle must be appropriate for the depth of the target nerve to avoid unnecessary tissue trauma (too long) or failure to reach the target (too short).",
+                    "<strong>Standard Needle Lengths for Blocks:</strong> Specific blocks have standard recommended needle lengths. For a popliteal nerve block performed via the lateral approach, a 100 mm needle is required to reach the nerve sheath from the lateral aspect of the thigh.",
+                    "<strong>Needle Bevel Type:</strong> Short bevel (30-45°) needles are generally preferred for peripheral nerve blocks.",
+                    "<strong>Rationale for Short Bevel:</strong> Compared to long bevel needles, short bevel needles are thought to be less likely to cause intraneural injection and severe nerve damage because they provide better tactile feedback as they pass through tissue planes.",
+                    "<strong>Correct Combination:</strong> The correct choice combines the appropriate length (100 mm) for the approach with the preferred bevel type (short bevel)."
+                ],
+                explanation: "When performing nerve blocks, the length of the block needle is an essential consideration. ... The ideal needle length for peripheral nerve blocks is: ... 100 mm – Infraclavicular, paravertebral, lumbar plexus, sciatic (‘posterior approach’) and popliteal (‘lateral approach’). ... Short bevel (needles) are less likely to cause nerve damage. Thus in this clinical scenario, the most appropriate needle for a lateral approach popliteal nerve block is a 100 mm, short bevel needle."
+            },
+            {
+                questionNumber: 11,
+                question: "A 28-year-old pedestrian struck by a bus presents to the emergency department. In hospital, he has had a primary survey which reveals an obvious head injury; he also appears to have a fracture to his right arm. His chest appears clear and a FAST scan of the abdomen is negative. Because he had been confused, the emergency medicine registrar has asked you to sedate him for a CT scan of his head. On examination, he grimaces and groans to a deep painful stimulus, but does not open his eyes. He flexes his left arm and leg. The safest option for CT scan would be to:",
+                options: {
+                    A: "Titrate small doses of propofol to effect with continuous monitoring including waveform capnography",
+                    B: "Refuse to give sedative drugs on account of his depressed conscious state, but accompany him to the scanner",
+                    C: "Perform a rapid sequence induction (RSI) with propofol and suxamethonium 1.5 mg/kg, and transfer with a propofol infusion",
+                    D: "Perform a modified RSI with 1.5 mg/kg suxamethonium, after 2 μg/kg fentanyl and propofol and manual in-line stabilisation of the cervical spine",
+                    E: "Fit a Miami J collar and blocks and then perform a modified RSI with 1 mg/kg rocuronium and 3 mg/kg ketamine."
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "<strong>Indication for Intubation:</strong> The patient's Glasgow Coma Scale (GCS) is 6 (E1, V2, M3). A GCS of <8 in the context of a traumatic brain injury (TBI) is a firm indication for intubation to protect the airway and control ventilation.",
+                    "<strong>C-Spine Precaution:</strong> The mechanism of injury (struck by bus) necessitates assuming an unstable cervical spine injury until proven otherwise. Manual in-line stabilisation (MILS) is mandatory during intubation.",
+                    "<strong>Haemodynamic Goals in TBI:</strong> The primary goal during induction is to avoid both hypotension (which decreases cerebral perfusion pressure) and hypertension (which increases intracranial pressure).",
+                    "<strong>Modified RSI Technique:</strong> A 'modified' RSI using an opioid (like fentanyl) before the induction agent helps blunt the hypertensive response to laryngoscopy. Suxamethonium provides rapid muscle relaxation for securing the airway quickly.",
+                    "<strong>Why D is the best option:</strong> This option includes all the key safety elements: definitive airway control via RSI, C-spine protection with MILS, and haemodynamic control with the use of fentanyl."
+                ],
+                explanation: "In the above patient, the GCS is E1 V2 M3 = 6/15, and, in the context of a head injury this represents an indication for intubation. ... This is a dangerous mechanism of injury, and the C-spine is compromised until proven otherwise. Therefore C-spine control is needed for intubation... The priority is rapid control of the airway with muscle relaxation, whilst preventing either hypertension... or hypotension... Most would achieve the former by adjunctive use of an opioid... Therefore the most appropriate course of action in this patient would be to perform an RSI with fentanyl, suxamethonium and propofol and manual in-line cervical stabilisation."
+            },
+            {
+                questionNumber: 12,
+                question: "A 19-year-old man presents to a district general hospital emergency department 8 hours after suffering a penetrating injury to his anterior chest. He has a Glasgow coma scale (GCS) of 15, heart rate of 105 beats per minute, blood pressure of 95/50 (MAP 65) mmHg, saturations of 99% on oxygen and a haemoglobin of 105 g/L. Transthoracic echocardiogram shows a haemopericardium for which he requires transfer to a nearby cardiothoracic centre for exploration. What pre-transfer intervention is most appropriate?",
+                options: {
+                    A: "Needle pericardiocentesis",
+                    B: "Intubation and ventilation",
+                    C: "Insertion of a pulmonary artery catheter for cardiac output monitoring",
+                    D: "Insertion of invasive arterial and central venous catheter",
+                    E: "Transfusion of 2 units packed red cells"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "<strong>Patient Status:</strong> The patient is borderline haemodynamically stable but has a potentially life-threatening injury (haemopericardium) and requires transfer for specialist surgery.",
+                    "<strong>Need for Close Monitoring:</strong> During transfer, the patient's condition can deteriorate rapidly. Continuous, reliable monitoring is essential.",
+                    "<strong>Invasive Arterial Line:</strong> An arterial line provides continuous, beat-to-beat blood pressure monitoring, which is far superior to intermittent non-invasive cuffs, especially in a moving ambulance.",
+                    "<strong>Central Venous Catheter:</strong> A CVC provides reliable, large-bore intravenous access for resuscitation fluids and allows for the administration of inotropes or vasopressors if the patient decompensates during transfer.",
+                    "<strong>Why other options are less appropriate:</strong> Pericardiocentesis is risky without immediate surgical backup. Intubation is not yet indicated (GCS 15, stable sats). A PA catheter is too invasive and impractical for transfer. Transfusion is not yet indicated as he is relatively stable."
+                ],
+                explanation: "This patient requires transfer for specialist surgical services. Although not in extremis his condition may become compromised during transfer and adequate resuscitation and pre-transfer planning are essential. Motion artefact may make non-invasive blood pressure (NIBP) readings unreliable and continuous invasive arterial blood pressure (ABP) monitoring in these situations is more appropriate. Central venous catheters provide a reliable form of intravenous access and allows for the use of inotropic or vasopressor support should the need arise during transfer."
+            },
+            {
+                questionNumber: 13,
+                question: "A 62-year-old man who sustained an isolated non-penetrating chest injury resulting in lung contusions and rib fractures is on the intensive care unit intubated and ventilated. He has deteriorated over the past 72 hours and now has a Po2:Fio2 ratio (PFR) of 50 mmHg with a Fio2 of 1.0 and a positive end-expiratory pressure (PEEP) of 5 cmH2O. The investigations suggest he has developed Acute Respiratory Distress Syndrome (ARDS). The most important first intervention is:",
+                options: {
+                    A: "Furosemide bolus of 40 mg intravenously and commence an infusion aiming for a negative fluid balance",
+                    B: "Administer a neuromuscular blocking agent",
+                    C: "Perform a recruitment manoeuvre and incrementally increase the PEEP to above 14 cmH2O",
+                    D: "Adjust the ventilator settings to ensure tidal volumes of 6 mL/kg and a peak pressure of less than 30 cmH2O",
+                    E: "Prone the patient"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "<strong>Diagnosis & Severity:</strong> The patient has severe ARDS, defined by a PFR < 100 mmHg.",
+                    "<strong>Immediate Problem:</strong> The patient is profoundly hypoxic on maximal oxygen (FiO2 1.0) but with inadequate PEEP (5 cmH2O). The primary issue is alveolar collapse (atelectasis).",
+                    "<strong>First Priority - Open the Lung:</strong> A recruitment manoeuvre (a transient, controlled increase in airway pressure) is the first step to physically re-open collapsed alveoli and improve oxygenation.",
+                    "<strong>Second Priority - Keep the Lung Open:</strong> Immediately following the recruitment manoeuvre, an appropriately high level of PEEP (>14 cmH2O in this case) must be applied to prevent the newly opened alveoli from collapsing again.",
+                    "<strong>Other Interventions:</strong> While lung-protective ventilation (low tidal volumes), fluid management, and proning are all vital components of ARDS management, the most critical *first* step to address the severe hypoxia from atelectasis is to recruit the lung and apply adequate PEEP."
+                ],
+                explanation: "This patient has severe ARDS as defined by his PFR and is at risk of dying from hypoxia. There is an escalation protocol on how to manage such a patient... 1. Recruitment manoeuvres to improve oxygenation... 2. ARDSNet ventilator strategy which includes an appropriately high maintenance PEEP > 14 mmHg... In the above scenario the patient was not on an optimum ventilator setting. Recruitment manoeuvres would be the most important first intervention followed by maintenance of recruitment with appropriate ventilator settings."
+            },
+            {
+                questionNumber: 14,
+                question: "A 26-year-old woman with a past medical history of self-harm was found unconscious at home with empty alcohol and amitriptyline bottles on the floor. These had been ingested within half an hour. On arrival to the emergency department her Glasgow coma scale (GCS) was 5 (E1, V1, M3). She was intubated for airway protection. The patient subsequently developed a blood pressure of 80/60 mmHg associated with a heart rate of 150 beats per min, a QRS width of 100 msec and multiple ventricular ectopic beats. The next most important intervention is:",
+                options: {
+                    A: "Nasogastric tube insertion and administration of activated charcoal",
+                    B: "Intravenous crystalloid bolus of 20 mL/kg followed by a noradrenaline infusion to maintain blood pressure",
+                    C: "500 ml intravenous sodium bicarbonate 1.26% for treatment of a broadened QRS complex",
+                    D: "Lignocaine 2 mg/kg for the management of ventricular ectopic beats",
+                    E: "Lipid emulsion 20% 1.5 mL/kg for intravascular sequestration of tricyclic drug"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "<strong>Diagnosis:</strong> Tricyclic antidepressant (TCA) overdose causing cardiovascular collapse.",
+                    "<strong>Primary Cardiovascular Effect:</strong> TCAs cause profound vasodilation (distributive shock) due to alpha-1 adrenergic receptor blockade. This is the main cause of the hypotension.",
+                    "<strong>Initial Management Priority:</strong> The most important first step is to treat the life-threatening hypotension. This is done by restoring intravascular volume with a fluid bolus and then correcting the vasodilation with a vasopressor like noradrenaline.",
+                    "<strong>Other Key Treatments:</strong> Sodium bicarbonate is crucial for treating cardiotoxicity (QRS widening >100ms) by overcoming the sodium channel blockade, but this addresses the arrhythmia, not the primary shock state. Activated charcoal is for decontamination, not resuscitation.",
+                    "<strong>Logical Sequence:</strong> The management approach is ABC. After securing the airway (A) and managing breathing (B), the immediate priority is circulation (C), which means treating the shock with fluids and vasopressors."
+                ],
+                explanation: "Alpha-1 adrenergic receptor blockade causes profound vasodilatation, which leads to distributive shock. ... A multi-faceted approach is required however the initial management should focus on airway control, volume expansion and management of vasoplegia before moving onto more complex treatment options."
+            },
+            {
+                questionNumber: 15,
+                question: "A 28-year-old woman presents with progressive and ascending motor weakness. She reports a recent history of coryzal symptoms. The following would be an early indicator of the requirement for intubation:",
+                options: {
+                    A: "Respiratory rate > 35 breaths per minute",
+                    B: "Pao2 < 8 kPa",
+                    C: "Paco2 > 6.5 kPa",
+                    D: "Vital capacity < 15 mL/kg",
+                    E: "Absence of bulbar weakness"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "<strong>Suspected Diagnosis:</strong> The history of a recent viral illness followed by progressive, ascending motor weakness is classic for Guillain–Barré syndrome (GBS).",
+                    "<strong>Anticipating Respiratory Failure:</strong> A key part of managing GBS is anticipating and proactively managing respiratory failure caused by weakness of the respiratory muscles.",
+                    "<strong>Early vs. Late Signs:</strong> Tachypnoea, hypoxia (low PaO2), and hypercapnia (high PaCO2) are all signs of established respiratory failure, making them relatively late indicators.",
+                    "<strong>The Best Early Indicator:</strong> Serial measurement of vital capacity (VC) is the most sensitive early indicator of impending respiratory failure. It directly measures the patient's respiratory muscle strength.",
+                    "<strong>Threshold for Intubation:</strong> A decline in VC to < 20 mL/kg warrants admission to a critical care area for close monitoring. A VC falling below 15 mL/kg is a strong indication to consider elective intubation before the patient crashes."
+                ],
+                explanation: "Indications for intubation predominantly include respiratory failure secondary to muscle weakness or the presence of bulbar symptoms necessitating airway protection. Whilst clinical signs of respiratory failure such as tachypnoea, hypoxia and hypercapnia will strongly suggest the requirement for intubation, these are relatively late signs. Serial vital capacity (VC) measurements should be taken and management in a critical care area should be considered when VC < 20 mL/kg. Intubation should be carefully considered when measurements fall below 15 mL/kg..."
+            },
+            {
+                questionNumber: 16,
+                question: "A 70 kg elderly man, awaiting an elective transurethral resection of prostate (TURP), is admitted to the intensive care unit (ITU) with urosepsis. His average urine output over 12 hours is 28 mL/hour. His ITU admission and pre-admission clinic biochemistry profile are shown in Table 1.1. According to the RIFLE criteria, which stage of acute kidney injury does this man fulfill?",
+                options: {
+                    A: "Risk",
+                    B: "Injury",
+                    C: "Failure",
+                    D: "Loss",
+                    E: "End-stage renal disease"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "<strong>RIFLE Criteria:</strong> This system classifies Acute Kidney Injury (AKI) into stages based on the rise in serum creatinine from baseline OR a fall in urine output.",
+                    "<strong>Creatinine Criterion:</strong> The patient's creatinine has risen from a baseline of 83 to 132 μmol/L. This is a 1.59-fold increase (132/83). According to RIFLE, a >2x increase is needed for 'Injury', so he only meets the 'Risk' stage (1.5x increase) by this measure.",
+                    "<strong>Urine Output Criterion:</strong> The patient's urine output is 28 mL/hour. For a 70 kg man, this is 0.4 mL/kg/hr (28/70). This level of oliguria has been present for 12 hours.",
+                    "<strong>Applying the Urine Output Rule:</strong> The RIFLE criteria for the 'Injury' stage is a urine output of < 0.5 mL/kg/hr for > 12 hours. The patient meets this criterion exactly.",
+                    "<strong>Final Classification:</strong> When a patient meets criteria for different stages, they are classified by the most severe stage they meet. Since he meets the 'Injury' stage by urine output, this is his classification, even though his creatinine rise only meets the 'Risk' stage."
+                ],
+                explanation: "The patient described in the question has doubled his creatinine from baseline and his urine output has been less than 0.5 mL/kg/hr (35 mL/hour) for 12 hours. He therefore fulfills the RIFLE ‘injury’ criteria. (Note: The explanation's text says creatinine has doubled, but the table values show a 1.59x rise. The urine output criteria is the definitive one for stage 'Injury' in this case)."
+            },
+            {
+                questionNumber: 17,
+                question: "A 41-year-old man has been invasively mechanically ventilated for three days due to pancreatitis. He develops pyrexia and increasing oxygen requirements. He is noted to have new left lower zone infiltrates on chest X-ray. Which of the following organisms is most likely to be the cause of his deterioration?",
+                options: {
+                    A: "Escherichia coli",
+                    B: "Methicillin sensitive Staphylococcus aureus (MSSA)",
+                    C: "Pseudomonas",
+                    D: "Acinetobacter",
+                    E: "Vancomycin resistant enterococci (VRE)"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "<strong>Diagnosis:</strong> The clinical picture (pyrexia, increased O2 needs, new infiltrate after >48h of ventilation) is consistent with Ventilator-Associated Pneumonia (VAP).",
+                    "<strong>Timing is Key:</strong> The causative organisms in VAP are strongly related to the timing of infection onset.",
+                    "<strong>Early-Onset VAP:</strong> VAP that develops within the first 4-5 days of mechanical ventilation is classified as 'early-onset'.",
+                    "<strong>Common Early-Onset Pathogens:</strong> The most common organisms causing early-onset VAP are antibiotic-sensitive bacteria from the community, primarily Methicillin-Sensitive Staphylococcus aureus (MSSA) and Haemophilus influenzae.",
+                    "<strong>Late-Onset Pathogens:</strong> Late-onset VAP (>5 days) is more likely to be caused by multi-drug resistant organisms like Pseudomonas, Acinetobacter, and MRSA."
+                ],
+                explanation: "Ventilator-associated pneumonia (VAP) has traditionally been defined as tracheobronchitis or pneumonia occurring more than 48 hours after initiation of MV. ... The most commonly associated causative organisms tend to relate to the timing of the infection from the onset of MV. In the case described here, the onset is early (< 5 days) and as such is most commonly associated with MSSA and Haemophilus influenzae."
+            },
+            {
+                questionNumber: 18,
+                question: "A 32-year-old primigravid patient with a body mass index (BMI) of 55 is on the labour ward. It is 10 pm; she is currently 7 cm dilated and requesting an epidural. The baby is in the occiput posterior (OP) position. You are unable to palpate her spinous processes. On your third attempt, with difficulty, you perform a lumbar epidural at L3/4 and accidentally cause a dural tap. What is the best line of management in this situation?",
+                options: {
+                    A: "Repeat your attempt at an adjacent lumbar level and use a smaller test dose",
+                    B: "Request help from a colleague to attempt the epidural",
+                    C: "Use the ultrasound to help locate the depth of the epidural space before reattempting",
+                    D: "Abandon your attempt and institute a remifentanil PCA",
+                    E: "Site a spinal catheter, inform midwife and perform subsequent top-ups yourself"
+                },
+                correctAnswer: "E",
+                keyPoints: [
+                    "<strong>The Scenario:</strong> A difficult epidural placement in a high-risk patient (high BMI, OP position) has resulted in an accidental dural puncture (ADP).",
+                    "<strong>High Risk of Intervention:</strong> The occiput posterior (OP) position and high BMI put this patient at a high risk of requiring an instrumental delivery or Caesarean section. Therefore, a reliable block is highly desirable.",
+                    "<strong>The Best Option After ADP:</strong> Intentionally threading the epidural catheter into the subarachnoid (spinal) space converts the complication into a reliable continuous spinal anaesthetic.",
+                    "<strong>Advantages of a Spinal Catheter:</strong> It provides excellent, reliable analgesia. It can be easily topped up with low-dose local anaesthetic to provide surgical anaesthesia if needed. It may also reduce the incidence of post-dural puncture headache.",
+                    "<strong>Safety Precautions:</strong> The catheter must be clearly labelled as 'INTRATHECAL', secured with only 2-3 cm inside the space, and all top-ups must be administered personally by an anaesthetist."
+                ],
+                explanation: "A remifentanil PCA is a potential alternative, but in this situation, the lady has a high risk of needing further intervention due to the position of the baby. Therefore, a spinal catheter is the best option. To reduce the risks of neurological damage, no more than 3 cm is left inside the subarachnoid space. The catheter must be clearly labelled as intrathecal, and both the midwife and mother must be informed. Top-ups must be given only by the anaesthetist. ... This can also be used if the patient goes on to need any operative intervention."
+            },
+            {
+                questionNumber: 19,
+                question: "You are fast bleeped to the emergency department (ED) where a 22-year-old woman who is 28/40 pregnant has presented with a history of seizures for the past 45 minutes. A wedge has been placed under the right side of the patient and large bore intravenous access has been secured. Her blood pressure is 180/110 mmHg, heart rate 154 beats per minute, respiratory rate 24 breaths per minute and an arterial blood gas sample reveals a pH of 7.2 with an elevated lactate. The obstetric registrar is present and suspects this is an eclamptic fit. 4 g of intravenous magnesium sulphate (MgSO4) has been given over 5 minutes and anti-hypertensive medication has been started. The patient is still fitting. What should the next stages of management be?",
+                options: {
+                    A: "Secure airway with endotracheal tube (ETT) and perform emergency Caesarean section in the ED",
+                    B: "Commence MgSO4 infusion at 1 g/hour, secure airway with ETT and perform emergency Caesarean in the ED",
+                    C: "Commence MgSO4 infusion at 1 g/hour, give a further 2 g MgSO4 bolus, secure airway with ETT and continue supportive management",
+                    D: "Give a further 2 g MgSO4 bolus and if no response administer phenytoin 15 mg/kg",
+                    E: "Commence MgSO4 infusion at 1 g/hour, give a further 2 g MgSO4 bolus, secure airway with ETT and perform emergency Caesarean section in the ED"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "<strong>Priority 1: Stabilise the Mother:</strong> In an eclamptic seizure, the absolute priority is to stabilise the mother before considering delivery of the baby. This means stopping the seizure, securing the airway, and controlling blood pressure.",
+                    "<strong>Eclampsia Seizure Management:</strong> The standard treatment is magnesium sulphate (MgSO4). After an initial 4g loading dose, if seizures persist, a further 2g bolus can be given. An infusion of 1g/hour should be started for ongoing prophylaxis.",
+                    "<strong>Airway Management:</strong> A patient in status epilepticus for 45 minutes cannot protect her airway and is hypoxic/acidotic. She requires immediate intubation and ventilation (securing the airway with an ETT).",
+                    "<strong>Delivery is Not the Immediate Priority:</strong> Performing an emergency Caesarean section on an unstable, seizing mother is extremely dangerous for both mother and baby. The focus must be on maternal resuscitation first. In utero resuscitation of the fetus is preferable to delivering a compromised baby in a chaotic environment.",
+                    "<strong>Correct Sequence:</strong> The correct management is to continue medical treatment for the seizure (more MgSO4 + infusion), secure the airway (intubate), and then continue supportive management to achieve maternal stability."
+                ],
+                explanation: "Every effort should be made to stabilise the mother (e.g. correct hypoxia, control blood pressure and stop seizures) before undertaking a Caesarean section, as this is a risky procedure to undertake whilst the mother is unstable. ... The initial dose of MgSO4 is 4 g over 5–10 minutes followed by an infusion at 1 g/hour for 24 hours post-partum. Any subsequent seizures may be treated with a further bolus of 2 g MgSO4."
+            },
+            {
+                questionNumber: 20,
+                question: "A 5-day-old boy presents to a local emergency department with a 2-day history of increasing respiratory distress. He is lethargic with a heart rate of 184 beats per minute, a respiratory rate of 68 breaths per minute, a blood pressure of 66/32 mmHg, capillary refill time of 6 seconds, Spo2 96% on air on the right hand, but unrecordable from the other limbs. His axillary temperature is 36.1°C, but his extremities are mottled and feel cool to touch. The chest sounds clear and the heart sounds seem normal with weakly palpable femoral pulses. He was given a bolus of 10 mL/kg of 0.9% saline and broad-spectrum intravenous antibiotics. A rapid sequence induction was performed, and the patient intubated and ventilated. The most appropriate next step in his management is:",
+                options: {
+                    A: "Start prostaglandin E2 intravenous infusion and refer to tertiary centre for possible coarctation of the aorta",
+                    B: "Arrange for an urgent chest X-ray",
+                    C: "Insert a nasogastric tube to decompress the stomach to aid ventilation",
+                    D: "Perform arterial blood gas analysis",
+                    E: "Keep the infant warm with radiant heater"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "<strong>Diagnosis: Ductal-Dependent Circulation:</strong> The clinical picture points to critical coarctation of the aorta. The infant was well until the ductus arteriosus began to close, leading to systemic hypoperfusion and shock.",
+                    "<strong>Key Clinical Signs:</strong> The most telling signs are the differential saturations/pulses between the upper and lower limbs (good perfusion to the right arm pre-ductally, poor perfusion everywhere else post-ductally) and weak femoral pulses.",
+                    "<strong>Pathophysiology:</strong> In severe coarctation, blood flow to the lower body is dependent on a patent ductus arteriosus (PDA). When the PDA closes, the left ventricle fails against the high afterload, causing cardiovascular collapse.",
+                    "<strong>Lifesaving Intervention:</strong> The immediate, lifesaving treatment is to re-open the ductus arteriosus with an infusion of Prostaglandin E2 (PGE2).",
+                    "<strong>Management Plan:</strong> After initial resuscitation (fluids, antibiotics, intubation), starting PGE2 and arranging urgent transfer to a paediatric cardiology centre is the critical next step."
+                ],
+                explanation: "The most dramatic presentation of aortic coarctation occurs in the neonate who is dependent on a patent ductus arteriosus (PDA) for blood flow to the distal aorta. After a relatively asymptomatic period of days to weeks, the PDA will close and immediately limit blood flow distal to the coarctation. The ensuing left ventricular failure and systemic hypoperfusion manifest as respiratory distress, cold and pale lower extremities, markedly decreased or absent pulses... If the history and physical examination suggest a possible cardiac diagnosis, a continuous infusion of prostaglandin E2 (Prostin, PGE2...) should be promptly initiated and paediatric cardiology consulted."
+            },
+            {
+                questionNumber: 21,
+                question: "A 20 kg 5-year-old child was brought to the emergency department of a district general hospital with 15% burns from scalding to neck, chest, abdomen and right upper limb having already received 20 mL/kg (400 mL) Hartmann's and 20 μg/kg intravenous (IV) morphine for analgesia. It is 4 hours since the time of injury. On examination, the child appears comfortable, with a heart rate of 110 beats per minute, blood pressure of 124/82 mmHg, a respiratory rate of 22 breaths per minute and Spo2 of 99% on air. The next most appropriate step in the management of this patient for the next 4 hours is:",
+                options: {
+                    A: "IV Hartmann’s at 110 mL/hour. Refer to tertiary centre for further management",
+                    B: "IV Hartmann’s at 110 mL/hour. Admit for further observation and management",
+                    C: "IV Hartmann’s at 75 mL/hour. Refer to tertiary centre for further management",
+                    D: "Intubate and ventilate. IV Hartmann’s at 110 mL/hour. Refer to tertiary centre for further management",
+                    E: "Give IV antibiotic prophylaxis. IV Hartmann’s at 110 mL/hour. Admit for further observation and management"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "<strong>Fluid Calculation - Parkland Formula:</strong> Total fluid for first 24h = 4 mL x weight (kg) x %BSA burn. Here, 4 x 20 x 15 = 1200 mL.",
+                    "<strong>Fluid Calculation - Maintenance:</strong> For a 20kg child, maintenance fluid is (4ml/kg for first 10kg) + (2ml/kg for next 10kg) = (40 + 20) = 60 mL/hour.",
+                    "<strong>Fluid Calculation - Resuscitation Rate:</strong> The Parkland formula dictates giving half the total volume (1200/2 = 600 mL) in the first 8 hours. Since 400 mL has already been given, 200 mL is needed over the next 4 hours. This is a rate of 50 mL/hour.",
+                    "<strong>Total Fluid Rate:</strong> The total required IV fluid rate is the sum of the resuscitation rate and the maintenance rate: 50 mL/hr + 60 mL/hr = 110 mL/hour.",
+                    "<strong>Disposition - Referral Criteria:</strong> This child requires referral to a specialist burns centre. The criteria met include partial thickness burns >10% BSA and burns to the face/neck."
+                ],
+                explanation: "Resuscitation fluid volumes are calculated using the Parkland formula... 4 mL x 15 kg x 20% = 1200 mL over 24 hours. Since 400 mL has already been given in the first 4 hours, only 200 mL should be given in the next 4 hours, i.e. 50 mL/hour. Maintenance fluid is calculated using the 4/2/1 rule... For this 20 kg child, this works out to 60 mL/hour. Therefore resuscitation (50 mL/hour) and maintenance fluid (60 mL/hour) together is 110 mL/hour. Specialist services are required for... partial thickness exceeding 10% BSA, inhalation burns or burns to the airway, face..."
+            },
+            {
+                questionNumber: 22,
+                question: "A 57-year-old woman presents with a history of severe facial pain that occurs in sudden episodes of a few minutes and only affect her right cheek. It starts with a sharp ’electric shock‘ which then becomes an ache before it abruptly disappears. Treatment with carbamazepine was commenced at 100 mg b.d. this week, and this has provided only modest relief. The most appropriate next step in her treatment is:",
+                options: {
+                    A: "Increase dose of carbamazepine",
+                    B: "Microvascular decompression",
+                    C: "Add amitriptyline",
+                    D: "Add lamotrigine",
+                    E: "Cognitive-behavioural therapy"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "<strong>Diagnosis:</strong> The description of paroxysmal, lancinating, 'electric shock' facial pain is classic for Trigeminal Neuralgia (TN).",
+                    "<strong>First-Line Medical Treatment:</strong> Carbamazepine is the drug of choice for TN. Its effectiveness is so high that a lack of response should prompt reconsideration of the diagnosis.",
+                    "<strong>Dosing Strategy:</strong> Treatment with carbamazepine must be started at a low dose (e.g., 100 mg b.d.) and then titrated upwards gradually every 3-7 days until symptoms are controlled.",
+                    "<strong>Next Step in Management:</strong> The patient has only been on a starting dose for a week with modest relief. The correct next step is to follow the standard protocol and increase the dose of carbamazepine.",
+                    "<strong>Other Options:</strong> Adding other drugs or considering surgery is only appropriate after an adequate trial of the first-line agent at a therapeutic dose has failed."
+                ],
+                explanation: "The drug of choice is carbamazepine. It is thought to be so effective that lack of response, some authors suggest, should prompt reconsideration of the diagnosis. ... Treatment should be commenced at a low dose, and then gradually increased every 3–7 days until a dose suitable to that patient is found. Carbamazepine, for example, is started at 100 mg b.d. and may need to be increased to 200 mg q.d.s."
+            },
+            {
+                questionNumber: 23,
+                question: "You are presented with a 43-year-old woman who had a mastectomy 7 years ago, followed by neoadjuvant radiothearpy and chemotherapy for left sided breast cancer. She is currently taking hormonal therapy and has had pain over the left chest wall for the past 2 years. Which of the following is most correct regarding this patient’s chest wall pain?",
+                options: {
+                    A: "Urgent referral for investigation of recurrence is needed",
+                    B: "Phantom pain is rare in post-mastectomy patients",
+                    C: "Long-term opioids should be commenced",
+                    D: "Brachial plexus pathology is the likely cause",
+                    E: "The pain will usually respond to anticonvulsants"
+                },
+                correctAnswer: "E",
+                keyPoints: [
+                    "<strong>Diagnosis:</strong> The history is highly suggestive of Chronic Post-Surgical Pain (CPSP), specifically post-mastectomy pain syndrome. This is a common phenomenon.",
+                    "<strong>Nature of Pain:</strong> This type of pain is typically neuropathic, resulting from nerve damage during surgery or from radiotherapy.",
+                    "<strong>Treatment of Neuropathic Pain:</strong> The first-line treatments for neuropathic pain are anticonvulsants (like gabapentin or pregabalin) and antidepressants (like amitriptyline).",
+                    "<strong>Likelihood of Recurrence:</strong> While recurrence is always a possibility, a benign pain syndrome is much more likely given the 2-year history without other signs.",
+                    "<strong>Other Options:</strong> Phantom pain is common, not rare. Long-term opioids are generally not recommended for chronic non-cancer pain. Brachial plexopathy would typically present with arm symptoms, not isolated chest wall pain."
+                ],
+                explanation: "Chronic post-surgical pain (CPSP) is an increasingly common phenomenon... Most of these pains are benign and local cancer recurrence is unlikely at 2 years. The nature of the pain is mixed neuropathic and nociceptive but phantom pain can occur in 22–64% of post-mastectomy patients and it is appropriate to use anticonvulsants such as gabapentin to treat such pain."
+            },
+            {
+                questionNumber: 24,
+                question: "A 46-year-old right-handed violinist presents with a 3-month history of worsening severe pain in his right wrist, which commenced suddenly after a long performance in a concert. He has noticed the painful wrist going pale and cold at times, and swelling occasionally. Sometimes it sweats, and it has become stiff and difficult to use. It appears smaller than his left hand, and the nails of his right fingers have become brittle and discoloured. He admits to being very distressed and anxious as he is no longer able to perform. Treatment with paracetamol and amitriptyline has been commenced. The most appropriate next step in his management is:",
+                options: {
+                    A: "Pregabalin 75 mg b.d.",
+                    B: "Acupuncture",
+                    C: "Patient education and psychological support",
+                    D: "Application of 5% lignocaine patches",
+                    E: "Mirror therapy"
+                },
+                correctAnswer: "C",
+                keyPoints: [
+                    "<strong>Diagnosis:</strong> The constellation of sensory (pain), vasomotor (color/temp changes), sudomotor (sweating), and motor/trophic (stiffness, nail changes, muscle wasting) signs following a minor injury is classic for Complex Regional Pain Syndrome (CRPS).",
+                    "<strong>Multifaceted Treatment Approach:</strong> Management of CRPS is complex and requires a multidisciplinary approach with four key pillars: patient education, physical rehabilitation, pain relief, and psychological support.",
+                    "<strong>The First and Most Important Step:</strong> Before specific therapies can be effective, the patient must understand the condition and be an active participant in their own management. This starts with education and psychological support to address the significant distress and anxiety associated with CRPS.",
+                    "<strong>Foundation for Other Therapies:</strong> Establishing a therapeutic alliance through education and support is the foundation upon which other treatments (like physiotherapy, medication, or mirror therapy) are built. Starting these without patient buy-in is less likely to succeed.",
+                    "<strong>Why other options are secondary:</strong> While pregabalin, mirror therapy, etc., are all valid treatments for CRPS, they should be introduced as part of a comprehensive management plan that begins with education and support."
+                ],
+                explanation: "This patient has developed symptoms and signs of complex regional pain syndrome (CRPS) type 1. ... There are four equally important aspects to treatment... In this scenario, the patient must first be educated about the condition and fully involved in decisions regarding his subsequent management. This will establish whether he will benefit from treatments such as mirror therapy, motor imagery or CBT. Physiotherapy and occupational therapy are both recommended early."
+            },
+            {
+                questionNumber: 25,
+                question: "A 30-year-old woman with chronic lower back pain is assessed in an outpatient clinic. She tells you that her pain has improved with exercise and local heat application, but when she thinks about the pain it seems to get worse. Regarding this gate theory of pain, which of the following is most accurate?",
+                options: {
+                    A: "It applies mostly to nociceptive pain",
+                    B: "It is the basis of how transcutaneous electrical nerve stimulation (TENS) machines work",
+                    C: "A supraspinal input is required",
+                    D: "Inhibition occurs via Aδ fibres",
+                    E: "This theory does not apply to children"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "<strong>The Gate Control Theory:</strong> Proposed by Melzack and Wall, this theory suggests that a neural 'gate' in the spinal cord can modulate the transmission of pain signals to the brain.",
+                    "<strong>Mechanism of Action:</strong> The gate can be 'closed' by non-painful stimuli. Large-diameter, non-nociceptive nerve fibres (Aβ fibres), when stimulated by touch, pressure, or vibration, activate inhibitory interneurons in the spinal cord. This inhibition blocks the transmission of pain signals carried by small-diameter C and Aδ fibres.",
+                    "<strong>Basis for TENS:</strong> Transcutaneous Electrical Nerve Stimulation (TENS) works by applying an electrical current to the skin, which preferentially stimulates the large Aβ fibres. This 'closes the gate' and reduces the perception of pain.",
+                    "<strong>Examples:</strong> The theory explains why rubbing a painful area or applying heat (which also stimulates Aβ fibres) can provide pain relief.",
+                    "<strong>Key Players:</strong> Pain signals are carried by C and Aδ fibres. The inhibitory signals that 'close the gate' are carried by Aβ fibres."
+                ],
+                explanation: "The gate theory of pain was proposed by Wall and Melzack in 1967. They stated that pain synapses are affected by other neural inputs and inhibitory signals may prevent nociceptive impulses passing to the central nervous system. This applies to all pain and is the basis of how transcutaneous electrical nerve stimulation (TENS) and spinal cord stimulation work. ... Supraspinal input is not always required and an example is the use of localised heat and light touch causing Aβ fibres impulses to inhibit pain."
+            },
+            {
+                questionNumber: 26,
+                question: "A 73-year-old woman with metastatic breast cancer presents with a 4-month history of severe pain in her back, upper arms and legs. She has been on increasing doses of modified release oral morphine and paracetamol, and while this combination provides her some relief, she is troubled by drowsiness, pruritus, and constipation. At times she feels this is more distressing than her initial pain. Additionally, she is on warfarin for atrial fibrillation. The most appropriate next step in her management would be:",
+                options: {
+                    A: "Add diclofenac",
+                    B: "Reduce the dose of morphine",
+                    C: "Add naloxone",
+                    D: "Opioid rotation",
+                    E: "Prescribe a laxative"
+                },
+                correctAnswer: "D",
+                keyPoints: [
+                    "<strong>The Clinical Problem:</strong> The patient has uncontrolled pain and dose-limiting, intolerable side effects from morphine (drowsiness, pruritus, constipation).",
+                    "<strong>The Goal:</strong> To improve analgesia while reducing side effects.",
+                    "<strong>What is Opioid Rotation?:</strong> This is the practice of switching from one opioid to an equianalgesic dose of another (e.g., from morphine to oxycodone or fentanyl).",
+                    "<strong>Rationale for Rotation:</strong> Individuals have different responses and side-effect profiles to different opioids. Switching to another opioid can often maintain or improve pain relief while significantly reducing the problematic side effects.",
+                    "<strong>Why other options are incorrect:</strong> Simply reducing the morphine dose will worsen her pain. Adding naloxone is for acute overdose, not chronic side effects. Prescribing a laxative only addresses one of several distressing side effects. Diclofenac may be contraindicated with warfarin and may not be effective for this type of pain."
+                ],
+                explanation: "Unwanted side effects will usually settle as tolerance develops. However, at times they may be more distressing than the pain itself, as in this scenario. If adverse effects of opioids cause the patient notable distress or discomfort they warrant specific treatment. ... Failing this, opioid rotation may be attempted. This is a method by which one opioid is substituted for an equipotent dose of another (e.g. oxycodone for morphine)."
+            },
+            {
+                questionNumber: 27,
+                question: "A 35-year-old man has been admitted to the intensive care unit with a 55% total body surface area (BSA) burn. He is intubated and has been resuscitated as per the Parkland formula. Which of the following statements is correct?",
+                options: {
+                    A: "Should temperature spike above 38°C, take blood cultures and start broad spectrum antibiotics",
+                    B: "Enteral nutrition should be started as soon as possible",
+                    C: "Steroids are indicated as there is greater than 40% BSA burns",
+                    D: "Fluid resuscitation should be continued according to the Parkland formula even if polyuria develops",
+                    E: "If fluid management is optimal generalised oedema is unlikely to develop"
+                },
+                correctAnswer: "B",
+                keyPoints: [
+                    "<strong>Hypermetabolic State:</strong> Major burns induce a profound hypermetabolic and hypercatabolic state, where the body's basal metabolic rate increases proportionally to the burn size.",
+                    "<strong>Importance of Early Nutrition:</strong> Early enteral nutrition is a critical intervention. It helps to attenuate the stress response, minimise protein breakdown (catabolism), maintain gut integrity, improve wound healing, and reduce infective complications.",
+                    "<strong>Why other options are incorrect:</strong> Burn patients reset their core temperature to ~38.5°C, so a fever alone is not an indication for antibiotics. Steroids are not indicated. The Parkland formula is only a guide; fluid resuscitation must be titrated to clinical endpoints like urine output. Generalised oedema is an expected consequence of the systemic inflammatory response and capillary leak, even with optimal fluid management."
+                ],
+                explanation: "Following a significant burns injury, the resultant increase in basal metabolic rate is proportional to the size of the burn and is thought to peak at 7–10 days. Early enteral nutrition is essential and has been shown to improve survival. Good nutritional support minimises protein breakdown, improves wound healing and reduces infective complications. A high protein and carbohydrate diet is required."
+            },
+            {
+                questionNumber: 28,
+                question: "A hypertensive 68-year-old man on amlodipine is undergoing an elective abdominal aortic aneurysm repair. At the end of the operation the surgeon is prepared to release the infrarenal aortic cross-clamp. Which of the following interventions would mitigate the ensuing hypotension?",
+                options: {
+                    A: "Starting an infusion of noradrenaline at 0.5 μg/kg/min after cross-clamp release",
+                    B: "Starting an infusion of dobutamine at 5 μg/kg/min after the cross-clamp release",
+                    C: "Rapid infusion of 500 mL of colloid during cross-clamp release",
+                    D: "Tilting the table in reverse Trendelenburg position",
+                    E: "Optimising the intravascular volume during aortic cross-clamping"
+                },
+                correctAnswer: "E",
+                keyPoints: [
+                    "<strong>Pathophysiology of De-clamping:</strong> Releasing an aortic cross-clamp causes a sudden return of blood flow to the ischaemic lower body. This leads to a 'washout' of acidic metabolites and vasodilatory substances into the systemic circulation, causing profound hypotension (de-clamping shock).",
+                    "<strong>Proactive vs. Reactive Management:</strong> The key to managing this predictable event is to be proactive, not reactive.",
+                    "<strong>The Most Effective Intervention:</strong> The single most effective way to mitigate de-clamping hypotension is to anticipate it by ensuring the patient is adequately volume-loaded *before* the clamp is released. This pre-emptive optimisation of intravascular volume ensures the central circulation can withstand the sudden increase in vascular capacitance.",
+                    "<strong>Why other options are less effective:</strong> Starting vasopressors *after* the clamp is released is less effective because the receptors in the newly perfused tissues are acidotic and less responsive. A single 500ml bolus is often insufficient. Reverse Trendelenburg would worsen hypotension."
+                ],
+                explanation: "Hypotension following the application of aortic cross-clamp is a significant intra-operative event. The most effective interventions that can minimise this haemodynamic instability include optimal fluid resuscitation during the pre-release phase and gradual release of the aortic cross-clamp by the surgeon. ... Administration of fluids is less effective in the post-release phase... Therefore, carefully optimising the patients intravascular status throughout the operation is the safest method to mitigate the predictable hypotension following aortic cross-clamping."
+            },
+            {
+                questionNumber: 29,
+                question: "A 74-year-old man is brought to the emergency department with palpitations. He has a heart rate of 156 beats per minute and atrial fibrillation on his ECG. Which one of the following would not warrant immediate direct current cardioversion?",
+                options: {
+                    A: "Blood pressure of 84/30 mmHg",
+                    B: "GCS of 12/15",
+                    C: "Bi-basal creptitations and tachypnea",
+                    D: "Sweating with cold clammy hands",
+                    E: "T wave inversion in lead aVR"
+                },
+                correctAnswer: "E",
+                keyPoints: [
+                    "<strong>Indication for Urgent Cardioversion:</strong> Immediate synchronised DC cardioversion is indicated for any tachyarrhythmia that is causing life-threatening haemodynamic instability.",
+                    "<strong>Adverse Features of Instability:</strong> The key adverse features are Shock, Syncope, Myocardial Ischaemia, and Heart Failure.",
+                    "<strong>Identifying Adverse Features in the Options:</strong> A) Shock (hypotension). B) Shock/Syncope (impaired consciousness). C) Heart Failure (pulmonary oedema). D) Shock (signs of hypoperfusion).",
+                    "<strong>The Normal ECG Finding:</strong> T-wave inversion in lead aVR is a completely normal finding on a 12-lead ECG. It is not an adverse feature and does not indicate instability.",
+                    "<strong>Conclusion:</strong> Since T-wave inversion in aVR is a normal variant, its presence would not be a reason to perform an immediate cardioversion."
+                ],
+                explanation: "It is important to look for features suggesting clinical instability in view of the arrhythmia. In the presence of such adverse features it is necessary to perform direct current cardioversion... These features include: Shock: hypotension... confusion or impaired consciousness; Myocardial ischaemia...; Heart failure: pulmonary oedema... T wave inversion in aVR is normal ECG morphology, and therefore not an adverse feature necessitating urgent intervention."
+            },
+            {
+                questionNumber: 30,
+                question: "A 3-year-old boy suffers from dry and scaly skin, oral thrush, dandruff and dry hair, as well as poor vision in the dark. On examination he has xerosis and Bitot’s spots. The most likely deficiency is:",
+                options: {
+                    A: "Vitamin A",
+                    B: "Vitamin D",
+                    C: "Vitamin C",
+                    D: "Vitamin B12",
+                    E: "Vitamin K"
+                },
+                correctAnswer: "A",
+                keyPoints: [
+                    "<strong>Key Clinical Signs:</strong> The combination of skin manifestations and specific eye signs is highly suggestive of a particular vitamin deficiency.",
+                    "<strong>Ocular Manifestations:</strong> Poor night vision (nyctalopia) is a classic early sign of Vitamin A deficiency. Xerosis (dry conjunctiva) and Bitot's spots (raised grey plaques on the conjunctiva) are pathognomonic signs.",
+                    "<strong>Dermatological Manifestations:</strong> Dry, scaly skin (xerosis cutis), dry hair, and an increased susceptibility to infections like oral thrush are also common features.",
+                    "<strong>Conclusion:</strong> The presence of both the characteristic skin changes and the highly specific eye signs (especially Bitot's spots) makes Vitamin A deficiency the most likely diagnosis.",
+                    "<strong>Source:</strong> Vitamin A is found as retinol in animal products and as beta-carotene in fruits and vegetables. Deficiency is most common in young children with poor nutrition."
+                ],
+                explanation: "This patient presents with clinical features suggesting vitamin A deficiency. Vitamin A is an essential nutrient whose deficiency leads to eye and skin manifestations. ... Skin effects are seen as repeated skin infections, acne and dry skin. It can also lead to thrush and dry hair. Vitamin A deficiency leads to dry conjunctivae (xerosis) and night blindness. Small, raised, grey plaques are found in the interpalpebral conjunctivae called Bitot’s spots."
+            }
+        ];
+
+        // DOM Elements
+        const quizContainer = document.getElementById('quiz-container');
+        const quizBody = document.getElementById('quiz-body');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const summaryScreen = document.getElementById('summary-screen');
+        const summaryScore = document.getElementById('summary-score');
+        const wrongAnswersList = document.getElementById('wrong-answers-list');
+        const serialList = document.getElementById('serial-list');
+
+        // Quiz State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryScreen.classList.add('hidden');
+            quizBody.classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.innerText = `${currentQuestion.questionNumber}. ${currentQuestion.question}`;
+            
+            Object.entries(currentQuestion.options).forEach(([key, value]) => {
+                const button = document.createElement('button');
+                button.innerHTML = value;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border', 'border-slate-300', 'rounded-lg', 'bg-white', 'hover:bg-slate-50', 'text-slate-700');
+                button.dataset.answer = key;
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            });
+
+            updateProgress();
+        }
+
+        function resetState() {
+            nextBtn.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const selectedAnswer = selectedBtn.dataset.answer;
+            const correctAnswer = quizData[currentQuestionIndex].correctAnswer;
+
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                if (button.dataset.answer === correctAnswer) {
+                    button.classList.add('correct');
+                } else if (button.dataset.answer === selectedAnswer) {
+                    button.classList.add('incorrect');
+                }
+            });
+
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                showFeedback(true);
+            } else {
+                wrongAnswers.push(quizData[currentQuestionIndex]);
+                showFeedback(false);
+            }
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect) {
+            feedbackArea.classList.remove('hidden');
+            const currentQuestion = quizData[currentQuestionIndex];
+            if (isCorrect) {
+                feedbackArea.classList.remove('bg-red-100', 'border-red-500');
+                feedbackArea.classList.add('bg-green-100', 'border', 'border-green-500');
+                feedbackTitle.innerText = "Correct!";
+                feedbackTitle.className = "text-lg font-bold mb-2 text-green-800";
+                const pointsHTML = currentQuestion.keyPoints.map(point => `<li class="mb-1">${point}</li>`).join('');
+                feedbackContent.innerHTML = `<p class="font-semibold mb-2">Key Exam Points:</p><ul class="list-disc list-inside text-green-700">${pointsHTML}</ul>`;
+            } else {
+                feedbackArea.classList.remove('bg-green-100', 'border-green-500');
+                feedbackArea.classList.add('bg-red-100', 'border', 'border-red-500');
+                feedbackTitle.innerText = "Incorrect";
+                feedbackTitle.className = "text-lg font-bold mb-2 text-red-800";
+                const correctOptionText = currentQuestion.options[currentQuestion.correctAnswer];
+                feedbackContent.innerHTML = `<p class="font-semibold mb-2">The correct answer is ${currentQuestion.correctAnswer}: "${correctOptionText}"</p><p class="font-semibold mt-3 mb-1">Explanation:</p><p class="text-red-700">${currentQuestion.explanation}</p>`;
+            }
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        function showSummary() {
+            quizBody.classList.add('hidden');
+            summaryScreen.classList.remove('hidden');
+            summaryScore.innerText = `You scored ${score} out of ${quizData.length}.`;
+            
+            wrongAnswersList.innerHTML = '';
+            if (wrongAnswers.length === 0) {
+                wrongAnswersList.innerHTML = '<p class="text-lg text-green-600 font-semibold">Congratulations! You answered all questions correctly.</p>';
+                document.getElementById('wrong-questions-serial-numbers').classList.add('hidden');
+            } else {
+                document.getElementById('wrong-questions-serial-numbers').classList.remove('hidden');
+                wrongAnswers.forEach(q => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.classList.add('p-4', 'border', 'border-slate-200', 'rounded-lg', 'bg-slate-50');
+                    const correctOptionText = q.options[q.correctAnswer];
+                    questionDiv.innerHTML = `
+                        <p class="font-semibold text-slate-800">${q.questionNumber}. ${q.question}</p>
+                        <p class="mt-2 text-red-600"><strong>Your answer was incorrect.</strong></p>
+                        <p class="mt-1 text-green-700"><strong>Correct Answer: ${q.correctAnswer}.</strong> ${correctOptionText}</p>
+                        <p class="mt-3 font-semibold text-slate-600">Explanation:</p>
+                        <p class="mt-1 text-sm text-slate-600">${q.explanation}</p>
+                    `;
+                    wrongAnswersList.appendChild(questionDiv);
+                });
+                serialList.innerText = wrongAnswers.map(q => q.questionNumber).join(', ');
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial Start
+        startQuiz();
+    </script>
+
+</body>
+</html>

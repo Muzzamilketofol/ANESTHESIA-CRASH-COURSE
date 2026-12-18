@@ -1,0 +1,359 @@
+{
+  "sourceTextCoverage": {
+    "lippincottChaptersWithKeys": 21,
+    "lippincottTotalKeys": 950,
+    "mcgrawChaptersWithKeys": 20,
+    "mcgrawTotalKeys": 1462
+  },
+  "swallowedLocalJson": {
+    "lippincott": 70,
+    "mcgraw": 91,
+    "samples": [
+      {
+        "source": "lippincott_parsed.json",
+        "index": 17,
+        "chapter": "Chapter 1 Perioperative Evaluation and Management",
+        "question": "Which of the following tests is used to confirm coagulati on after stopping low-\nmolecular-weight heparin (LMWH)?",
+        "optionsCount": 8,
+        "badOptionIndices": [
+          3
+        ],
+        "correctAnswer": "D) None of the above  20.   Effect of combined administration of midazolam and fentanyl  is"
+      },
+      {
+        "source": "lippincott_parsed.json",
+        "index": 30,
+        "chapter": "Chapter 1 Perioperative Evaluation and Management",
+        "question": "A 72-year-old patient with a history of hypertension and angi na at moderate activity\nis to undergo a laparoscopic chole",
+        "optionsCount": 8,
+        "badOptionIndices": [
+          3
+        ],
+        "correctAnswer": "D) Percutaneous balloon dilatation  35.   Which of the following is not seen as a result of primary renal disease in patients\nwith chronic renal failure?"
+      },
+      {
+        "source": "lippincott_parsed.json",
+        "index": 50,
+        "chapter": "Chapter 1 Perioperative Evaluation and Management",
+        "question": "Succinylcholine is contraindicated in a patient with",
+        "optionsCount": 8,
+        "badOptionIndices": [
+          3
+        ],
+        "correctAnswer": "B) Duchene muscular dystrophy"
+      },
+      {
+        "source": "lippincott_parsed.json",
+        "index": 53,
+        "chapter": "Chapter 1 Perioperative Evaluation and Management",
+        "question": "Which of the following statements is false regarding  scopolamine patch applied\npreoperatively?",
+        "optionsCount": 8,
+        "badOptionIndices": [
+          3
+        ],
+        "correctAnswer": "C) Adds to the analgesia"
+      },
+      {
+        "source": "lippincott_parsed.json",
+        "index": 58,
+        "chapter": "Chapter 1 Perioperative Evaluation and Management",
+        "question": "Glycopyrrolate causes all of the following, except",
+        "optionsCount": 8,
+        "badOptionIndices": [
+          3
+        ],
+        "correctAnswer": "A) Sedation"
+      },
+      {
+        "source": "lippincott_parsed.json",
+        "index": 66,
+        "chapter": "Chapter 1 Perioperative Evaluation and Management",
+        "question": "All of the following may occur with an interscalene bloc k, except",
+        "optionsCount": 8,
+        "badOptionIndices": [
+          3
+        ],
+        "correctAnswer": "D) Ulnar nerve blockade  77.   An axillary nerve block would not produce loss of sensation of th e"
+      },
+      {
+        "source": "lippincott_parsed.json",
+        "index": 76,
+        "chapter": "Chapter 1 Perioperative Evaluation and Management",
+        "question": "A 46-year-old lady is seen at the preoperative assessment c linic. She is taking 180\nmg/day methadone. The most likely c",
+        "optionsCount": 8,
+        "badOptionIndices": [
+          3
+        ],
+        "correctAnswer": "B) Prolonged QTc"
+      },
+      {
+        "source": "lippincott_parsed.json",
+        "index": 85,
+        "chapter": "Chapter 1 Perioperative Evaluation and Management",
+        "question": "A patient with a history of chronic obstructive pulmonary dise ase presents for lung\nvolume–reduction surgery. Which of ",
+        "optionsCount": 8,
+        "badOptionIndices": [
+          3
+        ],
+        "correctAnswer": "C) FEV <25%"
+      },
+      {
+        "source": "lippincott_parsed.json",
+        "index": 95,
+        "chapter": "Chapter 2 Airway Management",
+        "question": "Airway management in Klippel–Feil syndrome is most likely to be challenging\nbecause of",
+        "optionsCount": 8,
+        "badOptionIndices": [
+          3
+        ],
+        "correctAnswer": "D) Cervical spine fusion    5.   One of the following statements regarding airway mana gement in patients with\ncongenital syndromes is most accurate:"
+      },
+      {
+        "source": "lippincott_parsed.json",
+        "index": 122,
+        "chapter": "Chapter 3 Anesthesia Machine",
+        "question": "Gas flowmeters",
+        "optionsCount": 8,
+        "badOptionIndices": [
+          3
+        ],
+        "correctAnswer": "A) Are gas-specific"
+      },
+      {
+        "source": "mcgraw_parsed.json",
+        "index": 2,
+        "chapter": "Chapter 1 Physics, Chemistry, and Mathematics",
+        "question": "An anesthesiologist plans a clinical study \ncomparing a new antiemetic with ondansetron. \n100 women undergoing elective ",
+        "optionsCount": 5,
+        "badOptionIndices": [
+          4
+        ],
+        "correctAnswer": "D) chi squared"
+      },
+      {
+        "source": "mcgraw_parsed.json",
+        "index": 7,
+        "chapter": "Chapter 1 Physics, Chemistry, and Mathematics",
+        "question": "The electrical current, often called the “let-go \ncurrent,” above which contraction of the \nfinger flexors is unable to ",
+        "optionsCount": 5,
+        "badOptionIndices": [
+          4
+        ],
+        "correctAnswer": "C) 15 mA"
+      },
+      {
+        "source": "mcgraw_parsed.json",
+        "index": 23,
+        "chapter": "Chapter 1 Physics, Chemistry, and Mathematics",
+        "question": "The National Fire Protection Association \nmandates which one of these standards for \noperating rooms?\nQuestions: 19–30  ",
+        "optionsCount": 4,
+        "badOptionIndices": [
+          3
+        ],
+        "correctAnswer": "B) Isolated power is required in areas des-\nignated as wet locations"
+      },
+      {
+        "source": "mcgraw_parsed.json",
+        "index": 28,
+        "chapter": "Chapter 1 Physics, Chemistry, and Mathematics",
+        "question": "If the skin resistance between a person’s arms \nis 6000 ohms, and the person’s right arm is \nconnected to an earth groun",
+        "optionsCount": 10,
+        "badOptionIndices": [
+          4
+        ],
+        "correctAnswer": "B) 20 mA if the 120 V are supplied by a \ngrounded electrical system"
+      },
+      {
+        "source": "mcgraw_parsed.json",
+        "index": 36,
+        "chapter": "Chapter 2 Anesthesia Equipment",
+        "question": "Which one of the following situations regarding \nintraoperative monitoring is mandated by \nthe American Society of Anest",
+        "optionsCount": 5,
+        "badOptionIndices": [
+          0,
+          3
+        ],
+        "correctAnswer": "A) A patient having an inguinal hernior-\nrhaphy under local anesthesia with \nmonitored anesthesia care must have a \nresident or attending anesthesiologist or \nnurse anesthetist present in the operat-\ning room at all times during the surgical \nprocedure."
+      },
+      {
+        "source": "mcgraw_parsed.json",
+        "index": 117,
+        "chapter": "Chapter 3 Circulation",
+        "question": "A preoperative patient is planned for surgery \nprompted by workup of hypertension. A cause \nof systemic hypertension tha",
+        "optionsCount": 5,
+        "badOptionIndices": [
+          4
+        ],
+        "correctAnswer": "D) pheochromocytoma"
+      },
+      {
+        "source": "mcgraw_parsed.json",
+        "index": 134,
+        "chapter": "Chapter 3 Circulation",
+        "question": "You consider reduction of myocardial contrac-\ntility in a cardiac patient. Contractility is \ndecreased by",
+        "optionsCount": 10,
+        "badOptionIndices": [
+          4
+        ],
+        "correctAnswer": "B) parasympathetic tone"
+      },
+      {
+        "source": "mcgraw_parsed.json",
+        "index": 169,
+        "chapter": "Chapter 4 Respiration",
+        "question": "All of the following statements about the dia-\nphragm are true EXCEPT",
+        "optionsCount": 5,
+        "badOptionIndices": [
+          4
+        ],
+        "correctAnswer": "A) it is innervated via the vagus nerve"
+      },
+      {
+        "source": "mcgraw_parsed.json",
+        "index": 242,
+        "chapter": "Chapter 5 Nervous System",
+        "question": "Cerebral perfusion pressure may be estimated \nby",
+        "optionsCount": 5,
+        "badOptionIndices": [
+          4
+        ],
+        "correctAnswer": "C) MAP − ICP"
+      },
+      {
+        "source": "mcgraw_parsed.json",
+        "index": 288,
+        "chapter": "Chapter 6 Renal, Hepatic, Endocrine, Hematologic, and Metabolic Systems",
+        "question": "You are the anesthesiologist assigned to the \npreoperative testing area for the day. All of the \nfollowing statements re",
+        "optionsCount": 5,
+        "badOptionIndices": [
+          0
+        ],
+        "correctAnswer": "C) metformin should be stopped 2 weeks \npreoperatively because of the risk of \nmetabolic acidosis"
+      }
+    ]
+  },
+  "firestoreVolumesSummary": {
+    "Anesthesia Comprehensive Review": {
+      "total": 233,
+      "flagged": 63,
+      "issueCounts": {
+        "MISSING_OPTIONS": 62,
+        "MISSING_ANSWER": 62,
+        "MISSING_IMAGE_REF": 2
+      }
+    },
+    "Anesthesia Comprehensive Review MCQs": {
+      "total": 1168,
+      "flagged": 82,
+      "issueCounts": {
+        "MISSING_OPTIONS": 62,
+        "MISSING_ANSWER": 62,
+        "MISSING_IMAGE_REF": 7,
+        "SWALLOWED_OPTION": 9,
+        "DUPLICATE_QUESTION": 4,
+        "UNMATCHED_ANSWER": 1
+      }
+    },
+    "Comprehensive": {
+      "total": 1168,
+      "flagged": 21,
+      "issueCounts": {
+        "MISSING_IMAGE_REF": 7,
+        "SWALLOWED_OPTION": 9,
+        "DUPLICATE_QUESTION": 4,
+        "UNMATCHED_ANSWER": 1
+      }
+    },
+    "benington": {
+      "total": 240,
+      "flagged": 50,
+      "issueCounts": {
+        "MISSING_IMAGE_REF": 24,
+        "EXP_CUE_MISMATCH": 2,
+        "MISSING_ANSWER": 28
+      }
+    },
+    "brain hall": {
+      "total": 926,
+      "flagged": 324,
+      "issueCounts": {
+        "MISSING_OPTIONS": 62,
+        "MISSING_ANSWER": 280,
+        "DUPLICATE_QUESTION": 79,
+        "MISSING_IMAGE_REF": 15
+      }
+    },
+    "bughdad": {
+      "total": 300,
+      "flagged": 17,
+      "issueCounts": {
+        "MISSING_IMAGE_REF": 14,
+        "SWALLOWED_OPTION": 2,
+        "UNMATCHED_ANSWER": 1,
+        "EXP_CUE_MISMATCH": 1
+      }
+    },
+    "cyprian": {
+      "total": 360,
+      "flagged": 66,
+      "issueCounts": {
+        "MISSING_IMAGE_REF": 18,
+        "MISSING_ANSWER": 50,
+        "FEW_OPTIONS": 30
+      }
+    },
+    "hozefa": {
+      "total": 300,
+      "flagged": 12,
+      "issueCounts": {
+        "SWALLOWED_OPTION": 3,
+        "EXP_CUE_MISMATCH": 1,
+        "DUPLICATE_QUESTION": 4,
+        "MISSING_IMAGE_REF": 4
+      }
+    },
+    "james": {
+      "total": 299,
+      "flagged": 4,
+      "issueCounts": {
+        "MISSING_IMAGE_REF": 1,
+        "SWALLOWED_OPTION": 2,
+        "EXP_CUE_MISMATCH": 1
+      }
+    },
+    "lippincott": {
+      "total": 905,
+      "flagged": 86,
+      "issueCounts": {
+        "MISSING_IMAGE_REF": 16,
+        "SWALLOWED_OPTION": 68,
+        "DUPLICATE_QUESTION": 2,
+        "EXP_CUE_MISMATCH": 3
+      }
+    },
+    "mcgraw_hill": {
+      "total": 1317,
+      "flagged": 142,
+      "issueCounts": {
+        "SWALLOWED_OPTION": 91,
+        "MISSING_IMAGE_REF": 39,
+        "DUPLICATE_QUESTION": 16,
+        "UNMATCHED_ANSWER": 1
+      }
+    },
+    "rakesh": {
+      "total": 210,
+      "flagged": 4,
+      "issueCounts": {
+        "MISSING_IMAGE_REF": 4
+      }
+    },
+    "ramsey": {
+      "total": 300,
+      "flagged": 13,
+      "issueCounts": {
+        "MISSING_IMAGE_REF": 13
+      }
+    }
+  }
+}

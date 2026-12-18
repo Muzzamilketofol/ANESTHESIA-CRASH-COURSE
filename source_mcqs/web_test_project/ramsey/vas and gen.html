@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vascular and General Anaesthesia Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #D1FAE5 !important; /* green-100 */
+            border-color: #10B981 !important; /* green-500 */
+        }
+        .incorrect {
+            background-color: #FEE2E2 !important; /* red-100 */
+            border-color: #EF4444 !important; /* red-500 */
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto">
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center bg-white p-8 rounded-2xl shadow-lg">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Vascular & General Anaesthesia Quiz</h1>
+            <p class="text-gray-600 mb-8">Test your knowledge with 25 questions based on your provided material.</p>
+            <button id="start-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors text-lg">
+                Start Quiz
+            </button>
+        </div>
+
+        <!-- Main Quiz View -->
+        <div id="quiz-view" class="hidden bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+            <!-- Progress Bar and Counter -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <p class="text-sm font-medium text-gray-600">Question <span id="question-counter"></span> of 25</p>
+                    <p id="score-display" class="text-sm font-semibold text-green-600">Score: 0</p>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Question -->
+            <h2 id="question-text" class="text-xl md:text-2xl font-semibold mb-6 text-gray-900"></h2>
+            
+            <!-- Options -->
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+
+            <!-- Feedback Section -->
+            <div id="feedback-section" class="hidden mt-6 p-5 rounded-lg">
+                <h3 id="feedback-title" class="text-xl font-bold mb-2"></h3>
+                <div id="feedback-content" class="text-gray-700 space-y-2"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-8 text-right">
+                <button id="submit-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Submit</button>
+                <button id="next-btn" class="hidden bg-gray-700 text-white font-bold py-2 px-6 rounded-lg hover:bg-gray-800 transition-colors">Next</button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="hidden bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+            <h2 class="text-3xl font-bold text-center mb-4 text-gray-900">Quiz Complete!</h2>
+            <p id="final-score" class="text-center text-2xl font-semibold mb-2"></p>
+            <p id="final-message" class="text-center text-gray-600 mb-8"></p>
+
+            <div id="wrong-answers-summary" class="mt-8">
+                <h3 class="text-2xl font-bold border-b pb-2 mb-4 text-red-600">Review Incorrect Answers</h3>
+                <p id="no-wrong-answers" class="text-gray-600 text-center hidden">Congratulations! You answered all questions correctly.</p>
+                <div id="wrong-answers-list" class="space-y-6">
+                    <!-- Incorrect answers will be dynamically inserted here -->
+                </div>
+            </div>
+            
+            <div class="text-center mt-8">
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+// --- QUIZ DATA ---
+// All questions, options, answers, and explanations are taken directly from the provided text.
+const quizData = [
+    {
+        question: "You anaesthetize a patient for laparoscopic nephrectomy which has now been converted to an open procedure. You recommend that the patient should receive a continuous local anaesthetic wound infiltration catheter. The surgeon asks where is best to place it?",
+        options: ["Subcutaneously", "Between external oblique and internal oblique muscle layers", "Between internal oblique and transversus abdominis muscle layers", "Preperitoneal", "Intraperitoneal"],
+        answer: "C",
+        explanation: "The innervating nerves run between the muscle layers internal oblique and transversus abdominis, which is the best site for catheter placement, similar to the anatomy of a TAP block. There remains some controversy over the exact placement of wound catheters at various surgical sites. Placing the catheter between muscle layers requires a layered wound closure by the surgeon.",
+        keyPoints: [
+            "The optimal placement for a continuous local anaesthetic wound catheter is between the internal oblique and transversus abdominis muscle layers.",
+            "This plane is where the innervating nerves of the abdominal wall are located.",
+            "The anatomical principle is similar to that of a Transversus Abdominis Plane (TAP) block.",
+            "This technique requires the surgeon to perform a layered wound closure."
+        ]
+    },
+    {
+        question: "Regarding patient positioning under general anaesthesia. The most commonly reported nerve injury postoperatively is:",
+        options: ["Ulnar nerve", "Common peroneal nerve", "Lateral cutaneous nerve of thigh", "Median nerve", "Sciatic nerve"],
+        answer: "A",
+        explanation: "More than a quarter of all perioperative nerve injuries involve the ulnar nerve. The classic site of injury is in the ulnar groove behind the medial epicondyle of the humerus. At this point, the nerve is quite exposed to both direct trauma from the sides of the operating table and indirect trauma from stretch. It is three times more common in males than females.",
+        keyPoints: [
+            "The ulnar nerve is the most commonly reported nerve injury postoperatively.",
+            "It accounts for over 25% of all perioperative nerve injuries.",
+            "The typical site of injury is the ulnar groove behind the medial epicondyle of the humerus.",
+            "Injury can result from direct compression or stretching during positioning.",
+            "It is significantly more common in male patients."
+        ]
+    },
+    {
+        question: "You anaesthetize a 70-year-old woman for day surgery laparoscopy. She has a history of early Parkinson’s disease which is well controlled. Her drug therapy includes ropinirole. The best choice of antiemetic is:",
+        options: ["Prochlorperazine", "Metoclopramide", "Droperidol", "Ondansetron", "Domperidone"],
+        answer: "D",
+        explanation: "Parkinson’s disease is a common neurodegenerative disorder due to loss of dopaminergic neurones in the substantia nigra. Ropinirole is a dopamine agonist. A number of anti-emetics are contraindicated in Parkinson’s disease due to their dopamine antagonist effects. 5-HT3 receptor antagonists (e.g. ondansetron) and H1-receptor antagonists have fewer side effects.",
+        keyPoints: [
+            "In patients with Parkinson's disease, antiemetics with dopamine antagonist effects (like metoclopramide, prochlorperazine, droperidol) should be avoided.",
+            "These drugs can worsen Parkinsonian symptoms by blocking dopamine receptors.",
+            "The patient's medication, ropinirole, is a dopamine agonist, and its effects would be counteracted.",
+            "5-HT3 receptor antagonists, such as ondansetron, are a safe and effective choice as they do not act on dopamine receptors."
+        ]
+    },
+    {
+        question: "You anaesthetize a 66-year-old man for open cholecystectomy. He has moderate chronic obstructive pulmonary disease (COPD). His current ventilation settings are FiO2 of 0.5, P insp of 25 cmH2O, PEEP 6 cmH2O, I:E ratio of 1:2 with a RR 12 bpm giving a tidal volume of around 500 mL. You notice his blood pressure has dropped to 90/42 and his tidal volume has dropped to 390 mL. The expiratory flow does not return to zero prior to inspiration. He is adequately paralysed. What is the best ventilatory management at this point?",
+        options: ["Switch to volume controlled ventilation", "Increase the I:E ratio to 1:4", "Increase the P insp to 30 cmH2O", "Decrease the respiratory rate to 8", "Decrease the PEEP to 0"],
+        answer: "B",
+        explanation: "This clinical scenario suggests ‘breath stacking’ when airway narrowing limits expiratory flow causing inspiration to occur before expiration is complete. This leads to development of intrinsic PEEP, raised intrathoracic pressure, and potential cardiovascular instability due to decreased venous return. Allowing more time for expiration either by increasing the I:E ratio or decreasing the respiratory rate would allow more time for exhalation and reduce the likelihood of breath stacking. However, decreasing the respiratory rate too much may cause hypercapnia, acidosis, and hypoxia so a balance needs to be achieved. A respiratory rate of 8 is probably too low. Increasing the P insp would increase the chance of barotrauma. Switching to volume-controlled ventilation would cause an increase in peak pressure again with a risk of barotrauma. Increasing PEEP rather than decreasing it could be beneficial by keeping small airways open during exhalation but again at risk of cardiovascular compromise if too high.",
+        keyPoints: [
+            "The clinical signs (hypotension, falling tidal volumes, incomplete expiration) suggest 'breath stacking' or 'auto-PEEP'.",
+            "This is caused by insufficient time for full exhalation, leading to gas trapping and increased intrathoracic pressure.",
+            "Increased intrathoracic pressure reduces venous return, causing hypotension.",
+            "The primary management is to increase expiratory time. Increasing the I:E ratio from 1:2 to 1:4 is the most effective way to achieve this.",
+            "Decreasing the respiratory rate also increases expiratory time, but dropping to 8 bpm may be too drastic and cause hypercapnia."
+        ]
+    },
+    {
+        question: "An ASA 1 42-year-old-female patient had an uneventful laparoscopic cholecystectomy. In recovery she develops inspiratory stridor and tachypnoea and has desaturated to 90% on 6 L of oxygen via a Hudson mask. You have called for help and performed a jaw thrust with no improvement. What is the next most appropriate management?",
+        options: ["Give propofol", "Give suxamethonium", "Give nebulized salbutamol", "Application of CPAP with 100% oxygen with Mapleson C system", "Perform a rapid sequence induction and re-intubate"],
+        answer: "D",
+        explanation: "The symptoms of stridor, tachypnoea, and desaturation postoperatively suggest laryngospasm, which requires prompt recognition and treatment. As this patient has no airway device in place the initial step would be to apply CPAP with 100% oxygen and potentially the laryngospasm will resolve. If this fails you may need to progress to treatment with propofol ± suxamethonium and may need to secure the airway with an endotracheal tube.",
+        keyPoints: [
+            "The patient's symptoms (inspiratory stridor, tachypnoea, desaturation) are classic signs of laryngospasm.",
+            "Initial management after calling for help and basic maneuvers (jaw thrust) is to provide positive airway pressure.",
+            "Applying Continuous Positive Airway Pressure (CPAP) with 100% oxygen can often 'break' the spasm by stenting the vocal cords open.",
+            "If CPAP fails, further escalation with small doses of propofol or suxamethonium may be required."
+        ]
+    },
+    {
+        question: "A 54-year-old lady in the HDU is receiving an amiodarone infusion for fast atrial fibrillation. You review her 3 hours later because she is complaining of pain in her arm around the cannula site where the amiodarone is being infused. You note the area is swollen, tense, and red. You immediately stop the infusion and aspirate as much as you can from the cannula and elevated her arm. What is the most useful secondary management to reduce tissue injury?",
+        options: ["Stellate ganglion block", "Intravenous hydrocortisone", "Saline washout", "Phentolamine injection", "Hyaluronidase injection"],
+        answer: "C",
+        explanation: "Extravasation of amiodarone can lead to tissue necrosis. Saline washout under local or general anaesthesia is probably the most effective treatment to remove and dilute the drug from the site of injury and has been shown to reduce tissue injury. Steroids have been used historically but there is little evidence to support their use after extravasation injuries. Hyaluronidase has a temporary effect of making tissues more permeable when injected at the site which could help dispersion of extravasated amiodarone. It could therefore aid a saline washout but is of no benefit alone. Phentolamine injected at the site can relax smooth muscle and cause vasodilatation. Early use is only recommended after extravasation of vasopressors. Stellate ganglion block can again cause vasodilatation and may have a role after the extravasation of vasopressors and thiopentone only. The procedure also has risks and side effects to be considered.",
+        keyPoints: [
+            "The signs described indicate amiodarone extravasation, which can cause severe tissue necrosis.",
+            "After stopping the infusion and attempting aspiration, the most effective treatment is a saline washout.",
+            "Saline washout (sometimes called subcutaneous infiltration and evacuation) helps to dilute and remove the extravasated drug from the tissue.",
+            "This procedure has been shown to reduce the extent of tissue injury.",
+            "Other options like hyaluronidase may assist washout but are not as effective alone, and phentolamine is for vasopressor extravasation."
+        ]
+    },
+    {
+        question: "A 58-year-old male presents for carotid endarterectomy (CEA) after an episode of amaurosis fugax in the right eye. He has been commenced on clopidogrel. He is awaiting three vessel coronary artery bypass graft (CABG) for angina which is stable. He also has hypertension and hypercholesterolaemia. His other medications are aspirin, amlodipine, ramipril, simvastatin, isosorbide mononitrate, nicorandil, and glyceryl trinitrate (GTN) spray as required. What is the single most appropriate action plan?",
+        options: ["Cancel CEA until CABG, continue clopidogrel", "Proceed with right CEA and continue clopidogrel", "Cancel CEA and proceed with CABG but stop clopidogrel", "Proceed with left CEA and stop clopidogrel", "Proceed with right CEA and stop clopidogrel"],
+        answer: "B",
+        explanation: "Proceed with right CEA and continue clopidogrel. In terms of which procedure first, CABG is a major cardiovascular risk procedure. CEA is intermediate. Therefore, performing CEA before CABG is overall the most cardiovascular protective strategy. With the symptom of Amaurosis fugax, the carotid lesion is ipsilateral. A number of studies have shown that stopping antiplatelet therapy prior to CEA increases the risk of stroke while presenting only a moderate bleeding risk.",
+        keyPoints: [
+            "Amaurosis fugax (transient monocular blindness) points to a symptomatic carotid artery lesion on the same side (ipsilateral), hence a right CEA is indicated.",
+            "Performing the CEA before the higher-risk CABG is the most cardiovascularly protective strategy for the patient.",
+            "Stopping antiplatelet therapy (like clopidogrel) before a CEA significantly increases the risk of perioperative stroke.",
+            "The consensus is that the increased risk of stroke from stopping antiplatelets outweighs the moderate increase in bleeding risk from continuing them."
+        ]
+    },
+    {
+        question: "Regarding monitoring of non-depolarizing neuromuscular blockade, which statement is the most accurate?",
+        options: ["A train of four >0.8 is a reliable indicator of return of safe motor function", "Should commence pre-induction and continue until a reversal agent is given", "Can be done using the isolated forearm procedure", "Total paralysis is evidenced by continued apnoea", "Is accurate using a quantitative monitor of measurement"],
+        answer: "E",
+        explanation: "The muscular response to ulnar nerve stimulation is best but the facial or peroneal nerves can also be used. Monitoring of neuromuscular blockade using a peripheral nerve stimulator is essential for all stages of anaesthesia when neuromuscular drugs are administered. It should be commenced at induction to ensure adequate relaxation prior to intubation and continued until return of consciousness. Awareness is most common at induction and during transfer from the anaesthetic room to theatre (50% cases), and around 20% of cases occur during emergence, commonly related to inadequate reversal of neuromuscular block. The isolated forearm technique is a monitor of awareness, not neuromuscular block. Train of four (TOF) monitoring must be quantitative to be accurate. Trials have shown marked inadequacy of qualitative assessment methods, even with experienced anaesthetists.",
+        keyPoints: [
+            "Qualitative (visual or tactile) assessment of Train-of-Four (TOF) is unreliable and often overestimates recovery.",
+            "Quantitative monitoring (e.g., acceleromyography, electromyography) provides an objective, numerical TOF ratio and is considered the most accurate method.",
+            "A TOF ratio of >0.9 is the accepted standard for adequate recovery of neuromuscular function, not >0.8.",
+            "The isolated forearm technique is a method to monitor patient awareness, not the degree of neuromuscular blockade.",
+            "Monitoring should begin after induction (to establish a baseline before the blocker is given) and continue until full recovery is confirmed."
+        ]
+    },
+    {
+        question: "A 26-year-old female presents with neuropathic pain and paraesthesia along the lateral border of her hand for six months. On examination she has wasting of the abductor pollicis brevis, the hypothenar eminence, and the interossei muscles of the hand. There is no history of trauma. The most likely diagnosis is:",
+        options: ["Radial nerve palsy", "Carpal tunnel syndrome", "Thoracic outlet syndrome affecting C8 and T1 nerve roots", "Raynaud’s disease", "Median nerve palsy"],
+        answer: "C",
+        explanation: "This description describes neurogenic thoracic outlet syndrome involving C8 and T1 nerve roots with pain, paraesthesia, and muscle wasting in an ulnar distribution. This is the most common neurogenic type although radial nerve symptoms and referred pain to chest, neck, ear, and upper arm from C5, C6, and C7 involvement can also be present sometimes. Thoracic outlet syndrome most commonly affects young females between the ages of 20 and 40 years.",
+        keyPoints: [
+            "The symptoms describe a classic C8/T1 nerve root distribution (lower trunk of the brachial plexus).",
+            "This pattern involves sensory changes on the medial aspect of the forearm and hand (ulnar distribution, not lateral as stated in the question stem, but the muscle wasting is key).",
+            "Wasting of the hypothenar and interossei muscles (hand intrinsics) is a hallmark of T1 root involvement.",
+            "This combination of sensory and motor findings in a young female without trauma strongly suggests neurogenic thoracic outlet syndrome."
+        ]
+    },
+    {
+        question: "A 62-year-old man with COPD and hypertension is recovering from a laparotomy for a perforated duodenal ulcer. He can now eat and drink and is to convert from his patient-controlled anaesthesia morphine to oral analgesia. He has used 40 mg IV morphine in the last 24 hours. What would be the most appropriate oral analgesia regimen?",
+        options: ["Six hourly co-codamol 30/500", "Six hourly tramadol 100 mg", "MST 40 mg bd with 10 mg sevredol for breakthrough and regular paracetamol", "MST 20 mg bd with 5 mg sevredol for breakthrough and regular paracetamol", "Regular co-codamol 30/500 mg with tramadol 100 mg for breakthrough"],
+        answer: "D",
+        explanation: "This gentleman has had the oral equivalent of 80 mg of morphine in the last 24 hours and is likely to need stronger opioids than just co-codamol and tramadol initially. It is reasonable as a starting measure to prescribe half this dose in a modified release opioid form. Half this should be given in the morning and half in the evening. Extra doses of short-acting opioids must be available regularly for breakthrough. Conversion of IV to oral morphine is a 1:2 ratio.",
+        keyPoints: [
+            "The first step is to calculate the 24-hour oral morphine equivalent. The IV:Oral conversion ratio for morphine is typically 1:2 or 1:3. Using 1:2, 40mg IV morphine = 80mg oral morphine.",
+            "A common strategy for converting to a long-acting oral form is to start with 50-75% of the 24-hour equivalent. 50% of 80mg is 40mg.",
+            "This total daily dose of 40mg is given as a modified-release preparation (e.g., MST) in two divided doses: 20mg twice daily (bd).",
+            "Breakthrough pain should be managed with a short-acting opioid. The dose is typically 1/6th of the total 24-hour dose. 1/6th of 40mg is ~6.7mg, so 5mg is a reasonable starting dose.",
+            "A multimodal approach including regular paracetamol is essential."
+        ]
+    },
+    {
+        question: "A 34-year-old female with myotonic dystrophy requires a laparoscopic cholecystectomy. She has a body mass index (BMI) of 38. She has a normal airway and no symptoms of reflux. She has had her usual medications. The surgeon requests muscle relaxation for the operation. What would be the best option for muscle relaxation?",
+        options: ["Use a reduced dose of rocuronium with sugammadex for reversal", "Use an increased dose of rocuronium with sugammadex for reversal", "Use usual dose of suxamethonium with no reversal agent", "Use a reduced dose of rocuronium with glycopyrrolate/neostigmine for reversal", "Use an increased dose of vecuronium with glycopyrrolate/neostigmine for reversal"],
+        answer: "A",
+        explanation: "Myotonic dystrophy is an autosomal dominant disorder. Multisystem signs and symptoms usually manifest in early adulthood. They have myotonia which is incomplete muscle relaxation, especially the inability to ‘let go’ after a hand grip. They may also have muscle wasting, cardiac and respiratory abnormalities, endocrine dysfunction, and intellectual impairment. Depolarizing neuromuscular blocking agents and anticholinesterase drugs may induce generalized muscle contractures and should be avoided. Non-depolarizing neuromuscular blocking agents are not associated with myotonia but patients with this disease may show increased sensitivity to them. If they are absolutely required, they should be given in reduced doses with careful monitoring and sugammadex to ensure complete reversal.",
+        keyPoints: [
+            "Patients with myotonic dystrophy have an abnormal response to certain anaesthetic drugs.",
+            "Suxamethonium (a depolarizing agent) is absolutely contraindicated as it can cause severe, generalized muscle contractures.",
+            "Anticholinesterases (like neostigmine) are also contraindicated as they can precipitate myotonia.",
+            "Patients often show increased sensitivity to non-depolarizing muscle relaxants (like rocuronium). Therefore, a reduced dose should be used with careful monitoring.",
+            "Sugammadex is the ideal reversal agent as it directly encapsulates the rocuronium molecule, avoiding the risks associated with neostigmine."
+        ]
+    },
+    {
+        question: "You anaesthetize a 71-year-old man for elective abdominal aortic aneurysm repair. He is stable following epidural insertion and induction of anaesthesia. The surgeon tells you he is about to cross clamp the aorta. What is the next step in your anaesthetic management of this patient?",
+        options: ["Administer a bolus of local anaesthetic epidurally", "Have a noradrenaline (norepinephrine) infusion ready for immediate use", "Start volume loading the patient", "Deepen anaesthesia", "Increase the FiO2 to 1.0"],
+        answer: "D",
+        explanation: "Cross-clamping the aorta increases the afterload to the heart and causes a sudden increase in arterial pressure proximal to the clamp. Measures to deal with this include use of short acting vasodilators such as a GTN infusion, additional opioids, and deepening anaesthesia. Increasing the FiO2 is of no benefit. Most would advocate not using the epidural until the cross clamp is removed and haemostasis achieved as hypotension could be exacerbated and more difficult to treat.",
+        keyPoints: [
+            "Aortic cross-clamping dramatically increases systemic vascular resistance (afterload).",
+            "This leads to a sudden, sharp rise in blood pressure proximal to the clamp, stressing the heart.",
+            "The primary anaesthetic goal is to mitigate this hypertensive response.",
+            "Deepening anaesthesia with a volatile agent or giving opioids helps to blunt the sympathetic response and control blood pressure.",
+            "Using vasodilators like GTN is another key strategy. Activating an epidural at this stage would cause vasodilation and is generally reserved for managing reperfusion hypotension after clamp release."
+        ]
+    },
+    {
+        question: "A 72-year-old man requires an emergency laparotomy. A CT scan has shown a perforated diverticulum. He has a past medical history of atrial fibrillation and hypertension. His heart rate is AF 110, blood pressure 97/63, and temperature 38.5°C. The surgeons are keen to proceed. The most appropriate risk assessment tool is:",
+        options: ["ASA grade", "Lee’s RCRI", "P-POSSUM score", "HES procedure group", "E. APACHE-II score"],
+        answer: "C",
+        explanation: "The details of the case describe a patient with advanced age and comorbid disease requiring major urgent non-cardiac surgery. Based on this alone they are likely to be at high risk of perioperative death (mortality >5%) and therefore should be managed as ‘high risk’. Recommendations from the National Emergency Laparotomy Audit state that objective and formal risk assessment should be carried out routinely; ASA alone is not detailed enough. Lee’s revised cardiac risk index (RCRI) is more recent than Goldman’s Original Cardiac Risk Index. It describes six independent risk variables for patients undergoing major non-cardiac surgery. It is validated in predicting cardiovascular risk factors only. P-POSSUM is freely available on the internet and is possibly the best validated method. Its scoring includes 12 physiological and six operative details. Hospital Episode Statistics (HES) contains details of all admissions at NHS hospitals in England and may also be linked to mortality data. APACHE II was derived in the general ICU population and is used to estimate ICU mortality.",
+        keyPoints: [
+            "For high-risk emergency general surgery, a formal, objective risk assessment tool is recommended over simple grading systems.",
+            "The P-POSSUM (Portsmouth Physiological and Operative Severity Score for the enUmeration of Mortality and morbidity) is specifically designed and validated for this purpose.",
+            "It combines 12 physiological variables and 6 operative variables to predict 30-day mortality and morbidity.",
+            "While ASA is useful, it's not detailed enough for formal risk stratification. RCRI is for cardiac risk in non-cardiac surgery, and APACHE-II is for ICU mortality."
+        ]
+    },
+    {
+        question: "A 72-year-old female patient with chronic renal failure has notoriously difficult peripheral and central IV access. She had multiple central lines over the last 20 years. She requires an upper body central line. The gold standard test to check catheter tip position is:",
+        options: ["Chest X-ray", "Ultrasound/echocardiography", "Arterial blood gas analysis", "Fluoroscopy with contrast", "Monitored pulse waveform"],
+        answer: "D",
+        explanation: "Upper body central venous catheters (CVCs) should be positioned with the tip parallel to the vessel wall, usually in the lower superior vena cava (SVC) or the upper right atrium (RA). Common sites for tip misplacement include being too high in the superior vena cava, in the internal jugular vein, angled toward the wall of the vein, too low in the RA, in the right ventricle, in the innominate vein, and finally the subclavian vein. Ultrasound can confirm catheter position with supraclavicular, transthoracic, and transoesophageal echocardiographic views. Electrocardiograpy and electromagnetic guidance are increasingly used to guide catheter tip positioning. Chest X-ray is most commonly used to check position due to its simplicity but cannot be described as a gold standard. Fluoroscopy with X-ray contrast in real time remains the gold standard for imaging in the difficult patient.",
+        keyPoints: [
+            "While a post-procedure chest X-ray is the most common method for checking CVC tip position, it is not the gold standard.",
+            "Fluoroscopy provides real-time, dynamic imaging of the catheter's path as it's inserted.",
+            "The use of contrast dye during fluoroscopy allows for precise visualization of the vessel and the final catheter tip location.",
+            "This makes it the most accurate method (the gold standard), especially in patients with difficult anatomy or a history of multiple previous lines."
+        ]
+    },
+    {
+        question: "A 77-year-old man is recovering well after an anterior resection. His epidural catheter has been removed after providing successful analgesia for 72 hours. He has chronic atrial fibrillation and is on rivaroxaban. What is the safe minimum time interval to recommence his rivaroxaban after the epidural catheter has been removed?",
+        options: ["1 hour", "6 hours", "12 hours", "24 hours", "48 hours"],
+        answer: "B",
+        explanation: "Rivaroxaban is a direct inhibitor of factor Xa. The current guidelines suggest waiting 6 hours to commence or recommence rivaroxaban after central neuraxial block or removal of the epidural catheter to minimize the risk of vertebral canal haematoma. It is also recommended to wait 12–18 hours after a dose of rivaroxaban before performing a central neuraxial block or removing an epidural catheter.",
+        keyPoints: [
+            "Managing anticoagulants around neuraxial procedures is critical to prevent spinal haematoma.",
+            "Rivaroxaban is a direct oral anticoagulant (DOAC), specifically a Factor Xa inhibitor.",
+            "After the removal of an epidural catheter, there is a 'window of risk' for bleeding into the epidural space.",
+            "Current guidelines recommend waiting a minimum of 6 hours after catheter removal before restarting rivaroxaban to minimize this risk."
+        ]
+    },
+    {
+        question: "A 35-year-old female patient is undergoing elective laparoscopic cholecystectomy. She is ASA grade 1 and describes significant reflux symptoms. She has an uneventful rapid sequence induction of anaesthesia and is maintained on oxygen/air/volatile agent. During surgery she becomes significantly tachycardic, hypercapnic with increasing oxygen requirements, and increasing muscle tone. Her temperature is 39.9°C. The most immediate clinical priority is:",
+        options: ["Dantrolene 2.5 mg/kg immediate IV bolus", "Change to volatile free anaesthetic machine", "Calcium chloride 10% 10 mL IV bolus", "Magnesium sulphate 8 mmol slow IV bolus", "Begin active cooling"],
+        answer: "B",
+        explanation: "The scenario describes onset features of malignant hyperthermia, a rare but life-threatening emergency. Survival depends upon early recognition and immediate management. Management is challenging due to the multiple treatments required at once and standard operating procedures with task allocation has been recommended. The highest priority in immediate management is to remove the trigger. This patient may have had suxamethonium during the RSI and is being maintained on a volatile anaesthetic agent, both of which are triggers for MH. The more insidious onset described in this case may be more in keeping the volatile as the cause.",
+        keyPoints: [
+            "The combination of tachycardia, hypercapnia, muscle rigidity, and hyperthermia are classic signs of a Malignant Hyperthermia (MH) crisis.",
+            "MH is triggered by volatile anaesthetic agents (e.g., sevoflurane) and suxamethonium.",
+            "The absolute first priority in managing an MH crisis is to stop the administration of all triggering agents.",
+            "This involves turning off the vaporizer and, ideally, switching to a 'clean' anaesthetic machine with fresh circuits to deliver 100% oxygen.",
+            "Administering dantrolene, cooling, and treating metabolic abnormalities are also critical but follow immediately after removing the trigger."
+        ]
+    },
+    {
+        question: "A 38-year-old man presents vomiting copious fresh red blood. He has a history of alcohol excess. He is responding to resuscitation measures and requires urgent upper gastrointestinal endoscopy. He is commenced on IV omeprazole. What additional drug is most useful?",
+        options: ["Somatostatin", "Octreotide", "Erythromycin", "Vasopressin", "Terlipressin"],
+        answer: "E",
+        explanation: "NICE CG 141 stipulates that haemodynamically unstable patients with UGIB should be offered OGD immediately after resuscitation and within 24 hours for all other patients. The history of alcohol excess in this patient may indicate the presence of gastro-oesophageal varices. Terlipressin is a slow sustained release synthetic analogue of vasopressin. It allows administration via intermittent injections. It reduces portal blood flow and hence variceal bleeding. It is the only vasoactive drug proven to reduce mortality. It should be given to patients with suspected variceal bleeding during resuscitation measures and prior to endoscopic confirmation. Somatostatin or octreotide can be used off licence. Erythromycin, as a prokinetic, administered prior to endoscopy may improve the chances of viewing a bleeding point but is not recommended in the current guidance.",
+        keyPoints: [
+            "In a patient with a history of alcohol excess presenting with a major upper GI bleed, oesophageal varices must be suspected.",
+            "Terlipressin, a synthetic analogue of vasopressin, is the vasoactive drug of choice in suspected variceal bleeding.",
+            "It works by causing splanchnic vasoconstriction, which reduces blood flow to the portal system and decreases variceal pressure.",
+            "It is the only drug in its class proven to have a mortality benefit in this setting and should be started early, even before endoscopic confirmation."
+        ]
+    },
+    {
+        question: "You are competently preoxygenating a patient for rapid sequence induction of anaesthesia. The best indicator of adequate preoxygenation is:",
+        options: ["Presence of full capnograph trace with respiration", "Absence of gas leak around tight fitting face mask", "Reservoir bag movement with respiration", "End tidal oxygen fraction ≥0.9", "Timed ≥3 min of preoxygenation"],
+        answer: "D",
+        explanation: "Pre-oxygenation increases the oxygen reserve in the lungs during apnoea. End-tidal oxygen fraction (FETO2) is the best marker of lung denitrogenation; an FETO2 ≥0.9 is recommended. Breath-by-breath oxygen monitoring can be used to monitor the process; this should be corroborated with a capnograph as erroneous values of FETO2 may be displayed because of apparatus dead space, face mask leak, and dilution from high fresh gas flows. A fresh gas flow rate of ≥10 L/min is required for effective denitrogenation, and a tight mask-to-face seal is essential to reduce air entrainment.",
+        keyPoints: [
+            "The goal of preoxygenation is to replace the nitrogen in the functional residual capacity (FRC) of the lungs with oxygen, creating an oxygen reservoir.",
+            "The most direct and reliable measure of successful denitrogenation is the fraction of expired oxygen (FETO2).",
+            "A FETO2 value of 0.9 or greater indicates that 90% of the gas being exhaled is oxygen, confirming that the lungs are adequately filled with oxygen.",
+            "While other signs (time, mask seal, bag movement) are important components of the process, they do not directly measure the outcome."
+        ]
+    },
+    {
+        question: "A sample of 100 patients, suspected of having a disease, undergo a test. Eighty of the patients test positive for the disease. In reality, only 60 of these patients actually have the disease. What is the positive predictive value of the test?",
+        options: ["25%", "40%", "60%", "75%", "80%"],
+        answer: "D",
+        explanation: "The PPV of a test is a proportion that is useful to clinicians because it answers the question: ‘How likely is it that this patient has the disease given that the test result is positive?’ In this example, there are 60 true positives and 20 false positives. Positive predictive value = True positives / (True positives + False positives). PPV = 60 / (60 + 20) = 0.75.",
+        keyPoints: [
+            "Positive Predictive Value (PPV) measures the probability that a patient with a positive test result truly has the disease.",
+            "The formula is: PPV = (True Positives) / (All Positive Results).",
+            "All Positive Results = True Positives + False Positives.",
+            "In this case: True Positives = 60. Total who tested positive = 80. Therefore, False Positives = 80 - 60 = 20.",
+            "Calculation: PPV = 60 / (60 + 20) = 60 / 80 = 0.75 or 75%."
+        ]
+    },
+    {
+        question: "An unfasted patient with known homozygous serum cholinesterase deficiency and severe gastro-oesophageal reflux undergoes emergency laparoscopic appendicectomy. A modified rapid sequence induction is performed using rocuronium 1.0 mg/kg and his trachea is intubated without difficulty. At the end of surgery, the rocuronium is reversed with sugammadex. However, only 2 hours later it is necessary to return the patient to theatre for control of brisk bleeding. The patient has already eaten a meal. Which of the following muscle relaxants is it safest to use?",
+        options: ["Atracurium", "Mivacurium", "Rocuronium", "Succinylcholine", "Vecuronium"],
+        answer: "D",
+        explanation: "Urgent surgery will require safe rapid sequence intubation. Only rocuronium and succinylcholine have the rapid onset of muscular relaxation required to secure the airway. Circulating sugammadex will render rocuronium ineffective (and to a lesser extent vecuronium). Succinylcholine will be safer to use, although its effects will be prolonged and ventilatory support on ICU will be required postoperatively. We already know the intubation grade was straight forward. Rocuronium can be used again within 5 min of routine reversal with sugammadex but the dose should be 1.2 mg/kg and will take 4 min to provide relaxation (not adequate for true RSI).",
+        keyPoints: [
+            "The patient requires another rapid sequence induction (RSI) due to being unfasted.",
+            "Sugammadex, used 2 hours prior, remains in the circulation and will bind to and inactivate any newly administered rocuronium or vecuronium, making them ineffective for RSI.",
+            "Succinylcholine (suxamethonium) has a different mechanism of action and is not affected by sugammadex, making it the only viable option for a rapid onset of paralysis.",
+            "Due to the patient's known cholinesterase deficiency, the effect of succinylcholine will be significantly prolonged, and postoperative ventilation will be required."
+        ]
+    },
+    {
+        question: "A 56-year-old woman who has a BMI 55 kg/m2 remains in the recovery room following an uneventful but prolonged laparoscopic cholecystectomy. It finished over an hour ago. Her oxygen saturation is 85% on room air but rises to 99% when 2 L/min oxygen is delivered via nasal prongs. All other observations are within normal limits. The most likely cause of her ongoing hypoxaemia is:",
+        options: ["Hypoventilation", "Atelectasis", "Pulmonary micro-embolism", "Diffusion hypoxia due to nitrous oxide", "Residual neuromuscular blockade"],
+        answer: "A",
+        explanation: "Hypoventilation is common due to increased BMI and postoperative analgesia and sedation. It improves rapidly with oxygen supplementation. Atelectasis and pulmonary micro-emboli would cause shunt in the lungs and this is not corrected by oxygen therapy. D and E are unlikely to be significant 1 hour after the procedure has finished.",
+        keyPoints: [
+            "The key clinical feature is that the hypoxaemia corrects easily with a small amount of supplemental oxygen.",
+            "This response is characteristic of hypoventilation, where the primary issue is a reduced alveolar oxygen level (PAO2) that is easily overcome by increasing the inspired oxygen fraction (FiO2).",
+            "In morbidly obese patients, hypoventilation is common postoperatively due to restrictive lung mechanics, residual anaesthetic agents, and opioid analgesia.",
+            "Hypoxaemia from a true shunt (like atelectasis or embolism) would be much less responsive to low-flow oxygen."
+        ]
+    },
+    {
+        question: "A 53-year-old woman is in recovery following elective laparoscopic resection of unilateral phaeochromocytoma. She is complaining of light-headedness. Her blood pressure is 71/29 with heart rate of 74. Surgery was otherwise uneventful. Her fluid balance appears appropriate and there is no sign of bleeding. Preoperatively she was stable on phenoxybenzamine and atenolol. The most appropriate initial drug therapy is:",
+        options: ["Vasopressin", "Enoximone", "Dobutamine", "Noradrenaline (norepinephrine)", "Adrenaline (epinephrine)"],
+        answer: "D",
+        explanation: "Phaeochromocytoma tumours secrete a variable mixture of catecholamines and patients may present with the classic triad of headache, palpitations, and sweating. Hypertension is also present in around 90% of cases. Seven to 14 days prior to surgery patients would be established on sympathetic blockade, first alpha and then beta. In this case phenoxybenzamine and atenolol. Unopposed beta blockade is avoided due to the theoretical risk of increasing vasoconstriction by clocking beta-2 receptors. Phenoxybenzamine is a non-selective, non-competitive long-acting alpha-blocker. It is used to reduce the effects of catecholamine surges intraoperatively but may be implicated in postoperative hypotension due to its long half-life. Its action may persist beyond when the secreting tumour is devascularized. This hypotension is often resistant and primarily due to vasodilatation. Noradrenaline (norepinephrine) is used initially to provide an increase in peripheral vascular resistance. Vasopressin is a second line if hypotension remains refractory.",
+        keyPoints: [
+            "After removal of a phaeochromocytoma, the source of excess catecholamines is gone.",
+            "The patient, however, still has circulating long-acting alpha-blocker (phenoxybenzamine) on board.",
+            "This leads to profound vasodilation and hypotension, which is often resistant to fluid resuscitation.",
+            "The treatment of choice is a vasopressor that primarily acts on alpha-receptors to restore vascular tone. Noradrenaline (norepinephrine) is the ideal first-line agent for this.",
+            "Vasopressin is a useful second-line agent for refractory hypotension."
+        ]
+    },
+    {
+        question: "You anaesthetize a patient for open abdominal aortic aneurysm repair. The graft is now complete and the surgeon has released the aortic cross clamp resulting in a sudden drop in blood pressure to 65/35. The mechanism of hypotension is primarily caused by:",
+        options: ["Ischaemia–reperfusion injury", "Lactic acidosis", "Decreased coronary blood flow", "Blood sequestration in the lower half", "Reduced peripheral vascular resistance"],
+        answer: "E",
+        explanation: "The magnitude of physiological effect caused by aortic cross-clamping during surgery is influenced by how distally the clamp is applied along the course of the aorta. Perfusion to the lower half of the body is dependent on collateral circulation. Clamp application increases the systemic vascular resistance with a sudden increase in arterial blood pressure proximally. Releasing the aortic cross clamp suddenly drops systemic vascular resistance by 70–80% primarily causing hypotension. Pooling of blood in the lower half of the body, ischaemia–reperfusion injury, and the washout of anaerobic metabolites causing metabolic (lactic) acidosis all also make a contribution. This can cause direct myocardial suppression and profound peripheral vasodilatation. Coronary blood flow and left ventricular end-diastolic volume also decrease (almost 50% from pre-clamp levels) after clamp release.",
+        keyPoints: [
+            "When the aortic cross-clamp is released, the previously excluded vascular beds of the lower body are suddenly reperfused.",
+            "This dramatically increases the size of the vascular container, leading to a massive and sudden drop in systemic vascular resistance (SVR).",
+            "This reduction in SVR is the primary cause of 'declamping hypotension'.",
+            "While washout of acidic metabolites and inflammatory mediators (ischaemia-reperfusion) contribute by causing vasodilation and myocardial depression, the precipitating event is the mechanical reduction in SVR."
+        ]
+    },
+    {
+        question: "You anaesthetize a patient for repair of ruptured abdominal aortic aneurysm. He was cardiovascularly unstable requiring resuscitation preoperatively. Suprarenal cross clamp of the aorta was used briefly. The best way to avoid postoperative renal dysfunction is:",
+        options: ["Ensure adequate extracellular fluid volume", "Give mannitol intraoperatively", "Give furosemide intraoperatively", "Give dopamine intraoperatively", "Give bicarbonate loading dose intraoperatively"],
+        answer: "A",
+        explanation: "Patients are at risk of developing renal impairment due to preoperative/postoperative hypotension and hypovolaemia, direct ischaemia from aortic clamping, and emboli. To avoid postoperative renal impairment, every effort should be made to maintain adequate perfusion pressure and limit the duration of suprarenal clamping. Many anaesthetists administer drugs such as mannitol, furosemide, or dopamine to prevent renal failure but there is no convincing evidence that they improve outcome. The main priority is to maintain an adequate extracellular fluid volume intra- and postoperatively.",
+        keyPoints: [
+            "Acute kidney injury (AKI) is a major complication of ruptured AAA repair.",
+            "The kidneys are highly vulnerable to periods of hypotension, hypovolaemia, and ischaemia (from the suprarenal clamp).",
+            "The single most important factor in protecting the kidneys and preventing postoperative renal dysfunction is maintaining renal perfusion.",
+            "This is best achieved by ensuring the patient has an adequate extracellular fluid volume and a stable mean arterial pressure.",
+            "Pharmacological interventions like low-dose dopamine, mannitol, or furosemide have not been shown to improve outcomes and are not routinely recommended."
+        ]
+    },
+    {
+        question: "You have a patient present for an elective mastectomy with a history of severe postoperative nausea and vomiting. You decide to manage this patient with TIVA (total intravenous anaesthesia) using target-controlled infusions (TCIs) of propofol and remifentanil. Which of the following statements best describes TCI propofol?",
+        options: ["The Minto model is the most commonly used", "The keo value in the Schnider model refers to the plasma concentration", "The Schnider model will give a more accurate wake up time compared to the Marsh model for obese patients", "The Marsh model will make adjustments for advanced age", "Propofol TCI is a combination of three different infusions rates operating simultaneously and controlled by a microprocessor"],
+        answer: "E",
+        explanation: "A is incorrect; the Minto is the remifentanil model and in B the value of keo is incorrect. Neither Marsh nor Minto models are particularly good for obese patients as they were not included in the original study. It is argued that the Marsh model is better understood and more commonly used, hence there is more experience with it making it the safer option. Marsh does not discriminate by age, simply whether adult or not. Schnider, however, does. Three exponential functions of infusion are the basis of TCI (most correct answer) and correspond to three theoretical body compartments.",
+        keyPoints: [
+            "Target-Controlled Infusion (TCI) systems use pharmacokinetic models to achieve and maintain a target drug concentration (either in plasma or at the effect-site).",
+            "To do this, the TCI pump continuously adjusts the infusion rate based on a three-compartment model (central, rapid, and slow peripheral compartments).",
+            "This involves a combination of a bolus to fill the central compartment, followed by a rapidly declining infusion rate to account for distribution and elimination.",
+            "Therefore, a TCI is essentially running three different infusion rates simultaneously, all controlled by a microprocessor to maintain the target.",
+            "The Marsh model is for propofol but does not adjust for age. The Minto model is for remifentanil."
+        ]
+    }
+];
+
+
+// --- APPLICATION LOGIC ---
+const startScreen = document.getElementById('start-screen');
+const quizView = document.getElementById('quiz-view');
+const resultsScreen = document.getElementById('results-screen');
+const startBtn = document.getElementById('start-btn');
+const restartBtn = document.getElementById('restart-btn');
+
+const questionCounter = document.getElementById('question-counter');
+const scoreDisplay = document.getElementById('score-display');
+const progressBar = document.getElementById('progress-bar');
+const questionText = document.getElementById('question-text');
+const optionsContainer = document.getElementById('options-container');
+const submitBtn = document.getElementById('submit-btn');
+const nextBtn = document.getElementById('next-btn');
+
+const feedbackSection = document.getElementById('feedback-section');
+const feedbackTitle = document.getElementById('feedback-title');
+const feedbackContent = document.getElementById('feedback-content');
+
+const finalScore = document.getElementById('final-score');
+const finalMessage = document.getElementById('final-message');
+const wrongAnswersSummary = document.getElementById('wrong-answers-summary');
+const wrongAnswersList = document.getElementById('wrong-answers-list');
+const noWrongAnswers = document.getElementById('no-wrong-answers');
+
+let currentQuestionIndex = 0;
+let score = 0;
+let selectedOption = null;
+let incorrectAnswers = [];
+
+function startQuiz() {
+    currentQuestionIndex = 0;
+    score = 0;
+    incorrectAnswers = [];
+    selectedOption = null;
+    startScreen.classList.add('hidden');
+    resultsScreen.classList.add('hidden');
+    quizView.classList.remove('hidden');
+    nextBtn.classList.add('hidden');
+    submitBtn.classList.remove('hidden');
+    scoreDisplay.textContent = `Score: 0`;
+    loadQuestion();
+}
+
+function loadQuestion() {
+    resetState();
+    const currentQuestion = quizData[currentQuestionIndex];
+    questionText.textContent = currentQuestion.question;
+    questionCounter.textContent = currentQuestionIndex + 1;
+    
+    // Create option buttons
+    currentQuestion.options.forEach((option, index) => {
+        const optionLetter = String.fromCharCode(65 + index); // A, B, C...
+        const button = document.createElement('button');
+        button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-gray-300', 'rounded-lg', 'hover:bg-blue-50', 'hover:border-blue-400', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400');
+        button.innerHTML = `<span class="font-bold mr-3">${optionLetter}.</span> ${option}`;
+        button.dataset.answer = optionLetter;
+        button.addEventListener('click', () => selectOption(button));
+        optionsContainer.appendChild(button);
+    });
+
+    updateProgressBar();
+}
+
+function selectOption(button) {
+    // Deselect previous
+    const allOptions = optionsContainer.querySelectorAll('.option-btn');
+    allOptions.forEach(btn => {
+        btn.classList.remove('bg-blue-100', 'border-blue-500');
+    });
+
+    // Select new
+    button.classList.add('bg-blue-100', 'border-blue-500');
+    selectedOption = button;
+}
+
+function resetState() {
+    optionsContainer.innerHTML = '';
+    feedbackSection.classList.add('hidden');
+    submitBtn.classList.remove('hidden');
+    nextBtn.classList.add('hidden');
+    submitBtn.disabled = false;
+    selectedOption = null;
+}
+
+function updateProgressBar() {
+    const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+    progressBar.style.width = `${progressPercentage}%`;
+}
+
+function handleSubmit() {
+    if (!selectedOption) {
+        alert("Please select an answer.");
+        return;
+    }
+
+    submitBtn.disabled = true;
+    const currentQuestion = quizData[currentQuestionIndex];
+    const correctAnswer = currentQuestion.answer;
+    const userAnswer = selectedOption.dataset.answer;
+
+    const allOptions = optionsContainer.querySelectorAll('.option-btn');
+    allOptions.forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.answer === correctAnswer) {
+            btn.classList.add('correct');
+        }
+    });
+
+    if (userAnswer === correctAnswer) {
+        score++;
+        scoreDisplay.textContent = `Score: ${score}`;
+        selectedOption.classList.add('correct');
+        showFeedback(true);
+    } else {
+        selectedOption.classList.add('incorrect');
+        incorrectAnswers.push(currentQuestionIndex);
+        showFeedback(false);
+    }
+
+    submitBtn.classList.add('hidden');
+    nextBtn.classList.remove('hidden');
+}
+
+function showFeedback(isCorrect) {
+    const currentQuestion = quizData[currentQuestionIndex];
+    feedbackSection.classList.remove('hidden');
+
+    if (isCorrect) {
+        feedbackSection.classList.remove('bg-red-100');
+        feedbackSection.classList.add('bg-green-100');
+        feedbackTitle.textContent = "✅ Correct!";
+        feedbackTitle.className = "text-xl font-bold mb-2 text-green-800";
+        const pointsList = currentQuestion.keyPoints.map(point => `<li>${point}</li>`).join('');
+        feedbackContent.innerHTML = `<p class="font-semibold mb-2">Key Exam Points:</p><ul class="list-disc list-inside space-y-1">${pointsList}</ul>`;
+    } else {
+        feedbackSection.classList.remove('bg-green-100');
+        feedbackSection.classList.add('bg-red-100');
+        feedbackTitle.textContent = "❌ Incorrect";
+        feedbackTitle.className = "text-xl font-bold mb-2 text-red-800";
+        feedbackContent.innerHTML = `<p class="font-semibold mb-2">Explanation:</p><p>${currentQuestion.explanation}</p>`;
+    }
+}
+
+function handleNext() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < quizData.length) {
+        loadQuestion();
+    } else {
+        showResults();
+    }
+}
+
+function showResults() {
+    quizView.classList.add('hidden');
+    resultsScreen.classList.remove('hidden');
+
+    const percentage = Math.round((score / quizData.length) * 100);
+    finalScore.textContent = `Your Score: ${score} out of ${quizData.length} (${percentage}%)`;
+
+    if (percentage === 100) {
+        finalMessage.textContent = "Outstanding! You got a perfect score!";
+    } else if (percentage >= 80) {
+        finalMessage.textContent = "Excellent work! You have a strong understanding of the material.";
+    } else if (percentage >= 60) {
+        finalMessage.textContent = "Good job! A little more review will make you an expert.";
+    } else {
+        finalMessage.textContent = "Keep studying! Review the incorrect answers below to improve.";
+    }
+
+    if (incorrectAnswers.length === 0) {
+        noWrongAnswers.classList.remove('hidden');
+        wrongAnswersList.innerHTML = '';
+    } else {
+        noWrongAnswers.classList.add('hidden');
+        wrongAnswersList.innerHTML = '';
+        const wrongQuestionNumbers = incorrectAnswers.map(index => index + 1).join(', ');
+        const wrongHeader = document.createElement('p');
+        wrongHeader.className = "mb-6 text-gray-700";
+        wrongHeader.innerHTML = `You answered questions <span class="font-bold">${wrongQuestionNumbers}</span> incorrectly. Here's a review:`;
+        wrongAnswersList.appendChild(wrongHeader);
+
+        incorrectAnswers.forEach(index => {
+            const question = quizData[index];
+            const correctAnswerLetter = question.answer;
+            const correctAnswerText = question.options[correctAnswerLetter.charCodeAt(0) - 65];
+
+            const resultElement = document.createElement('div');
+            resultElement.className = 'p-4 border-l-4 border-red-500 bg-red-50 rounded-r-lg';
+            resultElement.innerHTML = `
+                <p class="font-semibold text-gray-800 mb-2">Q${index + 1}: ${question.question}</p>
+                <p class="text-green-700 font-medium mb-2">
+                    <span class="font-bold">Correct Answer:</span> ${correctAnswerLetter}. ${correctAnswerText}
+                </p>
+                <p class="text-sm text-gray-600">
+                    <span class="font-bold">Explanation:</span> ${question.explanation}
+                </p>
+            `;
+            wrongAnswersList.appendChild(resultElement);
+        });
+    }
+    // Final progress bar update to 100%
+    progressBar.style.width = '100%';
+}
+
+
+// --- EVENT LISTENERS ---
+startBtn.addEventListener('click', startQuiz);
+submitBtn.addEventListener('click', handleSubmit);
+nextBtn.addEventListener('click', handleNext);
+restartBtn.addEventListener('click', startQuiz);
+
+</script>
+</body>
+</html>

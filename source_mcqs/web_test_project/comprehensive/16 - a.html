@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anesthesiology Interactive Quiz</title>
+    <script src="https://cdn.tailwindcss.com">
+
+        function decodeHTMLEntities(str) {
+            if (!str) return '';
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+        }
+        .option-btn.selected {
+            background-color: #3b82f6; /* bg-blue-500 */
+            color: white;
+            border-color: #3b82f6; /* border-blue-500 */
+        }
+        .option-btn.correct {
+            background-color: #22c55e; /* bg-green-500 */
+            color: white;
+            border-color: #22c55e; /* border-green-500 */
+        }
+        .option-btn.incorrect {
+            background-color: #ef4444; /* bg-red-500 */
+            color: white;
+            border-color: #ef4444; /* border-red-500 */
+        }
+        .feedback-card {
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Progress Bar and Counter -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2 text-sm font-medium text-slate-600">
+                <p>Question <span id="question-counter">1</span> of <span id="total-questions">31</span></p>
+                <p id="score-display">Score: 0</p>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question and Options -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-xl md:text-2xl font-semibold mb-6 leading-snug">Loading question...</h2>
+            <div id="options-container" class="space-y-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+        
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="hidden mt-6 feedback-card">
+             <div id="feedback-content" class="p-5 rounded-lg">
+                <h3 id="feedback-title" class="text-xl font-bold mb-2"></h3>
+                <div id="feedback-text" class="text-slate-700 space-y-2"></div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-8 flex justify-end">
+            <button id="submit-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-slate-300 disabled:cursor-not-allowed">Submit</button>
+            <button id="next-btn" class="hidden bg-slate-700 text-white font-bold py-2 px-6 rounded-lg hover:bg-slate-800 transition-colors">Next</button>
+        </div>
+    </div>
+
+    <!-- Summary Screen -->
+    <div id="summary-container" class="hidden w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <h2 class="text-3xl font-bold text-center mb-4">Quiz Complete!</h2>
+        <p class="text-center text-xl mb-2">Your final score is <span id="final-score" class="font-bold"></span> out of <span id="total-score" class="font-bold"></span>.</p>
+        <p class="text-center text-slate-600 mb-6">You answered <span id="correct-count" class="font-semibold"></span> questions correctly.</p>
+        
+        <div id="wrong-answers-section">
+            <h3 class="text-2xl font-semibold border-b pb-2 mb-4">Review Incorrect Answers</h3>
+            <p class="mb-4">Questions answered incorrectly: <span id="wrong-question-numbers" class="font-mono font-bold"></span></p>
+            <div id="wrong-answers-container" class="space-y-6">
+                <!-- Incorrect questions will be listed here -->
+            </div>
+        </div>
+
+        <div class="mt-8 text-center">
+            <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "A 24-year-old man with a grade 3 liver laceration suffered in a motor vehicle crash is coming emergently to the operating room. Heart rate is 125 bpm and blood pressure is 85/63 mm Hg. Which of the following neuromuscular blocking drugs would be the best choice to maintain muscle relaxation during anesthesia?",
+                options: ["Succinylcholine", "Atracurium", "Rocuronium", "Pancuronium", "Any of the above"],
+                answer: "Rocuronium",
+                explanation: "Succinylcholine is a depolarizing neuromuscular blocking agent adequate for induction but is not a good choice for maintenance of neuromuscular relaxation. Atracurium causes histamine release, which may cause hypotension in hypovolemic patients. Pancuronium would be a poor choice as it would likely worsen the patient’s tachycardia. Rocuronium has the smallest eff ect on the cardiovascular system and is therefore the best option.",
+                keyPoints: [
+                    "<b>Rocuronium</b> is cardiovascularly stable, making it ideal for hemodynamically unstable patients.",
+                    "<b>Atracurium</b> can cause histamine release, leading to hypotension, which is undesirable in a hypovolemic patient.",
+                    "<b>Pancuronium</b> has vagolytic effects that increase heart rate, which would worsen this patient's tachycardia.",
+                    "<b>Succinylcholine</b> is a short-acting agent used for induction, not for maintenance of relaxation."
+                ]
+            },
+            {
+                question: "A 28-year-old G2P1 otherwise healthy woman is undergoing a repeat cesarean section. Spinal anesthesia consisting of 11.25 mg of bupivacaine, 25 mcg of fentanyl, and 0.25 mg of morphine was administered without difficulty. Thirteen minutes later, during the separation of the placenta, the patient begins to complain of shortness of breath and numbness in the fifth digit of both hands. Her oxygen saturation remains stable at 99%. What is the most likely cause of her shortness of breath?",
+                options: ["Amniotic fluid embolism", "High spinal", "Pneumonia", "Hyperventilation", "Anxiety"],
+                answer: "High spinal",
+                explanation: "In this patient, a high spinal would be the most likely cause of her symptoms. The classic symptoms of high spinal include numbness and/or tingling in the hands and shortness of breath. High spinal can occur up to 20 to 30 minutes after the onset of the block. The patient should be monitored closely to ensure that level of the spinal does not continue to move upward. In the event of continually rising spinal anesthesia, it may be necessary to intubate the patient to assist with ventilation until the anesthetic has worn off. The patient should be reassured. Anytime a woman complains of shortness of breath during a cesarean section, amniotic fluid embolism should be considered. This patient’s oxygen saturation remained stable and she was not complaining of a sense of impending doom. Treatment of amniotic fluid embolism is supportive. Pneumonia due to aspiration is always of concern in pregnant women. However, in this patient, the risk of aspiration is relatively low given the use of neuraxial anesthesia. Finally, anxiety and hyperventilation could also cause a similar clinical picture, but other causes should be ruled out first.",
+                keyPoints: [
+                    "The classic symptoms of a <b>high spinal block</b> are shortness of breath and numbness/tingling in the hands (especially the fifth digit).",
+                    "A high spinal can manifest up to <b>20-30 minutes</b> after administration.",
+                    "Stable oxygen saturation makes amniotic fluid embolism less likely, which often presents with hemodynamic collapse and a sense of impending doom.",
+                    "Management involves close monitoring and potential airway support if the block continues to rise."
+                ]
+            },
+            {
+                question: "A 45-year-old man with a medical history significant for obesity, hypertension, and arthritis is undergoing a left total shoulder replacement. An interscalene block was placed for postoperative pain control. Intraoperatively, an endotracheal tube was placed and the patient was placed in the beach-chair position. His mean arterial pressure was greater than 60 mm Hg for the duration of the case. There was no obvious complication intraoperatively. In the postanesthesia care unit, the patient complained of difficulty swallowing and on careful neurologic examination was found to have tongue deviation to the right. Which of the following is LEAST likely to explain these findings?",
+                options: ["Intraoperative stroke from relative hypotension", "Stretch injury from positioning", "Nerve injury from intubation", "Local anesthetic effect from the interscalene block", "None of the above"],
+                answer: "Local anesthetic effect from the interscalene block",
+                explanation: "This patient is presenting with a right-sided lesion; recall that the tongue points toward the lesion. Since the interscalene block was placed on the left, this does not explain the underlying etiology of a right-sided lesion. An intraoperative stroke would be the most concerning diagnosis and should always be considered after a patient has been in the beach-chair position. In this position, the blood pressure cuff is usually on the arm, which is commonly below the level of the head and could be overestimating the patient’s cerebral perfusion pressure. Therefore, one should consider that the patient’s cerebral perfusion pressure is slightly less than the cuff pressure. As a result, it may be of benefit to maintain the mean arterial pressure slightly higher than usual to ensure adequate cerebral perfusion. Stretch injury is also of concern from the beach-chair position. Although we take precautions to ensure the head is properly supported, there is considerable movement with a total shoulder. Diligent monitoring of the patient’s position is necessary but often difficult in these cases. Adjustments should be made as often as needed and good communication with the surgeon is essential. In this patient, the stretch injury as the underlying cause would be less likely given the side of the lesion. Nerve injury is a potential risk with any intubation. Although relatively uncommon, there are case reports to document injury to the hypoglossal and trigeminal nerves. The hypoglossal nerve runs over the most lateral prominence of the first cervical vertebrae, which can be stretched during head extension. It then enters the mouth below the mylohyoid muscle and can be impinged during direct laryngoscopy. Symptoms of injury to this nerve would be deviation of the tongue toward the side of nerve injury. The lingual branch of the trigeminal nerve enters the mouth deep to the mucosa of the floor of the mouth and can also be injured during direct laryngoscopy. Injury to the lingual nerve will result in loss of sensation over the anterior two-thirds of the tongue on the same side as the nerve injury.",
+                keyPoints: [
+                    "The patient has a <b>right-sided lesion</b>, as the tongue deviates towards the side of the injury.",
+                    "The interscalene block was placed on the <b>left side</b>, making it an unlikely cause for a right-sided deficit.",
+                    "<b>Intraoperative stroke</b> is a major concern in the beach-chair position due to potential cerebral hypoperfusion, even with normal MAP readings at the arm.",
+                    "<b>Nerve injury</b> from intubation (hypoglossal nerve) or stretch injury from positioning are also possible causes."
+                ]
+            },
+            {
+                question: "Which of the following receptors is most commonly identified as the defective receptor in patients who experience malignant hyperthermia?",
+                options: ["Ryanodine receptor (RYR)", "Dihydropyridine receptor (DHPR)", "Acetylcholine receptor", "Gamma-aminobutyric acid receptor (GABA)", "N-methyl-d-aspartate receptor (NMDA)"],
+                answer: "Ryanodine receptor (RYR)",
+                explanation: "Malignant hyperthermia is associated with a defective calcium channel located in the membrane of the sarcoplasmic reticulum. The ryanodine receptor is a calcium-induced calcium channel. Volatile anesthetics and succinylcholine cause the intracellular level of calcium to increase, which activates RYR. In patients with a defective RYR receptor, the calcium channel becomes “locked” open and the intracytoplasmic level of calcium continues to rise. This results in continuous muscle activation and increased metabolism due to increased ATP consumption and hence the rise in temperature that occurs as a late sign. These factors, in turn, lead to the symptoms associated with malignant hyperthermia, including elevated temperature, metabolic acidosis, and increased CO2 production. The dyhydropyridine receptor is also involved in intracellular calcium levels. This gene has been associated with malignant hyperthermia in a few families but has not been as prominent as the causal link between RYR and malignant hyperthermia. The acetylcholine receptor is directly activated by succinylcholine, which leads to activation of muscle contraction by allowing extracellular Ca2+ to flow into the cell and bind to the sarcoplasmic reticulum, allowing the release of large amounts of calcium into the cytoplasm. However, succinylcholine does not enter the cell to act directly on the RYR, causing it to become locked in the open position. Provided that the RYR is intact, the intracytoplasmic calcium could be taken up into the sarcoplasmic reticulum to prevent sustained contraction. The GABA receptor is thought to play a role in the inhibition of pain in the spinal cord. The function of the NMDA receptor is still unknown. It is thought to be involved in the cascade of events leading to neuronal cell death. It is also involved in producing long-term depression at central nervous system synapses.",
+                keyPoints: [
+                    "<b>Malignant hyperthermia (MH)</b> is most commonly associated with a defective <b>ryanodine receptor (RYR)</b>.",
+                    "The RYR is a calcium channel on the sarcoplasmic reticulum.",
+                    "In MH, triggering agents (like volatile anesthetics or succinylcholine) cause the defective RYR to get 'locked' open, leading to a massive, uncontrolled release of intracellular calcium.",
+                    "This sustained calcium release causes hypermetabolism, muscle rigidity, and hyperthermia."
+                ]
+            },
+            {
+                question: "A 37-year-old woman with a past medical history significant for gastroesophageal reflux disease (GERD) presents for excision of a breast mass. She takes no medications. In the holding area, you examine her airway and find the following—Mallampati class III, poor mouth opening (2 to 3 cm), short hyomental distance but adequate thyromental distance, poor mandibular prognathism, good dentition, free range of motion of her neck. You decide to perform a rapid sequence intubation. Which of the following medications would be the BEST choice to administer prior to going to the operating room?",
+                options: ["10 mg omeprazole IV", "10 mg omeprazole PO", "30 mL sodium citrate PO", "50 mg ranitidine IV", "150 mg ranitidine PO"],
+                answer: "30 mL sodium citrate PO",
+                explanation: "This patient has multiple risk factors for aspiration pneumonia. First, the results of the airway examination increase the likelihood that she will be difficult to intubate. Difficult intubation is the leading risk factor for aspiration of gastric contents under anesthesia and subsequent development of aspiration pneumonitis. Second, the patient has GERD that is not treated with an H2 blocker or a proton-pump inhibitor. This likely indicates that her lower esophageal sphincter tone is poor and her gastric pH is likely less than 2.5. A pH of 2.5 or greater has the same effect on pulmonary mucosa as distilled water. However, at a pH below 2.5, pulmonary damage will occur with a volume as small as 25 mL. Given the significant risk of aspiration pneumonia in this patient, an immediate-acting antacid would be the best choice. Sodium citrate would be the best drug to give because its action is immediate. Although omeprazole and ranitidine would both help to increase the gastric pH and thus prevent pulmonary damage, both will take time (10 minutes to 3.5 hours depending on route of administration) to exert their effects. Omeprazole, a proton-pump inhibitor, and ranitidine, an H2 blocker, will prevent additional acid from being secreted into the stomach; however, neither drug will affect the pH of the contents already in the stomach. Thus, sodium citrate is the best choice for an immediate-acting drug that will increase the pH of the gastric contents. Use of omeprazole or ranitidine would be an excellent adjunct to help prevent the gastric pH from dropping after the sodium citrate has left the stomach.",
+                keyPoints: [
+                    "For immediate pre-operative aspiration prophylaxis, a <b>non-particulate antacid</b> like <b>sodium citrate</b> is the best choice.",
+                    "Sodium citrate works immediately to increase the pH of existing gastric contents, reducing the severity of lung injury if aspiration occurs.",
+                    "H2 blockers (ranitidine) and proton-pump inhibitors (omeprazole) take time to work and only reduce future acid production; they do not neutralize existing stomach acid.",
+                    "This patient is at high risk due to a difficult airway and untreated GERD."
+                ]
+            },
+            {
+                question: "A 25-year-old otherwise healthy woman is brought to the operating room for elective shoulder arthroscopy. Upon direct laryngoscopy, you have a grade 4 view and there is a copious amount of light green-yellow fluid in the oropharynx. You suction the oropharynx and place a 7.0 endotracheal tube using an intubating LMA. In the postanesthesia care unit, the patient develops tachypnea with oxygen saturations in the upper 80s on 10 L nonrebreather face mask. The patient is reintubated and a chest x-ray does not show infiltrates. What is the most likely cause of the respiratory distress?",
+                options: ["Aspiration pneumonia", "Aspiration pneumonitis", "Excessive opioids", "Pulmonary embolus", "None of the above"],
+                answer: "Aspiration pneumonitis",
+                explanation: "Aspiration pneumonitis would be the most likely cause of this patient’s respiratory distress. Aspiration pneumonitis is a chemical injury to the lungs due to the inhalation of sterile gastric contents. It is clear that the patient had reflux of gastric contents into the oropharynx during intubation, which increases her risk of aspiration. Her normal chest x-ray is consistent with a diagnosis of acute aspiration pneumonitis. However, one may also see inhaled food particles on the chest x-ray, usually in the right lower lobe. Aspiration pneumonia is an infectious process used to describe a patient with a history of aspiration of oropharyngeal contents colonized by pathogenic bacteria. Chest x-ray findings will be consistent with pneumonia (infiltrates) and may progress to acute respiratory distress syndrome (ARDS). The patient is likely not suffering from opioid overdose because she is tachypneic. Opioids will decrease the drive to breathe and result in hypoventilation with low respiratory rates and potentially arrest of respiration, depending on the dose. Pulmonary embolus should be considered in any patient with respiratory distress in the perioperative period. However, given the difficulties with the intubation, aspiration of gastric contents is more likely.",
+                keyPoints: [
+                    "<b>Aspiration pneumonitis</b> is a chemical lung injury from sterile gastric contents, whereas <b>aspiration pneumonia</b> is an infectious process.",
+                    "Pneumonitis can present acutely with hypoxemia, tachypnea, and a normal or clear initial chest x-ray.",
+                    "The history of a difficult intubation with visible gastric contents in the oropharynx strongly points to an aspiration event.",
+                    "Opioid overdose would cause bradypnea (slow breathing), not tachypnea."
+                ]
+            },
+            {
+                question: "Which of the following systems is NOT activated during an anaphylactoid reaction?",
+                options: ["Complement system", "Kinin-generating system", "Fibrinolytic system", "Antigen–mast cell interaction", "Coagulation system"],
+                answer: "Antigen–mast cell interaction",
+                explanation: "Anaphylactic and anaphylactoid reactions manifest as the same clinical syndrome, including bronchospasm, increased mucus secretion, vasodilation, edema, increased permeability of vasculature, and even cardiovascular collapse. The difference between the two lies in the way the mast cells and basophils are activated. In anaphylactic reactions, an antigen–antibody complex binds to a mast cell or basophil, resulting in the release of chemical mediators such as histamine, leukotrienes, kinins, and prostaglandins. In an anaphylactoid reaction, the complement, kinin-generating, fibrinolytic, or coagulation system is activated directly, leading to activation of mast cells and basophils, which then release the same chemical mediators as direct immunologic stimulation. The end syndrome is indistinguishable to the clinician, and therefore they are treated the same.",
+                keyPoints: [
+                    "<b>Anaphylactic</b> reactions are IgE-mediated, involving a direct <b>antigen-antibody interaction</b> with mast cells.",
+                    "<b>Anaphylactoid</b> reactions are clinically identical but are <b>not IgE-mediated</b>. They involve direct activation of mast cells and basophils.",
+                    "Systems that can be activated in an anaphylactoid reaction include the complement, kinin, fibrinolytic, and coagulation systems.",
+                    "The key difference is the initiating mechanism, not the clinical presentation or treatment."
+                ]
+            },
+            {
+                question: "A 52-year-old man presents for an elective cholecystectomy. His past medical history is significant for hypertension, coronary artery disease, status post appendectomy, and an allergy to penicillin. The patient is brought to the operating room, and general anesthesia is induced with fentanyl, lidocaine, propofol, and succinylcholine. His trachea is intubated and he is placed on the ventilator without incident. About 15 minutes after induction, the patient is stable and he is given 2 g of cefazolin. Three minutes later, you notice a new rash on his torso. The peak and plateau pressures on the ventilator have increased. The patient’s face appears to be swelling, and his blood pressure has dropped from 130/78 to 85/40 mm Hg. What is your next step?",
+                options: ["Administer IV fluid bolus and inhaled albuterol.", "Administer IV fluid bolus and IV ephedrine.", "Administer IV fluid bolus and IV epinephrine.", "Administer transtracheal epinephrine and IV phenylephrine.", "Administer IV fluid bolus, IV hydrocortisone, and IV diphenhydramine."],
+                answer: "Administer IV fluid bolus and IV epinephrine.",
+                explanation: "This patient appears to be having an allergic reaction to cefazolin. These reactions can be caused by a variety of substances including drugs (antibiotics, neuromuscular blockers, anesthetic agents), environmental agents (latex), blood/blood products, and polypetides (protamine). More than 90% of allergic reactions to intravenously administered medications occur within 5 minutes of administration of the drug. It is most likely that this patient is having a reaction to the cefazolin. The most appropriate initial treatment for anaphylaxis is epinephrine and fluids. Anaphylaxis produces a significant decrease in systemic vascular resistance due to dilation of capillaries and venules. This increased permeability will lead to loss of intravascular volume, which should be replaced with fluids. Epinephrine is of particular importance because it will affect both the alpha- and beta-adrenergic receptors. The alpha-adrenergic vasoconstrictive effects of epinephrine will help to alleviate the symptoms related to the decreased systemic vascular resistance and increased capillary permeability. This includes hypotension, erythema, urticaria, and angioedema. The beta-adrenergic effects include bronchodilation, positive inotropic effect, and suppression of continued activation of inflammatory mediators from mast cells and basophils. Epinephrine can be given intravenously, intramuscularly, or via inhalation depending on the patient’s access. Adult IM doses are 0.2 to 0.5 mg every 5 to 15 minutes, depending on the severity of the reaction. IV infusions should be titrated to clinical response. Inhalational epinephrine is a last-resort form of dosing. The problems with inhalational epinephrine include inability to achieve a quick significant increase in the plasma epinephrine concentration, perioral paresthesias, bad taste, and gastrointestinal effects. Diphenhydramine (Benadryl), a nonselective histamine blocker, will also be of benefit by curbing the affect of histamine. However, it is not the first-line therapy in an unstable patient with an anaphylactic reaction. In addition, glucocorticoids will also suppress the immune response, but these will take approximately 24 hours to be fully effective.",
+                keyPoints: [
+                    "The first-line treatment for acute anaphylaxis with hemodynamic instability is <b>intravenous epinephrine and aggressive fluid resuscitation</b>.",
+                    "Epinephrine's alpha-adrenergic effects combat vasodilation and hypotension, while its beta-adrenergic effects cause bronchodilation and suppress mediator release.",
+                    "While antihistamines (diphenhydramine) and corticosteroids (hydrocortisone) are important adjuncts, they are not the immediate, life-saving intervention.",
+                    "The clinical picture (rash, bronchospasm, angioedema, hypotension) immediately following drug administration is classic for anaphylaxis."
+                ]
+            },
+            {
+                question: "A 57-year-old man presents for elective right craniotomy for resection of a brain mass. General anesthesia is induced uneventfully, and he is placed on the ventilator. What would be an appropriate goal for ventilation of this patient?",
+                options: ["End-tidal (et) CO2 of 42 mm Hg", "etCO2 of 22 mm Hg", "etCO2 of 32 mm Hg", "PaCO2 of 32 mm Hg", "PaCO2 of 22 mm Hg"],
+                answer: "PaCO2 of 32 mm Hg",
+                explanation: "Craniotomies and brain masses present a very delicate management dilemma between maintaining adequate cerebral perfusion pressure and preventing increased intracranial pressure. Several strategies can be employed to maintain proper balance. These include use of diuretics, hyperosmotic solutions such as mannitol, steroids, maintaining adequate mean arterial pressure, head-of-bed elevation, and hyperventilation. Although controversial, controlled hyperventilation is considered to be effective to temporarily decrease intracranial pressure because a reduction in PaCO2 causes a decrease in cerebral blood flow. Decreased cerebral blood flow results in a decrease in intracranial pressure. However, hypocarbia below a PaCO2 of 25 mm Hg can result in a significant enough decrease in cerebral blood flow that ischemia can occur. Thus, a PaCO2 of 30 to 35 mm Hg is an appropriate goal. This may need to be adjusted based on clinical findings in the surgical field. It is important that the PaCO2 is checked. etCO2 can differ markedly from PaCO2 due to changes in physiologic dead space during general anesthesia. Thus, frequent arterial blood gas assessments are necessary. It may be possible to correlate the PaCO2 with the etCO2 when the first arterial blood gas sample is checked; however, relying only on etCO2 is not sufficient to ensure appropriate hyperventilation.",
+                keyPoints: [
+                    "The goal of ventilation in neuroanesthesia is often mild hyperventilation to a <b>PaCO2 of 30-35 mm Hg</b>.",
+                    "This causes cerebral vasoconstriction, which decreases cerebral blood flow and intracranial pressure (ICP).",
+                    "Severe hyperventilation (PaCO2 < 25 mm Hg) should be avoided as it can cause excessive vasoconstriction and lead to cerebral ischemia.",
+                    "<b>PaCO2</b> (from an arterial blood gas) is the gold standard, as end-tidal CO2 (etCO2) can be an unreliable measure of arterial CO2, especially under anesthesia."
+                ]
+            },
+            {
+                question: "A 25-year-old man with traumatic brain injury from a motor vehicle crash was brought to the operating room for an open tracheostomy. He has an 8.0 PVC endotracheal tube (ETT) in place. The induction of anesthesia was without complication and the patient’s vital signs were stable. The surgical team had dissected neck tissue all the way down to the trachea. The patient was given 100% FiO2 prior to pulling back the ETT. The surgeon noted a blue flame while cauterizing. Which of the following actions is NOT correct?",
+                options: ["Immediately remove the ETT.", "Irrigate the field with normal saline.", "Shut off all airway gasses.", "Disconnect the circuit.", "Leave the ETT in place since a reintubation would be difficult due to the swelling of soft tissue. Irrigate the trachea with water through the ETT."],
+                answer: "Leave the ETT in place since a reintubation would be difficult due to the swelling of soft tissue. Irrigate the trachea with water through the ETT.",
+                explanation: "Airway fires are a very rare but serious complication during anesthesia and surgery. In the event of an airway fire, the ETT should be immediately removed for several reasons. The high temperature can cause continued thermal damage to the airway. Burning PVC releases toxic chemicals that spread into more distal portions of the airway, worsening damage. Finally, the ETT could potentially collapse, resulting in complete obstruction. Disconnection of the circuit and discontinuation of all airway gases will remove the oxidizing source of the fire. Irrigation with normal saline will help to extinguish the fire as well as cool the airway to stop additional thermal injury. Once the fire has been extinguished, ACLS guidelines should be followed and an airway may need to be reestablished. The American Society of Anesthesiologists recommends the following during an airway fire: without any delay, remove the ETT, stop the flow of all airway gases, remove sponges and other flammable material from the airway, and pour saline into the airway.",
+                keyPoints: [
+                    "In an airway fire, the absolute first steps are to <b>stop the fire triad</b>: remove the fuel, stop the oxidizer, and remove the ignition source.",
+                    "<b>Immediately remove the endotracheal tube (ETT)</b> - it is the primary fuel source.",
+                    "Simultaneously, <b>stop the flow of all airway gases</b> (especially oxygen) and disconnect the circuit.",
+                    "<b>Irrigate the field with saline</b> to extinguish the flames and cool tissues.",
+                    "Leaving the burning ETT in place is the most dangerous action as it perpetuates the fire and thermal injury."
+                ]
+            },
+            {
+                question: "Which of the following types of surgery is NOT associated with an increased risk for intraoperative awareness under general anesthesia?",
+                options: ["Cardiac surgery", "Trauma surgery", "Orthopedic surgery", "Obstetric surgery", "All of the above are associated with awareness under general anesthesia."],
+                answer: "Orthopedic surgery",
+                explanation: "Orthopedic surgeries are generally not associated with intraoperative awareness under general anesthesia. Cardiac, trauma, and obstetric surgeries tend to be associated with awareness because the patients may be too unstable to tolerate an appropriate depth of anesthesia. For those procedures that are not usually associated with awareness, the common causes include inaccurate labeling or administration of medications.",
+                keyPoints: [
+                    "High-risk surgeries for awareness include <b>cardiac, trauma, and obstetric</b> procedures.",
+                    "The common factor is the need to limit anesthetic depth due to patient <b>hemodynamic instability</b> (e.g., hypotension in trauma, cardiopulmonary bypass in cardiac surgery).",
+                    "<b>Orthopedic surgery</b> typically involves hemodynamically stable patients who can tolerate adequate anesthetic depth, thus having a lower risk of awareness.",
+                    "Medication errors are a cause of awareness in any type of surgery."
+                ]
+            },
+            {
+                question: "You are taking over care of a 58-year-old woman with acute-on-chronic pancreatitis secondary to prolonged alcohol abuse. Her initial complaint on presentation was severe epigastric pain without radiation. She was admitted to the intensive care unit, made NPO, and started on total parenteral nutrition (TPN) to be continued until her pain completely resolved. After several weeks, her epigastric pain is improving but she complains of new-onset right upper quadrant pain. WBC, AST, and ALT are within normal limits, INR is 1.0, and right upper quadrant ultrasound does not reveal cholelithiasis. Which of the following statements may account for the patient’s new symptoms?",
+                options: ["The patient has cholestasis from prolonged TPN.", "The patient has acute liver failure from prolonged TPN.", "The patient has referred pain from her pancreatitis.", "The patient is seeking additional narcotics.", "None of the above would explain the patient’s symptoms."],
+                answer: "The patient has cholestasis from prolonged TPN.",
+                explanation: "The most likely explanation for new-onset right upper quadrant pain in a patient who has been on prolonged TPN is cholestasis. A HIDA scan would be the most sensitive test to confirm this diagnosis. Although prolonged TPN administration can also cause acute liver failure, this patient’s liver enzymes are within normal limits, indicating that there is no destruction of liver cells. In addition, her normal INR decreases the likelihood that her liver function has declined. Complications that can arise from using TPN include increased morbidity and mortality due to increased infection rates, difficulty with maintaining intravenous access needed for TPN, increased bacteremia, liver failure, cholestasis, and increased systemic inflammation. Several randomized prospective trials have shown that patients with pancreatitis should not receive TPN. As a result of this information, patients with pancreatitis are no longer maintained on TPN. The randomized prospective studies have shown that the mortality from pancreatitis is significantly decreased if enteral nutrition is started earlier and TPN is avoided altogether. It has been shown that failure to provide enteral nutrition results in villous atrophy and loss of integrity at gap junctions. This has been associated with an increase in systemic inflammatory markers as well as an increase in bacteremia. Both of these findings are thought to worsen the inflammatory response and increase infection rates. The increase in bacteremia can also develop into sepsis, as central access is necessary for prolonged TPN use. The catheter presents a potential landing site for bacteria to colonize and proliferate.",
+                keyPoints: [
+                    "Prolonged use of <b>Total Parenteral Nutrition (TPN)</b> is a well-known cause of <b>cholestasis</b> (impaired bile flow).",
+                    "Cholestasis can present with new-onset right upper quadrant pain.",
+                    "The patient's normal liver enzymes (AST/ALT) and INR make acute liver failure less likely.",
+                    "Current practice favors early enteral nutrition over TPN in pancreatitis to maintain gut integrity and reduce complications like cholestasis and infection."
+                ]
+            },
+            {
+                question: "A 19-year-old boy who was in a motorcycle accident is brought immediately from the trauma bay to the operating room for emergent evacuation of an enlarging subdural hemorrhage identified on CT scan. On arrival to the trauma bay, the patient was intubated with an 8.0 ETT for a Glasgow Coma Scale score of 8. He has two 16-gauge IVs in his antecubital fossae. He has 0.9% normal saline running through one IV; the other is clamped. His vital signs are stable. His FAST scan was negative for intraperitoneal bleeding. He has not received any or blood products. The patient has several extremity fractures that have been stabilized. General anesthesia is induced with etomidate. Prior to the start of the operation, he becomes hypotensive and has oozing around his IV sites. He has several lacerations that have clotted. An esophageal temperature probe is placed and reads 34.0 degrees C. What is the most likely cause of the hypotension and oozing around the IV sites?",
+                options: ["Massive blood loss", "Missed injury", "Unknown clotting disorder", "Induction of anesthesia", "Hypothermia"],
+                answer: "Hypothermia",
+                explanation: "The patient’s core body temperature is less than 35 degrees C. Hypothermia can cause coagulopathy, increased oxygen consumption secondary to shivering, vasoconstriction from increased epinephrine and norepinephrine, decreased oxygen delivery, and if severe enough, decreased heart rate and blood pressure and cardiac irritability leading to ventricular fibrillation. Massive blood loss, a missed injury, and unknown clotting disorder could also result in hypotension and coagulopathy. However, this patient’s vital signs had been stable and no other significant injuries leading to massive blood loss were present. Massive blood loss or a missed injury leading to unidentified blood loss often leads to hypotension and coagulopathy secondary to the blood loss being replaced with crystalloid only or crystalloid and packed red blood cells. It is unlikely that the patient would have organized clots on lacerations and then begin oozing from his IV sites if he had an underlying clotting disorder. The sudden onset of oozing makes it more likely that this is an acquired disorder rather than a hereditary one.",
+                keyPoints: [
+                    "<b>Hypothermia</b> (core temp < 35°C) is a key component of the 'triad of death' in trauma (along with acidosis and coagulopathy).",
+                    "Hypothermia directly impairs the coagulation cascade, leading to clinical signs like oozing from IV sites and wound edges.",
+                    "It can also cause hypotension and cardiac irritability.",
+                    "In this trauma patient, with a temperature of 34.0°C, hypothermia is the most direct cause of the newly developed coagulopathy and hypotension."
+                ]
+            },
+            {
+                question: "Which of the following strategies will most likely increase the body temperature in the setting of intraoperative hypothermia in an adult-size patient?",
+                options: ["Forced-air warming blanket on the upper body", "Infusion of 1 L warmed IV fluids (40 degrees C)", "Switching to low-flow anesthesia", "Raising the temperature of the operating room by 10 degrees C", "Applying warmed blankets on the lower extremity"],
+                answer: "Forced-air warming blanket on the upper body",
+                explanation: "The primary ways that heat is lost during surgery include evaporative loss from surgical site, redistribution of blood volume to the periphery, impairment of the hypothalamic and autonomic nervous system’s thermoregulation, and use of unwarmed anesthetic gases and fluids. The normal physiologic responses to hypothermia are shivering, cutaneous vasoconstriction, and piloerection. However, this patient is under general anesthesia, which blocks these responses. All of the strategies listed should be employed to raise the patient’s body temperature. In addition, low-flow anesthesia and a heat–moisture exchanger in the anesthesia circuit may also be of benefit. Comparative studies have shown that forced-air units used appropriately and with maximum contact surface appear to be most effective to restore normal body temperature in a hypothermic patient.",
+                keyPoints: [
+                    "<b>Forced-air warming systems</b> are the most effective method for actively rewarming a patient and preventing further heat loss intraoperatively.",
+                    "They work by convection, transferring a large amount of heat over a large surface area.",
+                    "While other methods like warmed IV fluids, warmed blankets, and increased room temperature are helpful, they are less effective for active rewarming than forced-air warmers.",
+                    "Low-flow anesthesia helps conserve heat and humidity but is more of a preventive than a treatment measure."
+                ]
+            },
+            {
+                question: "A 35-year-old female nurse presents for elective shoulder arthroscopy after traumatic injury. She denies any drug or latex allergies but has several food allergies, including kiwi, avocado, and bananas. She states that she started to develop a red macular rash on her hands while at work last winter. She attributed this to the frequent hand washing and winter weather. However, the hospital changed to latex-free gloves in January and she has not had any issues since that time. Which of the following items should be avoided while caring for this patient?",
+                options: ["Latex gloves", "Neoprene gloves", "Silicone endotracheal tubes", "Plastic face masks", "All of the above"],
+                answer: "Latex gloves",
+                explanation: "All latex products should be avoided in this patient. Although she denies a latex allergy there seems to be an association between latex gloves and her atopy. This patient also has several risk factors that can result in an anaphylactic/anaphylactoid reaction to latex. These risk factors include being a healthcare worker, atopy to latex gloves, and allergies to foods that cross-react to latex, including kiwi, avocado, passion fruit, bananas, chestnuts, and mangos. Anaphylactic/anaphylactoid reactions to latex are often difficult to recognize because the symptoms may not present for over an hour after exposure. This is different from the usual reaction time of 5 minutes with intravenously injected drugs. Thus, the patient’s reaction may be inadvertently attributed to a medication instead of the latex. These reactions also range from a mild contact dermatitis to severe anaphylaxis. Treatment varies based on the severity of the reaction.",
+                keyPoints: [
+                    "This patient has multiple risk factors for a <b>latex allergy</b>.",
+                    "Risk factors include being a <b>healthcare worker</b>, a history of a rash potentially related to gloves, and allergies to foods known to <b>cross-react with latex</b>.",
+                    "Foods that cross-react with latex include <b>kiwi, avocado, and bananas</b>.",
+                    "Given the high suspicion, all latex products must be avoided to prevent a potentially severe anaphylactic reaction."
+                ]
+            },
+            {
+                question: "A 36-year-old, 175-kg woman with a history of hypertension and diabetes mellitus presents for elective open gastric bypass surgery. An epidural is placed in the holding area for postoperative pain control. Given her high risk for development of venous thromboembolism (VTE), which of the following is NOT an appropriate option to prevent a venous embolism?",
+                options: ["Early ambulation after surgery", "5,000 units of subcutaneous heparin prior to surgery and then every 12 hours", "175 mg of subcutaneous Lovenox prior to surgery and then every 24 hours", "Sequential compression device boots during and after surgery until the patient is ambulating", "100 mg of aspirin PO for 3 days postoperatively"],
+                answer: "100 mg of aspirin PO for 3 days postoperatively",
+                explanation: "Deep vein thrombosis is a significant cause of morbidity and mortality in patients during the postoperative period. Early ambulation after surgery and the use of intermittent pneumatic compression boots are both inexpensive and noninvasive methods for reducing the risk of VTE. These two methods are employed on almost all surgical patients. The use of heparin has increased substantially due to the clear improvement of morbidity and mortality with its use. The exact dosing has been investigated by several organizations, resulting in published guidelines to assist the clinician in ordering the best therapy for his or her patient. In the patient described, the most appropriate VTE prophylaxis according to the current ACCP guidelines (seventh conference) would be 5,000 units of subcutaneous heparin three times daily or 40 mg of subcutaneous Lovenox once daily. However, the above patient has had an epidural placed. Prospective studies have shown three-times-daily dosing of heparin for VTE prophylaxis may lead to increased surgical bleeding. Although there is enough evidence to say that twice-daily dosing of heparin is safe in neuraxial anesthesia; there is not enough evidence at this time to determine whether this holds true for thrice-daily dosing. Therefore, the safest thing for this patient would be to provide twice-daily dosing of 5,000 units of subcutaneous heparin while the epidural is in place. In addition, low-dose anesthetic in the epidural may be preferred to allow for earlier recognition of neurologic complications. Finally, due to the incidence of heparin-induced thrombocytopenia, a platelet count should be obtained prior to removal of the epidural catheter.",
+                keyPoints: [
+                    "<b>Aspirin</b> is generally considered inadequate for VTE prophylaxis in high-risk surgical patients.",
+                    "Appropriate VTE prophylaxis includes mechanical methods (<b>SCDs, early ambulation</b>) and pharmacological methods (<b>unfractionated heparin, low-molecular-weight heparin</b> like Lovenox).",
+                    "This patient is at high risk due to obesity, major surgery, hypertension, and diabetes.",
+                    "The presence of an epidural catheter requires careful timing and dosing of anticoagulants to minimize the risk of spinal hematoma."
+                ]
+            },
+            {
+                question: "A 42-year-old, 85-kg woman presents for an elective cholecystectomy after recurrent biliary colic. She is overweight but otherwise healthy. She takes no medications and is active. She is brought to the operating room and an uncomplicated induction of general anesthesia with fentanyl, lidocaine, propofol, and succinylcholine is performed. The patient is hemodynamically stable. The procedure begins and the initial umbilical trocar is inserted. The abdomen is insufflated with carbon dioxide. The patient’s heart rate suddenly drops 30 bpm. The etCO2 is unchanged. At your request, the surgeon stops insufflation and opens the release valve on the trocar. The patient’s pulse returns to baseline. The surgeon resumes the flow of carbon dioxide and the patient’s abdomen is insufflated without difficulty. She remains hemodynamically stable for the remainder of the case. What is the most likely explanation for her bradycardia?",
+                options: ["Profound bradycardic response to propofol", "Bradycardia secondary to increased intraabdominal pressure", "Toxic dosage of lidocaine at induction", "Carbon dioxide embolism", "Overdose of fentanyl at induction"],
+                answer: "Bradycardia secondary to increased intraabdominal pressure",
+                explanation: "Bradycardia during insufflation of the abdomen is usually the result of a vagally mediated response to the increase in intraabdominal pressure. Intravenous lidocaine is often used during induction of anesthesia to help blunt the sympathetic response during direct laryngoscopy and ETT placement. Lidocaine is generally safe up to a dose of 2 mg/kg via intravenous injection. At doses above this, several adverse effects can occur, including bradycardia. However, in this patient, the onset of bradycardia was several minutes after the administration of the intravenous lidocaine, making it an unlikely culprit. In addition, the patient’s bradycardia resolved with desufflation of the abdomen. This increases the likelihood that the bradycardia is secondary to insufflation. Propofol can rarely cause a profound bradycardic response. Again, this is less likely given the time between injection of propofol and the timing of the bradycardic response. An overdose of fentanyl may result in a decreased heart rate, but it is not likely to result in profound bradycardia. Overdose of any narcotic usually results in significant respiratory distress. Because the patient’s ventilation is being controlled, it is not possible that she became bradycardic as a result of respiratory distress. Carbon dioxide embolus will initially present with a rapidly declining etCO2.",
+                keyPoints: [
+                    "Sudden bradycardia during abdominal insufflation for laparoscopy is a classic presentation of a <b>peritoneal stretch reflex</b>.",
+                    "This is a <b>vagally mediated response</b> to the rapid increase in intra-abdominal pressure.",
+                    "The diagnosis is confirmed by the immediate resolution of bradycardia upon desufflation of the abdomen.",
+                    "A CO2 embolism would cause a sudden drop in end-tidal CO2 and profound hypotension, which did not occur here."
+                ]
+            },
+            {
+                question: "A 17-year-old patient with beta-thalassemia presents for a laparoscopic splenectomy due to splenomegaly and concerns for splenic rupture during football practice. The patient is otherwise healthy and his last transfusion was 3 days prior. His starting Hct is 33. Induction of general anesthesia is uncomplicated and the patient is hemodynamically stable on the ventilator. The surgeon places a Veress needle into the abdomen and begins insufflation. The patient’s etCO2 begins to decline rapidly and the abdomen is not expanding evenly despite insufflation of several liters. What is the most likely cause of the sudden drop in etCO2?",
+                options: ["Air embolism", "Pulmonary embolism from venous thromboembolism (VTE)", "CO2 embolism", "Myocardial infarction", "None of the above"],
+                answer: "CO2 embolism",
+                explanation: "The most likely cause of the patient’s symptoms is CO2 embolism. Although any of the causes mentioned could lead to a decrease in etCO2, this situation is most consistent with CO2 embolism. The blind insertion of the Veress needle has a risk of piercing a vessel, resulting in direct intravascular injection of CO2. Additional facts that support CO2 embolism include uneven expansion of the abdomen and failure to achieve full insufflation after infusion of several liters. Air embolism usually occurs in the sitting position with a vein open to air. PE from VTE is unlikely in a young patient who is physically active. The same is true for myocardial infarction.",
+                keyPoints: [
+                    "A sudden, rapid decline in <b>end-tidal CO2 (etCO2)</b> during laparoscopic insufflation is the hallmark sign of a <b>CO2 embolism</b>.",
+                    "This occurs when the Veress needle or a trocar is inadvertently placed in a blood vessel or solid organ, allowing CO2 to enter the circulation.",
+                    "Other supporting signs include hypotension, hypoxemia, and failure of the abdomen to insufflate properly.",
+                    "The drop in etCO2 is due to the embolus obstructing pulmonary blood flow, leading to a massive increase in dead space ventilation."
+                ]
+            },
+            {
+                question: "You are taking care of a 67-year-old man in the trauma intensive care unit. He was brought in after a motor vehicle crash in which he sustained an unstable cervical vertebra fracture. His fracture was stabilized and the patient was being monitored in the intensive care unit for frequent neurologic checks. He was started on subcutaneous heparin for deep venous thrombosis prophylaxis, 5,000 units BID. His platelet count had been stable until postoperative day 7, when his morning laboratory studies revealed a platelet count of 46,000. There was no clinical evidence of spontaneous bleeding. A heparin-dependent platelet antibody test was positive. After ruling out other causes of thrombocytopenia, a diagnosis of heparin-induced thrombocytopenia (HIT) is made. What is the appropriate treatment?",
+                options: ["Discontinue heparin, as continuation could worsen the patient’s platelet count.", "Continue heparin, as the platelet count will likely rebound.", "Discontinue heparin and start Lovenox.", "Continue heparin and start aspirin.", "None of the above"],
+                answer: "Discontinue heparin, as continuation could worsen the patient’s platelet count.",
+                explanation: "There are two types of heparin-induced thrombocytopenia (HIT). HIT type I usually occurs after 1 to 4 days of heparin therapy. It is usually self-limited and there is often no need to stop heparin therapy. HIT type II, however, is a life-threatening condition in which heparin therapy should be discontinued. HIT type II usually develops 5 to 10 days after initiation of heparin therapy due to the development of heparin PF4 antibodies, leading to platelet activation, aggregation, and formation of clots. These clots can cause significant damage, including arterial thrombosis that can lead to limb ischemia, myocardial infarction, and cerebrovascular accidents. Making a definitive diagnosis of HIT is not always easy. The patient must meet the following criteria: development of thrombocytopenia while on heparin therapy, exclusion of other causes of thrombocytopenia, improved platelet count after discontinuation of heparin, and presence of heparin-dependent platelet antibody. Despite developing HIT, many patients may still need options for prophylaxis against deep venous thrombosis/pulmonary embolus. There are a few choices, including direct thrombin inhibitors (lepirudin, desirudin) and factor Xa inhibitors (fondaparinux, danaparoid).",
+                keyPoints: [
+                    "The primary management of <b>Heparin-Induced Thrombocytopenia (HIT)</b> is to <b>immediately discontinue all forms of heparin</b>, including flushes and heparin-coated catheters.",
+                    "HIT is a prothrombotic condition, not a bleeding disorder, despite the low platelet count. The antibodies cause platelet activation and clotting.",
+                    "Low-molecular-weight heparin (Lovenox) is contraindicated due to cross-reactivity.",
+                    "The patient must be started on an alternative, non-heparin anticoagulant, such as a direct thrombin inhibitor (e.g., argatroban) or a factor Xa inhibitor."
+                ]
+            },
+            {
+                question: "You are taking care of a laboring 26-year-old G1P0 otherwise healthy woman who requests epidural labor analgesia. The catheter is placed uneventfully at L4/L5 and is negative for aspiration of blood or cerebrospinal fluid. A test dose of 3 mL of 1.5% lidocaine with epinephrine 1:200,000 was negative for intravascular or intrathecal injection. The patient has been comfortable with a solution of 0.125% bupivacaine, 4 mcg/mL fentanyl, and 0.66 mcg/mL epinephrine running at 8 mL/hr. The baby’s head is beginning to descend and the patient requires an additional bolus. After negative aspiration, a 10-mL bolus of 0.25% bupivacaine with 100 mcg of fentanyl is given via the epidural catheter. The patient reports sudden onset of perioral tingling and a funny taste in her mouth. Which of the following interventions is most appropriate?",
+                options: ["Stop the continuous infusion and replace the epidural catheter.", "Continue the epidural catheter while monitoring the patient’s vital signs every 5 minutes for at least 30 minutes.", "Proceed with a cesarean section under general anesthesia.", "Administer lorazepam intravenously.", "Administer a spinal anesthetic with tetracaine to ensure adequate length for the remainder of her labor."],
+                answer: "Stop the continuous infusion and replace the epidural catheter.",
+                explanation: "Local anesthetic toxicity is a potential, albeit rare, complication of any procedure requiring its use. Toxicity can occur with direct vascular injection or with systemic absorption. With the increasing use of regional anesthesia, it is important to be able to recognize the signs of toxicity early. The signs and symptoms of toxicity may be subtle at first but can rapidly progress to seizures and on to cardiovascular collapse. Initially, patients may experience dizziness or lightheadedness, perioral numbness or tingling, metallic taste, or tinnitus. Continued increases in serum local anesthetic concentration can result in tremors, muscle twitching, generalized tonic-clonic seizures, and loss of consciousness. In the most severe cases, cardiovascular disturbances and collapse from hypotension and vasodilation, or myocardial conduction abnormalities including arrhythmias, bradycardia, and cardiac arrest can occur. Finally, treatment must be swift and includes immediate cessation of local anesthetic administration. The patient’s vital signs should be closely monitored and treated aggressively with fluids and vasopressors if needed. BLS and ACLS algorithms should be followed. However, the clinician should be sensitive to the potential arrhythmogenic properties of epinephrine in the setting of bupivacaine-induced cardiac toxicity. The ASRA consensus guideline recommends reducing individual epinephrine doses to less than 1mcg/kg. Seizure treatments including benzodiazepines, barbiturates, and even propofol should be readily available to treat seizures, should they develop. Lipid emulsion (20%) therapy may be required, at a bolus dose of 1.5 mL/kg followed by 0.25 mL/kg/min. The bolus dose may be repeated for refractory cardiovascular collapse. If the patient will require additional regional anesthesia, as in the case above, the epidural catheter should be replaced when the patient is stable and the blood concentration of the local anesthetic has decreased. In this case, the catheter likely migrated into the vasculature and the negative aspiration was a false negative.",
+                keyPoints: [
+                    "Perioral tingling and a metallic taste are classic early signs of <b>Local Anesthetic Systemic Toxicity (LAST)</b> from intravascular injection.",
+                    "The immediate action is to <b>stop administering the local anesthetic</b>.",
+                    "The epidural catheter has likely migrated into a blood vessel and is no longer safe to use.",
+                    "The catheter must be removed and, if analgesia is still required, replaced at a different level once the patient is stable."
+                ]
+            },
+            {
+                question: "A 25-year-old man was admitted to the hospital after a motorcycle accident in which he sustained several fractures, including a right femur fracture. The patient’s other fractures were stabilized externally, and he was observed overnight prior to going to the operating room for open reduction and internal fixation of the right femur. In the holding area, you note the patient to be confused. You take the patient to the operating room and note the oxygen saturation to be 90%. This improves to 94% with 100% FiO2. You induce anesthesia and place an 8–0 endotracheal tube without complication. As the patient is being positioned, you note a petechial rash on the patient’s upper chest and neck. You continue to administer 100% oxygen and send an arterial blood gas sample for analysis. The result is significant for hypoxemia despite 100% FiO2. What is the most likely diagnosis for this patient?",
+                options: ["Pulmonary embolism", "Fat embolism", "CO2 embolism", "Air embolism", "None of the above"],
+                answer: "Fat embolism",
+                explanation: "Fractures of long bones can release fat into the systemic circulation, leading to fat embolism syndrome. There is a typically a latent period of 12 to 72 hours after injury before clinical symptoms become apparent. Clinical symptoms of fat embolism syndrome include neurologic, pulmonary, and skin manifestations. Neurologic symptoms can range from confusion to coma. Pulmonary symptoms are often similar to those seen in acute respiratory distress syndrome, including hypoxemia, dyspnea, and diffuse injury on chest x-ray. Skin symptoms are a petechial rash that is usually seen over the upper chest, neck, and face. Other symptoms include fat emboli in the retinal vessels on funduscopic exam, thrombocytopenia, and anemia. Rarely patients can decompensate and develop acute right heart failure. There are two features that distinguish fat embolism from pulmonary or air embolism: the petechial rash and the presence of a recent long bone fracture. A CO2 embolism will occur only if CO2 is directly instilled into the vasculature. This scenario is limited to laparoscopic surgery in which the Veress needle or trocar has been inadvertently placed into the vasculature.",
+                keyPoints: [
+                    "The diagnosis is <b>Fat Embolism Syndrome (FES)</b>.",
+                    "The classic triad of FES is <b>neurologic dysfunction</b> (confusion), <b>respiratory insufficiency</b> (hypoxemia), and a <b>petechial rash</b> (upper chest/neck).",
+                    "FES typically occurs 12-72 hours after a long bone (especially femur) or pelvic fracture.",
+                    "The history of a femur fracture is the key predisposing factor."
+                ]
+            },
+            {
+                question: "Which of the following ventilator settings would be most appropriate in the setting of a fat embolism?",
+                options: ["Maintain a low tidal volume (TV) of 4 to 6 mL/kg with 5 cm of positive end-expiratory pressure.", "Maintain a normal TV of 10 to 15 mL/kg.", "Adjust ventilator settings to maintain a normal pH.", "Adjust settings to maintain a normal CO2.", "High-frequency oscillatory ventilation"],
+                answer: "Maintain a low tidal volume (TV) of 4 to 6 mL/kg with 5 cm of positive end-expiratory pressure.",
+                explanation: "Fat embolism syndrome is the result of fat emboli in the microvasculature of the lung. This results in a diffuse lung injury that is best managed with the same lung-protective ventilator settings that are used in acute respiratory distress syndrome. Under the lung-protective ventilator setting guidelines, the goal of oxygenation is 88% to 90%. A low TV of 4 to 6 mL/kg is used to prevent ventilator-induced lung injury. Using this low TV, a permissive hypercapnia may be required, as the respiratory rate will not provide adequate compensation to maintain minute ventilation. High-frequency ventilation is a type of mechanical ventilation with very high respiratory rates (>150 breaths per minute) and very small TVs. High-frequency ventilation is used to reduce ventilator-associated lung injury (VALI), especially in the context of acute respiratory distress syndrome and acute lung injury. It would not be appropriate as an initial treatment approach in the setting described above.",
+                keyPoints: [
+                    "The pulmonary manifestation of Fat Embolism Syndrome is a form of <b>Acute Respiratory Distress Syndrome (ARDS)</b>.",
+                    "The standard of care for ventilating ARDS patients is a <b>lung-protective strategy</b>.",
+                    "This strategy involves <b>low tidal volumes (4-6 mL/kg</b> of ideal body weight) to prevent barotrauma/volutrauma.",
+                    "It also includes the use of <b>Positive End-Expiratory Pressure (PEEP)</b> to improve oxygenation and prevent atelectasis."
+                ]
+            },
+            {
+                question: "A 17-year-old boy who was diagnosed with mononucleosis approximately 2 months previously sustained trauma to his abdomen while at football practice. He began complaining of left-sided abdominal pain. He was evaluated in the emergency department and found to have a grade 4 splenic laceration. He is now intubated in the surgical intensive care unit under your care after an open splenectomy. He has received 4 units of packed red blood cells, 2 units of platelets, and 2 units of fresh frozen plasma. When he arrived in the intensive care unit approximately 2 hours ago, he was hemodynamically stable. The nurse informs you that the patient is now febrile and tachycardic. He has developed frothy secretions requiring frequent suctioning. His central venous pressure has dropped slightly, and urine output has decreased to 20 mL/hr. An arterial blood gas sample was recently sent and the patient was hypoxemic, with a PaO2/FiO2 ratio of 250. A chest x-ray shows the endotracheal tube (ETT) approximately 2 cm above the carina and bilateral infiltrates. Which of the following diagnoses would best explain his sudden respiratory distress?",
+                options: ["Reaction to the blood products", "Aspiration", "Pneumonia", "Malposition of ETT", "None of the above"],
+                answer: "Reaction to the blood products",
+                explanation: "Transfusion-related acute lung injury (TRALI) is the leading cause of transfusion-related morbidity and mortality. The diagnosis is often difficult to establish early as it is a clinical diagnosis and can be difficult to distinguish from transfusion-associated circulatory overload (TACO). Diagnostic criteria for TRALI include acute onset of acute lung injury, hypoxemia (PaO2/FiO2 < 300), bilateral infiltrates on chest x-ray, no evidence of left atrial hypertension (fluid overload), no preexisting acute lung injury prior to transfusion, onset within 6 hours of transfusion, and no temporal relationship to an alternative risk factor for acute lung injury.",
+                keyPoints: [
+                    "The diagnosis is <b>Transfusion-Related Acute Lung Injury (TRALI)</b>, a severe reaction to blood products.",
+                    "Key diagnostic criteria include: acute onset of lung injury <b>within 6 hours of transfusion</b>, hypoxemia (PaO2/FiO2 < 300), and <b>bilateral infiltrates</b> on chest x-ray.",
+                    "Crucially, there should be <b>no evidence of circulatory overload</b> (TACO), which would present with elevated CVP or other signs of left atrial hypertension.",
+                    "The patient's presentation of fever, tachycardia, hypoxemia, and frothy secretions after receiving multiple blood products is classic for TRALI."
+                ]
+            },
+            {
+                question: "What is the most appropriate management for transfusion-related acute lung injury (TRALI) in the patient described above?",
+                options: ["Antibiotics", "Pulling the ETT back 2 cm", "Pushing the ETT in 1 cm", "Ventilatory support", "Diuretics"],
+                answer: "Ventilatory support",
+                explanation: "Treatment for transfusion-related acute lung injury (TRALI) is supportive and can be as little as supplemental oxygen or as invasive as endotracheal intubation, with aggressive ventilatory support. Aggressive ventilatory support includes using low tidal volumes (4 to 6 mL/kg), high respiratory rates, and the judicious use of positive end-expiratory pressure. TRALI usually resolves relatively quickly, with infiltrate resolution within 96 hours of transfusion. Administration of diuretics can actually worsen the clinical condition of patients with TRALI because it may cause hypovolemia. The position of the ETT is not the cause of the patient’s respiratory distress and thus is not going to change the patient’s status. Antibiotics are not indicated in TRALI because the lung injury is not microbial in nature.",
+                keyPoints: [
+                    "The management of TRALI is primarily <b>supportive care</b>.",
+                    "For a patient with severe hypoxemia and respiratory distress, this means aggressive <b>ventilatory support</b>, often with a lung-protective strategy (low tidal volumes, PEEP) similar to ARDS.",
+                    "<b>Diuretics are contraindicated</b> as TRALI is a non-cardiogenic pulmonary edema, and patients are often hypovolemic. Diuresis can worsen hypotension.",
+                    "Antibiotics are not indicated as it is an inflammatory, not infectious, process."
+                ]
+            },
+            {
+                question: "A 39-year-old woman presents for carpal tunnel release of the left wrist. The patient will receive MAC for the procedure and the surgeon will administer a local block. The tourniquet is inflated and the patient does well throughout the procedure. After closing, the tourniquet is released. Which of the following changes can occur with deflation of the tourniquet?",
+                options: ["10% to 15% increase in heart rate", "5% to 10% increase in serum potassium", "Slight increase in PaCO2 (1 to 8 mm Hg)", "Transient metabolic acidosis", "All of the above"],
+                answer: "All of the above",
+                explanation: "All of the changes can occur when a tourniquet used during the operative procedure is deflated. These are all usually transient and do not produce a clinically significant change in an otherwise healthy patient. However, prolonged cuff inflation or simultaneous deflation of two or more cuffs can produce a clinically significant change. Therefore, patients should be closely monitored when a tourniquet is deflated.",
+                keyPoints: [
+                    "Tourniquet deflation releases ischemic metabolites from the limb into the systemic circulation.",
+                    "This causes a transient <b>metabolic acidosis</b> and an increase in serum <b>potassium</b> and <b>PaCO2</b>.",
+                    "Systemic vascular resistance may decrease, leading to a compensatory <b>increase in heart rate</b> and a potential drop in blood pressure.",
+                    "These changes are usually transient and well-tolerated in healthy patients but can be significant with prolonged tourniquet times."
+                ]
+            },
+            {
+                question: "A 67-year-old woman with a past medical history of diabetes mellitus, peripheral vascular disease, coronary artery disease status post four-vessel coronary artery bypass grafting, and smoking presents for an endovascular abdominal aortic aneurysm repair. The aneurysm is 6.2 cm and has recently increased 1 cm in size. The patient reports an allergy to contrast dye. Which of the following is the LEAST favorable option to manage this patient?",
+                options: ["Methylprednisolone PO prior to the procedure to prevent contrast allergy", "Diphenhydramine IV prior to the procedure to prevent contrast allergy", "Prednisone PO prior to the procedure to prevent contrast allergy", "Use of a nonionic, low-osmolality contrast medium", "Not performing the procedure endovascularly"],
+                answer: "Not performing the procedure endovascularly",
+                explanation: "Anytime a patient has a reported allergy to contrast dye, the benefits of the procedure must be weighed against the risk of the allergy. In this patient a repair is necessary given both the size of the aneurysm and the recent increase in size. If endovascular repair is possible, it provides many advantages over an open repair. Given this patient’s extensive cardiac history, the preferred method of repair would be endovascular, with proper pretreatment to minimize the risk of a contrast allergy. To make endovascular repair and the needed dye administration safe, the patient should be pretreated for the contrast allergy. The American College of Radiology has provided recommended treatment protocols for patients at increased risk for reaction to IV contrast dye. There are two protocols, one for corticosteroid therapy alone and one that combines an antihistamine with the corticosteroid. In the corticosteroid-only regimen, methylprednisolone 32 mg PO is given 12 and 2 hours prior to the procedure. In the corticosteroid/antihistamine regimen, prednisone 50 mg PO is given 13 hours, 7 hours, and 1 hour prior to the procedure. Diphenhydramine 25 to 50 mg IV/IM/PO is given 1 hour prior to the procedure. Nonionic, low-osmolality contrast medium may be used.",
+                keyPoints: [
+                    "Given the patient's significant cardiac comorbidities, an <b>endovascular repair (EVAR)</b> is much less physiologically stressful and therefore preferable to an open repair.",
+                    "A reported contrast allergy can be effectively managed with a <b>pre-treatment protocol</b>, typically involving corticosteroids (prednisone, methylprednisolone) and antihistamines (diphenhydramine).",
+                    "Using a <b>nonionic, low-osmolality contrast medium</b> also reduces the risk of a reaction.",
+                    "Abandoning the less invasive endovascular approach for a high-risk open surgery is the least favorable option."
+                ]
+            },
+            {
+                question: "A 72-year-old man with a past medical history significant for diabetes mellitus type 2 well controlled with metformin presents for an angiogram with bilateral lower extremity runoff to evaluate claudication symptoms. The patient will undergo intervention for the stenosis as indicated and be admitted overnight for observation. The patient’s baseline creatinine is 1.5 mg/dL and his estimated glomerular filtration rate is 43 mL/min. Which of the following is NOT an acceptable therapy for the prevention of contrast-induced nephropathy?",
+                options: ["Hold metformin for 48 hours after the procedure or until renal function has returned to baseline.", "Normal saline 1 mL/kg/hr for 12 hours before and 12 hours after the procedure", "Normal saline 1 to 2 mL/kg/hr for 3 to 6 hours before and 6 hours after the procedure", "Sodium bicarbonate 1 to 2 mL/kg/hr for 12 hours before and 12 hours after the procedure", "Sodium bicarbonate 1 to 2 mL/kg/hr for 3 to 6 hours before and 6 hours after the procedure"],
+                answer: "Sodium bicarbonate 1 to 2 mL/kg/hr for 12 hours before and 12 hours after the procedure",
+                explanation: "There has been much debate about the best protocol for the prevention of contrast-induced nephropathy in patients at risk. Although most clinicians would agree that sodium bicarbonate is better at preventing contrast-induced nephropathy, recent evidence shows there is no benefit of sodium bicarbonate over half-normal saline. There is also mixed evidence surrounding the use of N-acetylcysteine: some randomized controlled trials have shown significant reduction with the use of N-acetylcysteine, but others have shown no statistical difference. The following guidelines were established by the Canadian Association of Radiologists: 1. For inpatients, hydration with 1 mL/kg/hr of 0.9% NaCl for 12 hours before and after the procedure. 2. For same-day procedures, hydration with 1 to 2 mL/kg/hr of 0.9% NaCl or NaHCO3 for 3 to 6 hours prior to the procedure and 6 hours after the procedure. 3. A shorter NaHCO3 regimen that can be used is 150 mEq of NaHCO3 in 1 L of D5W at 3 mL/kg/hr for 1 hour before the procedure and then at 1 mL/kg/hr for 6 hours after the procedure. 4. Metformin should be discontinued at the time of the procedure and held for 48 hours or until the patient’s baseline kidney function has returned. 5. The use of N-acetylcysteine can be neither recommended or refuted due to the lack of consistent evidence regarding prevention of contrast induced-nephropathy.",
+                keyPoints: [
+                    "The cornerstone of preventing <b>Contrast-Induced Nephropathy (CIN)</b> is periprocedural hydration with isotonic crystalloids (Normal Saline or Sodium Bicarbonate).",
+                    "<b>Metformin must be held</b> for 48 hours post-procedure in patients with renal dysfunction, due to the risk of lactic acidosis if CIN develops.",
+                    "While both NS and Sodium Bicarbonate are used, prolonged infusions (12 hours pre/post) are typically done with Normal Saline.",
+                    "Shorter hydration protocols (3-6 hours) can use either fluid, but the extended 24-hour hydration protocol described is for Normal Saline, not Sodium Bicarbonate."
+                ]
+            },
+            {
+                question: "An 80-year-old man is brought to the operating room for an exploratory laparotomy for small bowel obstruction (SBO). He has had multiple abdominal surgeries in the past for Crohn’s disease. A lumbar epidural is placed prior to induction for postoperative pain control. General anesthesia is induced with propofol, fentanyl, and succinylcholine. The cause of the SBO is found to be adhesions, and the patient undergoes lysis of adhesions. Intravenous morphine is administered as an adjunct to the epidural. An esophageal temperature probe was placed at the beginning of the case, and you note that the patient’s temperature has dropped from 36.8 to 35.4 degrees C. Which of the following is a potential contributor to the patient’s hypothermia?",
+                options: ["Propofol", "Morphine", "Sevoflurane", "Lumbar epidural", "All of the above"],
+                answer: "All of the above",
+                explanation: "All of the answer choices listed can contribute to hypothermia. Propofol inhibits vasoconstriction and shivering, which are typical methods for increasing body temperature. Morphine can impair the thermoregulation center, contributing to hypothermia. All the inhaled anesthetics (volatile agents and nitrous oxide) inhibit the thermoregulatory response, leading to peripheral vasodilation and decreased core temperature. This is characterized by a 1-degree C drop in body temperature in the first 30 to 60 minutes after induction. The body temperature will continue to drop under inhaled anesthetics for the first 2 to 3 hours of surgery, when it reaches a plateau with the return of vasoconstriction. Finally, regional anesthesia results in the inability of vasoconstriction and shivering below the level of the block. In addition to the factors listed, the exposure of the abdomen also results in significant heat loss. Given the high vascularity of the bowel combined with an inability to vasoconstrict, significant heat is lost as the blood passes through the bowel exposed to the cold operating room environment.",
+                keyPoints: [
+                    "Nearly all anesthetic agents and techniques contribute to hypothermia by impairing thermoregulation.",
+                    "<b>General anesthetics</b> (propofol, sevoflurane) cause vasodilation and inhibit central thermoregulation.",
+                    "<b>Opioids</b> (morphine) also impair the central thermoregulatory response.",
+                    "<b>Regional anesthesia</b> (epidural) causes vasodilation and blocks shivering in the affected dermatomes.",
+                    "In this case, all listed factors, plus the open abdomen, contribute to the patient's heat loss."
+                ]
+            },
+            {
+                question: "A 67-year-old man undergoes open aortic aneurysm repair. The best predictor of postoperative renal injury is which of the following?",
+                options: ["Preoperative creatinine clearance", "Intraoperative urine output", "Postoperative creatinine clearance", "Intraoperative blood loss", "Intraoperative fluid administration"],
+                answer: "Preoperative creatinine clearance",
+                explanation: "Postoperative renal failure is a common complication of aortic aneurysm repair. Six percent of patients undergoing aneurysm repair require dialysis postoperatively. With some techniques, the cross-clamp location and time are extremely important for renal protection. However, the main predictor of postoperative renal failure is preoperative renal failure. Strategies to optimize renal perfusion include maintaining adequate intravascular volume as well as minimizing nephrotoxins and optimizing renal blood flow. Fenoldopam, a selective dopamine-1 agonist, has shown some promising results as a renal protectant.",
+                keyPoints: [
+                    "The single best predictor of postoperative renal injury is <b>pre-existing renal dysfunction</b>.",
+                    "<b>Preoperative creatinine clearance</b> (or eGFR) is the best measure of baseline renal function.",
+                    "While intraoperative factors like hypotension, cross-clamp time, and blood loss are important, they are secondary to the patient's underlying renal reserve.",
+                    "A patient starting with poor renal function is much more susceptible to further injury from the surgical insult."
+                ]
+            },
+            {
+                question: "A 35-year-old woman is emerging from anesthesia after a laparoscopic appendectomy. She is otherwise healthy and on no medications. She received 4 mg of midazolam in the holding area prior to surgery, and 4 mg of hydromorphone for pain control during the 90-minute case. At the end of the case the train of four indicated four equal twitches and tetanic contraction was sustained after neuromuscular blockade reversal. She has not started breathing on her own although there is no detectable end-tidal anesthetic gas and she is receiving 100% FiO2. Which of the following would help to establish a cause of her respiratory depression?",
+                options: ["Naloxone", "Flumazenil", "Dezocine", "Meptazinol", "Nalbuphine"],
+                answer: "Naloxone",
+                explanation: "In an otherwise healthy patient who is narcotic-naïve, the combination of 4 mg of midazolam and 4 mg of hydromorphone is likely the cause of her respiratory depression. Of the choices listed, the opioid antagonist naloxone would, by reversing the opioid effect, lead to a restoration of adequate respiration. Although this would likely result in decreased pain control, it would identify narcotic overdose as the cause of her respiratory depression, more likely than a benzodiazepine overdose, which would be diagnosed by giving the benzodiazepine antagonist flumazenil to reverse the midazolam effect. Naloxone should be used with caution as it has a short half-life and short duration (30 to 60 minutes) and the patient can become “renarcotized.” Therefore, the patient should be continuously monitored for respiratory depression in the following hours after using naloxone for the reversal of long-acting opioids. Should respiratory depression occur again, the patient may need additional doses of naloxone. Giving additional midazolam will only worsen the problem if the patient is suffering from respiratory depression from opioid overdose, as there is a synergistic respiratory depression effect when used with narcotics. The remaining three drugs, dezocine, meptazinol, and nalbuphine, are agonist-antagonist compounds and will not produce the necessary reversal to determine whether the patient has delayed emergence due to opioid overdose.",
+                keyPoints: [
+                    "The patient's apnea despite cleared anesthetic gas and adequate neuromuscular reversal points to respiratory depression from either <b>opioids or benzodiazepines</b>.",
+                    "Given the significant dose of hydromorphone (a potent opioid), opioid-induced respiratory depression is highly likely.",
+                    "<b>Naloxone</b> is a pure opioid antagonist and is the specific reversal agent for opioids.",
+                    "Administering naloxone will both diagnose and treat the opioid overdose. If breathing resumes, the diagnosis is confirmed."
+                ]
+            },
+            {
+                question: "Multiple EMLA applications were used to secure difficult IV access in a 3-year-old child. The most likely symptom the child may display is",
+                options: ["Shortened PR interval", "Pulse oximetry saturation of 85%", "Cherry-red mucous membranes", "Masseter spasm", "Tonic-clonic seizures"],
+                answer: "Pulse oximetry saturation of 85%",
+                explanation: "EMLA cream is a eutectic mixture of 2.5% lidocaine and 2.5% prilocaine. When applied for 45 to 60 minutes under a bandage, it provides analgesia for IV placement or other procedures. Prilocaine use carries the increased risk of methemoglobinemia at the dose of approximately 2.5 mg/kg in healthy children and 5 mg/kg in healthy adults. As an amide local anesthetic, it undergoes metabolism in the liver and becomes O-toluidine. This metabolite causes the oxidation of hemoglobin to methemoglobin. Conventional pulse oximeters measure wavelengths for oxyhemoglobin and deoxyhemoglobin forms only. This leads to artificially low readings with methemoglobin, and cooximetry with four-wavelength measurement is required to distinguish these forms. High levels of methemoglobin may be treated with IV methylene blue. A shortened PR interval may be seen in Wolff-Parkinson-White syndrome. Bright-red mucous membranes may be seen in carbon monoxide poisoning. Masseter spasm has been described in children receiving succinylcholine and/or halothane. Seizures are late symptoms of local anesthetic toxicity with high plasma levels, unlikely to occur with the use of topical lidocaine or prilocaine.",
+                keyPoints: [
+                    "EMLA cream contains <b>prilocaine</b>, which can cause <b>methemoglobinemia</b>, especially in children with large surface area applications.",
+                    "Methemoglobinemia interferes with standard pulse oximetry, causing the reading to trend towards <b>85%</b> regardless of the true arterial oxygen saturation.",
+                    "This discrepancy (a reading of 85% in a clinically well-appearing patient) is a classic sign.",
+                    "The definitive diagnosis is made by co-oximetry, and the treatment is methylene blue."
+                ]
+            }
+        ];
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let wrongAnswers = [];
+
+        // DOM element references
+        const quizContainer = document.getElementById('quiz-container');
+        const summaryContainer = document.getElementById('summary-container');
+        const questionCounter = document.getElementById('question-counter');
+        const totalQuestions = document.getElementById('total-questions');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            selectedOption = null;
+            summaryContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+            feedbackArea.classList.add('hidden');
+            loadQuestion();
+            updateScoreDisplay();
+        }
+
+        function loadQuestion() {
+            // Reset state from previous question
+            feedbackArea.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            selectedOption = null;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.textContent = currentQuestion.question;
+            questionCounter.textContent = currentQuestionIndex + 1;
+            totalQuestions.textContent = quizData.length;
+            optionsContainer.innerHTML = '';
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-slate-300', 'rounded-lg', 'hover:bg-slate-100', 'hover:border-blue-400', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400');
+                button.onclick = () => selectOption(button, option);
+                optionsContainer.appendChild(button);
+            });
+            
+            updateProgressBar();
+        }
+
+        function selectOption(button, option) {
+            // Remove 'selected' class from all buttons
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            // Add 'selected' class to the clicked button
+            button.classList.add('selected');
+            selectedOption = option;
+            submitBtn.disabled = false;
+        }
+
+        function handleSubmit() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.answer;
+            
+            // Disable all option buttons
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                // Highlight correct and incorrect answers
+                if (decodeHTMLEntities(btn.textContent) === decodeHTMLEntities(String(currentQuestion.answer))) {
+                    btn.classList.add('correct');
+                } else if (btn.classList.contains('selected')) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                feedbackTitle.textContent = "Correct!";
+                feedbackContent.className = 'p-5 rounded-lg bg-green-100 border-l-4 border-green-500';
+                feedbackTitle.className = 'text-xl font-bold mb-2 text-green-700';
+                feedbackText.innerHTML = '<strong>Key Exam Points:</strong><ul class="list-disc list-inside mt-2 space-y-1">' + currentQuestion.keyPoints.map(p => `<li>${p}</li>`).join('') + '</ul>';
+            } else {
+                wrongAnswers.push({ ...currentQuestion, questionNumber: currentQuestionIndex + 1 });
+                feedbackTitle.textContent = "Incorrect";
+                feedbackContent.className = 'p-5 rounded-lg bg-red-100 border-l-4 border-red-500';
+                feedbackTitle.className = 'text-xl font-bold mb-2 text-red-700';
+                feedbackText.innerHTML = `<strong>Explanation:</strong><p>${currentQuestion.explanation}</p>`;
+            }
+
+            feedbackArea.classList.remove('hidden');
+            updateScoreDisplay();
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+            
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = 'Finish Quiz';
+            } else {
+                nextBtn.textContent = 'Next';
+            }
+        }
+        
+        function handleNext() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            quizContainer.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('total-score').textContent = quizData.length;
+            document.getElementById('correct-count').textContent = score;
+            
+            const wrongAnswersContainer = document.getElementById('wrong-answers-container');
+            const wrongAnswersSection = document.getElementById('wrong-answers-section');
+
+            if (wrongAnswers.length === 0) {
+                wrongAnswersSection.innerHTML = '<h3 class="text-2xl font-semibold text-center text-green-600 mt-6">Congratulations! You answered all questions correctly!</h3>';
+            } else {
+                wrongAnswersContainer.innerHTML = '';
+                const wrongNumbers = wrongAnswers.map(q => q.questionNumber).join(', ');
+                document.getElementById('wrong-question-numbers').textContent = wrongNumbers;
+
+                wrongAnswers.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'p-4 border border-slate-200 rounded-lg bg-slate-50';
+                    div.innerHTML = `
+                        <p class="font-semibold text-slate-800 mb-2">Q${item.questionNumber}: ${item.question}</p>
+                        <p class="text-green-600 font-medium mb-2"><strong>Correct Answer:</strong> ${item.answer}</p>
+                        <p class="text-sm text-slate-600"><strong>Explanation:</strong> ${item.explanation}</p>
+                    `;
+                    wrongAnswersContainer.appendChild(div);
+                });
+            }
+        }
+
+        function updateProgressBar() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+        
+        function updateScoreDisplay() {
+            scoreDisplay.textContent = `Score: ${score}`;
+        }
+
+        // Event Listeners
+        submitBtn.addEventListener('click', handleSubmit);
+        nextBtn.addEventListener('click', handleNext);
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Initial load
+        startQuiz();
+    </script>
+</body>
+</html>

@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRCA Practice Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* green-100 */
+            border-color: #22c55e !important; /* green-500 */
+            color: #166534; /* green-800 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* red-100 */
+            border-color: #ef4444 !important; /* red-500 */
+            color: #991b1b; /* red-800 */
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        
+        <!-- Progress Bar and Score -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <h1 class="text-xl font-bold text-slate-700">Practice Quiz</h1>
+                <p id="progress-text" class="text-sm font-medium text-slate-500">Question 1 / 30</p>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 3.3%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <p id="question-number" class="text-sm font-semibold text-blue-600 mb-2">Question C1</p>
+            <h2 id="question-text" class="text-lg font-semibold mb-6"></h2>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden"></div>
+
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors hidden">Next</button>
+        </div>
+
+        <!-- Final Summary -->
+        <div id="summary-container" class="hidden">
+            <h2 class="text-2xl font-bold text-center mb-2">Quiz Complete!</h2>
+            <p id="summary-score" class="text-center text-lg font-medium text-slate-600 mb-6"></p>
+            
+            <div id="wrong-answers-summary">
+                <h3 class="text-xl font-semibold mb-4 text-red-700">Review of Incorrect Answers</h3>
+                <p id="no-wrong-answers" class="text-slate-500 hidden">Congratulations! You answered all questions correctly.</p>
+                <p id="wrong-questions-list" class="mb-4 font-medium"></p>
+                <div id="wrong-answers-details" class="space-y-6">
+                    <!-- Incorrect questions will be detailed here -->
+                </div>
+            </div>
+             <div class="mt-8 text-center">
+                <button onclick="location.reload()" class="bg-blue-600 text-white font-bold py-2 px-8 rounded-lg hover:bg-blue-700 transition-colors">Try Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                qNum: "C1",
+                question: "Sedation and anaesthesia are often required to enable dental treatment to be performed. Concerning the following statements regarding dental procedures, which is most accurate?",
+                options: [
+                    "a. General anaesthesia for dental treatment may only be provided outside the hospital setting by a consultant anaesthetist and operating department practitioner",
+                    "b. A mix of nitrous oxide 60% and oxygen 40% is commonly used as inhaled sedation for paediatric patients",
+                    "c. Intravenous conscious sedation may be administered by appropriately trained dental practitioners",
+                    "d. Propofol administered as a target-controlled infusion should be avoided due to the possibility of impaired airway reflexes in a shared airway",
+                    "e. Intravenous access is not mandatory during inhalational anaesthesia for very short procedures in children"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "Following a 2000 Dept. of Health report, general anaesthesia for dental work must be in a hospital setting by trained anaesthetists.",
+                    "Dental practitioners with specific qualifications can administer IV conscious sedation under strict guidelines.",
+                    "For paediatric sedation, nitrous oxide concentration should not exceed 30%.",
+                    "IV access is crucial even for short procedures to administer emergency drugs like suxamethonium and atropine if needed."
+                ],
+                explanation: "A Department of Health report published in 2000 recommended that general anaesthesia for dental procedures must only be provided in a hospital setting by trained anaesthetists, following a number of deaths in dental practices where anaesthesia had been delivered. Dental practitioners with a qualification in conscious sedation may administer intravenous conscious sedation if strict guidelines are followed. ‘Relative analgesia’ using nitrous oxide and oxygen via a nasal mask is a safe and effective technique widely used in children. It is well tolerated and has a rapid recovery, but the concentration of nitrous oxide delivered should not exceed 30%. Propofol TCI (target-controlled infusion) may be used by experienced anaesthetists in a hospital setting and results in a superior recovery profile compared to other techniques, but it is easy for the patient to lose control of their airway if the sedation depth increases, and therefore midazolam is usually the first-line choice of agent as it is easily titratable and rapidly reversible with flumazenil. Intravenous access should be instigated even for short dental procedures as emergency agents such as suxamethonium and atropine may be required."
+            },
+            {
+                qNum: "C2",
+                question: "The major factor responsible for the spread of particles, including micro-organisms, by anaesthetists in the operating theatre is:",
+                options: [
+                    "a. Failure to wear an appropriate facemask",
+                    "b. Wearing scrub clothing laundered at home",
+                    "c. Entering and leaving the operating theatre",
+                    "d. Failing to don sterile gloves for insertion of iv cannulae",
+                    "e. Carrying a briefcase and/or backpack into the operating theatre"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "The movement of personnel in and out of the operating theatre is the primary cause of particle spread.",
+                    "This movement generates air currents that distribute particles and potential microorganisms from outside.",
+                    "Facemasks are only required when the anaesthetist is part of the sterile operative field (e.g., placing central lines).",
+                    "While other factors relate to infection control for the individual patient, they don't contribute as significantly to general particle spread in the theatre."
+                ],
+                explanation: "Facemasks are only required if the anaesthetist is a part of the operative field, particularly when inserting neuraxial blocks or central venous catheter. Scrubs may be laundered at home, but should only be donned in the operating theatre and must be changed daily. Entering and leaving the operating theatre generates air currents within the theatre and introduces particles and, potentially, organisms from outside the theatre. Sterile precautions while inserting intravenous cannula are essential to prevent infection in the patient concerned, but do not contribute to the spread of particles. Briefcases and backpacks do not increase the risk of particle spread unless they are moved excessively."
+            },
+            {
+                qNum: "C3",
+                question: "A 35-year-old female requires a vaginal hysterectomy for menorrhagia. The patient plays competitive tennis and has a body mass index of 38 kg/m2. The expected duration of surgery is 70 minutes. Appropriate perioperative thromboprophylaxis for this patient would be graduated compression stockings and:",
+                options: [
+                    "a. Early mobilization",
+                    "b. Aspirin 150 mg daily commenced 12 hours preoperatively",
+                    "c. Enoxaparin 0.5 mg/kg daily commenced within 6 hours of surgery",
+                    "d. Enoxaparin 0.5 mg/kg daily commenced 12 hours preoperatively",
+                    "e. Full leg sequential compression device"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "The patient is at intermediate risk for VTE due to BMI and the nature of the surgery.",
+                    "Pharmacological thromboprophylaxis (Enoxaparin) is required in addition to mechanical methods.",
+                    "Postoperative administration is preferred for pelvic surgery to minimize bleeding risk.",
+                    "Commencing Enoxaparin within 6 hours of surgery is the most appropriate timing to balance efficacy and safety."
+                ],
+                explanation: "The patient’s BMI places her in an intermediate risk group as does the surgery she will undergo. Stockings, combined with early mobilization will be insufficient to substantially lower her risk of symptomatic postoperative venous thromboembolism and she requires pharmacological thromboprophylaxis. Enoxaparin is an appropriate agent. Given the risk of bleeding from pelvic surgery and the lack of evidence for a benefit from preoperative pharmacological prophylaxis, postoperative prophylaxis is the most appropriate intervention for this patient."
+            },
+            {
+                qNum: "C4",
+                question: "You have been asked to anaesthetize a 72-year-old man for an emergency MRI scan of the lumbar spine to rule out spinal cord compression. Which of the following is the most valid consideration?",
+                options: [
+                    "a. The use of 100% inspired oxygen should be reported to the radiologist as it may cause degradation of the images",
+                    "b. You must wear ear protection in the scanning room if the noise level produced exceeds 90 dB",
+                    "c. Gadolinium-based contrast agents should be avoided due to the relatively high incidence of allergic reactions",
+                    "d. The presence of a modern spinal cord neurostimulator should pose little risk in a 1.5-T scanner",
+                    "e. Quenching of the magnet in an emergency situation will result in a hypoxic environment in the scan room"
+                ],
+                answer: "a",
+                keyPoints: [
+                    "Using 100% inspired oxygen can create an artifact, showing an abnormally high signal in the CSF on T2-weighted images.",
+                    "Ear protection is mandatory if noise levels exceed 80 dB, not 90 dB.",
+                    "Gadolinium contrast has a low incidence of anaphylaxis (<1 in 100,000).",
+                    "A neuro-stimulator is a contraindication for an MRI scan due to risks of thermal injury and malfunction.",
+                    "Quenching releases large amounts of helium, which should be vented away; an oxygen analyzer alarms if a hypoxic environment is created."
+                ],
+                explanation: "The use of 100% inspired oxygen may indeed produce an artefact in the form of an abnormally high signal in the CSF in T2-weighted images. Ear protection must be used if the acoustic noise level exceeds 80 dB. Gadolinium-based contrast agents have the best safety profile of agents used to enhance the signal produced by tissues. They have a relatively low incidence of anaphylaxis (less than 1 in 100 000) and relatively mild side effects such as nausea, itching and urticaria (approximately 2%). They should not be used in patients with a glomerular filtration rate (GFR) of less than 30 ml/min as a potentially fatal condition known as nephrogenic systemic fibrosis may develop. The presence of a neuro-stimulator is currently a contraindication for an MRI scan as thermal injury and equipment malfunction is likely. Quenching the magnet is a disruptive and costly process and results in the sudden release of large quantities of helium from the superconductor magnet core. The helium should be vented away from the room, and an oxygen analyser is present in the room, which will alarm if a hypoxic environment is generated."
+            },
+            {
+                qNum: "C5",
+                question: "An 80-year-old woman is referred to the ICU. She had developed acute renal failure and had become profoundly hypotensive with a mean arterial pressure of 40 mmHg. She has been treated for a urinary tract infection. Blood cultures are positive for Gram-positive bacteria. The most likely organism from the following list given the history is:",
+                options: [
+                    "a. Staphylococcus saprophyticus",
+                    "b. Proteus mirabilis",
+                    "c. Enterococcus faecalis",
+                    "d. Candida albicans",
+                    "e. Escherichia coli"
+                ],
+                answer: "a",
+                keyPoints: [
+                    "Escherichia coli (Gram-negative) is the most common cause of community-acquired UTIs in females (80-85%).",
+                    "The second most common cause is Staphylococcus saprophyticus, which is a Gram-positive bacterium (10%).",
+                    "Given the blood culture is positive for Gram-positive bacteria, S. saprophyticus is the most likely culprit from the list.",
+                    "Proteus mirabilis and Klebsiella pneumonia are other common causes, but they are Gram-negative."
+                ],
+                explanation: "The most likely causative organism from those listed is Staphylococcus saprophyticus. The Gram-negative organism Escherichia coli is the commonest cause of female urinary tract infections acquired in the community (80%–85%) followed by Staphylococcus saprophyticus, which is Gram-positive (10%). The other common organisms include Klebsiella pneumonia and Proteus mirabilis, which are both Gram-negative. In contrast, Enterobacteriaciae are the commonest group of organisms in children. Candida albicans is a Gram-positive fungus."
+            },
+            {
+                qNum: "C6",
+                question: "Regional anaesthesia can be used to avoid the risks of general anaesthesia, but is not without risks of its own. Which of the following is true?",
+                options: [
+                    "a. Bupivacaine has greater α1-adrenoceptor activity than other local anaesthetics",
+                    "b. If lipid emulsion is not available, then a propofol infusion can be used instead for bupivacaine toxicity",
+                    "c. Addition of adrenaline doubles the safe dose of bupivacaine",
+                    "d. High cardiac output states reduce the likelihood of local anaesthetic toxicity",
+                    "e. Lipid emulsions are of no use in the treatment of lidocaine toxicity"
+                ],
+                answer: "a",
+                keyPoints: [
+                    "Bupivacaine exhibits greater α1 agonist action compared to ropivacaine and levobupivacaine.",
+                    "This combination of myocardial depression and increased afterload makes bupivacaine systemic toxicity particularly difficult to treat.",
+                    "Propofol is not a substitute for lipid emulsion in treating LA toxicity, although it can be used for seizure control.",
+                    "High cardiac output states increase LA washout from tissues, raising plasma concentrations and the risk of toxicity.",
+                    "Lipid emulsions are effective for toxicity from other lipophilic LAs, including lidocaine, not just bupivacaine."
+                ],
+                explanation: "Local anaesthetic toxicity is dangerous and carries a high mortality. Bupivacaine is particularly dangerous as it has a lower toxic dose than other agents and bupivacaine toxicity is resistant to treatment. Recent evidence shows that the use of lipid emulsions such as Intralipid ® can be of use during the resuscitation effort. Propofol is not a suitable substitute for lipid emulsions, but may be useful for controlling seizures if they occur. Addition of adrenaline does not change the toxic dose of bupivacaine, though it does alter doses of other local anaesthetics. In the treatment of local anaesthetic toxicity, lipid emulsions work by binding the lipophilic local anaesthetic molecules. In doing this, they increase the volume of fat within which the drug is distributed and hence reduce its concentration. It has been said that lidocaine toxicity is not amenable to treatment with lipid emulsions because lidocaine is significantly less lipophilic than, for example, bupivacaine. This has been shown not to be the case and there are reports of successful resuscitation of patients after lidocaine overdoses, which had failed to respond to other treatments. High cardiac output states increase the ‘washout’ of local anaesthetics from the tissues in which it is deposited. This has the effect of increasing plasma drug concentrations and therefore risk of toxicity. Many local anaesthetics are direct myocardial depressants, but bupivacaine has a greater α1 agonist action than, for example, ropivacaine and levobupivacaine. This is one reason why systemic toxicity is so difficult to treat. The combination of myocardial depression and increased afterload has been demonstrated both in vitro and in vivo. It has also been shown that the use of adrenaline in resuscitation efforts of local anaesthetic toxicity may be deleterious, prompting some to suggest that lipid emulsions, rather than being a treatment of last resort, should be a first-line response to this complication."
+            },
+            {
+                qNum: "C7",
+                question: "Guillain–Barré syndrome (GBS) is an acute inflammatory polyneuropathy first described in the latter half of the nineteenth century. Regarding GBS:",
+                options: [
+                    "a. Suxamethonium is contraindicated because GBS is a demyelinating upper motor neurone disease",
+                    "b. Around 30% of GBS patients require respiratory support",
+                    "c. If onset is rapid, then recovery is generally also rapid",
+                    "d. Paraesthesia is not a common feature",
+                    "e. Autonomic dysfunction is uncommon, with motor dysfunction being the primary problem"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "Approximately 30% of patients with GBS will develop respiratory failure requiring mechanical ventilation.",
+                    "Suxamethonium is contraindicated, but because GBS is a lower motor neurone lesion, which can lead to dangerous hyperkalaemia.",
+                    "Paraesthesia is a common feature, often presenting in a 'glove and stocking' distribution.",
+                    "Autonomic dysfunction is not uncommon and can be severe, leading to wide variations in heart rate and blood pressure.",
+                    "Recovery is variable and can be prolonged, especially in the axonal form of the disease."
+                ],
+                explanation: "There are two forms of GBS, demyelinating and axonal. Suxamethonium is contraindicated, but the pathology of GBS is a lower motor neurone lesion. Lower motor neurone lesions treated with suxamethonium may result in dangerous potassium release. Onset of GBS may be rapid, occurring within 48 hours. Ninety per cent of patients are maximally affected within 3–4 weeks. It generally presents with weakness spreading from the legs to the trunk and then the bulbar and facial muscles. In about 50% of cases there is a preceding respiratory or gastrointestinal illness, such as Campylobacter infection. Ten per cent of cases follow vaccinations. The disease is of variable duration and recovery may be complete, but damage to nerves may prolong recovery times and can leave residual weakness. Prognosis is better for the more commonly occurring demyelinating form. The axonal form may be associated with Clostridium infection. Paraesthesia is common and may be a presenting symptom. Paraesthesia in GBS typically follows a glove and stocking distribution. It is one of the features that differentiate GBS from other forms of paralysis such as those associated with botulism. Tick paralysis, found in North America and Australia, is caused by neurotoxins secreted by the tick itself rather than by an infectious organism. It is similar in onset and symptoms to GBS (including paraesthesia), but recedes rapidly once the tick is removed. Autonomic dysfunction is not uncommon and may be severe. There may be wide variations in heart rate and blood pressure, and cardiac arrest has been reported as a result of severe autonomic instability. All nerves can be affected but, in the demyelinating form, heavily myelinated nerves are affected most severely. These nerves supply motor and joint position sense (hence the weakness and paraesthesia). Pain and temperature sensation are relatively spared because the nerves supplying them are either lightly or not myelinated. Around 30% of GBS patients require respiratory support."
+            },
+            {
+                qNum: "C8",
+                question: "A 32-year-old man has undergone a recent traumatic amputation of his left forearm. Shortly before his discharge fromhospital, he reports painful, unpleasant sensations in the distribution of the amputated limb. In particular, he is troubled by the sensation of involuntary spasms. Which of the following actions would you undertake first?",
+                options: [
+                    "a. Arrange a prescription of regular oral NSAIDs",
+                    "b. Arrange TENS therapy",
+                    "c. Refer the patient for a course of acupuncture",
+                    "d. Arrange mirror-box therapy",
+                    "e. Refer for consideration for spinal cord stimulation (SCS)"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "The patient is experiencing phantom limb pain, specifically with involuntary spasms.",
+                    "Mirror-box therapy is particularly effective for managing phantom spasms.",
+                    "This therapy helps the patient visualize the 'unclenching' of the phantom limb, providing relief.",
+                    "NSAIDs are for early postoperative pain, not phantom limb pain. TENS and acupuncture offer only short-term effects.",
+                    "Spinal cord stimulation is a later consideration, not a first-line action."
+                ],
+                explanation: "This patient is suffering from phantom limb pain. Both TENS and acupuncture have been shown to only have a short-term effect. NSAIDs have a role only in the management of early postoperative pain not in the treatment of phantom limb pain itself. Opioids may have a role in the management of certain patients with neuropathic pain. Mirror-box therapy has been shown to be particularly useful in the management of troublesome spasms; helping the patient to visualize the unclenching of the phantom limb. Phantom limb pain is an intermediate indication for spinal cord stimulation therapy; however, stump pain responds better than phantom pain."
+            },
+            {
+                qNum: "C9",
+                question: "A 70-kg man is admitted to neuro-critical care with a diffuse axonal head injury following a road traffic collision. He is intubated and ventilated. He is being enterally fed via a nasogastric tube. Which of the following statements most accurately describes his daily nutritional requirements?",
+                options: [
+                    "a. Water 1200 ml, glucose 70 g, protein 35 g, phosphate 10mmol",
+                    "b. Water 2500 ml, glucose 140 g, protein 70 g, phosphate 30mmol",
+                    "c. Water 2500 ml, glucose 140 g, protein 140 g, phosphate 60mmol",
+                    "d. Water 2100 ml, glucose 70 g, protein 35 g, potassium 30 mmol",
+                    "e. Water 1200 ml, glucose 140 g, protein 140 g, potassium 10mmol"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "Nutritional needs are increased after brain injury. Early enteral nutrition can improve outcomes.",
+                    "Basal water requirement for a 70kg adult is approx. 2500 ml (100/50/20 rule).",
+                    "Stressed patients (like this one) require higher protein: 1.0-1.5 g/kg/day. For 70kg, this is 70-105g. Option 'b' (70g) and 'c' (140g) are in range.",
+                    "Glucose requirement is ~2 g/kg (140g for 70kg).",
+                    "Phosphate requirement is 20-30 mmol/day. Option 'b' (30mmol) fits this. Option 'c' (60mmol) is too high."
+                ],
+                explanation: "Nutritional requirements are often increased after brain injury and there is evidence to suggest improved outcome with the early use of enteral nutrition. It is important that electrolytes such as sodium, potassium, magnesium and phosphate are supplied with serum levels being checked. Fluid balance and serum sodium must always be carefully considered when prescribing fluids; however, a simple formula for calculating basal requirements of water is 100 ml/kg for first 10 kg, 50ml/kg for next 10 kg and 20ml/kg thereafter. For a 70kg man: (10*100) + (10*50) + (50*20) = 1000 + 500 + 1000 = 2500 ml. Calories 20–30 kcal/kg. Protein Non-stressed patients 0.5 g/kg/day, Stressed patients 1.0–1.5 g/kg/day. Glucose 2 g/kg. Na+ 1.2 mmol/kg/day. K+ 1–1.2 mmol/kg/day. Calcium 10–15 mmol/day. Phosphate 20–30 mmol/day. Fat 2 g/kg/ day. For a 70kg man: Water 2500ml, Glucose 140g, Protein 70g (1g/kg), Phosphate 30mmol."
+            },
+            {
+                qNum: "C10",
+                question: "A surgeon wants to infiltrate an open appendicectomy wound with some local anaesthetic. The patient, a 6-year-old, 18-kg child has had no other local anaesthetic. What is the safe maximum dose of bupivacaine for this child?",
+                options: [
+                    "a. 3 ml of 0.5% levobupivicaine",
+                    "b. 7 ml of 0.5% bupivacaine",
+                    "c. 13 ml of 0.75% ropivacaine",
+                    "d. 10 ml of 0.375% ropivacaine with adrenaline 1:200 000",
+                    "e. 20 ml of 0.25% bupivacaine with adrenaline 1:200 000"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "The safe maximum dose of bupivacaine (and levobupivacaine) is 2 mg/kg.",
+                    "For an 18 kg child, the total safe dose is 18 kg * 2 mg/kg = 36 mg.",
+                    "0.5% bupivacaine contains 5 mg/ml.",
+                    "To deliver 36 mg, the volume required is 36 mg / 5 mg/ml = 7.2 ml. Option 'b' (7 ml) is the closest safe volume.",
+                    "Adrenaline does not change the maximum safe dose for bupivacaine."
+                ],
+                explanation: "The safe dose for both bupivacaine and levobupivacaine is 2 mg/kg. The child weighs 18 kg and can therefore have 36 mg bupivacaine. This equates to 7 ml of 0.5% bupivacaine (7ml * 5mg/ml = 35mg) or 14 mls of 0.25% bupivacaine (14ml * 2.5mg/ml = 35mg). Adrenaline does not change the maximum safe dose of bupivacaine."
+            },
+            {
+                qNum: "C11",
+                question: "A 78-year-old man presents for a hernia repair. During his preoperative assessment he tells the anaesthesiologist he has episodic stabbing pain in his right foot precipitated by pressure. There are no sensory, motor or excretory deficits. He requests anaesthetic advice on therapy. He has been taking paracetamol to little effect. What would be the most appropriate initial therapy while awaiting assessment at the pain clinic?",
+                options: [
+                    "a. Duloxetine",
+                    "b. Carbamazepine",
+                    "c. Amitriptyline",
+                    "d. Gabapentin",
+                    "e. Codeine"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "The patient's symptoms (stabbing pain, provoked by pressure, in a nerve distribution) are typical of peripheral neuropathic pain.",
+                    "Gabapentin is the agent of choice for managing peripheral neuropathic pain.",
+                    "Carbamazepine is less effective (except for trigeminal neuralgia) and has higher toxicity risk.",
+                    "Amitriptyline has similar efficacy to gabapentin but more side effects and drug interactions.",
+                    "It is reasonable to ascend the WHO analgesic ladder, and gabapentin is the appropriate next step for this type of pain."
+                ],
+                explanation: "The pain described by the patient is typical of a peripheral neuropathy (provoked, in the distribution of a nerve root and stabbing in nature). The agent of choice for management of peripheral neuropathic pain is gabapentin. Carbamazepine is cheaper but less effective, except in trigeminal neuralgia, and may cause either liver or bone marrow toxicity or both. Amitriptyline is cheaper and has similar efficacy but has more side effects and drug interactions. Duloxetine is more expensive, but is no more effective than amitriptyline. Whilst awaiting pain clinic assessment, it is reasonable to ascend the WHO analgesic ladder."
+            },
+            {
+                qNum: "C12",
+                question: "A 26-year-old gentleman is admitted to the emergency department with a closed traumatic brain injury following a road traffic collision. On application of a painful central stimulus, his eyes remain closed, he extends his left arm and he makes incomprehensible sounds. Computed tomography (CT) of the head reveals a large left-sided fronto-parietal contusion with obvious midline shift. Which of the following would be the most appropriate initial interventions, after intubation and ventilation?",
+                options: [
+                    "a. Aim for a PaCO2 of 4.5 kPa, maintenance of a mean arterial pressure of 80 mmHg, and active cooling to a core temperature of 34 °C",
+                    "b. Aim for a PaCO2 of 4.5 kPa, insertion of an intracranial pressure monitor and maintenance of a cerebral perfusion pressure of 60mmHg",
+                    "c. Aim for a PaCO2 of 4.5 kPa and maintenance of a mean arterial pressure of 100mmHg",
+                    "d. Aim for a PaCO2 of 4.0 kPa and maintenance of a mean arterial pressure of 80mmHg",
+                    "e. Aim for a PaCO2 of 4.5 kPa, maintenance of a mean arterial pressure of 80mmHg and administration of high-dose intravenous methylprednisolone"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "The patient has a severe TBI (GCS 3-8) with an abnormal CT scan, which is an indication for ICP monitoring according to Brain Trauma Foundation (BTF) guidelines.",
+                    "ICP monitoring allows for individualized management of ICP and cerebral perfusion pressure (CPP).",
+                    "The recommended target for CPP in head-injured patients is 50–70 mmHg. Maintaining a CPP of 60 mmHg is appropriate.",
+                    "Aggressive hyperventilation (low PaCO2) and high-dose steroids have been shown to be harmful or not beneficial.",
+                    "Therapeutic hypothermia is a level III recommendation only and not a primary intervention."
+                ],
+                explanation: "The Brain Trauma Foundation (BTF) updated guidelines for the management of severe traumatic brain injury (TBI) describing appropriate interventions and therapeutic targets for the severely head injured patient. Intracranial pressure monitoring is recommended for all patients with severe brain injury (defined as Glasgow Coma Score 3–8) associated with an abnormal CT scan. If CT is normal, ICP monitoring is also recommended in severe head injury in the following circumstances: Age > 40, Unilateral or bilateral motor posturing, Systolic blood pressure less than 90mmHg. There is no randomized controlled trial (RCT) evidence for improved outcomes with the use of ICP monitoring in comatose patients. However, it does allow the individualization of ICP and cerebral perfusion pressure management, whilst avoiding the detrimental consequences of treatment in patients without intracranial hypertension. The recommended target for cerebral perfusion pressure in head-injured patients is 50–70 mmHg. Multiple sources have demonstrated worsened morbidity and mortality in hypotensive patients. However, aggressive maintenance of high cerebral perfusion pressure is also associated with adverse outcomes. Aggressive hyperventilation, particularly in the first 24 hours after head injury, is not recommended because of its propensity to reduce cerebral blood flow. Multiple studies have failed to demonstrate a benefit from corticosteroids in acute head injury. Most recently the CRASH trial demonstrated an increased mortality in the methylprednisolone-treated cohort vs. placebo."
+            },
+            {
+                qNum: "C13",
+                question: "A hypotensive 20-year-old man in intensive care was diagnosed to have acute renal dysfunction secondary to rhabdomyolysis after being involved in a road traffic accident. He was initially treated with aggressive fluid therapy and diuretics. Which is the most appropriate drug to be started in order to maintain adequate renal perfusion?",
+                options: [
+                    "a. Vasopressin",
+                    "b. Dopamine",
+                    "c. Adrenaline",
+                    "d. Noradrenaline",
+                    "e. Mannitol"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "Maintaining adequate renal perfusion pressure is critical in preventing further kidney injury.",
+                    "This is achieved by maintaining adequate cardiac output and mean arterial pressure.",
+                    "After fluid resuscitation, a vasopressor is needed. Noradrenaline (Norepinephrine) is the first-line choice.",
+                    "Evidence does not support the old belief that noradrenaline has adverse effects on renal blood flow when used to maintain arterial pressure.",
+                    "Vasopressin is a second-line agent for refractory cases. Dopamine is not recommended for renal protection."
+                ],
+                explanation: "Maintenance of adequate renal perfusion pressure is essential to prevent kidney injury in these patients. This is achieved by ensuring adequate cardiac output and arterial blood pressure is maintained. Initially the patient needs aggressive intravascular fluid therapy, followed by inotropes and vasopressors if needed. Norepinephrine should be used as a first-line vasopressor as evidence does not support its adverse effects on renal, hepatic or GI blood flow when used to maintain arterial blood pressure. Vasopressin and terlipressin are second-line drugs used in refractory cases."
+            },
+            {
+                qNum: "C14",
+                question: "A previously fit and well 3-year-old girl is brought into hospital by her parents with a 1-day history of being unwell, pyrexial and suffering right iliac fossa pain. She is listed by the surgeons for an appendicectomy. During the operation, she is found to have an inflamed appendix and localized peritonitis. At the end of the procedure, the surgeon infiltrates local anaesthetic around the wound edges. The most appropriate postoperative pain relief would be:",
+                options: [
+                    "a. Regular paracetamol and ibuprofen",
+                    "b. Regular paracetamol, ibuprofen and patient-controlled morphine analgesia (PCA)",
+                    "c. Regular paracetamol, ibuprofen and nurse-controlled morphine analgesia (NCA)",
+                    "d. Regular paracetamol, ibuprofen and a continuous morphine infusion",
+                    "e. Regular paracetamol, ibuprofen and Oramorph PRN"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "The patient has localized peritonitis and will likely experience significant postoperative pain, requiring opioids.",
+                    "A multimodal approach using paracetamol, ibuprofen, and an opioid is appropriate.",
+                    "A 3-year-old child is too young to comprehend and effectively use a patient-controlled analgesia (PCA) device.",
+                    "Nurse-controlled analgesia (NCA) is a safer and more effective alternative to PCA in this age group.",
+                    "Continuous infusions may not be manageable on a general paediatric ward and PRN Oramorph may not provide adequate, consistent analgesia."
+                ],
+                explanation: "Unless there is a contraindication, it is useful to use a combination of analgesics, which will provide good pain relief with better safety profile. With an inflamed appendix and localized peritonitis, she is likely to be in quite a lot of pain postoperatively. A 3-year-old may not comprehend the use of PCA, therefore NCA is a better choice. Most general paediatric wards may not have the capacity to manage a patient on a continuous morphine infusion."
+            },
+            {
+                qNum: "C15",
+                question: "A 35-year-old woman with gallstone pancreatitis is ventilated on ICU. Her chest X-ray shows bilateral infiltrates and her arterial blood gas shows a paO2 7 kPa on a FiO2 1.0. You diagnose her with acute respiratory distress syndrome (ARDS). Which of the following interventions has been shown to reduce mortality in ARDS?",
+                options: [
+                    "a. Intravenous methylprednisolone",
+                    "b. Inhaled nitric oxide",
+                    "c. Ventilation with 6 ml/kg tidal volumes",
+                    "d. Prone positioning",
+                    "e. Intravenous furosemide infusion"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "The only specific treatment proven to significantly reduce mortality in ARDS is a lung-protective ventilation strategy.",
+                    "This strategy involves using low tidal volumes (6 ml/kg of ideal body weight).",
+                    "It also aims to keep peak inspiratory pressures below 30 cm H2O to prevent ventilator-induced lung injury.",
+                    "Steroids, nitric oxide, and prone positioning have not been shown to reduce mortality, although prone positioning can improve oxygenation.",
+                    "A conservative fluid strategy reduces ventilator days but does not have a mortality benefit."
+                ],
+                explanation: "Acute lung injury (ALI) and acute respiratory distress syndrome (ARDS) are common conditions on the ICU associated with a high mortality. ARDS is a multifactorial disease caused either by a direct insult to the lung (such as aspiration or pneumonia) or an indirect disease process (sepsis, pancreatitis, trauma). The general principles of treating ARDS are to provide optimal supportive care whilst treating the underlying cause. The only specific treatment that has been shown to significantly reduce mortality is the use of lung protective ventilation strategies. The ARDSnet group found that using low tidal volumes (6 ml/kg) and low peak inspiratory pressures (<30 cm H2O) significantly reduced mortality. The Fluids and Catheters Treatment Trial (FACTT) compared liberal and conservative fluid management in ARDS. Conservative fluid management showed a reduction in ventilator days and ICU stay, but there was no mortality benefit. A recent meta-analysis on the use of steroids in early ARDS confirmed they confer no survival benefit. Prone positioning does improve oxygenation and reduces the incidence of ventilator-acquired pneumonia, but does not improve survival or reduce ventilator days. A systematic review of the use of inhaled nitric oxide in ALI also showed no improvement in clinical outcome."
+            },
+            {
+                qNum: "C16",
+                question: "An extremely anxious 27-year-old female is listed for an urgent laparoscopic cholecystectomy. She is currently on methadone, having abused opioids in the past. Problems with pain control following her last operation are documented. Which preoperative intervention is most likely to reduce postoperative pain problems this time?",
+                options: [
+                    "a. Patient reassurance",
+                    "b. 8 mg iv dexamethasone",
+                    "c. 100 mg oral diclofenac and 2 g oral paracetamol",
+                    "d. 600 mg oral gabapentin",
+                    "e. 20 mg oral temazepam"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "The focus has shifted from pre-emptive analgesia to 'anti-hyperalgesic' interventions.",
+                    "Drugs like gabapentin can modify nociceptive pathways in the CNS before the surgical stimulus.",
+                    "A single preoperative dose of gabapentin has been shown to have a significant opioid-sparing effect postoperatively.",
+                    "Gabapentin can also reduce preoperative anxiety levels.",
+                    "While other options are part of a good multimodal plan, gabapentin specifically targets the central sensitization that can worsen postoperative pain, especially in this high-risk patient."
+                ],
+                explanation: "The theoretical benefits of pre-emptive analgesia have never been translated into clinical practice. Therefore, giving diclofenac and paracetamol intra-operatively is likely to be just as effective as giving it preoperatively. Interest has shifted to ‘anti-hyperalgesic’ interventions using adjuvant drugs to decrease postoperative analgesic (opioid) requirements. Modification of nociceptive pathways prior to a noxious stimulus within the central nervous systemby drugs such as gabapentin has been shown to have a ‘protective’ analgesic effect. A single preoperative dose of gabapentin has been shown to have a significant opioid-sparing effect as well as reducing anxiety levels in certain procedures. Dexamethasone has been shown to have analgesic efficacy in a number of procedures, but can be given intraoperatively. Anxious patients already taking opioids who are presenting for surgery need a thorough preoperative assessment and exploration of issues. Their usual opioid regimen should be continued perioperatively and apprehension about pain control should be allayed. Regional techniques should be considered where possible, and a multimodal analgesic approach is optimal. Anxiolytic premedication might be useful, though unlikely to directly alter analgesic requirements."
+            },
+            {
+                qNum: "C17",
+                question: "The incidence and prevalence of liver disease is increasing worldwide. What is the most common cause of acute hepatic failure in the UK?",
+                options: [
+                    "a. Ethanol",
+                    "b. 3, 4-methylenedioxymethamphetamine",
+                    "c. Amanita phalloides",
+                    "d. Viral hepatitis",
+                    "e. Acetaminophen"
+                ],
+                answer: "e",
+                keyPoints: [
+                    "In the United Kingdom, acetaminophen (paracetamol) overdose is the most common cause of acute hepatic failure.",
+                    "It accounts for approximately 70% of cases in the UK.",
+                    "Worldwide, the most common cause is viral hepatitis.",
+                    "Ethanol, other drugs, and toxins like Amanita phalloides mushrooms are less common causes."
+                ],
+                explanation: "In the UK acetaminophen overdose is the most common cause of acute hepatic failure (70%) while worldwide it is viral hepatitis. Alcohol and other drugs are implicated while Amanita phalloides is a poisonous mushroom and a rare cause of acute hepatic failure."
+            },
+            {
+                qNum: "C18",
+                question: "You are asked to assess a patient in the obstetric clinic who has von Willebrand’s disease. She is keen to have an epidural for labour if required. There are several types of this disease. Which type of von Willebrand’s disease commonly worsens during pregnancy?",
+                options: [
+                    "a. Type 1",
+                    "b. Type 2A",
+                    "c. Type 2B",
+                    "d. Type 2M",
+                    "e. Type 3"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "von Willebrand's disease (vWD) is the most common inherited bleeding disorder.",
+                    "There are three main types: Type 1 (quantitative defect), Type 2 (qualitative defect), and Type 3 (severe quantitative defect).",
+                    "Type 2 is further divided into subtypes (A, B, M, N).",
+                    "Type 2B vWD is the subtype that commonly worsens during pregnancy.",
+                    "This is a key consideration when planning for neuraxial anaesthesia in labour."
+                ],
+                explanation: "von Willebrand’s disease is inherited in an autosomal dominant manner. It is the commonest inherited bleeding disorder. Typical symptoms include mucosal bleeding, easy bruising and menorrhagia. Platelet count is typically normal, the bleeding time is increased and factor VIII activity is often reduced. von Willebrand’s factor (vWF) is stored in platelets and acts as an adhesive bridge between platelets and damaged subendothelium at the site of vascular injury (primary haemostasis). It also functions as the carrier protein for factor VIII and, as such, is also involved in secondary haemostasis. There are three main types: Type 1 (most common) has reduced amount of a functionally normal vWF. Symptoms are usually mild. Type 2 is split into four subtypes (A,B,M and N). Type 3 (least common) is the most severe form. Type 2B commonly worsens during pregnancy."
+            },
+            {
+                qNum: "C19",
+                question: "During the first few days of life, which of the following is the least likely to result in a transitional circulation?",
+                options: [
+                    "a. Congenital diaphragmatic hernia",
+                    "b. Necrotizing enterocolitis",
+                    "c. Cardiac failure",
+                    "d. Respiratory distress syndrome",
+                    "e. Sepsis"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "Transitional (or persistent fetal) circulation occurs when pulmonary vascular resistance (PVR) remains high after birth, causing a right-to-left shunt.",
+                    "Hypoxia and acidosis are major triggers that increase PVR.",
+                    "Congenital diaphragmatic hernia, RDS, cardiac failure, and sepsis can all cause hypoxia/acidosis in the first few days of life, leading to transitional circulation.",
+                    "Necrotizing enterocolitis (NEC) typically presents later, often in the second week of life, making it the least likely cause in the immediate neonatal period."
+                ],
+                explanation: "In the fetus most blood coming from the placenta is diverted away from the pulmonary circulation through the foramen ovale and the ductus arteriosus. At birth, pulmonary vascular resistance is lowered by lung expansion and by a reduction in hypoxic pulmonary vasoconstriction. Simultaneously, left-sided heart pressures rise by cessation of low-resistance placental flow causing an increase in systemic vascular resistance. The ductus arteriosus usually closes within 48 hours due to high PO2 and prostaglandins. In utero the fetal pulmonary arteries are muscular and during the early neonatal period they remain sensitive to vasoconstrictor effects of hypoxia, acidosis (hypothermia, hypercapnia) and serotonin. They are also sensitive to pulmonary vasodilators such as nitric oxide. Neonates may revert to a transitional circulation (persistent fetal circulation) if pulmonary vascular resistance increases, resulting in decrease in pulmonary blood flow and a right to left shunt through the ductus arteriosus. In conditions such as congenital diaphragmatic hernia, respiratory distress syndrome, cardiac failure and sepsis, hypoxia and acidosis may result in pulmonary vasoconstriction, causing right to left shunting. Although the features of necrotizing enterocolitis can mimic sepsis with abdominal distension, shock and acidosis, it usually presents later (in the second week of neonatal life). The presence of ductal shunting may be demonstrated by a large difference in oxygen saturation between the arm (preductal) and the leg (postductal), with higher saturations in the arm."
+            },
+            {
+                qNum: "C20",
+                question: "A 58-year-old woman with a 15-year history of rheumatoid arthritis is taking 160 mg of oral morphine per day. Which of the following opioid patches would give her dose equivalence?",
+                options: [
+                    "a. Buprenorphine 5 mcg/7days",
+                    "b. Buprenorphine 10 mcg/7days",
+                    "c. Fentanyl 25 mcg/72 hours",
+                    "d. Fentanyl 50 mcg/72 hrs",
+                    "e. Fentanyl 75 mcg/72 hrs"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "The patient is on 160 mg of oral morphine per 24 hours.",
+                    "Dose equivalence tables are used to convert between opioids.",
+                    "A Fentanyl 25 mcg/hr patch is equivalent to 60-100 mg/24h of oral morphine.",
+                    "A Fentanyl 50 mcg/hr patch is equivalent to 120-200 mg/24h of oral morphine.",
+                    "A Fentanyl 75 mcg/hr patch is equivalent to 180-300 mg/24h of oral morphine.",
+                    "Therefore, the 50 mcg/hr Fentanyl patch is the most appropriate equivalent dose for 160 mg/day of oral morphine."
+                ],
+                explanation: "The advantage of the transdermal route for drug delivery is that it avoids first-pass metabolism and large variations in plasma drug concentration. Dose equivalence of opioid patches: Fentanyl 25 mcg/hr is equivalent to 60–100 mg/24h oral morphine. Fentanyl 50 mcg/hr is equivalent to 120–200 mg/24h oral morphine. Fentanyl 75 mcg/hr is equivalent to 180–300 mg/24h oral morphine. The patient's dose of 160 mg oral morphine per day falls within the range for the 50 mcg/hr fentanyl patch."
+            },
+            {
+                qNum: "C21",
+                question: "Whilst on your preoperative visit a patient informs you they are taking St John’s Wort (SJW) as well as their normal medications. Which of the following statements is false?",
+                options: [
+                    "a. SJW is used by patients for the treatment of mood disorders",
+                    "b. SJW can cause an accumulation of drugs such as warfarin",
+                    "c. SJW can cause severe autonomic dysfunction in some patients",
+                    "d. SJW should ideally be paused 5 days or more before surgery",
+                    "e. SJW can cause prolonged sedation after anaesthesia"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "St John's Wort (SJW) is a potent enzyme INDUCER, particularly of CYP2C9 and CYP3A4.",
+                    "Enzyme induction leads to INCREASED metabolism of drugs like warfarin, fentanyl, and midazolam, which would decrease their concentration and effect, not cause accumulation.",
+                    "SJW has actions similar to MAOIs and can cause serotoninergic syndrome (autonomic dysfunction) when combined with other drugs.",
+                    "Due to its sedative effects and potential for prolonged recovery from anaesthesia, it should be stopped 5 days before surgery.",
+                    "Therefore, the false statement is that it causes accumulation of drugs; it does the opposite."
+                ],
+                explanation: "St John’s Wort (SJW) is widely used for the treatment of depressive disorders. Its action is thought to be due to the inhibition of the reuptake of various neurotransmitters including serotonin, dopamine and noradrenaline. In this way it has actions similar to both tricyclic antidepressants and monoamine oxidase inhibitors (MOAI). When co-administered with these medications or with some other MAOI drugs (e.g. ephedrine), as well as tyramine-containing foods, a serotoninergic syndrome can develop. This is characterized by a triad of autonomic dysfunction, altered mental function and muscle rigidity. It can also cause hyperthermic statesmimicking other disorders such as malignant hyperpyrexia and neuroleptic malignant syndrome. It should be stopped before surgery if possible to minimize these interactions, but care must be taken to balance the risk of stopping antidepressant medication vs. the continuing, but with good perioperative pharmacological planning. SJW is a potent enzyme inducer, particularly of CYP2C9 (warfarin) and CYP3A4 (fentanyl/alfentayl/lignocaine/midazolam). Despite the increased metabolism of some commonly used anaesthetic medications, SJW’s sedative effects can cause prolonged recovery from anaesthesia."
+            },
+            {
+                qNum: "C22",
+                question: "A 28-year-old woman of 32 weeks’ gestation is admitted to the labour ward from triage with hypertension, headache and epigastric pain. She is not in labour. Her vital signs are: blood pressure 170/109, heart rate 100 bpm, 3+ proteinuria on dipstick. She has two beats of ankle clonus. The fetal heart rate is reassuring. She has not received any medication. What would you do next?",
+                options: [
+                    "a. Administer labetalol 100 mg orally",
+                    "b. Administer magnesium sulphate 4 g iv bolus followed by infusion",
+                    "c. Arrange for urgent Caesarean section",
+                    "d. Commence hydralazine infusion iv",
+                    "e. Administer nifedipine 20 mg orally"
+                ],
+                answer: "a",
+                keyPoints: [
+                    "The patient presents with severe pre-eclampsia (BP ≥ 160 systolic, proteinuria, and symptoms).",
+                    "According to NICE guidelines, the first-line treatment for hypertension in pregnancy is oral labetalol.",
+                    "The goal is to lower the systolic BP to < 150 mmHg and diastolic BP to 80-100 mmHg.",
+                    "Magnesium sulphate is indicated for eclamptic seizure prevention/treatment, not as a primary antihypertensive.",
+                    "Urgent C-section is not indicated yet as the hypertension has not been treated and the fetal heart rate is reassuring. Hydralazine and nifedipine are second-line agents."
+                ],
+                explanation: "This patient has severe pre-eclampsia (hypertension presenting after 20 weeks’ gestation, with significant proteinuria, systolic blood pressure ≥ 160mmHg and symptomatic). Oral labetalol is the first-line treatment, aiming to keep the systolic blood pressure < 150mmHg, and the diastolic between 80 and 100mmHg. Caesarean section is not indicated unless the hypertension is refractory to treatment, or unless further maternal or fetal indications develop. There is no mention of eclamptic seizures prior to presentation or in a previous pregnancy; therefore magnesium sulphate is not indicated. Hydralazine and nifedipine are second-line treatments for hypertension unresponsive to labetalol."
+            },
+            {
+                qNum: "C23",
+                question: "You are anaesthetizing a 4-year-old child for unilateral squint correction. The child is breathing spontaneously on sevoflurane. Her heart rate drops to 40 bpm. Which of the following is correct?",
+                options: [
+                    "a. Hypocarbia increases the incidence of significant bradycardia",
+                    "b. She is at increased risk of postoperative nausea and vomiting",
+                    "c. Oculocardiac reflex occurs in 90% of squint surgery cases",
+                    "d. Oculocardiac reflex often results in major dysrhythmias",
+                    "e. Oculocardiac reflex occurs most commonly when the lateral rectus muscle is manipulated"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "The drop in heart rate is due to the oculocardiac reflex (OCR), common in strabismus surgery.",
+                    "Children who experience bradycardia from the OCR intraoperatively are at an increased risk of postoperative nausea and vomiting (PONV).",
+                    "The OCR occurs in approximately 60% of cases, not 90%.",
+                    "Hypercarbia (not hypocarbia) and light anaesthesia increase the risk of OCR.",
+                    "The reflex is most commonly triggered by traction on the medial rectus muscle, not the lateral."
+                ],
+                explanation: "It is well known that strabismus surgery is associated with oculocardiac reflex. This is a bradycardic response to traction on any of the extraocular eye muscles (more commonly the medial rectus), which may also result in sinus arrest or major dysrhythmias. Afferent pathways are via the occipital branch of the trigeminal nerve and the efferent is via the vagus. Oculocardiac reflex occurs in approximately 60% of children undergoing squint surgery. On removal of traction, the bradycardia resolves almost instantaneously. Prevention will involve administering atropine 20 mcg/kg, which may be given at induction as a routine or following a reflex event in theatre. Most cases are anaesthetized with the child spontaneously breathing, but it should be noted that light anaesthesia or hypercarbia increases the risk of oculocardiac reflex. Strabismus surgery is associated with significant postoperative nausea and vomiting (PONV), which may be linked to oculocardiac reflex, since children who have bradycardias intraoperatively are at increased risk of PONV. Multimodal antiemetic prophylaxis should be administered."
+            },
+            {
+                qNum: "C24",
+                question: "You have anaesthetized a 64-year-old male for a left upper lobectomy for squamous cell carcinoma. You are currently ventilating both lungs and now want to test the tube position and proceed to deflate the left lung. The first step you would take is:",
+                options: [
+                    "a. Open the tracheal lumen and clamp the fresh gas flow to it",
+                    "b. Inflate the bronchial cuff and confirm left-sided breath sounds",
+                    "c. Use the fibre-optic scope to check the position of the tube",
+                    "d. Open the bronchial lumen and clamp the fresh gas flow to it",
+                    "e. Decrease by half the tidal volumes"
+                ],
+                answer: "a",
+                keyPoints: [
+                    "This question describes the process of isolating the right lung using a left-sided double-lumen tube (DLT) to deflate the left lung.",
+                    "The first step to confirm correct placement and achieve isolation is to test the bronchial seal.",
+                    "You clamp the tracheal port and open its lumen to air. This directs all ventilation down the bronchial lumen.",
+                    "You then inflate the bronchial cuff just until the audible air leak (from the tracheal port) stops, confirming a seal.",
+                    "After this check, you unclamp the tracheal port and then proceed to clamp the bronchial port to deflate the left lung. Fibre-optic confirmation is ideal but follows this initial clinical check."
+                ],
+                explanation: "A left-sided double lumen tube (DLT) is used most commonly for isolation of either lung. Once inserted, the DLT is connected via both lumens to the breathing circuit and both lungs are ventilated. The tracheal cuff is inflated, but the bronchial cuff will remain deflated. When one-lung ventilation (OLV) is required, the steps to isolate the right lung (and therefore deflate the left lung) are as follows: The tracheal lumen is opened and the fresh gas flow to it is clamped (now you are ventilating only down the bronchial lumen and a leak should be heard). Inflate the bronchial cuff until the leak disappears and you are able to auscultate breath sounds only on the left. Unclamp the tracheal lumen (now you are ventilating both lungs). Open the bronchial lumen and clamp the fresh gas flow to it (this will deflate the left lung). Confirm there are breath sounds only on the right. The position should ideally always be confirmed with a fibre-optic bronchoscope after placement and at the time of lung isolation."
+            },
+            {
+                qNum: "C25",
+                question: "A 42-year-old motorcyclist is scheduled for a revision of a tibial plate to his lower left tibia as a result of misalignment. He requests a general anaesthetic and wants to be pain-free on awakening. The surgeons are keen for a regional block to allow him to mobilize early. The best single block you could offer would be?",
+                options: [
+                    "a. Lumbar plexus block",
+                    "b. Lumbar epidural",
+                    "c. ‘Three in one’ block",
+                    "d. Posterior tibial block",
+                    "e. Posterior sciatic block"
+                ],
+                answer: "e",
+                keyPoints: [
+                    "The surgery is on the lower tibia, an area primarily supplied by the sciatic nerve.",
+                    "A posterior sciatic nerve block will provide dense analgesia to the majority of the surgical field.",
+                    "A lumbar plexus or 'three in one' block primarily covers the anterior thigh and would be inadequate.",
+                    "A lumbar epidural would be effective but would cause bilateral motor block, preventing early mobilization.",
+                    "A posterior tibial block is too distal; it would only anaesthetize the foot."
+                ],
+                explanation: "This procedure requires anaesthesia of the lower leg, mostly served by the sciatic nerve. A lumbar plexus and ‘three in one’ do not involve the sciatic nerve, a lumbar epidural will prevent early mobilization and a posterior tibial block will only anaesthetize the foot. A posterior sciatic block is the best single block."
+            },
+            {
+                qNum: "C26",
+                question: "You have anaesthetized a 75-year-old patient for a below-knee amputation. The patient is diabetic with chronic renal failure on dialysis. There is significant blood loss intraoperatively requiring transfusion, and the surgeons are complaining ‘he is very oozy’. Coagulation studies show platelets, PT, APTT and INR are normal, but bleeding time is prolonged. The most appropriate management would be to:",
+                options: [
+                    "a. Send the patient for immediate dialysis",
+                    "b. Give cryoprecipitate",
+                    "c. Give DDAVP 0.3 μg/kg",
+                    "d. Give intravenous conjugated oestrogens",
+                    "e. Give platelets"
+                ],
+                answer: "b",
+                keyPoints: [
+                    "The patient has chronic renal failure (CRF), which causes uremic platelet dysfunction (prolonged bleeding time despite normal platelet count and coags).",
+                    "This dysfunction is due to factors like inadequate von Willebrand factor (vWF) release.",
+                    "Cryoprecipitate contains vWF, fibrinogen, and Factor VIII, directly addressing the platelet adhesion defect.",
+                    "DDAVP also works by stimulating vWF release but takes 1-2 hours to be effective.",
+                    "For rapid improvement of intraoperative oozing, cryoprecipitate is the most appropriate choice. Dialysis helps but is not immediate."
+                ],
+                explanation: "Patients with CRF often bleed excessively despite normal coagulation studies. This is because of several factors causing decreased platelet adhesiveness. These are: Inadequate von Willebrand factor (vWF) release from the endothelium, Increased platelet production of beta-thromboglobulin, Increased vascular production of PGI2, Excessive nitric oxide. Platelet transfusion will therefore not correct the problem. Dialysis can improve the bleeding, but rapid improvements require cryoprecipitate or DDAVP administration. DDAVP requires 1 to 2 hours to be effective and works for up to 8 hours. Intravenous oestrogens have a longer duration of action but a much slower onset."
+            },
+            {
+                qNum: "C27",
+                question: "A 35-year-old male with cystic fibrosis has had a bilateral sequential lung transplant and on day 1 postop has a falling cardiac output (CO) as measured by thermodilution technique using pulmonary artery catheter (PAC) measurements. Other findings include: Temperature 37.8 °C, Heart rate 110 bpm paced rhythm (DDD mode), Central venous pressure 23 cmH2O, Pulmonary artery pressure (PAP) 34/22mmHg. He is on nitric oxide, isoprenaline and noradrenaline. The most likely reason for the fall in CO is",
+                options: [
+                    "a. Acute rejection",
+                    "b. Inappropriate pacemaker settings",
+                    "c. Systemic inflammatory response syndrome (SIRS)",
+                    "d. Right ventricular failure",
+                    "e. Excessive nitric oxide administration"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "The key finding is a very high central venous pressure (CVP) of 23 cmH2O.",
+                    "A high CVP in the context of a falling cardiac output and adequate pulmonary artery pressure (PAP) is the classic sign of right ventricular (RV) failure.",
+                    "The right ventricle is unable to pump blood forward effectively, causing blood to back up and raise the CVP.",
+                    "While acute rejection could cause RV failure, RV failure itself is the direct hemodynamic diagnosis based on the parameters provided.",
+                    "SIRS would typically cause a high CO state initially. Excessive nitric oxide would cause systemic hypotension."
+                ],
+                explanation: "This is a simple question, testing a candidate’s understanding of basic cardiac output study parameters; delivered in the context of lung transplant surgery. The presence of an elevated central venous pressure and adequate PAP is suggestive of RV failure. There are multiple causes of RV failure – the candidate is not asked to diagnose further; however, ‘A’ could be true but would be less common and could be included among the causes of RV failure. There is nothing to suggest that the pacemaker settings are inappropriate. SIRS would not necessarily lead to a fall in CO: a decrease in systemic vascular resistance may in fact increase CO. Nitric oxide would not lead to systemic hypotension."
+            },
+            {
+                qNum: "C28",
+                question: "You are about to anaesthetize a 60-year-old gentleman with moderate chronic obstructive airways disease for an elective laparotomy for a sigmoid tumour. You wish to site an epidural as part of your strategy for postoperative analgesia. The patient received a therapeutic dose of low-molecular-weight heparin 12 hours ago for a recent deep vein thrombosis. What is the most appropriate step?",
+                options: [
+                    "a. Continue with the case and site the epidural",
+                    "b. Check the prothrombin time",
+                    "c. Measure anti factor 10a levels",
+                    "d. Postpone the case until at least another 12 hours have passed to site the epidural",
+                    "e. Check the APTT ratio"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "The patient received a THERAPEUTIC dose of LMWH, not a prophylactic dose.",
+                    "ASRA guidelines state that for therapeutic doses of LMWH, neuraxial procedures (like epidural placement) should be delayed for at least 24 hours after the last dose.",
+                    "Since only 12 hours have passed, it is unsafe to proceed.",
+                    "The procedure should be postponed for at least another 12 hours to meet the 24-hour safety window to minimize the risk of spinal hematoma.",
+                    "PT, APTT, and anti-factor Xa levels are not reliably predictive of bleeding risk in this context."
+                ],
+                explanation: "Recommendations from the consensus group of theAmerican Society of Regional Anaesthesia are that needle placement in patients receiving prophylactic doses of LMWH should be 10–12 hours after the previous dose of LMWH. In those receiving higher therapeutic doses, placement should be delayed at least 24 hours. The APTT ratio is used to monitor the administration of unfractionated heparin and the PT ratio to monitor warfarin administration. Neither are appropriate tests to monitor LMWH administration. An anti factor 10a assay is available; however, it has not been shown to be predictive of the risk of bleeding."
+            },
+            {
+                qNum: "C29",
+                question: "A 17-year-old, 65-kg male with Duchenne’s muscular dystrophy requires a general anaesthetic for tonsillectomy. He is wheelchair-bound due to muscle weakness. His cough is good. His airway examination is unremarkable. He last ate 8 hours ago, and had clear fluids 4 hours ago. Which is the most appropriate induction technique?",
+                options: [
+                    "a. Rapid sequence iv induction with thiopentone, suxamethonium and cricoid pressure",
+                    "b. Gas induction and use of non-depolarizing muscle relaxant in a reduced dose",
+                    "c. Propofol + fentanyl induction, then use either suxamethonium or non-depolarizing muscle relaxants, but at approximately 20% of the normal dose",
+                    "d. To use propofol TIVA and attempt intubation without muscle relaxants",
+                    "e. Propofol + fentanyl induction, reduced dose of non-depolarizing muscle relaxant for intubation, then repeated dosing intraoperatively based on nerve stimulator activity"
+                ],
+                answer: "d",
+                keyPoints: [
+                    "Patients with muscular dystrophy are at high risk of malignant hyperthermia (MH)-like reactions.",
+                    "Both suxamethonium and volatile anaesthetic agents are known triggers and must be avoided.",
+                    "Suxamethonium can also cause life-threatening hyperkalaemia and rhabdomyolysis in these patients.",
+                    "Therefore, a total intravenous anaesthesia (TIVA) technique with propofol is the safest approach.",
+                    "Given the potential for cardiac and respiratory muscle weakness, avoiding muscle relaxants altogether if possible is the most prudent choice."
+                ],
+                explanation: "‘Muscular dystrophy’ is a group of congenital conditions, characterized by progressive muscle weakness. Implications for anaesthesia: Risk of aspiration due to decreased gut motility, delayed gastric emptying and dysphagia. Reduced doses of non-depolarizing neuromuscular blockers should be used due to increased sensitivity. Postoperative respiratory insufficiency. Pre-existing cardiomyopathy; myocardial dysfunction can be significantly exacerbated by myocardial depressant anaesthetic drugs. Suxamethonium-induced hyperkalaemia and rhabdomyolysis. This reaction can be potentially fatal, and is known to be associated with several forms of muscular dystrophy. It appears to resemble malignant hyperthermia; volatile agents may also be a trigger. However, a concurrent rise in temperature is not always seen. The current consensus is that malignant hyperthermia triggers should be avoided in muscular dystrophy patients. Thus, propofol TIVA is the most appropriate technique."
+            },
+            {
+                qNum: "C30",
+                question: "A patient with obstructive sleep apnoea presents to your preoperative assessment clinic and you notice a polysomnography report in their notes. Which of the following parameters is not routinely recorded during polysomnography?",
+                options: [
+                    "a. Electroencephalogram",
+                    "b. Oxygen saturations",
+                    "c. End-tidal carbon dioxide",
+                    "d. Electro-oculogram",
+                    "e. Electromyogram"
+                ],
+                answer: "c",
+                keyPoints: [
+                    "Polysomnography is the 'gold standard' for diagnosing obstructive sleep apnoea (OSA).",
+                    "It records multiple physiological parameters during sleep to identify sleep stages and respiratory events.",
+                    "Standard recordings include: EEG (brain activity), EOG (eye movements), and EMG (muscle tone) to stage sleep.",
+                    "Respiratory parameters include airflow at the nose, respiratory effort, and oxygen saturation (SpO2).",
+                    "End-tidal carbon dioxide (ETCO2) is not a routine part of a standard polysomnography study."
+                ],
+                explanation: "Obstructive sleep apnoea is associated with frequent periods of hypoventilation and/or apnoeas during sleep, with resultant episodic hypoxaemia.Diagnosis is based upon a supportive history of loud snoring, perhapswithwitnessed apnoeas, and daytime somnolence as well as evidence of risk factors such as obesity, enlarged tonsils/adenoids, craniofacial abnormalities or neuromuscular disorders. Objective testing can be as simple as watching a patient sleep whilst measuring their oxygen saturations. The ‘gold standard’ is more expensive and time consuming – polysomnography. This involves the measurement of several physiological parameters during sleep. Electroencephalogram (EEG), electromyogram (EMG) and electro-oculogram (EOG) information is recorded whilst the patient passes through the four stages of sleep with REMand non-REM sleep being easily differentiated. Air flow is measured by the use of a flow sensor or thermistormounted near the patient’s nose. Oxygen saturations are recorded via a saturations monitor. Sometimes measurements of respiratory effort are recorded from an oesophageal pressure sensor or inferred from diaphragmatic EMG recordings. Other information such as ECG and blood pressure may also be noted. The data are then analysed in 30-second segments and information is obtained on the frequency and magnitude of desaturations, and the cardiovascular variations associated with arousal episodes. End-tidal carbon dioxide measurements are not normally recorded."
+            }
+        ];
+
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        const questionArea = document.getElementById('question-area');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackAreaEl = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const summaryContainer = document.getElementById('summary-container');
+        const quizContainer = document.getElementById('quiz-container');
+
+        function loadQuestion() {
+            feedbackAreaEl.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionNumberEl.textContent = `Question ${currentQuestion.qNum}`;
+            questionTextEl.textContent = currentQuestion.question;
+            optionsContainerEl.innerHTML = '';
+
+            currentQuestion.options.forEach(option => {
+                const optionChar = option.substring(0, 1);
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border-2', 'border-slate-300', 'rounded-lg', 'hover:bg-slate-100', 'hover:border-blue-400', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400', 'disabled:cursor-not-allowed', 'disabled:opacity-70');
+                button.onclick = () => checkAnswer(optionChar, button);
+                optionsContainerEl.appendChild(button);
+            });
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+        }
+
+        function checkAnswer(selectedOption, button) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.answer;
+
+            // Disable all buttons
+            Array.from(optionsContainerEl.children).forEach(btn => {
+                btn.disabled = true;
+            });
+
+            if (isCorrect) {
+                score++;
+                button.classList.add('correct');
+                feedbackAreaEl.classList.remove('hidden', 'bg-red-50', 'text-red-700');
+                feedbackAreaEl.classList.add('bg-green-50', 'text-green-700');
+                let pointsHTML = '<h3 class="font-bold mb-2">Correct! Key Exam Points:</h3><ul class="list-disc list-inside space-y-1">';
+                currentQuestion.keyPoints.forEach(point => {
+                    pointsHTML += `<li>${point}</li>`;
+                });
+                pointsHTML += '</ul>';
+                feedbackAreaEl.innerHTML = pointsHTML;
+            } else {
+                button.classList.add('incorrect');
+                wrongAnswers.push(currentQuestionIndex);
+                feedbackAreaEl.classList.remove('hidden', 'bg-green-50', 'text-green-700');
+                feedbackAreaEl.classList.add('bg-red-50', 'text-red-700');
+                feedbackAreaEl.innerHTML = `<h3 class="font-bold mb-2">Incorrect. Explanation:</h3><p>${currentQuestion.explanation}</p>`;
+                
+                // Also highlight the correct answer
+                Array.from(optionsContainerEl.children).forEach(btn => {
+                    if (btn.innerHTML.startsWith(currentQuestion.answer + '.')) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showSummary() {
+            questionArea.classList.add('hidden');
+            document.querySelector('.mb-6').classList.add('hidden'); // Hides progress bar section
+            feedbackAreaEl.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            const summaryScoreEl = document.getElementById('summary-score');
+            summaryScoreEl.textContent = `You scored ${score} out of ${quizData.length}.`;
+
+            if (wrongAnswers.length === 0) {
+                document.getElementById('no-wrong-answers').classList.remove('hidden');
+                document.getElementById('wrong-questions-list').classList.add('hidden');
+            } else {
+                const wrongAnswersDetailsEl = document.getElementById('wrong-answers-details');
+                const wrongQuestionsListEl = document.getElementById('wrong-questions-list');
+                
+                const wrongQNums = wrongAnswers.map(index => quizData[index].qNum).join(', ');
+                wrongQuestionsListEl.innerHTML = `Questions answered incorrectly: <span class="text-red-600">${wrongQNums}</span>`;
+
+                wrongAnswers.forEach(index => {
+                    const question = quizData[index];
+                    const detailDiv = document.createElement('div');
+                    detailDiv.classList.add('p-4', 'bg-slate-50', 'rounded-lg', 'border', 'border-slate-200');
+                    detailDiv.innerHTML = `
+                        <p class="text-sm font-semibold text-blue-600 mb-1">Question ${question.qNum}</p>
+                        <p class="font-semibold mb-2">${question.question}</p>
+                        <p class="text-green-700 font-medium mb-2">Correct Answer: ${question.options.find(opt => opt.startsWith(question.answer + '.')).slice(3)}</p>
+                        <p class="text-sm text-slate-600"><span class="font-semibold">Explanation:</span> ${question.explanation}</p>
+                    `;
+                    wrongAnswersDetailsEl.appendChild(detailDiv);
+                });
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        // Initial load
+        loadQuestion();
+    </script>
+</body>
+</html>

@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Knowledge Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* green-100 */
+            border-color: #22c55e !important; /* green-500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* red-100 */
+            border-color: #ef4444 !important; /* red-500 */
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+    <div id="quiz-container" class="w-full max-w-4xl bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <!-- Quiz Header -->
+        <div id="quiz-header">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Medical Quiz</h1>
+            <p class="text-slate-600 mb-4">Test your knowledge with the following questions.</p>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 mb-4">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <div id="progress-text" class="text-sm text-slate-500 mb-6">Question 1 of 30</div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-lg font-semibold mb-6 leading-relaxed">Loading question...</h2>
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="mt-6 hidden">
+            <!-- Feedback will be dynamically inserted here -->
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-8 text-right">
+            <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors hidden">Next Question</button>
+        </div>
+
+        <!-- Final Summary -->
+        <div id="summary-container" class="hidden">
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Quiz Complete!</h2>
+            <p class="text-lg mb-2">Your score: <span id="final-score" class="font-bold"></span></p>
+            <div id="wrong-answers-summary" class="mt-6">
+                <h3 class="text-xl font-bold text-slate-800 mb-4">Review of Incorrect Answers</h3>
+                <p id="no-wrong-answers" class="text-slate-600 hidden">Congratulations! You answered all questions correctly.</p>
+                <div id="wrong-questions-list" class="space-y-6">
+                    <!-- Incorrect questions will be listed here -->
+                </div>
+            </div>
+             <div class="mt-8 text-right">
+                <button onclick="location.reload()" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                qNumber: 1,
+                question: "After a diffi cult intubation on a 65-year-old with cervical spondylosis, the patient presents with paralysis of upper limbs but only weakness of the lower limbs. Cervical spine X-ray shows only degenerative changes. What is the diagnosis?",
+                options: {
+                    A: "Central cord syndrome.",
+                    B: "Brown–Sequard syndrome.",
+                    C: "Posterior cord syndrome.",
+                    D: "Anterior cord syndrome.",
+                    E: "Transverse myelitis."
+                },
+                answer: 'A',
+                correctPoints: [
+                    "Central cord syndrome is often caused by hyperextension injuries of the cervical spine, especially in patients with pre-existing degenerative changes.",
+                    "It selectively damages the central portion of the spinal cord.",
+                    "This results in motor impairment that is more severe in the upper limbs than the lower limbs.",
+                    "This pattern occurs because the motor fibers for the upper limbs are located more centrally in the corticospinal tract."
+                ],
+                explanation: "The correct answer is A. The clinical picture of greater weakness in the upper limbs compared to the lower limbs after a hyperextension injury (as can occur during difficult intubation) is the classic presentation of central cord syndrome."
+            },
+            {
+                qNumber: 2,
+                question: "An adult male who was an unrestrained driver in an accident is rushed to the hospital. He has multiple bruises over anterior chest and abdominal wall. His blood pressure is 70/30 mmHg and his pulse rate is 100/min. Trachea is midline. Pulmonary capillary wedge pressure (PCWP) is 12 mmHg. After rapid administration of 1 L crystalloid, the PCWP is 22 and BP is 75/30 mmHg with pulse rate 123/min. The likely diagnosis is:",
+                options: {
+                    A: "Myocardial contusion.",
+                    B: "Pulmonary embolism.",
+                    C: "Pneumothorax.",
+                    D: "Hypovolaemic shock.",
+                    E: "Neurogenic shock."
+                },
+                answer: 'A',
+                correctPoints: [
+                    "The patient is in shock after blunt chest trauma.",
+                    "The initial PCWP of 12 mmHg is at the upper end of normal, but after a fluid challenge, it rises dramatically to 22 mmHg with no improvement in blood pressure.",
+                    "This indicates the heart is unable to handle the increased volume (pump failure).",
+                    "In the context of blunt chest trauma, this picture is highly suggestive of myocardial contusion leading to cardiogenic shock."
+                ],
+                explanation: "The correct answer is A. The patient's failure to respond to a fluid bolus, coupled with a sharp rise in PCWP, points to cardiogenic shock. Given the mechanism of injury (blunt chest trauma), myocardial contusion is the most likely cause of this pump failure."
+            },
+            {
+                qNumber: 3,
+                question: "A 46-year-old heavy smoker has decreased breath sounds at the right lung base on the second day following upper abdominal surgery. He is afebrile and his vital signs are stable, but he is hypoxaemic. Chest X-ray shows a triangular opacity in the right lower chest. The most eff ective strategy to prevent this condition is:",
+                options: {
+                    A: "Broad-spectrum antibiotics given preoperatively.",
+                    B: "Broad-spectrum antibiotics given postoperatively.",
+                    C: "Smoking cessation 1 week before surgery.",
+                    D: "Preoperative use of glucocorticoids.",
+                    E: "Active breathing exercises."
+                },
+                answer: 'E',
+                correctPoints: [
+                    "The clinical and radiological findings are classic for postoperative atelectasis (lung collapse).",
+                    "This is common after upper abdominal surgery due to pain and splinting, which leads to shallow breathing.",
+                    "The most effective preventative measure is to encourage deep breathing and coughing postoperatively.",
+                    "Active breathing exercises, often guided by a physiotherapist, are the cornerstone of prevention."
+                ],
+                explanation: "The correct answer is E. The patient has developed postoperative atelectasis. This is best prevented by measures that encourage lung expansion after surgery. Active breathing exercises and early mobilization are the most effective strategies to prevent this common complication."
+            },
+            {
+                qNumber: 4,
+                question: "A 45-year-old patient on warfarin for atrial fi brillation presents with acute abdomen. X-ray shows gas under the diaphragm. His blood results show haemoglobin of 9.2, platelet count of 90 000/mm3, and INR of 2.1. Which of the following is the best initial treatment preoperatively?",
+                options: {
+                    A: "Fresh frozen plasma.",
+                    B: "Vitamin K.",
+                    C: "Packed RBC transfusion.",
+                    D: "Desmopressin.",
+                    E: "Platelet transfusion."
+                },
+                answer: 'A',
+                correctPoints: [
+                    "The patient has a perforated viscus and requires emergency surgery.",
+                    "His INR of 2.1 indicates he is anticoagulated with warfarin and is at high risk of bleeding.",
+                    "The INR must be corrected rapidly before surgery.",
+                    "Fresh frozen plasma (FFP) contains all the clotting factors and will rapidly reverse the effect of warfarin."
+                ],
+                explanation: "The correct answer is A. The immediate priority is to rapidly reverse the patient's anticoagulation before emergency surgery. Fresh frozen plasma (FFP) provides immediate replacement of vitamin K-dependent clotting factors and is the best initial treatment. Vitamin K will work, but its onset is too slow for an emergency."
+            },
+            {
+                qNumber: 5,
+                question: "On day 3 following severe traumatic brain injury, an adult patient still has raised intracranial pressure (ICP), despite adequate sedation, elevation of head end, and removal of CSF. How can hyperventilation decrease ICP in this patient?",
+                options: {
+                    A: "By decreasing capillary leak.",
+                    B: "By increasing PO2.",
+                    C: "By causing cerebral vasoconstriction.",
+                    D: "Increased venous outfl ow from head.",
+                    E: "By causing cerebral vasodilatation."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "Cerebral blood flow is highly sensitive to changes in arterial carbon dioxide tension (PaCO2).",
+                    "Hyperventilation lowers PaCO2.",
+                    "A low PaCO2 causes cerebral vasoconstriction.",
+                    "This vasoconstriction reduces cerebral blood volume, which in turn lowers intracranial pressure (ICP)."
+                ],
+                explanation: "The correct answer is C. Hyperventilation reduces the partial pressure of carbon dioxide in the arterial blood (PaCO2). A lower PaCO2 is a potent cerebral vasoconstrictor. This constriction reduces the volume of blood within the rigid skull, thereby lowering the intracranial pressure."
+            },
+            {
+                qNumber: 6,
+                question: "A 1-day-old term neonate is transferred to your regional paediatric ICU. A congenital diaphragmatic hernia has been diagnosed. The baby is already intubated and receiving artifi cial ventilation. Which of the following is incorrect about this condition?",
+                options: {
+                    A: "Stomach should be defl ated using oro-gastric tube to reduce lung compression.",
+                    B: "Early enteral nutrition should be commenced.",
+                    C: "Adequate sedation usually obviates need for paralysis.",
+                    D: "Allow (permissive) hypercapnia, as aggressive ventilatory support may damage the vulnerable lungs.",
+                    E: "Surgery will improve lung function and oxygenation."
+                },
+                answer: 'E',
+                correctPoints: [
+                    "Congenital diaphragmatic hernia (CDH) is associated with severe pulmonary hypoplasia and persistent pulmonary hypertension.",
+                    "The primary problem is the underdeveloped lungs, not the physical compression from the hernia.",
+                    "Surgery is delayed until the baby is physiologically stable.",
+                    "The surgical repair of the hernia does not immediately improve lung function or oxygenation; the underlying lung hypoplasia persists."
+                ],
+                explanation: "The correct answer is E. This statement is incorrect. The primary life-threatening issue in CDH is the underlying pulmonary hypoplasia and hypertension, not the hernia itself. Surgical repair is performed to return the abdominal organs to their correct position, but it does not acutely improve the function of the underdeveloped lungs."
+            },
+            {
+                qNumber: 7,
+                question: "A previously fi t 24-year-old patient has been admitted to your intensive care unit with an isolated severe head injury. Eighteen hours after admission he develops polyuria. Which of the following is not a feature of central diabetes insipidus?",
+                options: {
+                    A: "Urine osmolality less than 200 mOsmol/kg.",
+                    B: "Urinary sodium concentration 20–60 mmol/L.",
+                    C: "Plasma osmolality less than 280 mOsmol/kg.",
+                    D: "Serum sodium concentration greater than 145 mmol/L.",
+                    E: "Urinary specifi c gravity less than 1.005."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "Central diabetes insipidus (DI) is caused by a lack of ADH, leading to an inability to concentrate urine.",
+                    "This results in the excretion of large volumes of dilute urine (low osmolality, low specific gravity).",
+                    "The loss of free water from the body leads to dehydration and hypernatraemia.",
+                    "Consequently, the plasma osmolality will be high (>305 mOsmol/kg), not low."
+                ],
+                explanation: "The correct answer is C. In central diabetes insipidus, the body loses large amounts of free water, leading to dehydration and a concentration of solutes in the blood. This results in a high plasma osmolality, typically greater than 305 mOsmol/kg. A low plasma osmolality would be inconsistent with this diagnosis."
+            },
+            {
+                qNumber: 8,
+                question: "One day after admission for traumatic fracture of femur a young man is found to have petechial rash, and he is confused and tachypneic. ABG shows pH 7.49, PO2 6.7, and PCO2 3.7. The most probable diagnosis is:",
+                options: {
+                    A: "Haematoma of the thorax.",
+                    B: "Pulmonary embolism.",
+                    C: "Fat embolism.",
+                    D: "Staphylococcus aureus pneumonia.",
+                    E: "Pulmonary oedema."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "The classic triad of fat embolism syndrome (FES) is respiratory distress, neurological signs (confusion), and a petechial rash.",
+                    "The patient has all three features, occurring within the typical 12-36 hour timeframe after a long bone fracture.",
+                    "The arterial blood gas shows hypoxaemia with a respiratory alkalosis, which is consistent with the tachypnoea seen in FES.",
+                    "This combination of findings makes fat embolism the most probable diagnosis."
+                ],
+                explanation: "The correct answer is C. The patient's presentation with the classic triad of neurological symptoms (confusion), a petechial rash, and respiratory distress (tachypnoea and hypoxia) following a femoral fracture is pathognomonic for fat embolism syndrome."
+            },
+            {
+                qNumber: 9,
+                question: "A COPD patient presents with aching in both wrists, clubbing, and weight loss. The skin is warm and red. X-ray of wrists shows periosteal thickening and possible infection. Which of the following is the most appropriate treatment?",
+                options: {
+                    A: "Perform chest radiograph.",
+                    B: "Aspirate wrist joint.",
+                    C: "Treat the patient with methotrexate.",
+                    D: "Obtain ESR.",
+                    E: "Treat with antibiotics."
+                },
+                answer: 'A',
+                correctPoints: [
+                    "The combination of clubbing, painful wrist arthritis, and periosteal new bone formation on X-ray is characteristic of hypertrophic pulmonary osteoarthropathy (HPO).",
+                    "While HPO can be idiopathic, it is most commonly a paraneoplastic syndrome.",
+                    "In a patient with a history of COPD and weight loss, the most likely underlying cause is a lung malignancy.",
+                    "Therefore, the most appropriate next step is to perform a chest radiograph to investigate for a lung tumour."
+                ],
+                explanation: "The correct answer is A. The patient's signs and symptoms are classic for hypertrophic pulmonary osteoarthropathy (HPO). In a smoker with COPD and weight loss, HPO is highly suggestive of an underlying lung cancer. The most important next step is to perform a chest X-ray to look for a primary malignancy."
+            },
+            {
+                qNumber: 10,
+                question: "A 68-year-old patient with congestive heart failure is to receive total hip replacement. Which of the following is the best prophylaxis to prevent pulmonary embolism, if the patient has no other signifi cant medical history?",
+                options: {
+                    A: "Early mobilization.",
+                    B: "Clopidogrel 75 mg/day.",
+                    C: "Aspirin 325 mg/day.",
+                    D: "Warfarin (to maintain INR between 2 and 3) or low molecular weight heparin (LMWH).",
+                    E: "Subcutaneous heparin 5000 units every 12 h."
+                },
+                answer: 'D',
+                correctPoints: [
+                    "Total hip replacement is a very high-risk procedure for venous thromboembolism (VTE).",
+                    "The patient also has congestive heart failure, which is an additional risk factor.",
+                    "For high-risk orthopaedic surgery, guidelines recommend potent anticoagulation.",
+                    "The best options are either warfarin (with a target INR of 2-3) or prophylactic doses of low molecular weight heparin (LMWH)."
+                ],
+                explanation: "The correct answer is D. Total hip replacement carries a very high risk of VTE. For such high-risk patients, national guidelines recommend the use of either warfarin or low molecular weight heparin (LMWH) for thromboprophylaxis, as these have been shown to be more effective than aspirin or low-dose unfractionated heparin."
+            },
+            {
+                qNumber: 11,
+                question: "A 54-year-old patient admitted to the intensive care unit has low-grade fever. On examination of chest, he has decreased excursion on right side and reduced fremitus. The percussion note is dull and breath sounds are decreased on right side. The trachea is deviated to left. The most likely diagnosis is:",
+                options: {
+                    A: "Pneumonic consolidation.",
+                    B: "Atelectasis.",
+                    C: "Chronic obstructive pulmonary disease.",
+                    D: "Pleural eff usion.",
+                    E: "Pneumothorax."
+                },
+                answer: 'D',
+                correctPoints: [
+                    "The physical exam findings are key to differentiating the cause of the chest signs.",
+                    "Dullness to percussion and decreased breath sounds indicate that fluid or solid tissue is replacing air in the lung or pleural space.",
+                    "Reduced tactile fremitus suggests fluid in the pleural space is dampening vibrations.",
+                    "Tracheal deviation *away* from the affected side indicates a space-occupying process, such as a large pleural effusion or tension pneumothorax."
+                ],
+                explanation: "The correct answer is D. The combination of dullness to percussion, decreased breath sounds, reduced fremitus, and tracheal deviation away from the affected side is the classic presentation of a large pleural effusion."
+            },
+            {
+                qNumber: 12,
+                question: "An alcoholic patient with poor oral hygiene presents with cough and fever. Chest X-ray reveals air-fl uid level in the superior segment of right lower lobe. The most likely causative organism is:",
+                options: {
+                    A: "Mycoplasma pneumoniae.",
+                    B: "Anaerobic agents.",
+                    C: "Legionella.",
+                    D: "Haemophillus infl uenza .",
+                    E: "Streptococcus pneumoniae."
+                },
+                answer: 'B',
+                correctPoints: [
+                    "The patient has risk factors for aspiration (alcoholism, poor oral hygiene).",
+                    "The location (superior segment of the right lower lobe) is a classic site for an aspiration pneumonia in a patient who was lying supine.",
+                    "An air-fluid level on chest X-ray is the hallmark of a lung abscess.",
+                    "Lung abscesses following aspiration are typically caused by anaerobic bacteria from the oral cavity."
+                ],
+                explanation: "The correct answer is B. The combination of risk factors for aspiration, the location of the infiltrate in a dependent lung segment, and the presence of an air-fluid level (indicating a lung abscess) is classic for an aspiration pneumonia caused by anaerobic organisms from the patient's oral flora."
+            },
+            {
+                qNumber: 13,
+                question: "A 65-year-old patient with pulmonary oedema is intubated and ventilated. Echocardiogram shows ejection fraction of 44 % , with severe mitral regurgitation (MR). There is no improvement even after aggressive treatment with furosemide. What is the next best step in treating this patient?",
+                options: {
+                    A: "Start the patient cautiously on a second-loop diuretic.",
+                    B: "Start the patient on enalapril.",
+                    C: "Start the patient on β -blocker.",
+                    D: "Patient will need placement of intra-aortic balloon pump (IABP).",
+                    E: "Arrange for mitral valve replacement surgery."
+                },
+                answer: 'B',
+                correctPoints: [
+                    "The patient has acute pulmonary oedema due to severe mitral regurgitation.",
+                    "The goal of medical management is to reduce the regurgitant fraction by decreasing afterload.",
+                    "Afterload reduction makes it easier for the left ventricle to eject blood forward into the aorta, rather than backward into the left atrium.",
+                    "ACE inhibitors like enalapril are potent afterload-reducing agents and are a cornerstone of medical therapy for severe MR."
+                ],
+                explanation: "The correct answer is B. In a patient with severe mitral regurgitation, a key therapeutic goal is to reduce afterload. An ACE inhibitor like enalapril will cause vasodilation, reduce systemic vascular resistance, and make it easier for the left ventricle to pump blood forward, thereby reducing the amount of blood regurgitating into the lungs."
+            },
+            {
+                qNumber: 14,
+                question: "A 19-year-old primiparous at 32 weeks presents with BP of 158/98 mmHg, 1 + proteinuria, and tonic clonic seizure. Which of the following is indicated in immediate treatment for this patient?",
+                options: {
+                    A: "Antihypertensive therapy.",
+                    B: "Emergency caesarean section.",
+                    C: "Magnesium sulphate.",
+                    D: "Load the patient with phenytoin.",
+                    E: "Aspirin."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "The patient's presentation of hypertension, proteinuria, and a seizure is diagnostic of eclampsia.",
+                    "The immediate priority in managing an eclamptic seizure is to prevent further seizures.",
+                    "Magnesium sulphate is the drug of choice for both the treatment and prevention of eclamptic seizures.",
+                    "It has been proven to be superior to other anticonvulsants like phenytoin and diazepam."
+                ],
+                explanation: "The correct answer is C. This patient has eclampsia. The immediate, first-line treatment is the administration of magnesium sulphate to control the seizure and prevent recurrence. While antihypertensives and delivery are also part of the management, seizure control with magnesium is the highest priority."
+            },
+            {
+                qNumber: 15,
+                question: "A 30-year-old with placenta praevia has a caesarean section under general anaesthesia. Which of the following is contraindicated in this patient with uterine atony?",
+                options: {
+                    A: "Intramuscular methylergometrine.",
+                    B: "Hemabate suppository.",
+                    C: "Misoprostol suppository.",
+                    D: "Intravenous terbutaline.",
+                    E: "Prostaglandin E2 suppository."
+                },
+                answer: 'D',
+                correctPoints: [
+                    "Uterine atony is a failure of the uterus to contract after delivery, leading to postpartum haemorrhage.",
+                    "Management involves using uterotonic drugs to stimulate uterine contraction.",
+                    "Methylergometrine, Hemabate (carboprost), and misoprostol are all potent uterotonics.",
+                    "Terbutaline is a tocolytic agent, meaning it *relaxes* the uterus, and is therefore absolutely contraindicated."
+                ],
+                explanation: "The correct answer is D. The goal in treating uterine atony is to make the uterus contract. Terbutaline is a beta-2 agonist used as a tocolytic to relax the uterus (e.g., in cases of preterm labour or uterine hyperstimulation). Giving it to a patient with uterine atony would worsen the condition and is contraindicated."
+            },
+            {
+                qNumber: 16,
+                question: "Following an emergency caesarean section under general anaesthesia, the patient presents with respiratory distress and tachycardia in recovery. Auscultation reveals coarse crepitations in right lower lobe. Her condition is most likely due to:",
+                options: {
+                    A: "Endotracheal intubation.",
+                    B: "Positive pressure ventilation.",
+                    C: "Extubation of patient in semi-erect position.",
+                    D: "Extubation of the patient in lateral recumbent position with lowered head.",
+                    E: "Administration of antacid prior to induction."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "The clinical picture is suggestive of pulmonary aspiration of gastric contents.",
+                    "Pregnant patients are at high risk of aspiration due to delayed gastric emptying and increased intra-abdominal pressure.",
+                    "Extubating a patient in a semi-erect or supine position increases the risk of passive regurgitation and aspiration.",
+                    "The recommended position for extubation in high-risk patients is the left lateral, head-down position to protect the airway."
+                ],
+                explanation: "The correct answer is C. The patient's signs are highly suggestive of aspiration pneumonitis. Extubating a high-risk patient (like a pregnant woman after emergency surgery) in a semi-erect position is the most likely cause among the options, as it does not protect the airway from passive regurgitation. The correct technique is to extubate the patient fully awake in the lateral position."
+            },
+            {
+                qNumber: 17,
+                question: "A 5-year-old boy presents to A&E having sustained a cerebrovascular accident. On examination there is increased muscle tone. Lesion of which structure is unlikely in this patient?",
+                options: {
+                    A: "Spinal chord.",
+                    B: "Basal ganglia.",
+                    C: "Internal capsule.",
+                    D: "Cerebellum.",
+                    E: "Pyramidal tract."
+                },
+                answer: 'D',
+                correctPoints: [
+                    "Increased muscle tone (spasticity or rigidity) is a feature of upper motor neuron lesions.",
+                    "Upper motor neuron pathways include the pyramidal tract, internal capsule, and spinal cord.",
+                    "Lesions of the basal ganglia also cause increased muscle tone (rigidity).",
+                    "Lesions of the cerebellum classically cause decreased muscle tone (hypotonia) and ataxia, not increased tone."
+                ],
+                explanation: "The correct answer is D. Lesions of the cerebellum typically result in hypotonia (decreased muscle tone), ataxia, and problems with coordination. Increased muscle tone (spasticity or rigidity) is characteristic of lesions in the pyramidal tracts, basal ganglia, or spinal cord."
+            },
+            {
+                qNumber: 18,
+                question: "A 38-year-old presents with ulnar nerve injury following ulnar nerve block just above the wrist. The patient will be unable to:",
+                options: {
+                    A: "Extend his wrist.",
+                    B: "Flex his wrist.",
+                    C: "Spread his fi ngers.",
+                    D: "Oppose the thumb and index fi nger.",
+                    E: "Flex the distal phalages of fourth and fi fth digits."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "The ulnar nerve provides motor innervation to most of the small muscles of the hand.",
+                    "A key function of these muscles (the interossei) is the abduction and adduction of the fingers (spreading them apart and bringing them together).",
+                    "A low ulnar nerve block (at the wrist) will paralyse the interossei, making it impossible to spread the fingers.",
+                    "Wrist flexion and flexion of the 4th and 5th digits are controlled by muscles innervated higher up in the forearm."
+                ],
+                explanation: "The correct answer is C. The ulnar nerve supplies the interosseous muscles of the hand, which are responsible for finger abduction and adduction. An injury to the ulnar nerve at the wrist will result in an inability to spread the fingers."
+            },
+            {
+                qNumber: 19,
+                question: "After receiving deep intramuscular steroid injection for neck pain a 45-year-old patient presents with wrist drop. The site of injury could be:",
+                options: {
+                    A: "Brachial plexus: posterior cord.",
+                    B: "Brachial plexus: medial cord.",
+                    C: "Brachial plexus: lateral cord.",
+                    D: "Spinal root: T1.",
+                    E: "Spinal root: C5."
+                },
+                answer: 'A',
+                correctPoints: [
+                    "Wrist drop is the classic sign of a radial nerve injury.",
+                    "The radial nerve is the terminal branch of the posterior cord of the brachial plexus.",
+                    "An injection into the posterior triangle of the neck could potentially injure the brachial plexus.",
+                    "Therefore, an injury to the posterior cord is the most likely site to cause a radial nerve palsy and subsequent wrist drop."
+                ],
+                explanation: "The correct answer is A. 'Wrist drop' is caused by paralysis of the wrist extensor muscles, which are innervated by the radial nerve. The radial nerve originates from the posterior cord of the brachial plexus. An errant injection in the neck could have damaged this structure."
+            },
+            {
+                qNumber: 20,
+                question: "A 34-year-old female patient presents with pain on the right side of the face. Trigeminal neuralgia is diagnosed. Which of the following is not true about this condition?",
+                options: {
+                    A: "It is almost exclusively unilateral pain in the distribution of trigeminal nerve.",
+                    B: "Episodes of severe pain can occur spontaneously without any triggering factor.",
+                    C: "It can occur due to tumour or disease such as multiple sclerosis.",
+                    D: "It is easier to treat in comparison with trigeminal neuropathy.",
+                    E: "Microvascular decompression (MVD) in the treatment of this condition involves mobilizing the veins and dividing the arterial branch of the superior cerebellar artery compressing the trigeminal nerve."
+                },
+                answer: 'E',
+                correctPoints: [
+                    "Trigeminal neuralgia is characterized by severe, unilateral, lancinating facial pain.",
+                    "It can be idiopathic or secondary to compression or demyelination (e.g., from a tumour or multiple sclerosis).",
+                    "Microvascular decompression (MVD) is a surgical treatment that aims to relieve vascular compression of the trigeminal nerve root.",
+                    "The procedure involves placing a sponge between the compressing artery and the nerve; the artery is never divided."
+                ],
+                explanation: "The correct answer is E. This statement is not true because microvascular decompression surgery involves separating the compressing blood vessel (usually the superior cerebellar artery) from the trigeminal nerve and placing a small Teflon pad between them. The artery is mobilized, but it is not divided, as this would cause a stroke."
+            },
+            {
+                qNumber: 21,
+                question: "The MRI scan of a 20-year-old man following a head injury shows multiple foci of punctuate haemorrhage. This is suggestive of:",
+                options: {
+                    A: "Ischemic infarction of brain.",
+                    B: "Diff use axonal injury.",
+                    C: "Malignant hypertension.",
+                    D: "Amyloid angiopathy.",
+                    E: "Coagulopathy."
+                },
+                answer: 'B',
+                correctPoints: [
+                    "Diffuse axonal injury (DAI) is a common and severe form of traumatic brain injury.",
+                    "It is caused by shearing forces, typically from acceleration-deceleration injuries, which stretch and damage axons.",
+                    "The characteristic finding on MRI is multiple small, punctate haemorrhages at the junction of grey and white matter, in the corpus callosum, and in the brainstem.",
+                    "This pattern is highly suggestive of DAI."
+                ],
+                explanation: "The correct answer is B. Multiple small, punctate haemorrhages, particularly at the grey-white matter junction and in the corpus callosum, are the classic radiological hallmark of diffuse axonal injury (DAI) on MRI."
+            },
+            {
+                qNumber: 22,
+                question: "A 66-year-old patient in intensive care is intubated and ventilated for a neurological condition requiring prolonged ventilatory support. The patient is started on systemic cephalosporins for the fi rst four days in the unit. Which of the following is true about selective digestive tract decontamination?",
+                options: {
+                    A: "Aims to prevent incidence of ventilator associated pneumonia (VAP).",
+                    B: "Rate of pneumonia in intensive care patients doubles if they are ventilated.",
+                    C: "Aims to eliminate anaerobic intestinal fl ora through selective use of antibiotics.",
+                    D: "Has not been shown to reduce mortality in intensive care unit.",
+                    E: "Comprises use of intravenous ciprofl oxacin."
+                },
+                answer: 'A',
+                correctPoints: [
+                    "Selective digestive tract decontamination (SDD) is a prophylactic strategy used in some ICUs.",
+                    "It involves applying topical, non-absorbable antibiotics to the oropharynx and stomach, along with a short course of systemic antibiotics.",
+                    "The primary aim of SDD is to prevent the overgrowth of pathogenic aerobic bacteria in the gut and oropharynx, thereby reducing the incidence of ventilator-associated pneumonia (VAP).",
+                    "SDD aims to preserve the normal anaerobic flora."
+                ],
+                explanation: "The correct answer is A. The primary goal of selective digestive tract decontamination (SDD) is to prevent endogenous infections in critically ill patients, with the main target being the prevention of ventilator-associated pneumonia (VAP)."
+            },
+            {
+                qNumber: 23,
+                question: "A 45-year-old patient with neuropathic pain in right leg is implanted with spinal cord stimulator implant. Which of the following is not true about patients with spinal chord stimulators?",
+                options: {
+                    A: "Can have 1.5-T MRI head scan.",
+                    B: "Can have simultaneous cardiovascular implantable electronic device.",
+                    C: "Can have artefacts on ECG.",
+                    D: "Pre-existing permanent pacemaker (PPM) should be considered as a general contraindication for neurostimulation therapy, due to the electromagnetic interference between the two devices.",
+                    E: "Patients with failed back surgery syndrome and treated with spinal cord stimulator implants do better than re-operation."
+                },
+                answer: 'D',
+                correctPoints: [
+                    "Spinal cord stimulation (SCS) is an effective treatment for certain types of chronic neuropathic pain, such as failed back surgery syndrome.",
+                    "Modern SCS devices are often MRI-conditional, allowing for head scans under specific guidelines.",
+                    "Simultaneous use with a pacemaker is feasible with careful programming and management.",
+                    "A pre-existing pacemaker is not a general contraindication to SCS therapy."
+                ],
+                explanation: "The correct answer is D. This statement is not true. While the presence of a pacemaker requires careful consideration and inter-device communication checks, it is not a general contraindication to spinal cord stimulation. Many patients have both devices implanted and managed successfully."
+            },
+            {
+                qNumber: 24,
+                question: "A 28-year old multiparous woman at 35 weeks gestation presents with vaginal bleeding. On examination her blood pressure is 90/60, her pulse is 116/min, and she has a respiratory rate of 16. Which of the following is the most appropriate next step in management?",
+                options: {
+                    A: "Emergency referral to the obstetrician.",
+                    B: "Obtain venous access with two large-bore cannula.",
+                    C: "Immediate caesarean section.",
+                    D: "Check full blood count, PT/INR, and PTT.",
+                    E: "Internal vaginal examination."
+                },
+                answer: 'B',
+                correctPoints: [
+                    "This patient is presenting with an antepartum haemorrhage and is showing signs of haemodynamic instability (hypotension and tachycardia).",
+                    "The immediate priority in any potentially bleeding patient is resuscitation, following the ABCs.",
+                    "Securing intravenous access with two large-bore cannulae is the critical first step to allow for rapid fluid and blood product administration.",
+                    "A vaginal examination is absolutely contraindicated until placenta praevia has been excluded by ultrasound."
+                ],
+                explanation: "The correct answer is B. The patient is actively bleeding and haemodynamically unstable. The highest priority in this situation is to secure large-bore intravenous access to begin fluid resuscitation and prepare for potential blood transfusion. All other steps, while important, come after this initial life-saving measure."
+            },
+            {
+                qNumber: 25,
+                question: "Eight hours after receiving labour epidural anaesthesia, examination shows that cervix is soft, 50 % eff aced, and still 2 cm dilated, which is unchanged. The patient had a normal vaginal delivery for her fi rst pregnancy, for which she required an episiotomy. The estimated foetal weight is 7.5 lb. The most likely cause of the prolonged labour is:",
+                options: {
+                    A: "Early epidural anaesthesia.",
+                    B: "Perineal scarring.",
+                    C: "False labour.",
+                    D: "Cephalopelvic disproportion.",
+                    E: "Possible cervical dysfunction."
+                },
+                answer: 'A',
+                correctPoints: [
+                    "The patient is in the latent phase of labour (cervix < 4-6 cm dilated).",
+                    "The latent phase can be prolonged for many reasons and is highly variable in length.",
+                    "Studies have shown that the administration of epidural analgesia during the latent phase of labour can prolong this stage.",
+                    "Cephalopelvic disproportion is unlikely given her previous successful vaginal delivery."
+                ],
+                explanation: "The correct answer is A. While modern evidence suggests early epidurals do not increase the caesarean section rate, they are known to be associated with a prolongation of the first and second stages of labour. In a patient with an otherwise unremarkable history, the epidural itself is the most likely contributing factor to the prolonged latent phase."
+            },
+            {
+                qNumber: 26,
+                question: "A 56-year-old man is admitted with fracture of the right sixth and seventh ribs after a fall. His blood pressure is 140/88 mmHg, heart rate is 92/min, and respiratory rate is 24/min and shallow. Which of the following is the most important goal in management of the fracture in this patient?",
+                options: {
+                    A: "Ensure adequate ventilation after intubation.",
+                    B: "Use only colloids for fl uid resuscitation.",
+                    C: "Provide mechanical stabilization of the chest wall.",
+                    D: "Ensure adequate analgesia.",
+                    E: "Give prophylactic antibiotics."
+                },
+                answer: 'D',
+                correctPoints: [
+                    "Rib fractures are extremely painful and cause splinting of the chest wall, leading to shallow breathing.",
+                    "This shallow breathing can result in atelectasis and pneumonia, which are the main causes of morbidity and mortality.",
+                    "The most important goal of management is to provide excellent analgesia.",
+                    "Effective pain relief allows the patient to breathe deeply, cough, and clear secretions, thereby preventing pulmonary complications."
+                ],
+                explanation: "The correct answer is D. The primary cause of morbidity and mortality from simple rib fractures is the development of pneumonia due to inadequate ventilation and secretion clearance. Therefore, the single most important goal is to provide adequate analgesia (often with regional techniques like an epidural or paravertebral block) to allow the patient to breathe deeply and cough effectively."
+            },
+            {
+                qNumber: 27,
+                question: "After a motor vehicle collision, a 25-year-old is found to have blood pressure of 90/60 mmHg and pulse rate of 126/min. After administering 2 L of Hartman’s solution, the BP is 110/70 mmHg and pulse is 90/min. His abdomen is tender in the left upper quadrant and ultrasound shows fl uid in spleno-renal angle. What is the most appropriate next step?",
+                options: {
+                    A: "Perform emergency laprotomy.",
+                    B: "Perform CT scan.",
+                    C: "Transfer the patient to intensive care .",
+                    D: "Perform laproscopy.",
+                    E: "Administer blood."
+                },
+                answer: 'B',
+                correctPoints: [
+                    "The patient has sustained blunt abdominal trauma and is a 'transient responder' to fluid resuscitation, suggesting ongoing bleeding.",
+                    "The ultrasound (FAST scan) is positive for intra-abdominal fluid, indicating haemorrhage.",
+                    "Because the patient has responded to initial resuscitation and is now relatively stable, the next step is to define the extent of the injury.",
+                    "A CT scan of the abdomen is the gold standard for identifying and grading solid organ injuries like a splenic laceration."
+                ],
+                explanation: "The correct answer is B. The patient is a 'transient responder' to fluid, suggesting ongoing bleeding, and the FAST scan is positive. However, since they are now haemodynamically stable, the next appropriate step is to perform a CT scan to precisely identify the source and grade of the injury. This will guide further management (e.g., non-operative management vs. laparotomy)."
+            },
+            {
+                qNumber: 28,
+                question: "A 36-year-old man presents to A&E with massive haemoptysis and bright red foamy sputum. His blood pressure is 100/60 mmHg and his pulse rate is 110/min. Breath sounds are audible on both sides. Chest X-ray shows opacity in right lower lobe. The next best step is to:",
+                options: {
+                    A: "Organize a urgent CT scan.",
+                    B: "Perform upper gastrointestinal tract endoscopy.",
+                    C: "Rigid bronchoscopy.",
+                    D: "Perform pulmonary arteriography with embolism.",
+                    E: "Prepare the patient for emergency thoracotomy."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "Massive haemoptysis is a life-threatening emergency, with the primary risk being asphyxiation, not exsanguination.",
+                    "The immediate priorities are to protect the airway, localize the source of bleeding, and achieve haemostasis.",
+                    "Rigid bronchoscopy is the procedure of choice in this situation.",
+                    "It allows for airway protection, suctioning of blood, and therapeutic interventions like balloon tamponade or laser coagulation."
+                ],
+                explanation: "The correct answer is C. In massive haemoptysis, the immediate priority is airway control. Rigid bronchoscopy is the investigation and treatment of choice as it allows for simultaneous ventilation, suction of blood and clots to maintain a clear airway, and localization of the bleeding source."
+            },
+            {
+                qNumber: 29,
+                question: "Three days after an elective cholecystectomy, a 63-year-old patient presents with blood pressure of 148/100 mmHg, pulse rate of 92/min, and SpO2 of 90 % . Which of the following will increase her functional residual capacity signifi cantly?",
+                options: {
+                    A: "Decrease the total opioid dose being administered to the patient.",
+                    B: "Nebulized salbutamol.",
+                    C: "Administer intravenous naloxone.",
+                    D: "Elevation of the head of the bed and making the patient sit up.",
+                    E: "Pneumatic compression device to her lower limbs."
+                },
+                answer: 'D',
+                correctPoints: [
+                    "Functional residual capacity (FRC) is the volume of air in the lungs at the end of a normal, passive expiration.",
+                    "After abdominal surgery, FRC is significantly reduced due to pain, splinting, and the supine position.",
+                    "Moving a patient from a supine to a sitting position is the most effective non-invasive way to increase FRC.",
+                    "Sitting up allows the diaphragm to descend more easily, increasing lung volumes."
+                ],
+                explanation: "The correct answer is D. Functional residual capacity (FRC) is significantly reduced when a patient is lying supine, especially after abdominal surgery. The single most effective manoeuvre to increase FRC is to have the patient sit upright. This allows the abdominal contents to fall away from the diaphragm, increasing its excursion and thereby increasing lung volumes."
+            },
+            {
+                qNumber: 30,
+                question: "Twenty-four hours after surgical repair of infra-renal aortic aneurysm, a patient develops progressive abdominal pain and bloody diarrhoea. He was given cefuroxime antibiotic prophylaxis perioperatively. His temperature is 38.6 ° C, blood pressure 110/65 mmHg, and pulse rate 22/min. He has a distended and tender abdomen.",
+                options: {
+                    A: "Infectious diarrhoea caused by E. coli .",
+                    B: "Pseudomembranous colitis caused by bacterium Clostridium diffi cile .",
+                    C: "Bowel ischaemia or infarction.",
+                    D: "Aortoenteric fi stula.",
+                    E: "Iatrogenic bowel perforation."
+                },
+                answer: 'C',
+                correctPoints: [
+                    "Ischaemic colitis is a known and serious complication of abdominal aortic aneurysm (AAA) repair.",
+                    "It occurs due to compromised blood flow to the colon, often involving the inferior mesenteric artery.",
+                    "The classic presentation is the onset of abdominal pain and bloody diarrhoea in the early postoperative period.",
+                    "This is a surgical emergency requiring prompt diagnosis and often re-operation."
+                ],
+                explanation: "The correct answer is C. The development of progressive abdominal pain and bloody diarrhoea within 24 hours of an infra-renal AAA repair is highly suggestive of colonic ischaemia. This is a well-recognized complication caused by interruption of the blood supply to the left colon via the inferior mesenteric artery during the procedure."
+            }
+        ];
+
+        // DOM Elements
+        const quizContainer = document.getElementById('quiz-container');
+        const quizHeader = document.getElementById('quiz-header');
+        const questionArea = document.getElementById('question-area');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const summaryContainer = document.getElementById('summary-container');
+        const finalScoreEl = document.getElementById('final-score');
+        const wrongAnswersSummary = document.getElementById('wrong-answers-summary');
+        const noWrongAnswersEl = document.getElementById('no-wrong-answers');
+        const wrongQuestionsList = document.getElementById('wrong-questions-list');
+
+        // State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            summaryContainer.classList.add('hidden');
+            quizHeader.classList.remove('hidden');
+            questionArea.classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.textContent = `Q${currentQuestion.qNumber}: ${currentQuestion.question}`;
+            
+            Object.entries(currentQuestion.options).forEach(([key, value]) => {
+                const optionButton = document.createElement('button');
+                optionButton.className = 'option-btn w-full text-left p-4 bg-slate-50 border-2 border-slate-200 rounded-lg hover:bg-slate-100 hover:border-blue-300';
+                optionButton.innerHTML = `<span class="font-bold mr-3">${key})</span> ${value}`;
+                optionButton.dataset.answer = key;
+                optionButton.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(optionButton);
+            });
+
+            updateProgress();
+        }
+
+        function resetState() {
+            nextBtn.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            feedbackArea.innerHTML = '';
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.currentTarget;
+            const selectedAnswer = selectedBtn.dataset.answer;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const correctAnswer = currentQuestion.answer;
+
+            // Disable all option buttons
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                if (button.dataset.answer === correctAnswer) {
+                    button.classList.add('correct');
+                }
+            });
+
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                selectedBtn.classList.add('correct');
+                showFeedback(true, currentQuestion.correctPoints);
+            } else {
+                selectedBtn.classList.add('incorrect');
+                wrongAnswers.push({ ...currentQuestion, selected: selectedAnswer });
+                showFeedback(false, currentQuestion.explanation);
+            }
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, content) {
+            feedbackArea.classList.remove('hidden');
+            let feedbackHTML = '';
+            if (isCorrect) {
+                const pointsHTML = content.map(point => `<li class="text-slate-700">${point}</li>`).join('');
+                feedbackHTML = `
+                    <div class="p-4 bg-green-50 border border-green-200 rounded-lg">
+                        <h3 class="font-bold text-green-800 text-lg">Correct!</h3>
+                        <p class="mt-2 font-semibold text-green-700">Key Exam Points:</p>
+                        <ul class="list-disc list-inside mt-1 space-y-1">
+                            ${pointsHTML}
+                        </ul>
+                    </div>
+                `;
+            } else {
+                feedbackHTML = `
+                    <div class="p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <h3 class="font-bold text-red-800 text-lg">Incorrect</h3>
+                        <p class="mt-2 text-slate-700">${content}</p>
+                    </div>
+                `;
+            }
+            feedbackArea.innerHTML = feedbackHTML;
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        }
+
+        function showSummary() {
+            quizHeader.classList.add('hidden');
+            questionArea.classList.add('hidden');
+            feedbackArea.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            summaryContainer.classList.remove('hidden');
+
+            finalScoreEl.textContent = `${score} / ${quizData.length}`;
+
+            if (wrongAnswers.length === 0) {
+                noWrongAnswersEl.classList.remove('hidden');
+                wrongQuestionsList.innerHTML = '';
+            } else {
+                noWrongAnswersEl.classList.add('hidden');
+                const wrongQuestionNumbers = wrongAnswers.map(q => q.qNumber).join(', ');
+                let summaryHTML = `<p class="mb-4 text-slate-600">You answered the following questions incorrectly: <span class="font-bold">${wrongQuestionNumbers}</span></p>`;
+                
+                wrongAnswers.forEach(item => {
+                    summaryHTML += `
+                        <div class="p-4 border border-slate-200 rounded-lg bg-slate-50">
+                            <p class="font-bold text-slate-800 mb-2">Q${item.qNumber}: ${item.question}</p>
+                            <p class="text-sm text-red-600">Your answer: (${item.selected}) ${item.options[item.selected]}</p>
+                            <p class="text-sm text-green-600">Correct answer: (${item.answer}) ${item.options[item.answer]}</p>
+                            <div class="mt-3 pt-3 border-t border-slate-200">
+                                <p class="font-semibold text-xs text-slate-500 uppercase mb-1">Explanation</p>
+                                <p class="text-slate-700 text-sm">${item.explanation}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                wrongQuestionsList.innerHTML = summaryHTML;
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        // Initial call
+        startQuiz();
+    </script>
+</body>
+</html>
