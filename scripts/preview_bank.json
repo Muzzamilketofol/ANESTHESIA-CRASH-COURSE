@@ -1,0 +1,22 @@
+{
+  "preview": [
+    {
+      "id": "sample-1",
+      "question": "Which abbreviation refers to an electrocardiogram?",
+      "options": ["ECG", "EEG", "EMG"],
+      "correctAnswer": "ECG",
+      "explanation": "An ECG records electrical activity of the heart.",
+      "chapterSource": "Practice",
+      "masterQuestionNumber": 1
+    },
+    {
+      "id": "sample-2",
+      "question": "Which unit is commonly used for heart rate?",
+      "options": ["Millilitres", "Beats per minute", "Millimetres of mercury"],
+      "correctAnswer": "Beats per minute",
+      "explanation": "Heart rate is the number of heartbeats per minute.",
+      "chapterSource": "Practice",
+      "masterQuestionNumber": 2
+    }
+  ]
+}

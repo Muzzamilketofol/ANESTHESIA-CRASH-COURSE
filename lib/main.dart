@@ -16,6 +16,25 @@ import 'study_theme.dart';
 
 final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(ThemeMode.system);
 
+FirebaseOptions _firebaseOptions() {
+  if (kIsWeb && const bool.fromEnvironment('STAGING_PREVIEW')) {
+    const options = FirebaseOptions(
+      apiKey: String.fromEnvironment('apiKey'),
+      appId: String.fromEnvironment('appId'),
+      messagingSenderId: String.fromEnvironment('messagingSenderId'),
+      projectId: String.fromEnvironment('projectId'),
+      authDomain: String.fromEnvironment('authDomain'),
+      storageBucket: String.fromEnvironment('storageBucket'),
+    );
+    if (options.projectId.isEmpty ||
+        options.projectId == DefaultFirebaseOptions.web.projectId) {
+      throw StateError('A separate staging project is required.');
+    }
+    return options;
+  }
+  return DefaultFirebaseOptions.currentPlatform;
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   const demo = bool.fromEnvironment('LOCAL_EMULATORS');
@@ -28,7 +47,7 @@ void main() async {
             projectId: 'demo-anesthesia-release',
             authDomain: 'demo-anesthesia-release.firebaseapp.com',
           )
-        : DefaultFirebaseOptions.currentPlatform,
+        : _firebaseOptions(),
   );
   if (demo) {
     await FirebaseAuth.instance.useAuthEmulator('127.0.0.1', 8913);

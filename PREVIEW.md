@@ -1,0 +1,16 @@
+# PWA test builds
+
+Open [Actions → PWA test build](https://github.com/Muzzamilketofol/ANESTHESIA-CRASH-COURSE/actions/workflows/pwa-test.yml) and select **Run workflow**. Keep the workflow branch on **main**. The app source always comes from `codex/pwa-release-review` for manual runs. The run summary records the actual app commit.
+
+- Leave **Publish a 7-day Firebase staging preview** unchecked to test and download the `pwa-test` artifact for local use with Auth and Firestore emulators. See the README for emulator ports. Every push to the review branch also runs these checks. A build alone does not create a hosted URL.
+- After setup, check **Publish a 7-day Firebase staging preview** for a test URL. Open **Summary → Open the 7-day test build**. Each deployment replaces the previous `pwa-test` preview and renews its expiry. Anyone with the link can open the site. Use test accounts only.
+
+## One-time Firebase setup for hosted testing
+
+1. Use a separate Firebase project with its default Hosting site, a registered web app, anonymous Authentication and Firestore. Set up the staging Firestore rules separately. The deployment job only uploads static Hosting files. It does not publish rules, functions or database records.
+2. Under [GitHub Actions variables](https://github.com/Muzzamilketofol/ANESTHESIA-CRASH-COURSE/settings/variables/actions), create the **repository variable** `FIREBASE_STAGING_WEB_CONFIG`. Paste the staging Web SDK settings as valid JSON with double quotes. Include `projectId`, `apiKey`, `appId`, `messagingSenderId`, `authDomain` and `storageBucket` as strings. Use the default Firebase auth domain and bucket names. These are public client settings. Never put a private key in a variable.
+3. In [Settings → Environments](https://github.com/Muzzamilketofol/ANESTHESIA-CRASH-COURSE/settings/environments), create `firebase-staging` and restrict deployment branches to `main`. Create a dedicated staging-only service account with Firebase Hosting Admin access and permission to read the staging project. Store its JSON key as the **environment secret** `FIREBASE_STAGING_SERVICE_ACCOUNT`. Keep it out of source files, artifacts and chat. The deploy job checks its project against the web configuration. The build job never receives the key.
+4. For guest quiz testing create `library_books/Preview` in staging Firestore with string field `folder` set to `preview` and array `chapters` containing the string `Practice`. Set numeric `version` and `bundle_version` to 1 in `config/db_version`. Sign in as guest and use **Settings → Download question bank** before opening the Preview book. The hosted download contains only two synthetic questions from `scripts/preview_bank.json`. Increase the staging bundle version when changing that data.
+5. The test channel does not change authorized domains. If testing sign-in providers that require an authorized domain, add the generated preview host to the staging project's Authentication settings. Test live tutor and signup mail only after separately configuring the staging backend.
+
+The review branch and the default branch carry the same workflow file so the manual trigger is visible. Keep them in sync when editing the workflow. The default branch can run this workflow without merging the app changes.
