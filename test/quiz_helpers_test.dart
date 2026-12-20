@@ -49,6 +49,20 @@ void main() {
       expect(QuizHelpers.getFullCorrectAnswer(q, opts), 'B) Right');
     });
 
+    test('resolves Cyprian option arrays and legacy answer flags', () {
+      final options = [
+        {'text': 'First', 'correct': false},
+        {'text': 'Second', 'correct': true},
+        {'text': 'Third', 'correct': false},
+      ];
+      for (final key in ['options', 'a']) {
+        final question = {key: options};
+        final extracted = QuizHelpers.extractOptions(question);
+        expect(extracted, ['First', 'Second', 'Third']);
+        expect(QuizHelpers.getFullCorrectAnswer(question, extracted), 'Second');
+      }
+    });
+
     test('resolves 0-based numeric index', () {
       final q = {
         'options': ['Compressed oxygen', 'Compressed air', 'Electricity'],
@@ -68,6 +82,33 @@ void main() {
       expect(
         QuizHelpers.getFullCorrectAnswer({'correctAnswer': 'C'}, plainOpts),
         'Ketamine',
+      );
+    });
+
+    test('uses a populated legacy correct field when the primary key is blank', () {
+      final options = ['First', 'Second', 'Third'];
+      expect(
+        QuizHelpers.getFullCorrectAnswer({'correctAnswer': ' ', 'correct': 1}, options),
+        'Second',
+      );
+    });
+
+    test('does not interpret an unlabeled option starting with B as option B', () {
+      final options = ['B lymphocytes', 'T lymphocytes', 'Neutrophils'];
+      expect(
+        QuizHelpers.getFullCorrectAnswer({'answer': 'B'}, options),
+        'T lymphocytes',
+      );
+    });
+
+    test('matches line-wrapped answer text to the option', () {
+      final options = ['A) First choice', 'B) A line-wrapped option'];
+      expect(
+        QuizHelpers.getFullCorrectAnswer(
+          {'correctAnswer': 'B) A line-wrapped\noption'},
+          options,
+        ),
+        options[1],
       );
     });
 

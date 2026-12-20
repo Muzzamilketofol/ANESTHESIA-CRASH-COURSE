@@ -1,4 +1,20 @@
 class QuizHelpers {
+  // Tandon PDF pp. 94/125, 97/127 and 241/268. Keys conflict with
+  // rationales or overlapping options. Preserve source IDs for later review.
+  static bool pendingReview(Map<String, dynamic> question) {
+    const stems = {
+      'Q47': 'You are called to the A&E department to assist in the resuscitation',
+      'Q58': 'A 49-year-old woman with a history of brittle asthma',
+      'Q134': 'A 70-year-old man is brought to A&E following a collapse at home',
+    };
+    final volume = question['volumeId'];
+    if (volume != null && volume != 'rakesh') return false;
+    if (volume == 'rakesh' && stems.containsKey(question['id'])) return true;
+    // Older bookmarks may have no volume or document ID.
+    final text = (question['question'] ?? question['q'] ?? '').toString();
+    return stems.values.any(text.contains);
+  }
+
   /// Extracts and normalizes options across all legacy and modern schemas:
   /// - List of Maps (with 'text' / 'letter' / 'isCorrect')
   /// - Map of options (keys 'a', 'b', 'c', 'd')
@@ -12,7 +28,7 @@ class QuizHelpers {
       lowerKeysMap[key.toLowerCase().replaceAll(RegExp(r'[\s_]+'), '')] = value;
     });
 
-    var rawOptions = lowerKeysMap['options'] ?? currentQ['options'];
+    final rawOptions = lowerKeysMap['options'] ?? _legacyOptionList(currentQ);
 
     if (rawOptions is Iterable) {
       for (var e in rawOptions) {
@@ -85,12 +101,19 @@ class QuizHelpers {
     return options;
   }
 
+  static Iterable<dynamic>? _legacyOptionList(Map<String, dynamic> question) {
+    final answers = question['answers'];
+    if (answers is Iterable) return answers;
+    final options = question['a'];
+    return options is Iterable ? options : null;
+  }
+
   /// Resolves the full correct answer string from question metadata
   static String getFullCorrectAnswer(Map<String, dynamic> q, List<String> options) {
-    var rawOptions = q['options'];
+    final rawOptions = q['options'] ?? _legacyOptionList(q);
     if (rawOptions is Iterable) {
-      for (var e in rawOptions) {
-        if (e is Map && e['isCorrect']?.toString() == 'true') {
+      for (final e in rawOptions) {
+        if (e is Map && (e['isCorrect'] ?? e['correct']).toString() == 'true') {
           if (e.containsKey('text') && e['text'] != null) {
             String letterPrefix = e.containsKey('letter') && e['letter'] != null
                 ? '${e['letter'].toString().trim().toUpperCase()}) '
@@ -106,14 +129,19 @@ class QuizHelpers {
       lowerKeysMap[key.toLowerCase().replaceAll(RegExp(r'[\s_]+'), '')] = value;
     });
 
-    String? rawAnswer =
-        lowerKeysMap['correctanswer']?.toString() ?? lowerKeysMap['answer']?.toString();
-    if (rawAnswer == null || rawAnswer.trim().isEmpty) return 'Unknown';
-    String cleanAnswer = rawAnswer.trim().toLowerCase();
+    String? rawAnswer;
+    for (final key in ['correctanswer', 'answer', 'correct']) {
+      final value = lowerKeysMap[key]?.toString().trim();
+      if (value != null && value.isNotEmpty) {
+        rawAnswer = value;
+        break;
+      }
+    }
+    if (rawAnswer == null) return 'Unknown';
+    final cleanAnswer = rawAnswer.toLowerCase();
 
-    // 1. Direct String Match
-    for (String opt in options) {
-      if (opt.toLowerCase().trim() == cleanAnswer) return opt;
+    for (final option in options) {
+      if (isAnswerCorrect(option, rawAnswer)) return option;
     }
 
     // Check if the answer is a numerical index (e.g., "1" meaning option B)
@@ -137,7 +165,7 @@ class QuizHelpers {
       // 2. Prefix Match (e.g., "b" matches "B) Tachycardia")
       for (String opt in options) {
         String optLow = opt.toLowerCase().trim();
-        if (optLow.startsWith('$letter.') || optLow.startsWith('$letter)') || optLow.startsWith('$letter ')) {
+        if (optLow.startsWith('$letter.') || optLow.startsWith('$letter)')) {
           return opt;
         }
       }

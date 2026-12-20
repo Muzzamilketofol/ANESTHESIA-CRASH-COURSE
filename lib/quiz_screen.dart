@@ -92,7 +92,9 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Future<void> _initializeData() async {
-    await _fetchFlaggedQuestions();
+    unawaited(_fetchFlaggedQuestions().catchError((Object error) {
+      debugPrint('Could not refresh saved questions: $error');
+    }));
     await _fetchQuestions();
   }
 
@@ -228,17 +230,9 @@ class _QuizScreenState extends State<QuizScreen> {
         if (cached.isNotEmpty) {
           loadedQuestions = cached;
         } else {
-          var collectionRef = FirebaseFirestore.instance
-              .collection('mcq_volumes')
-              .doc(widget.bookTitle)
-              .collection('questions');
-          var snap = await collectionRef.get();
-          loadedQuestions = snap.docs.map((doc) {
-            var d = doc.data();
-            d['id'] = doc.id;
-            d['volumeId'] = widget.bookTitle;
-            return d;
-          }).toList();
+          loadedQuestions = await CacheService.fetchBookQuestions(
+            widget.bookTitle!,
+          );
           CacheService.saveQuestions(widget.bookTitle!, loadedQuestions);
         }
 
@@ -266,6 +260,7 @@ class _QuizScreenState extends State<QuizScreen> {
         }
       }
 
+      loadedQuestions = loadedQuestions.where((q) => !QuizHelpers.pendingReview(q)).toList();
       if (widget.isMockExam || widget.isReviewMode || widget.isDailyGrind) {
         loadedQuestions.shuffle();
         if (loadedQuestions.length > 100) loadedQuestions = loadedQuestions.sublist(0, 100);
@@ -339,8 +334,7 @@ class _QuizScreenState extends State<QuizScreen> {
     if (mounted) {
       if (showSnackbar && !widget.isReviewMode) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Progress Auto-Saved!'),
-          backgroundColor: Color(0xFF007AFF),
+          content: Text('Study progress saved.'),
           behavior: SnackBarBehavior.floating,
           duration: Duration(seconds: 2),
         ));
@@ -624,6 +618,62 @@ class _QuizScreenState extends State<QuizScreen> {
     }
   }
 
+  Widget _questionNavigation(BuildContext context) {
+    final index = _currentIndex;
+    final answered = _hasAnsweredMap[index] ?? false;
+    final selected = _selectedOptions[index] != null;
+    final canSkip = !answered && !selected &&
+        (!widget.isMockExam || (!_isSecondPass && !_skippedOnce.contains(index)));
+    final atEnd = index == _questions.length - 1;
+    final hasSkippedRemaining = _skippedOnce.any(
+      (other) => other != index && _selectedOptions[other] == null,
+    );
+    final finish = widget.isMockExam && _isSecondPass ? !hasSkippedRemaining : atEnd;
+    final label = finish
+        ? (widget.isMockExam ? 'Finish exam' : 'Finish chapter')
+        : 'Next question';
+    final colors = Theme.of(context).colorScheme;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(top: BorderSide(color: colors.outlineVariant)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+              child: Row(
+                children: [
+                  if (canSkip) ...[
+                    Flexible(
+                      child: OutlinedButton(
+                        onPressed: widget.isMockExam ? () => _skipMockQuestion(index) : _nextQuestion,
+                        child: Text(widget.isMockExam ? 'Skip once' : 'Skip', textAlign: TextAlign.center),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  Expanded(
+                    flex: 2,
+                    child: FilledButton(
+                      onPressed: selected || answered ? _nextQuestion : null,
+                      child: Text(label, textAlign: TextAlign.center),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -634,7 +684,7 @@ class _QuizScreenState extends State<QuizScreen> {
     }
     if (_questions.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Quiz Engine')),
+        appBar: AppBar(title: const Text('Practice questions')),
         body: const Center(child: Text('No questions found.')),
       );
     }
@@ -657,12 +707,10 @@ class _QuizScreenState extends State<QuizScreen> {
               Expanded(
                 child: Text(
                   widget.isMockExam
-                      ? (_isSecondPass
-                          ? 'Skipped: Q${_currentIndex + 1}/${_questions.length}'
-                          : 'Mock Exam: Q${_currentIndex + 1}/${_questions.length}')
-                      : widget.isReviewMode
-                          ? 'Review Bank: Q${_currentIndex + 1}/${_questions.length}'
-                          : 'Study: Q${_currentIndex + 1}/${_questions.length}',
+                      ? (_isSecondPass ? 'Skipped questions' : 'Mock exam')
+                      : widget.isReviewMode ? 'Answer review' : 'Chapter practice',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               if (widget.isMockExam)
@@ -712,6 +760,7 @@ class _QuizScreenState extends State<QuizScreen> {
             ),
           ),
         ),
+        bottomNavigationBar: _questionNavigation(context),
         body: PageView.builder(
           controller: _pageController,
           physics: const BouncingScrollPhysics(),
@@ -729,63 +778,74 @@ class _QuizScreenState extends State<QuizScreen> {
             bool hasAns = _hasAnsweredMap[pageIndex] ?? false;
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.all(20.0),
+              padding: EdgeInsets.symmetric(
+                horizontal: ((MediaQuery.sizeOf(context).width - 760) / 2)
+                    .clamp(20.0, double.infinity),
+                vertical: 20,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).primaryColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      q['chapterSource']?.toString() ?? 'Global Pool',
-                      style: TextStyle(
-                        color: Theme.of(context).primaryColor,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text('Question ${pageIndex + 1} of ${_questions.length}',
+                        style: Theme.of(context).textTheme.labelLarge),
+                      if (q['chapterSource'] case final chapter?)
+                        Text(chapter.toString(), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                    ],
                   ),
-                  const SizedBox(height: 16),
-
-                  if (q['imageUrl'] != null && q['imageUrl'].toString().isNotEmpty)
-                    QuizImagePreview(imageUrl: q['imageUrl'].toString()),
-
-                  Card(
-                    elevation: 0,
-                    color: Theme.of(context).cardColor,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Text(
-                        q['question']?.toString() ?? 'Error loading question text.',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          height: 1.4,
-                          letterSpacing: -0.3,
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              q['question']?.toString() ?? 'Question text unavailable.',
+                              style: Theme.of(context).textTheme.titleMedium?.copyWith(height: 1.55),
+                            ),
+                            if ((q['imageUrl']?.toString() ?? '').isNotEmpty) ...[
+                              const SizedBox(height: 14),
+                              QuizImagePreview(imageUrl: q['imageUrl'].toString()),
+                            ],
+                            if (!widget.isMockExam)
+                              Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: TextButton.icon(
+                                  icon: const Icon(Icons.flag_outlined, size: 17),
+                                  label: const Text('Report question'),
+                                  onPressed: () => QuizDialogs.showErrorReportDialog(
+                                    context: context,
+                                    currentQ: q,
+                                    bookTitle: widget.bookTitle,
+                                    chapterTitle: widget.chapterTitle,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
-
-                  ...qOptions.map((option) {
-                    final bool isCorrect = QuizHelpers.isAnswerCorrect(option, correctAns);
-                    final bool isSelected = selectedOpt == option;
-
-                    return QuizOptionCard(
+                  const SizedBox(height: 20),
+                  Text('Choose one answer', style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 10),
+                  for (final (optionIndex, option) in qOptions.indexed)
+                    QuizOptionCard(
                       option: option,
-                      isSelected: isSelected,
+                      index: optionIndex,
+                      isSelected: selectedOpt == option,
                       hasAnswered: hasAns,
                       isMockExam: widget.isMockExam,
-                      isCorrect: isCorrect,
+                      isCorrect: QuizHelpers.isAnswerCorrect(option, correctAns),
                       onTap: () => _handleOptionTap(option, pageIndex, correctAns),
-                    );
-                  }),
+                    ),
 
                   const SizedBox(height: 20),
 
@@ -796,90 +856,10 @@ class _QuizScreenState extends State<QuizScreen> {
                         context: context,
                         currentQ: q,
                       ),
-                      onReport: () => QuizDialogs.showErrorReportDialog(
-                        context: context,
-                        currentQ: q,
-                        bookTitle: widget.bookTitle,
-                        chapterTitle: widget.chapterTitle,
-                      ),
                     ),
                     const SizedBox(height: 20),
                   ],
 
-                  Builder(builder: (context) {
-                    bool canSkip = !hasAns &&
-                        selectedOpt == null &&
-                        (!widget.isMockExam ||
-                            (!_isSecondPass && !_skippedOnce.contains(pageIndex)));
-                    String nextButtonText;
-                    if (widget.isMockExam && _isSecondPass) {
-                      List<int> remaining = _skippedOnce
-                          .where((i) => _selectedOptions[i] == null && i != pageIndex)
-                          .toList();
-                      nextButtonText = remaining.isEmpty ? 'Finish Exam' : 'Next Question';
-                    } else if (pageIndex == _questions.length - 1) {
-                      nextButtonText = widget.isMockExam ? 'Finish Exam' : 'Finish Chapter';
-                    } else {
-                      nextButtonText = 'Next Question';
-                    }
-
-                    return Row(
-                      children: [
-                        if (canSkip)
-                          Expanded(
-                            flex: 1,
-                            child: SizedBox(
-                              height: 56,
-                              child: OutlinedButton(
-                                onPressed: widget.isMockExam
-                                    ? () => _skipMockQuestion(pageIndex)
-                                    : _nextQuestion,
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: widget.isMockExam
-                                      ? Colors.orange.shade400
-                                      : Colors.grey.shade500,
-                                  side: BorderSide(
-                                    color: widget.isMockExam
-                                        ? Colors.orange.shade400
-                                        : Colors.grey.shade600,
-                                    width: 1.5,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(100)),
-                                ),
-                                child: Text(
-                                  widget.isMockExam ? 'Skip (1x)' : 'Skip',
-                                  style: const TextStyle(
-                                      fontSize: 16, fontWeight: FontWeight.w600),
-                                ),
-                              ),
-                            ),
-                          ),
-                        if (canSkip) const SizedBox(width: 12),
-                        Expanded(
-                          flex: 2,
-                          child: SizedBox(
-                            height: 56,
-                            child: ElevatedButton(
-                              onPressed: (selectedOpt != null || hasAns) ? _nextQuestion : null,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF007AFF),
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(100)),
-                              ),
-                              child: Text(
-                                nextButtonText,
-                                style: const TextStyle(
-                                    fontSize: 16, fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  }),
                 ],
               ),
             );

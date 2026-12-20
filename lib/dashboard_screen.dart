@@ -10,11 +10,11 @@ import 'login_screen.dart';
 import 'quiz_screen.dart' deferred as quiz;
 import 'library_config.dart';
 import 'notebook_screen.dart' deferred as notebook;
-import 'onboarding_screen.dart';
-import 'main.dart';
 import 'cache_service.dart';
+import 'quiz/quiz_helpers.dart';
 import 'settings_screen.dart';
 import 'must_do_topics_screen.dart';
+import 'study_home.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -102,6 +102,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       }
     }
     
+    if (!mounted) return;
     setState(() {
       _pausedChapters = activePauses;
       _isLoading = false;
@@ -175,9 +176,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       onPressed: () async {
                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Downloading for offline use... ☁️'), duration: Duration(seconds: 2)));
                         try {
-                          await FirebaseFirestore.instance.collection('mcq_volumes').doc(book['bookTitle']).collection('questions').get(const GetOptions(source: Source.server));
+                          final volumeId = book['folder'] as String;
+                          final questions = await CacheService.fetchBookQuestions(
+                            volumeId,
+                            source: Source.server,
+                          );
+                          if (questions.isEmpty) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('This book has no questions to download.'),
+                                ),
+                              );
+                            }
+                            return;
+                          }
+                          await CacheService.saveQuestions(volumeId, questions);
                           if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Book is now available offline! ✅'), backgroundColor: Colors.green));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Book downloaded.'),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
                           }
                         } catch (e) {
                           if (context.mounted) {
@@ -214,19 +235,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                           )
                         : const Icon(Icons.chevron_right_rounded, color: Colors.grey),
-                      onTap: () async {
-                        Navigator.pop(context);
-                        
-                        final user = FirebaseAuth.instance.currentUser;
-                        // Beta testing: all chapters unlocked for all users
-                        bool hasAccess = user != null;
-
-                        if (!hasAccess) {
-                            _showPaywallDialog();
-                            return;
-                        }
-
-                        await quiz.loadLibrary(); if(context.mounted) Navigator.push(context, MaterialPageRoute(builder: (context) => quiz.QuizScreen(bookTitle: book['folder'], chapterTitle: chapterName, isMockExam: false))).then((_) => _loadPausedState());
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        _openQuiz(book: book['folder'] as String, chapter: chapterName);
                       },
                     );
                   },
@@ -242,507 +253,287 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
-
-    if (_isLoading) return Scaffold(backgroundColor: Theme.of(context).scaffoldBackgroundColor, body: const Center(child: CircularProgressIndicator()));
-
-    final List<Widget> pages = [
-      _buildHomeTab(context, user),
-      const SizedBox(), // Search intercept
-      const SizedBox(), // Planner intercept
-      const SettingsScreen(),
-    ];
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final studying = _selectedIndex == 0;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: studying
+          ? AppBar(
+              title: Row(
+                children: [
+                  Icon(Icons.monitor_heart_outlined, color: colors.primary),
+                  const SizedBox(width: 10),
+                  const Expanded(child: Text('Anesthesia Crash Course', overflow: TextOverflow.ellipsis)),
+                ],
+              ),
+              actions: [
+                IconButton(
+                  tooltip: 'Study analytics',
+                  icon: const Icon(Icons.insights_outlined),
+                  onPressed: () async {
+                    await analytics.loadLibrary();
+                    if (!context.mounted) return;
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => analytics.AnalyticsScreen()));
+                  },
+                ),
+              ],
+            )
+          : null,
+      body: studying
+          ? (_isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : _buildHomeTab(context))
+          : const SettingsScreen(),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (user?.isAnonymous ?? false)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF007AFF), Color(0xFF00C6FF)],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF007AFF).withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, -2),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.stars_rounded, color: Colors.white, size: 22),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Text(
-                      'Guest Mode — Create account for full access!',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                  ElevatedButton(
-                    onPressed: () async {
-                      await FirebaseAuth.instance.signOut();
-                      if (context.mounted) {
+            Material(
+              color: colors.primaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    Icon(Icons.person_outline, color: colors.onPrimaryContainer, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text('Guest session', style: TextStyle(color: colors.onPrimaryContainer))),
+                    TextButton(
+                      onPressed: () async {
+                        await FirebaseAuth.instance.signOut();
+                        if (!context.mounted) return;
                         Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(builder: (context) => const LoginScreen()),
-                          (route) => false,
+                          MaterialPageRoute(builder: (_) => const LoginScreen()),
+                          (_) => false,
                         );
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF007AFF),
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
+                      },
+                      child: const Text('Sign in'),
                     ),
-                    child: const Text(
-                      'Sign Up',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          BottomNavigationBar(
-            currentIndex: _selectedIndex,
-            backgroundColor: Theme.of(context).cardColor,
-            selectedItemColor: Theme.of(context).primaryColor,
-            unselectedItemColor: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.5) ?? Colors.grey,
-            type: BottomNavigationBarType.fixed,
-            onTap: (index) async {
-              if (index == 1) {
-                if (_featureFlags['search_enabled'] == true) {
-                  showSearch(context: context, delegate: GlobalSearchDelegate());
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Search is currently disabled.'), backgroundColor: Colors.orange));
-                }
-              } else if (index == 2) {
-                 await planner.loadLibrary(); if(context.mounted) Navigator.push(context, MaterialPageRoute(builder: (context) => planner.PlannerScreen()));
-              } else {
-                 setState(() => _selectedIndex = index);
+          NavigationBar(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: (index) async {
+              switch (index) {
+                case 1:
+                  if (_featureFlags['search_enabled'] == true) {
+                    await showSearch(context: context, delegate: GlobalSearchDelegate());
+                  } else {
+                    _notice('Search is currently unavailable.');
+                  }
+                case 2:
+                  await planner.loadLibrary();
+                  if (!context.mounted) return;
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => planner.PlannerScreen()));
+                default:
+                  setState(() => _selectedIndex = index);
+                  if (index == 0) {
+                    unawaited(_loadPausedState());
+                    unawaited(_checkForUpdate());
+                  }
               }
             },
-            items: const [
-              BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Home'),
-              BottomNavigationBarItem(icon: Icon(Icons.search_rounded), label: 'Search'),
-              BottomNavigationBarItem(icon: Icon(Icons.calendar_month_rounded), label: 'Planner'),
-              BottomNavigationBarItem(icon: Icon(Icons.settings_rounded), label: 'Settings'),
-            ]
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.space_dashboard_outlined), label: 'Study'),
+              NavigationDestination(icon: Icon(Icons.search_rounded), label: 'Search'),
+              NavigationDestination(icon: Icon(Icons.calendar_month_outlined), label: 'Planner'),
+              NavigationDestination(icon: Icon(Icons.settings_outlined), label: 'Settings'),
+            ],
           ),
         ],
       ),
-      body: SafeArea(child: pages[_selectedIndex]),
     );
   }
 
-  Widget _buildHomeTab(BuildContext context, User? user) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('Anesthesia Crash Course', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-              Row(
-                children: [
-                  IconButton(
-                    icon: Icon(themeNotifier.value == ThemeMode.dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded, color: Theme.of(context).primaryColor),
-                    onPressed: () {
-                      themeNotifier.value = themeNotifier.value == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
-                    },
-                  ),
-                  IconButton(icon: Icon(Icons.bar_chart_rounded, color: Theme.of(context).primaryColor), onPressed: () async { await analytics.loadLibrary(); if(context.mounted) Navigator.push(context, MaterialPageRoute(builder: (context) => analytics.AnalyticsScreen())); }),
-                ],
-              ),
-            ],
-          ),
-        ),
-          // ================= BROADCASTER BANNER =================
-          StreamBuilder<QuerySnapshot>(
-            stream: FirebaseFirestore.instance.collection('global_announcements').orderBy('timestamp', descending: true).limit(1).snapshots(),
-            builder: (context, snapshot) {
-              if (!snapshot.hasData || snapshot.data!.docs.isEmpty) return const SizedBox();
-              var doc = snapshot.data!.docs.first;
-              if (doc['isActive'] == false) return const SizedBox();
-              
-              // Check scheduled start/expiry for client-side scheduling
-              final data = doc.data() as Map<String, dynamic>;
-              final now = DateTime.now();
-              if (data.containsKey('scheduledStart') && data['scheduledStart'] != null) {
-                final start = (data['scheduledStart'] as Timestamp).toDate();
-                if (now.isBefore(start)) return const SizedBox();
-              }
-              if (data.containsKey('scheduledExpiry') && data['scheduledExpiry'] != null) {
-                final expiry = (data['scheduledExpiry'] as Timestamp).toDate();
-                if (now.isAfter(expiry)) return const SizedBox();
-              }
-              
-              return Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                color: Colors.blueAccent.withOpacity(0.15),
-                child: Row(
-                  children: [
-                    const Icon(Icons.campaign_rounded, color: Colors.blueAccent),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(doc['message'] ?? '', style: const TextStyle(fontWeight: FontWeight.w600, color: Colors.blueAccent))),
-                  ],
-                ),
-              );
-            }
-          ),
-          
-          if (_updateAvailable)
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.redAccent.withOpacity(0.1),
-                border: Border.all(color: Colors.redAccent),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.system_update_rounded, color: Colors.redAccent),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Text(
-                      'A database update is available! Go to Settings > Download Database.',
-                      style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                  ElevatedButton(
-                    onPressed: () => setState(() => _selectedIndex = 3),
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent, foregroundColor: Colors.white),
-                    child: const Text('Update'),
-                  ),
-                ],
-              ),
-            ),
-          
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: _loadPausedState,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Welcome back,', style: TextStyle(fontSize: 14, color: Colors.grey.shade500, fontWeight: FontWeight.w500)),
-                      const SizedBox(height: 4),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(child: Text(user?.email ?? 'Resident', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, letterSpacing: -0.5))),
-                        ],
-                      ),
-                      const SizedBox(height: 30),
+  void _notice(String text) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
 
-                // ================= DAILY GRIND BUTTON =================
-                if (_featureFlags['daily_grind_enabled'] == true)
-                InkWell(
-                  onTap: () async {
-                    bool isPremium = await _checkGlobalPremiumAccess();
+  Future<void> _openQuiz({
+    bool mock = false,
+    bool daily = false,
+    String? book,
+    String? chapter,
+  }) async {
+    if (!await _checkGlobalPremiumAccess()) {
+      if (mounted) _showPaywallDialog();
+      return;
+    }
+    await quiz.loadLibrary();
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => quiz.QuizScreen(
+      isMockExam: mock,
+      isGlobalMock: mock,
+      isDailyGrind: daily,
+      bookTitle: book,
+      chapterTitle: chapter,
+    )));
+    if (mounted) await _loadPausedState();
+  }
 
-                    if (!isPremium) {
-                       _showPaywallDialog();
-                       return;
-                    }
-                    await quiz.loadLibrary(); if(context.mounted) Navigator.push(context, MaterialPageRoute(builder: (context) => quiz.QuizScreen(isMockExam: false, isDailyGrind: true))).then((_) => _loadPausedState());
-                  },
-                  borderRadius: BorderRadius.circular(28),
-                  child: Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(color: Colors.green.shade600, borderRadius: BorderRadius.circular(28), boxShadow: [BoxShadow(color: Colors.green.withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 10))]),
-                    child: Row(
-                      children: [
-                        Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(16)), child: const Icon(Icons.autorenew_rounded, color: Colors.white, size: 32)),
-                        const SizedBox(width: 20),
-                        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('Daily Grind', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
-                          SizedBox(height: 4),
-                          Text('Spaced repetition review', style: TextStyle(color: Colors.white70, fontSize: 14)),
-                        ])),
-                        const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white70, size: 20)
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
+  Future<void> _reviewMock() async {
+    if (!await _checkGlobalPremiumAccess()) {
+      if (mounted) _showPaywallDialog();
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('last_mock_results');
+    if (raw == null) {
+      _notice('Take a mock exam to start a review.');
+      return;
+    }
+    try {
+      final results = jsonDecode(raw) as Map<String, dynamic>;
+      final questions = (results['wrongQuestions'] as List? ?? []).cast<Map<String, dynamic>>();
+      if (questions.isEmpty) {
+        _notice('You had no incorrect answers in your last mock.');
+        return;
+      }
+      await quiz.loadLibrary();
+      if (!mounted) return;
+      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => quiz.QuizScreen(
+        isMockExam: false,
+        isReviewMode: true,
+        preloadedQuestions: questions,
+        bookTitle: 'Mock Review',
+        chapterTitle: 'Last Mock Exam Errors',
+      )));
+    } catch (error) {
+      _notice('Previous mock results could not be opened.');
+    }
+  }
 
-                // ================= MOCK EXAM BUTTONS =================
-                if (_featureFlags['mock_exam_enabled'] == true)
-                Row(
-                  children: [
-                    Expanded(
-                      child: InkWell(
-                        onTap: () async {
-                          bool isPremium = await _checkGlobalPremiumAccess();
-                          if (!isPremium) {
-                             _showPaywallDialog();
-                             return;
-                          }
-                          await quiz.loadLibrary(); if(context.mounted) Navigator.push(context, MaterialPageRoute(builder: (context) => quiz.QuizScreen(isMockExam: true, isGlobalMock: true))).then((_) => _loadPausedState());
-                        },
-                        borderRadius: BorderRadius.circular(24),
-                        child: Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(color: const Color(0xFF007AFF), borderRadius: BorderRadius.circular(24), boxShadow: [BoxShadow(color: const Color(0xFF007AFF).withOpacity(0.3), blurRadius: 15, offset: const Offset(0, 8))]),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.psychology_rounded, color: Colors.white, size: 28)),
-                              const SizedBox(height: 16),
-                              const Text('Take Mock', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
-                              const SizedBox(height: 4),
-                              const Text('100 questions', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () async {
-                          bool isPremium = await _checkGlobalPremiumAccess();
-                          if (!isPremium) {
-                             _showPaywallDialog();
-                             return;
-                          }
-                          final prefs = await SharedPreferences.getInstance();
-                          final mockDataStr = prefs.getString('last_mock_results');
-                          if (mockDataStr == null) {
-                            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No previous mock exam found! Take one first.'), backgroundColor: Colors.orange));
-                            return;
-                          }
-                          try {
-                            final mockData = jsonDecode(mockDataStr);
-                            final List<dynamic> wrongQList = mockData['wrongQuestions'] ?? [];
-                            if (wrongQList.isEmpty) {
-                              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('You got all questions right in your last mock! 🎉'), backgroundColor: Colors.green));
-                              return;
-                            }
-                            List<Map<String, dynamic>> wrongQuestions = List<Map<String, dynamic>>.from(wrongQList);
-                            await quiz.loadLibrary(); 
-                            if(context.mounted) {
-                              Navigator.push(context, MaterialPageRoute(builder: (context) => quiz.QuizScreen(isMockExam: false, isReviewMode: true, preloadedQuestions: wrongQuestions, bookTitle: 'Mock Review', chapterTitle: 'Last Mock Exam Errors')));
-                            }
-                          } catch (e) {
-                            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Error loading previous mock data.'), backgroundColor: Colors.red));
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(24),
-                        child: Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(color: Colors.deepPurple.shade500, borderRadius: BorderRadius.circular(24), boxShadow: [BoxShadow(color: Colors.deepPurple.withOpacity(0.3), blurRadius: 15, offset: const Offset(0, 8))]),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.history_rounded, color: Colors.white, size: 28)),
-                              const SizedBox(height: 16),
-                              const Text('Review Last', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
-                              const SizedBox(height: 4),
-                              const Text('Wrong answers', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
+  List<StudyEntry> _savedSessions() {
+    final result = <StudyEntry>[];
+    for (final key in _pausedChapters) {
+      final matches = bookData.where((book) => key.startsWith('progress_${book['folder']}_')).toList()
+        ..sort((a, b) => (b['folder'] as String).length.compareTo((a['folder'] as String).length));
+      final fallback = key.substring('progress_'.length).split('_');
+      if (matches.isEmpty && fallback.length < 2) continue;
+      final volume = matches.isEmpty ? fallback.first : matches.first['folder'] as String;
+      final chapter = key.substring('progress_${volume}_'.length);
+      if (chapter.isEmpty) continue;
+      result.add(StudyEntry(
+        title: chapter,
+        detail: matches.isEmpty ? volume : matches.first['bookTitle'] as String,
+        icon: Icons.play_arrow_rounded,
+        onTap: () => _openQuiz(book: volume, chapter: chapter),
+        onRemove: () async {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.remove(key);
+          if (mounted) await _loadPausedState();
+        },
+      ));
+    }
+    return result;
+  }
 
-                // ================= MUST DO MCQs BUTTON =================
-                InkWell(
-                  onTap: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => const MustDoTopicsScreen()));
-                  },
-                  borderRadius: BorderRadius.circular(28),
-                  child: Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(28), boxShadow: [BoxShadow(color: Colors.redAccent.withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 10))]),
-                    child: Row(
-                      children: [
-                        Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(16)), child: const Icon(Icons.whatshot_rounded, color: Colors.white, size: 32)),
-                        const SizedBox(width: 20),
-                        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('Must Do MCQs', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
-                          SizedBox(height: 4),
-                          Text('Curated high-yield difficult topics', style: TextStyle(color: Colors.white70, fontSize: 14)),
-                        ])),
-                        const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white70, size: 20)
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // ================= NOTEBOOK BUTTON =================
-                if (_featureFlags['notebook_enabled'] == true)
-                InkWell(
-                  onTap: () async { await notebook.loadLibrary(); if(context.mounted) Navigator.push(context, MaterialPageRoute(builder: (context) => notebook.NotebookScreen())).then((_) => _loadPausedState()); },
-                  borderRadius: BorderRadius.circular(28),
-                  child: Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(color: Colors.orange.shade500, borderRadius: BorderRadius.circular(28), boxShadow: [BoxShadow(color: Colors.orange.withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 10))]),
-                    child: Row(
-                      children: [
-                        Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(16)), child: const Icon(Icons.menu_book_rounded, color: Colors.white, size: 32)),
-                        const SizedBox(width: 20),
-                        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('My Notebook', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
-                          SizedBox(height: 4),
-                          Text('Read or quiz your bookmarked questions', style: TextStyle(color: Colors.white70, fontSize: 14)),
-                        ])),
-                        const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white70, size: 20)
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 36),
-
-                if (_pausedChapters.isNotEmpty) ...[
-                  Text('CONTINUE STUDYING', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.grey.shade500, letterSpacing: 1.2)),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    height: 90,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _pausedChapters.length,
-                      itemBuilder: (context, index) {
-                        String rawKey = _pausedChapters.elementAt(index);
-                        List<String> parts = rawKey.split('_'); 
-                        if (parts.length < 3) return const SizedBox();
-                        String book = parts[1];
-                        String chapter = parts.sublist(2).join('_');
-
-                        return Stack(
-                          children: [
-                            Container(
-                              margin: const EdgeInsets.only(right: 16),
-                              width: 240,
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                borderRadius: BorderRadius.circular(20), 
-                                border: Border.all(color: Colors.orange.shade200, width: 2)
-                              ),
-                              child: InkWell(
-                                onTap: () async { await quiz.loadLibrary(); if(context.mounted) Navigator.push(context, MaterialPageRoute(builder: (context) => quiz.QuizScreen(bookTitle: book, chapterTitle: chapter, isMockExam: false))).then((_) => _loadPausedState()); },
-                                borderRadius: BorderRadius.circular(20),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16.0),
-                                  child: Row(
-                                    children: [
-                                      Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.orange.shade50, borderRadius: BorderRadius.circular(12)), child: Icon(Icons.pause_rounded, color: Colors.orange.shade700)),
-                                      const SizedBox(width: 12),
-                                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                                        Text(book, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: Colors.grey.shade500, fontWeight: FontWeight.w600)),
-                                        const SizedBox(height: 2),
-                                        Text(chapter, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, letterSpacing: -0.3)),
-                                      ])),
-                                      const SizedBox(width: 24), // Space for close button
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              top: 0,
-                              right: 16,
-                              child: IconButton(
-                                icon: const Icon(Icons.cancel_rounded, color: Colors.grey, size: 22),
-                                onPressed: () async {
-                                  final prefs = await SharedPreferences.getInstance();
-                                  await prefs.remove(rawKey);
-                                  _loadPausedState();
-                                },
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 36),
-                ],
-
-                Text('LIBRARY', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.grey.shade500, letterSpacing: 1.2)),
-                const SizedBox(height: 16),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: MediaQuery.of(context).size.width > 1200 ? 5 : MediaQuery.of(context).size.width > 800 ? 4 : MediaQuery.of(context).size.width > 600 ? 3 : 2, 
-                    crossAxisSpacing: 16, 
-                    mainAxisSpacing: 16, 
-                    childAspectRatio: 0.85
-                  ),
-                  itemCount: bookData.length,
-                  itemBuilder: (context, index) {
-                    final book = bookData[index];
-                    return InkWell(
-                      onTap: () => _openChapterMenu(context, book),
-                      borderRadius: BorderRadius.circular(24),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Theme.of(context).cardColor, Theme.of(context).cardColor.withOpacity(0.8)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(24), 
-                          boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))],
-                          border: Border.all(color: Theme.of(context).primaryColor.withOpacity(0.1), width: 1),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(20.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Theme.of(context).primaryColor.withOpacity(0.15), borderRadius: BorderRadius.circular(16)), child: Icon(Icons.menu_book_rounded, color: Theme.of(context).primaryColor, size: 28)),
-                              const Spacer(),
-                              Text(book['bookTitle'], style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold, fontSize: 16, height: 1.2, letterSpacing: -0.5)),
-                              const SizedBox(height: 6),
-                              Text('${(book['chapters'] as List).length} Chapters', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), fontSize: 13, fontWeight: FontWeight.w600)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
+  Widget _buildHomeTab(BuildContext context) {
+    final daily = StudyEntry(
+      title: 'Daily review',
+      detail: 'Revisit questions with spaced repetition.',
+      icon: Icons.refresh_rounded,
+      onTap: () => _openQuiz(daily: true),
+    );
+    final mock = StudyEntry(
+      title: 'Start a mock exam',
+      detail: 'Practice with a timed 100-question exam.',
+      icon: Icons.timer_outlined,
+      onTap: () => _openQuiz(mock: true),
+    );
+    final topics = StudyEntry(
+      title: 'High-yield topics',
+      detail: 'Study focused question sets by topic.',
+      icon: Icons.layers_outlined,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const MustDoTopicsScreen()),
       ),
-    ),
-  ],
-  );
-}
+    );
+    final showMock = _featureFlags['mock_exam_enabled'] == true;
+    final showDaily = _featureFlags['daily_grind_enabled'] == true;
+    return StudyHome(
+      focus: showDaily ? daily : (showMock ? mock : topics),
+      sessions: _savedSessions(),
+      books: [
+        for (final book in bookData)
+          StudyEntry(
+            title: book['bookTitle'] as String,
+            detail: (book['chapters'] as List).length == 1 ? '1 chapter' : '${(book['chapters'] as List).length} chapters',
+            icon: Icons.menu_book_outlined,
+            onTap: () => _openChapterMenu(context, book),
+          ),
+      ],
+      practice: [
+        if (showDaily && showMock) mock,
+        if (showMock)
+          StudyEntry(
+            title: 'Review last mock',
+            detail: 'Retry questions you missed.',
+            icon: Icons.history_rounded,
+            onTap: _reviewMock,
+          ),
+        if (showDaily || showMock) topics,
+        if (_featureFlags['notebook_enabled'] == true)
+          StudyEntry(
+            title: 'Saved questions',
+            detail: 'Open your notebook and bookmarks.',
+            icon: Icons.bookmark_outline_rounded,
+            onTap: () async {
+              await notebook.loadLibrary();
+              if (!context.mounted) return;
+              await Navigator.of(context).push(MaterialPageRoute(builder: (_) => notebook.NotebookScreen()));
+              if (mounted) await _loadPausedState();
+            },
+          ),
+      ],
+      onRefresh: _loadPausedState,
+      notice: Column(
+        children: [
+          StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+            stream: FirebaseFirestore.instance.collection('global_announcements')
+                .orderBy('timestamp', descending: true).limit(1).snapshots(),
+            builder: (context, snapshot) {
+              final docs = snapshot.data?.docs;
+              if (docs == null || docs.isEmpty) return const SizedBox.shrink();
+              final data = docs.first.data();
+              final start = data['scheduledStart'] as Timestamp?;
+              final end = data['scheduledExpiry'] as Timestamp?;
+              final now = DateTime.now();
+              final message = data['message'] as String? ?? '';
+              if (data['isActive'] == false || message.isEmpty ||
+                  (start != null && now.isBefore(start.toDate())) ||
+                  (end != null && now.isAfter(end.toDate()))) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Card(child: ListTile(leading: const Icon(Icons.campaign_outlined), title: Text(message))),
+              );
+            },
+          ),
+          if (_updateAvailable)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Card(
+                child: ListTile(
+                  leading: const Icon(Icons.download_outlined),
+                  title: const Text('Question bank update available'),
+                  trailing: TextButton(onPressed: () => setState(() => _selectedIndex = 3), child: const Text('Update')),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 // ================= THE GLOBAL SEARCH ENGINE =================
 class GlobalSearchDelegate extends SearchDelegate {
-  static List<Map<String, dynamic>> _allQuestions = [];
-  static bool _isLoaded = false;
+  List<Map<String, dynamic>> _allQuestions = [];
+  bool _isLoaded = false;
 
   @override
   ThemeData appBarTheme(BuildContext context) {
@@ -763,7 +554,7 @@ class GlobalSearchDelegate extends SearchDelegate {
       for (var book in bookData) {
         final cached = CacheService.getCachedQuestions(book['folder']);
         if (cached.isNotEmpty) {
-           temp.addAll(cached);
+           temp.addAll(cached.where((q) => !QuizHelpers.pendingReview(q)));
         }
       }
       _allQuestions = temp;
@@ -800,7 +591,7 @@ class GlobalSearchDelegate extends SearchDelegate {
           children: [
             Icon(Icons.search_rounded, size: 64, color: Colors.grey.withOpacity(0.5)),
             const SizedBox(height: 16),
-            Text('Search across 3,600+ questions', style: TextStyle(color: Colors.grey.withOpacity(0.7), fontSize: 16)),
+            Text('Search the question bank', style: TextStyle(color: Colors.grey.withOpacity(0.7), fontSize: 16)),
           ],
         ),
       );

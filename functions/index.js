@@ -1,119 +1,144 @@
-const functions = require("firebase-functions");
+const functions = require("firebase-functions/v1");
 const admin = require("firebase-admin");
-const https = require("https");
 
 admin.initializeApp();
 
-/**
- * Callable Cloud Function: explainQuestion
- * Proxies Gemini AI requests so that the Gemini API Key is never exposed to client browsers or apps.
- * Requires the caller to be an authenticated Firebase user.
- */
-exports.explainQuestion = functions.https.onCall(async (data, context) => {
-  // 1. Verify caller is authenticated
-  if (!context.auth) {
-    throw new functions.https.HttpsError(
-      "unauthenticated",
-      "User must be authenticated to use the AI Tutor."
-    );
-  }
+const HttpsError = functions.https.HttpsError;
 
-  const question = data.question;
-  const explanation = data.explanation || "None";
-
-  if (!question) {
-    throw new functions.https.HttpsError(
-      "invalid-argument",
-      "The 'question' argument is required."
-    );
-  }
-
-  // 2. Fetch Gemini API key securely from Firestore config/api_keys or environment variable
-  let apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    try {
-      const configSnap = await admin.firestore().collection("config").doc("api_keys").get();
-      apiKey = configSnap.data()?.gemini;
-    } catch (e) {
-      console.error("Error reading config/api_keys doc from Firestore:", e);
+exports.explainQuestion = functions
+  .runWith({ secrets: ["GEMINI_API_KEY"] })
+  .https.onCall(async (data, context) => {
+    if (!context.auth) {
+      throw new HttpsError("unauthenticated", "Sign in to use AI Tutor.");
     }
-  }
 
-  if (!apiKey || apiKey === "YOUR_API_KEY_HERE") {
-    throw new functions.https.HttpsError(
-      "failed-precondition",
-      "Gemini API key is not configured on the server."
-    );
-  }
+    const question = data?.question;
+    const explanation = data?.explanation ?? "";
+    if (typeof question !== "string" || !question.trim() || question.length > 12000 ||
+        typeof explanation !== "string" || explanation.length > 16000) {
+      throw new HttpsError("invalid-argument", "Supply a question and an optional explanation within the length limits.");
+    }
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      throw new HttpsError("failed-precondition", "AI Tutor is unavailable.");
+    }
 
-  // 3. Construct the prompt
-  const prompt = `You are an expert anesthesiology mentor guiding an individual doctor preparing for their FCPS Anesthesiology exam. 
-
-Please explain this medical question clearly and concisely in a highly professional tone. Format your response using clean bullet points. Break down exactly why the correct answer is right, and briefly explain why the other options are incorrect.
-
-At the end of your response, provide a section titled "FCPS Exam Pearls" containing 2 to 3 high-yield, easily memorizable facts related to this topic.
-
-Do not use emojis, unnecessary text formatting, or conversational filler. Do not end the response by prompting the user or asking if they have more questions.
+    const prompt = `You are an expert anesthesiology mentor helping a doctor prepare for the FCPS Anesthesiology exam.
+Explain why the correct answer is right and why each remaining option is incorrect. Use concise bullets.
+End with two or three high-yield facts under "FCPS Exam Pearls".
 
 Question: ${question}
-Provided Explanation: ${explanation}
-`;
+Provided explanation: ${explanation || "None"}`;
 
-  // 4. Call Gemini 2.5 Flash API via REST
-  const postData = JSON.stringify({
-    contents: [
-      {
-        parts: [{ text: prompt }]
+    try {
+      const response = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+          signal: AbortSignal.timeout(18000),
+        },
+      );
+      if (!response.ok) {
+        functions.logger.warn("Gemini request failed", { status: response.status });
+        throw new HttpsError("unavailable", "AI Tutor is temporarily unavailable.");
       }
-    ]
-  });
-
-  const options = {
-    hostname: "generativelanguage.googleapis.com",
-    path: `/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Content-Length": Buffer.byteLength(postData)
+      const result = await response.json();
+      const text = result.candidates?.[0]?.content?.parts
+        ?.filter((part) => typeof part.text === "string")
+        .map((part) => part.text)
+        .join("\n")
+        .trim();
+      if (!text) {
+        throw new HttpsError("unavailable", "AI Tutor returned no explanation.");
+      }
+      return { explanation: text };
+    } catch (error) {
+      if (error instanceof HttpsError) throw error;
+      functions.logger.warn("Gemini request could not complete", { name: error.name });
+      throw new HttpsError("unavailable", "AI Tutor is temporarily unavailable.");
     }
-  };
-
-  return new Promise((resolve, reject) => {
-    const req = https.request(options, (res) => {
-      let body = "";
-      res.on("data", (chunk) => (body += chunk));
-      res.on("end", () => {
-        try {
-          const parsed = JSON.parse(body);
-          if (res.statusCode !== 200) {
-            console.error("Gemini API error payload:", body);
-            reject(
-              new functions.https.HttpsError(
-                "internal",
-                `Gemini API error: ${parsed.error?.message || body}`
-              )
-            );
-            return;
-          }
-
-          let responseText = "Sorry, the AI could not generate an explanation.";
-          if (parsed.candidates && parsed.candidates.length > 0) {
-            responseText = parsed.candidates[0].content.parts[0].text;
-          }
-          resolve({ explanation: responseText });
-        } catch (err) {
-          console.error("Error parsing response body:", err, body);
-          reject(new functions.https.HttpsError("internal", "Failed to parse Gemini response"));
-        }
-      });
-    });
-
-    req.on("error", (e) => {
-      console.error("Network error calling Gemini API:", e);
-      reject(new functions.https.HttpsError("internal", `HTTP request failed: ${e.message}`));
-    });
-
-    req.write(postData);
-    req.end();
   });
-});
+
+const htmlCharacters = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+function escapeHtml(value) {
+  return String(value ?? "").slice(0, 254).replace(/[&<>"']/g, (char) => htmlCharacters[char]);
+}
+
+async function sendEmail(config, recipient, subject, html) {
+  const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      service_id: config.serviceId,
+      template_id: config.templateId,
+      user_id: config.publicKey,
+      accessToken: config.privateKey,
+      template_params: { to_email: recipient, subject, message_html: html },
+    }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) {
+    throw new Error(`EmailJS returned HTTP ${response.status}`);
+  }
+}
+
+exports.sendRegistrationEmail = functions
+  .runWith({ secrets: ["EMAILJS_CONFIG"] })
+  .firestore.document("users/{uid}")
+  .onCreate(async (snapshot, context) => {
+    const profile = snapshot.data();
+    const { uid } = context.params;
+    if (profile.isGuest === true || !profile.name) return;
+
+    const account = await admin.auth().getUser(uid);
+    if (!account.email || account.providerData.length === 0) return;
+    const config = JSON.parse(process.env.EMAILJS_CONFIG || "{}");
+    if (!config.serviceId || !config.templateId || !config.publicKey ||
+        !config.privateKey || !config.adminEmail) {
+      functions.logger.error("Registration email configuration is incomplete.");
+      return;
+    }
+
+    const record = admin.firestore().collection("registration_email_events").doc(uid);
+    const shouldSend = await admin.firestore().runTransaction(async (transaction) => {
+      if ((await transaction.get(record)).exists) return false;
+      transaction.create(record, {
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+      return true;
+    });
+    if (!shouldSend) return;
+
+    const approved = profile.status === "approved";
+    const adminMessage = [
+      "A new user registered in Anesthesia Crash Course.",
+      `<b>Name:</b> ${escapeHtml(profile.name)}`,
+      `<b>Email:</b> ${escapeHtml(account.email)}`,
+      `<b>Phone:</b> ${escapeHtml(profile.phone)}`,
+      `<b>User ID:</b> ${escapeHtml(uid)}`,
+      approved ? "Account access has been granted." : "Please review their access in the admin panel.",
+    ].join("<br>");
+    const deliveries = [
+      sendEmail(config, config.adminEmail, "New Anesthesia Crash Course registration", adminMessage),
+    ];
+    if (approved) {
+      deliveries.push(sendEmail(
+        config,
+        account.email,
+        "Welcome to Anesthesia Crash Course",
+        "Your account has been approved. You now have access to the question bank.",
+      ));
+    }
+    const results = await Promise.allSettled(deliveries);
+    for (const result of results) {
+      if (result.status === "rejected") {
+        functions.logger.error("A registration email could not be sent", { uid });
+      }
+    }
+  });

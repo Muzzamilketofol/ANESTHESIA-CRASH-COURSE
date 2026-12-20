@@ -37,8 +37,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: fonts/Inter.ttf
   assets:
     - assets/
+    - fonts/Inter-OFL.txt
 
 flutter_launcher_icons:
   android: true

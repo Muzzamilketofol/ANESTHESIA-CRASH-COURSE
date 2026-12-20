@@ -66,8 +66,7 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     match /config/api_keys {
-      allow read: if isAuthenticated();
-      allow write: if isAdmin();
+      allow read, write: if false;
     }
   }
 }

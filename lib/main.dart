@@ -3,7 +3,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 import 'firebase_options.dart';
@@ -13,14 +12,28 @@ import 'onboarding_screen.dart';
 import 'waiting_room_screen.dart';
 import 'library_config.dart';
 import 'cache_service.dart';
+import 'study_theme.dart';
 
 final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(ThemeMode.system);
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  
-  await CacheService.init();
+  const demo = bool.fromEnvironment('LOCAL_EMULATORS');
+  await Firebase.initializeApp(
+    options: demo
+        ? const FirebaseOptions(
+            apiKey: 'demo-local',
+            appId: '1:123456:web:00000000000000001',
+            messagingSenderId: '123456',
+            projectId: 'demo-anesthesia-release',
+            authDomain: 'demo-anesthesia-release.firebaseapp.com',
+          )
+        : DefaultFirebaseOptions.currentPlatform,
+  );
+  if (demo) {
+    await FirebaseAuth.instance.useAuthEmulator('127.0.0.1', 8913);
+    FirebaseFirestore.instance.useFirestoreEmulator('127.0.0.1', 8912);
+  }
 
   if (!kIsWeb) {
     await FirebaseAppCheck.instance.activate(
@@ -35,14 +48,17 @@ void main() async {
     cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
   );
 
+  await CacheService.init();
   await loadLibraryConfig();
   // Fire and forget background caching
-  // preloadAllMCQsInBackground(); 
+  // preloadAllMCQsInBackground();
 
   final prefs = await SharedPreferences.getInstance();
   final savedTheme = prefs.getString('theme_mode');
-  if (savedTheme == 'light') themeNotifier.value = ThemeMode.light;
-  else if (savedTheme == 'dark') themeNotifier.value = ThemeMode.dark;
+  if (savedTheme == 'light')
+    themeNotifier.value = ThemeMode.light;
+  else if (savedTheme == 'dark')
+    themeNotifier.value = ThemeMode.dark;
 
   runApp(const MyApp());
 }
@@ -59,80 +75,10 @@ class MyApp extends StatelessWidget {
           title: 'Anesthesia Crash Course',
           debugShowCheckedModeBanner: false,
           themeMode: currentMode,
-          // --- LIGHT THEME ---
-          theme: ThemeData(
-            brightness: Brightness.light,
-            textTheme: GoogleFonts.interTextTheme(ThemeData.light().textTheme).apply(
-              bodyColor: const Color(0xFF0A192F), 
-              displayColor: const Color(0xFF0A192F),
-            ),
-            primaryColor: const Color(0xFF007AFF), 
-            scaffoldBackgroundColor: const Color(0xFFF8F9FA), 
-            cardColor: Colors.white, 
-            appBarTheme: AppBarTheme(
-              backgroundColor: const Color(0xFFF8F9FA),
-              foregroundColor: const Color(0xFF0A192F),
-              elevation: 0,
-              centerTitle: true,
-              iconTheme: const IconThemeData(color: Color(0xFF007AFF)),
-              titleTextStyle: GoogleFonts.inter(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF0A192F),
-                letterSpacing: -0.5,
-              ),
-            ),
-            colorScheme: const ColorScheme.light(
-              primary: Color(0xFF007AFF),
-              secondary: Color(0xFF007AFF),
-              surface: Colors.white,
-              background: Color(0xFFF8F9FA),
-            ),
-            pageTransitionsTheme: const PageTransitionsTheme(
-              builders: {
-                TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-                TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-              },
-            ),
-          ),
-          // --- DARK THEME (SLEEK MEDICAL MODERN) ---
-          darkTheme: ThemeData(
-            brightness: Brightness.dark,
-            textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme).apply(
-              bodyColor: const Color(0xFFE6F1FF), // Crisp White
-              displayColor: const Color(0xFFE6F1FF),
-            ),
-            primaryColor: const Color(0xFF64FFDA), // Vibrant Cyan
-            scaffoldBackgroundColor: const Color(0xFF0A192F), // Deep Navy
-            cardColor: const Color(0xFF112240), // Slightly lighter Navy for cards
-            appBarTheme: AppBarTheme(
-              backgroundColor: const Color(0xFF0A192F),
-              foregroundColor: const Color(0xFFE6F1FF),
-              elevation: 0,
-              centerTitle: true,
-              iconTheme: const IconThemeData(color: Color(0xFF64FFDA)),
-              titleTextStyle: GoogleFonts.inter(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFFE6F1FF),
-                letterSpacing: -0.5,
-              ),
-            ),
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF64FFDA),
-              secondary: Color(0xFF64FFDA),
-              surface: Color(0xFF112240),
-              background: Color(0xFF0A192F),
-            ),
-            pageTransitionsTheme: const PageTransitionsTheme(
-              builders: {
-                TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-                TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-              },
-            ),
-          ),
-      home: const RootGuard(),
-    );
+          theme: buildStudyTheme(Brightness.light),
+          darkTheme: buildStudyTheme(Brightness.dark),
+          home: const RootGuard(),
+        );
       },
     );
   }
@@ -156,6 +102,7 @@ class _RootGuardState extends State<RootGuard> {
 
   Future<void> _checkIntro() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       _hasSeenIntro = prefs.getBool('has_seen_intro') ?? false;
     });
@@ -164,7 +111,10 @@ class _RootGuardState extends State<RootGuard> {
   @override
   Widget build(BuildContext context) {
     if (_hasSeenIntro == null) {
-      return Scaffold(backgroundColor: Theme.of(context).scaffoldBackgroundColor, body: const Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        body: const Center(child: CircularProgressIndicator()),
+      );
     }
     if (!_hasSeenIntro!) {
       return const OnboardingScreen();
@@ -173,60 +123,64 @@ class _RootGuardState extends State<RootGuard> {
   }
 }
 
-// ================== THE REAL-TIME SECURITY GUARD ==================
-class AuthGuard extends StatelessWidget {
+class AuthGuard extends StatefulWidget {
   const AuthGuard({super.key});
+
+  @override
+  State<AuthGuard> createState() => _AuthGuardState();
+}
+
+class _AuthGuardState extends State<AuthGuard> {
+  late final _authChanges = FirebaseAuth.instance.authStateChanges();
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(
-      stream: FirebaseAuth.instance.authStateChanges(),
-      builder: (context, authSnapshot) {
-        if (authSnapshot.connectionState == ConnectionState.waiting) {
-          // Updated to use Theme colors
-          return Scaffold(backgroundColor: Theme.of(context).scaffoldBackgroundColor, body: const Center(child: CircularProgressIndicator()));
+      stream: _authChanges,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
+        final user = snapshot.data;
+        if (user == null) return const LoginScreen();
+        if (user.isAnonymous) return DashboardScreen(key: ValueKey(user.uid));
+        return _SignedInHome(key: ValueKey(user.uid), uid: user.uid);
+      },
+    );
+  }
+}
 
-        final user = authSnapshot.data;
+class _SignedInHome extends StatefulWidget {
+  const _SignedInHome({super.key, required this.uid});
 
-        if (user == null) {
-          return const LoginScreen();
+  final String uid;
+
+  @override
+  State<_SignedInHome> createState() => _SignedInHomeState();
+}
+
+class _SignedInHomeState extends State<_SignedInHome> {
+  late final _profile = FirebaseFirestore.instance
+      .collection('users')
+      .doc(widget.uid)
+      .snapshots();
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: _profile,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
-
-        return StreamBuilder<DocumentSnapshot>(
-          stream: FirebaseFirestore.instance.collection('users').doc(user.uid).snapshots(),
-          builder: (context, docSnapshot) {
-            if (docSnapshot.connectionState == ConnectionState.waiting) {
-              return Scaffold(backgroundColor: Theme.of(context).scaffoldBackgroundColor, body: const Center(child: CircularProgressIndicator()));
-            }
-
-            if (docSnapshot.hasData && docSnapshot.data!.exists) {
-              final userData = docSnapshot.data!.data() as Map<String, dynamic>;
-              final cloudSessionId = userData['currentSession'] as String?;
-
-              return FutureBuilder<SharedPreferences>(
-                future: SharedPreferences.getInstance(),
-                builder: (context, prefsSnapshot) {
-                  if (!prefsSnapshot.hasData) return Scaffold(backgroundColor: Theme.of(context).scaffoldBackgroundColor, body: const SizedBox());
-
-
-
-                  if (user.isAnonymous) {
-                    return const DashboardScreen();
-                  }
-
-                  if (userData['status'] == 'pending') {
-                    return const WaitingRoomScreen();
-                  }
-
-                  return const DashboardScreen();
-                },
-              );
-            }
-
-            return const DashboardScreen();
-          },
-        );
+        if (snapshot.data?.data()?['status'] == 'pending') {
+          return const WaitingRoomScreen();
+        }
+        return const DashboardScreen();
       },
     );
   }
