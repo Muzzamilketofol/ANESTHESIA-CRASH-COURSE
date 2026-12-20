@@ -1,0 +1,128 @@
+name: PWA test build
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a 7-day Firebase staging preview
+        type: boolean
+        default: false
+  push:
+    branches: [codex/pwa-release-review]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      project: ${{ steps.compile.outputs.project }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'codex/pwa-release-review' }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - uses: subosito/flutter-action@835556bdbcaad4a6dc140fd68af2662b10a53df4 # v2
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+      - name: Require main for manual deployment
+        if: inputs.publish && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Select main in Run workflow. The app source is the review branch."
+          exit 1
+      - name: Test the review branch
+        run: |
+          echo "Review commit $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          flutter pub get --enforce-lockfile
+          flutter test --no-pub
+          node functions/test/index.test.js
+      - name: Compile and package the offline PWA
+        id: compile
+        env:
+          PUBLISH: ${{ inputs.publish }}
+          FIREBASE_STAGING_WEB_CONFIG: ${{ vars.FIREBASE_STAGING_WEB_CONFIG }}
+        run: |
+          set -euo pipefail
+          if [[ "$PUBLISH" == true ]]; then
+            project=$(python3 scripts/prepare_preview.py)
+            echo "project=$project" >> "$GITHUB_OUTPUT"
+            flags=(--dart-define=STAGING_PREVIEW=true --dart-define-from-file=build/staging.json)
+          else
+            flags=(--dart-define=LOCAL_EMULATORS=true)
+            echo "Emulator build only. See PREVIEW.md to publish a staging URL." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          flutter build web --release --no-pub --no-web-resources-cdn "${flags[@]}"
+          cp scripts/preview_bank.json build/web/database_bundle.json
+          if [[ "$PUBLISH" == true ]]; then
+            grep -Fq "$project" build/web/main.dart.js
+            python3 scripts/package_web.py build/web --hosting
+          else
+            python3 scripts/package_web.py build/web
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pwa-test
+          path: build/web/
+          if-no-files-found: error
+          retention-days: 7
+
+  preview:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: firebase-staging
+    concurrency: firebase-staging-preview
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: pwa-test
+          path: web
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools@14.27.0
+      - name: Deploy only to the staging preview channel
+        env:
+          ACCOUNT: ${{ secrets.FIREBASE_STAGING_SERVICE_ACCOUNT }}
+          PROJECT: ${{ needs.build.outputs.project }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$ACCOUNT" ]]; then
+            echo "::error::Set FIREBASE_STAGING_SERVICE_ACCOUNT in firebase-staging. See PREVIEW.md."
+            exit 1
+          fi
+          umask 077
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/staging-key.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          project = os.environ['PROJECT']
+          account = json.loads(os.environ['ACCOUNT'])
+          if (not re.fullmatch('[a-z][a-z0-9-]{4,28}[a-z0-9]', project)
+              or project in ('anesthesia-crash-course', 'anesthesiacrashcourse')
+              or account.get('type') != 'service_account' or account.get('project_id') != project):
+              raise SystemExit('A matching staging service account is required')
+          pathlib.Path(os.environ['GOOGLE_APPLICATION_CREDENTIALS']).write_text(json.dumps(account))
+          # No repository checkout, production targets or predeploy hooks in this job.
+          pathlib.Path('firebase.json').write_text(json.dumps({'hosting': {
+              'public': 'web', 'site': project,
+              'headers': [{'source': '**', 'headers': [{'key': 'Cache-Control', 'value': 'no-cache'}]}],
+              'rewrites': [{'source': '**', 'destination': '/index.html'}]
+          }}))
+          PY
+          unset ACCOUNT
+          firebase hosting:channel:deploy pwa-test --project "$PROJECT" --expires 7d \
+            --non-interactive --no-authorized-domains --json > result.json || {
+              jq -r '.error // "Firebase preview deployment failed"' result.json
+              exit 1
+            }
+          url=$(jq -er '.result[].url' result.json)
+          echo "### [Open the 7-day test build]($url)" >> "$GITHUB_STEP_SUMMARY"
