@@ -33,9 +33,17 @@ def reconcile(baseline, current, changes):
         original = before[key]
         row = fresh[key]
         expected = {**original, **change['after']}
+        # Reviewed imports may retire a stale image link or misleading study note.
+        removed = set(change.get('remove', []))
+        if not removed.issubset({'image', 'keyPoints', 'examPoints'}) or removed.intersection(change['after']):
+            raise ValueError(f'Invalid field removal for {key}')
+        for field in removed:
+            expected.pop(field, None)
         if row == expected:
             applied += 1
         elif row == original:
+            for field in removed:
+                row.pop(field, None)
             row.update(change['after'])
             updated += 1
         else:

@@ -73,3 +73,10 @@ test_gemini_flash.js
 test_gemini_pro.js
 test_get_model.js
 test_vertex.js
+
+# Private review materials and exports
+FCPS-reviewed.json
+FCPS-review*.zip
+FCPS-corrections.json
+database_bundle.json
+*.pdf

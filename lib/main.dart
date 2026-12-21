@@ -14,6 +14,7 @@ import 'library_config.dart';
 import 'cache_service.dart';
 import 'study_theme.dart';
 
+final readingScale = ValueNotifier<double>(1);
 final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(ThemeMode.system);
 
 FirebaseOptions _firebaseOptions() {
@@ -73,6 +74,7 @@ void main() async {
   // preloadAllMCQsInBackground();
 
   final prefs = await SharedPreferences.getInstance();
+  readingScale.value = prefs.getDouble('reading_scale') ?? 1;
   final savedTheme = prefs.getString('theme_mode');
   if (savedTheme == 'light')
     themeNotifier.value = ThemeMode.light;

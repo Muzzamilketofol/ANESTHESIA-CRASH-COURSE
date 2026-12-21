@@ -1,8 +1,6 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'main.dart'; // Needed for AuthGuard
 
 class LoginScreen extends StatefulWidget {
@@ -76,21 +74,6 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
 
-      // Security Ticket Generator
-      String sessionId = List.generate(
-        32,
-        (_) => Random.secure().nextInt(36).toRadixString(36),
-      ).join();
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('active_session_id', sessionId);
-
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
-          'currentSession': sessionId,
-        }, SetOptions(merge: true));
-      }
-
       // Bug Fix: Aggressively clear the navigator stack to prevent hanging
       if (mounted) {
         Navigator.of(context).pushAndRemoveUntil(
@@ -99,8 +82,10 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
     } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
       setState(() => _errorMessage = e.message ?? 'An error occurred.');
     } catch (e) {
+      if (!mounted) return;
       setState(() => _errorMessage = 'An unexpected error occurred.');
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -126,13 +111,6 @@ class _LoginScreenState extends State<LoginScreen> {
             'createdAt': FieldValue.serverTimestamp(),
           });
 
-      String sessionId = List.generate(
-        32,
-        (_) => Random.secure().nextInt(36).toRadixString(36),
-      ).join();
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('active_session_id', sessionId);
-
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -146,8 +124,10 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
     } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
       setState(() => _errorMessage = e.message ?? 'Guest login failed.');
     } catch (e) {
+      if (!mounted) return;
       setState(() => _errorMessage = 'An unexpected error occurred.');
     } finally {
       if (mounted) setState(() => _isLoading = false);

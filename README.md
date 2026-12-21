@@ -8,6 +8,8 @@ Flutter Progressive Web App (PWA) and cross-platform FCPS Anesthesiology MCQ ban
 - **Core Source MCQ Files:** Located in [`source_mcqs/`](./source_mcqs/) (`web_test_project/` copied from `D:\Web Apps\web test-project`, and `book_jsons/` copied from the 9 sibling per-book JSON folders) for auditing and correcting any wrongly marked answers.
 - **MCQ Audit & Fix Pipeline:** See [`scripts/audit_summary.md`](./scripts/audit_summary.md) and [`scripts/fixes_summary.md`](./scripts/fixes_summary.md).
 
+See [FCPS II revision and bank verification](REVISION.md) for the latest workflow, Spark estimates, review holds and offline checks.
+
 ## Quick Start
 
 ```powershell
@@ -21,7 +23,7 @@ python scripts/package_web.py
 
 ## Release checks
 
-The web build needs the generated offline worker. The Hosting predeploy hook also checks for the separate question bank in `build/web/database_bundle.json`. Rebuild the worker after each Flutter build. First use requires connectivity to install the app and download questions. Sign-in, AI Tutor and syncing require connectivity.
+The web build needs the generated offline worker. The Hosting predeploy hook also checks for the separate question bank in `build/web/database_bundle.json`. Rebuild the worker after each Flutter build. First use requires connectivity to install the app and download questions. Sign-in and optional account backups require connectivity.
 
 ### Local verification
 
@@ -43,4 +45,4 @@ The browser test uses a synthetic two-question bank and stores screenshots in `b
 
 Use the Admin bundle export for a current snapshot. Run `python scripts/reconcile_bank.py baseline.json corrections.json current.json candidate.json` with the reviewed baseline and corrections from the release review. This writes a new file only, rejects conflicts, and preserves additions. Inspect pending reports and run `dart scripts/audit_bundle.dart candidate.json`. Rakesh Q47, Q58 and Q134 are temporarily hidden from quizzes pending clinical review. Preserve their IDs. Keep reviewed data separate from Hosting until the live records, rollback backup and matching bundle version have been verified. The historical fixes manifest includes destructive operations.
 
-Use an isolated Firebase staging project with its own web configuration, Hosting site and secrets. The default web configuration and site in this repository point to production. Revoke the exposed credential and provision GEMINI_API_KEY and EMAILJS_CONFIG in Secret Manager. EmailJS requires serviceId, templateId, publicKey, privateKey and adminEmail. Test the authenticated tutor, signup delivery and denied access to config/api_keys on staging before production. Keep all private keys outside Git.
+Use an isolated Firebase staging project with its own web configuration, Hosting site and secrets. The default web configuration and site in this repository point to production. Revoke the exposed credential. If opting into the separate server integrations, provision GEMINI_API_KEY and EMAILJS_CONFIG in Secret Manager. EmailJS requires serviceId, templateId, publicKey, privateKey and adminEmail. Test the authenticated tutor, signup delivery and denied access to config/api_keys on staging before production. Keep all private keys outside Git.

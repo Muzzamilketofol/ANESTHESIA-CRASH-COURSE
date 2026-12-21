@@ -8,7 +8,6 @@ class WaitingRoomScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryColor = const Color(0xFF007AFF);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,

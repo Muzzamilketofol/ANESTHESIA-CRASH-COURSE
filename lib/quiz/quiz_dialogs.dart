@@ -18,12 +18,13 @@ class QuizDialogs {
       builder: (context) => AlertDialog(
         backgroundColor: Theme.of(context).cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Report an Error 🚩'),
+        title: const Text('Report a question'),
         content: TextField(
           controller: reportController,
           maxLines: 3,
+          maxLength: 1000,
           decoration: const InputDecoration(
-            hintText: 'e.g., The correct NPO guideline is now 2 hours for clear fluids...',
+            hintText: 'Describe the issue. Omit patient identifiers.',
             border: OutlineInputBorder(),
           ),
         ),
@@ -36,70 +37,64 @@ class QuizDialogs {
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red.shade600,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
             onPressed: () async {
               if (reportController.text.trim().isEmpty) return;
               final user = FirebaseAuth.instance.currentUser;
               final List<String> opts = QuizHelpers.extractOptions(currentQ);
-              final String correctAns = QuizHelpers.getFullCorrectAnswer(currentQ, opts);
+              final String correctAns = QuizHelpers.getFullCorrectAnswer(
+                currentQ,
+                opts,
+              );
 
-              await FirebaseFirestore.instance.collection('reported_errors').add({
-                'userEmail': user?.email,
-                'uid': user?.uid,
-                'timestamp': FieldValue.serverTimestamp(),
-                'book': bookTitle ?? 'Global',
-                'chapter': chapterTitle ?? 'Global',
-                'question': currentQ['question'],
-                'reportNote': reportController.text.trim(),
-                'bookId': currentQ['volumeId']?.toString() ?? bookTitle ?? '',
-                'questionId': currentQ['id']?.toString() ?? '',
-                'chapterSource': currentQ['chapterSource']?.toString() ?? '',
-                'options': opts,
-                'correctAnswer': correctAns,
-                'explanation': currentQ['explanation']?.toString() ?? '',
-                'status': 'pending',
-              });
-
+              try {
+                await FirebaseFirestore.instance
+                    .collection('reported_errors')
+                    .add({
+                      'userEmail': user?.email,
+                      'uid': user?.uid,
+                      'timestamp': FieldValue.serverTimestamp(),
+                      'book': bookTitle ?? 'Global',
+                      'chapter': chapterTitle ?? 'Global',
+                      'question': currentQ['question'] ?? currentQ['q'],
+                      'reportNote': reportController.text.trim(),
+                      'bookId':
+                          currentQ['volumeId']?.toString() ?? bookTitle ?? '',
+                      'questionId': currentQ['id']?.toString() ?? '',
+                      'chapterSource':
+                          currentQ['chapterSource']?.toString() ?? '',
+                      'options': opts,
+                      'correctAnswer': correctAns,
+                      'explanation': currentQ['explanation']?.toString() ?? '',
+                      'status': 'pending',
+                    });
+              } catch (_) {
+                if (context.mounted)
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Report could not be sent. Check your connection.',
+                      ),
+                    ),
+                  );
+                return;
+              }
               if (context.mounted) {
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                  content: Text('Report securely submitted to admins. Thank you! 🛡️'),
-                  backgroundColor: Colors.green,
-                ));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Report securely submitted to admins. Thank you! 🛡️',
+                    ),
+                    backgroundColor: Colors.green,
+                  ),
+                );
               }
             },
             child: const Text('Submit Report'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Opens an early submit confirmation dialog for mock exams
-  static void showEarlySubmitDialog({
-    required BuildContext context,
-    required VoidCallback onConfirmSubmit,
-  }) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Submit Mock Exam?'),
-        content: const Text(
-          'Are you sure you want to submit your exam early? Any unanswered questions will be marked incorrect.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-            onPressed: () {
-              Navigator.pop(context);
-              onConfirmSubmit();
-            },
-            child: const Text('Submit', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),

@@ -6,7 +6,7 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "index.js"), "utf8");
 
-function loadFunctions() {
+function loadFunctions(enabled = true) {
   const requests = [];
   const registrations = new Set();
   const handlers = {};
@@ -57,6 +57,8 @@ function loadFunctions() {
     exports: handlers,
     require: (name) => modules[name],
     process: { env: {
+      ENABLE_AI_TUTOR: String(enabled),
+      ENABLE_REGISTRATION_EMAIL: String(enabled),
       GEMINI_API_KEY: "mock-gemini-secret",
       EMAILJS_CONFIG: JSON.stringify({
         serviceId: "mock-service",
@@ -122,4 +124,12 @@ test("registration emails use Firebase Auth and a configured admin address", asy
   assert.equal(requests[0].body.accessToken, "mock-private");
   assert.match(requests[0].body.template_params.message_html, /&lt;img&gt;/);
   assert.doesNotMatch(requests[0].body.template_params.message_html, /<img>/);
+});
+
+test("Spark defaults do not contact external providers", async () => {
+  const { handlers, requests } = loadFunctions(false);
+  await handlers.sendRegistrationEmail.handler({ data: () => ({ name: "Example" }) }, { params: { uid: "test" } });
+  await assert.rejects(handlers.explainQuestion.handler({ question: "Test" }, { auth: { uid: "test" } }),
+    { code: "failed-precondition" });
+  assert.equal(requests.length, 0);
 });

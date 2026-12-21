@@ -18,7 +18,7 @@ exports.explainQuestion = functions
         typeof explanation !== "string" || explanation.length > 16000) {
       throw new HttpsError("invalid-argument", "Supply a question and an optional explanation within the length limits.");
     }
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = process.env.ENABLE_AI_TUTOR === "true" && process.env.GEMINI_API_KEY;
     if (!apiKey) {
       throw new HttpsError("failed-precondition", "AI Tutor is unavailable.");
     }
@@ -92,6 +92,7 @@ exports.sendRegistrationEmail = functions
   .runWith({ secrets: ["EMAILJS_CONFIG"] })
   .firestore.document("users/{uid}")
   .onCreate(async (snapshot, context) => {
+    if (process.env.ENABLE_REGISTRATION_EMAIL !== "true") return;
     const profile = snapshot.data();
     const { uid } = context.params;
     if (profile.isGuest === true || !profile.name) return;

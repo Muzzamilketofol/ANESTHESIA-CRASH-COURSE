@@ -1,259 +1,122 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_html/flutter_html.dart';
+import '../learning.dart';
+import '../study_store.dart';
+import 'quiz_helpers.dart';
+import 'quiz_widgets.dart';
 
-class ExamResultsScreen extends StatefulWidget {
-  final int score;
-  final int total;
-  final List<Map<String, dynamic>> summary;
-  final bool isMock;
-  final bool isReviewMode;
-
-  const ExamResultsScreen({
-    super.key,
-    required this.score,
-    required this.total,
-    required this.summary,
-    required this.isMock,
-    this.isReviewMode = false,
-  });
-
-  @override
-  State<ExamResultsScreen> createState() => _ExamResultsScreenState();
+String rationale(RowData q) {
+  final text = q['explanation'];
+  if (text is String && text.isNotEmpty) return text;
+  final options = q['a'] ?? q['options'];
+  if (options is List) {
+    for (final o in options.whereType<Map>()) {
+      if (o['isCorrect'] == true || o['correct'] == true)
+        return o['explanation']?.toString() ?? '';
+    }
+  }
+  return '';
 }
 
-class _ExamResultsScreenState extends State<ExamResultsScreen> {
-  bool _showWrongOnly = true;
+class ExamResultsScreen extends StatefulWidget {
+  const ExamResultsScreen({
+    super.key,
+    required this.session,
+    required this.summary,
+    required this.bank,
+  });
+  final Session session;
+  final RowData summary;
+  final QuestionIndex bank;
+  @override
+  State<ExamResultsScreen> createState() => _ResultsState();
+}
 
+class _ResultsState extends State<ExamResultsScreen> {
+  bool missedOnly = false;
   @override
   Widget build(BuildContext context) {
-    double percentage = widget.total > 0 ? (widget.score / widget.total) * 100 : 0;
-    final bool showReview = widget.isMock || widget.isReviewMode;
-
-    final filteredSummary = showReview
-        ? (_showWrongOnly
-            ? widget.summary.where((s) => s['isCorrect'] != true).toList()
-            : widget.summary)
-        : widget.summary;
-
-    int wrongCount = widget.summary.where((s) => s['isCorrect'] != true).length;
-
+    final s = widget.session, r = widget.summary, b = widget.bank;
+    String key(String id) => QuizHelpers.getFullCorrectAnswer(
+      b.items[id]!,
+      QuizHelpers.extractOptions(b.items[id]!),
+    );
+    final missed = s.keys
+        .where(
+          (id) => !QuizHelpers.isAnswerCorrect(s.answers[id] ?? '', key(id)),
+        )
+        .toList();
+    final ids = missedOnly ? missed : s.keys;
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(title: const Text('Performance Report')),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(20.0),
-        itemCount: showReview ? filteredSummary.length + 1 : 1,
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Card(
-                  elevation: 0,
-                  color: Theme.of(context).cardColor,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(24.0),
-                    child: Column(
-                      children: [
-                        Text('Your Score',
-                            style: TextStyle(
-                                fontSize: 16,
-                                color: Colors.grey.shade500,
-                                fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 8),
-                        Text('${widget.score} / ${widget.total}',
-                            style: TextStyle(
-                                fontSize: 48,
-                                fontWeight: FontWeight.w800,
-                                color: percentage >= 75
-                                    ? Colors.green.shade700
-                                    : Colors.orange.shade800,
-                                letterSpacing: -1)),
-                        Text('${percentage.toStringAsFixed(1)}%',
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 50,
-                          child: ElevatedButton.icon(
-                            onPressed: () => Navigator.of(context).pop(),
-                            icon: const Icon(Icons.dashboard_rounded),
-                            label: const Text('Return to Dashboard'),
-                            style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF007AFF),
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14))),
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-                if (showReview) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.redAccent.withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.redAccent.withOpacity(0.2)),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 20),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            '$wrongCount of ${widget.total} wrong',
-                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                          ),
-                        ),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).scaffoldBackgroundColor,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _buildFilterChip('Wrong', _showWrongOnly),
-                              _buildFilterChip('All', !_showWrongOnly),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            );
-          }
-
-          final review = filteredSummary[index - 1];
-          bool isCorrect = review['isCorrect'] == true;
-          List<String> options = List<String>.from(review['options'] ?? []);
-
-          return Card(
-            margin: const EdgeInsets.only(top: 16),
-            elevation: 0,
-            color: Theme.of(context).cardColor,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            child: ExpansionTile(
-              leading: Icon(
-                  isCorrect ? Icons.check_circle_rounded : Icons.cancel_rounded,
-                  color: isCorrect ? Colors.green : Colors.redAccent,
-                  size: 28),
-              title: Text(review['question']?.toString() ?? '',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: -0.3)),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 8.0),
-                child: Text('Your Answer: ${review['userAnswer']}',
-                    style: TextStyle(
-                        color: isCorrect ? Colors.green.shade700 : Colors.redAccent,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500)),
-              ),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      appBar: AppBar(title: const Text('Session review')),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: ids.length + 1,
+              itemBuilder: (context, i) {
+                if (i == 0)
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (options.isNotEmpty) ...[
-                        const Text('Options:',
-                            style: TextStyle(fontWeight: FontWeight.w700, color: Colors.grey)),
-                        const SizedBox(height: 8),
-                        ...options.map((opt) {
-                          bool isCorrectOpt = opt == review['correctAnswer'];
-                          bool isUserChoice = opt == review['userAnswer'];
-                          Color? bgColor;
-                          IconData? icon;
-                          if (isCorrectOpt) {
-                            bgColor = Colors.green.withOpacity(0.1);
-                            icon = Icons.check_circle_rounded;
-                          } else if (isUserChoice && !isCorrect) {
-                            bgColor = Colors.red.withOpacity(0.1);
-                            icon = Icons.cancel_rounded;
-                          }
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 6),
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: bgColor ?? Colors.transparent,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                  color: isCorrectOpt
-                                      ? Colors.green.withOpacity(0.3)
-                                      : (isUserChoice && !isCorrect)
-                                          ? Colors.red.withOpacity(0.3)
-                                          : Colors.grey.withOpacity(0.15)),
-                            ),
-                            child: Row(
-                              children: [
-                                if (icon != null)
-                                  Icon(icon,
-                                      size: 18,
-                                      color: isCorrectOpt ? Colors.green : Colors.redAccent),
-                                if (icon != null) const SizedBox(width: 8),
-                                Expanded(
-                                    child: Text(opt,
-                                        style: TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: (isCorrectOpt || isUserChoice)
-                                                ? FontWeight.w600
-                                                : FontWeight.normal))),
-                              ],
-                            ),
-                          );
-                        }),
-                        const SizedBox(height: 12),
-                      ],
-                      const Divider(),
-                      const SizedBox(height: 8),
-                      const Text('Explanation & High Yield Points:',
-                          style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF007AFF))),
-                      const SizedBox(height: 8),
-                      Html(
-                        data: review['explanation']?.toString() ?? '',
-                        style: {
-                          "body": Style(
-                              fontSize: FontSize(14),
-                              lineHeight: LineHeight(1.5),
-                              margin: Margins.zero),
-                        },
+                      Text(
+                        s.title,
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
+                      Text(
+                        "${r['score']} / ${r['total']} correct",
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                      Text(
+                        "${missed.length - r['skipped']} incorrect · ${r['skipped']} skipped",
+                      ),
+                      if (missed.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        FilledButton(
+                          onPressed: () => Navigator.pop(context, missed),
+                          child: const Text('Retry incorrect and skipped'),
+                        ),
+                        SwitchListTile(
+                          title: const Text('Show missed only'),
+                          value: missedOnly,
+                          onChanged: (v) => setState(() => missedOnly = v),
+                        ),
+                      ],
+                      const SizedBox(height: 10),
+                    ],
+                  );
+                final id = ids[i - 1], q = b.items[id]!;
+                return Card(
+                  key: ValueKey(id),
+                  child: ExpansionTile(
+                    title: Text(stem(q)),
+                    subtitle: Text("${b.labels[id]} · ${chapter(q)}"),
+                    leading: Icon(
+                      s.answers[id] == null
+                          ? Icons.skip_next
+                          : missed.contains(id)
+                          ? Icons.cancel_outlined
+                          : Icons.check_circle_outline,
+                    ),
+                    childrenPadding: const EdgeInsets.all(12),
+                    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (figure(q).isNotEmpty)
+                        QuizImagePreview(imageUrl: figure(q)),
+                      Text('Your answer · ${s.answers[id] ?? 'Skipped'}'),
+                      Text(
+                        'Correct · ${key(id)}',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      QuizExplanationCard(explanation: rationale(q)),
                     ],
                   ),
-                )
-              ],
+                );
+              },
             ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildFilterChip(String label, bool isSelected) {
-    return GestureDetector(
-      onTap: () => setState(() => _showWrongOnly = label == 'Wrong'),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF007AFF) : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
+          ),
         ),
-        child: Text(label,
-            style: TextStyle(
-              color: isSelected ? Colors.white : Colors.grey,
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
-            )),
       ),
     );
   }

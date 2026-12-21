@@ -36,6 +36,8 @@ async function seedDemo() {
 }
 
 async function main() {
+  // Optional local file. Never serve it to the network or include it in a build.
+  const reviewed = process.env.REVIEWED_BANK_PATH;
   let simulateBadRelease = false;
   await seedDemo();
   await mkdir(captures, { recursive: true });
@@ -52,8 +54,8 @@ async function main() {
       response.writeHead(200, {"Content-Type":"application/json"});
       response.end(JSON.stringify({"brain hall":[1,2].map(i => ({
         id: "fixture"+i, chapterSource:"Cardiovascular Physiology", masterQuestionNumber:i,
-        question:"What does ECG stand for?", options:["Electrocardiogram","Other"],
-        correctAnswer:"Electrocardiogram", explanation:"An ECG records electrical activity."
+        question:i === 1 ? "What does ECG stand for?" : "What does an ECG record?", options:i===1 ? ["Electrocardiogram","Other"] : ["Electrical activity","Other"],
+        correctAnswer:i===1 ? "Electrocardiogram" : "Electrical activity", explanation:"An ECG records electrical activity."
       }))}));
       return;
     }
@@ -82,7 +84,7 @@ async function main() {
     const url = "http://127.0.0.1:" + server.address().port;
     for (const [name, width, height] of [
       ["phone", 390, 844],
-      ["tablet", 768, 1024],
+      ["tablet", 900, 1024],
 
     ]) {
       const context = await browser.newContext({
@@ -109,13 +111,20 @@ async function main() {
         await page.screenshot({ path: path.join(captures, name + "-sign-in.png") });
         await guest.click();
         await page.getByText("Study dashboard", { exact: true }).waitFor();
-        await page.getByRole("button", { name: /Daily review/ }).waitFor();
+
         await page.waitForTimeout(350);
         await page.screenshot({ path: path.join(captures, name + "-study-dashboard.png") });
-        await page.getByRole("tab",{name:"Settings"}).click();
+        await page.getByRole("button",{name:"Settings", exact:true}).click();
 
+        if (reviewed) {
+          const choose = page.waitForEvent("filechooser");
+          await page.getByRole("button", { name: /Import reviewed bank/ }).click();
+          await (await choose).setFiles(reviewed);
+          await page.getByText(/Imported reviewed bank/).first().waitFor({timeout:60000});
+        } else {
         await page.getByRole("button", { name: /Download question bank/ }).click();
         await page.getByText(/Question bank downloaded/).first().waitFor();
+        }
         await page.waitForFunction(() => !!navigator.serviceWorker.controller);
         console.log(name, "installed", await page.evaluate(() => caches.keys()));
         if (name === "phone") {
@@ -152,7 +161,32 @@ async function main() {
         await page.locator("flt-semantics-placeholder").first().dispatchEvent("click");
         await page.getByText("Study dashboard", {exact:true}).waitFor();
         console.log(name, "offline dashboard");
-          await page.mouse.move(width*0.5,height*0.6); await page.mouse.wheel(0,500); await page.waitForTimeout(400); await page.getByRole("button", { name: /Brain Hall/ }).click();
+        if (reviewed) {
+          await page.getByRole("tab", {name:"Practice"}).click();
+          await page.getByRole("button", {name:/Image stations/}).click();
+          await page.getByText("Tap to enlarge · pinch to zoom").first().waitFor();
+          await page.getByRole("button",{name:/Enlarge figure/}).click();
+          await page.getByText("Question figure", {exact:true}).waitFor();
+          await page.waitForTimeout(800);
+          await page.screenshot({path:path.join(captures,name+"-zoom.png")});
+          if(await page.getByText(/Figure unavailable/).count()) throw new Error("Image failed to decode");
+          console.log(name,"full bank imported, figure opened offline");
+          if (process.env.CHECK_ALL_FIGURES === "1") {
+            await page.getByRole("button", {name: "Close",exact:true}).click();
+            const total = Number((await page.getByText(/^Question 1 of /).innerText()).split(" ").at(-1));
+            if (total < 90) throw new Error("Unexpectedly few image stations");
+            for (let i=1; i<=total; i++) {
+              await page.getByText("Question "+i+" of "+total, {exact:true}).waitFor();
+              await page.getByText("Tap to enlarge · pinch to zoom").first().waitFor();
+              await page.waitForTimeout(150);
+              if (await page.getByText(/Figure unavailable/).count()) throw new Error("Broken image station "+i);
+              if (i < total) await page.getByRole("button", { name: "Skip",exact:true }).click();
+            }
+            console.log(name, total, "offline image stations opened");
+          }
+        } else {
+          await page.getByRole("tab",{name:"Library"}).click();
+          await page.getByRole("button", {name:/Brain Hall/}).click();
           await page.getByRole("button", { name: /Cardiovascular Physiology/ }).click();
           await page.getByText("Question 1 of 2", { exact: true }).waitFor();
           await page.getByText("Report question", { exact: true }).waitFor();
@@ -161,10 +195,22 @@ async function main() {
           await page.getByText(/Electrocardiogram/).first().click();
           await page.waitForTimeout(650);
           await page.screenshot({ path: path.join(captures, name+"-answer.png") });
-          await page.getByRole("group", { name: /Explanation An ECG records/ }).waitFor();
+          await page.getByText(/An ECG records electrical activity/).first().waitFor();
           await page.getByRole("button", { name: "Next question" }).click();
           await page.getByText("Question 2 of 2", { exact: true }).waitFor();
+          await page.getByRole("button", { name:"Back" }).click();
+          await page.getByRole("tab", { name:"Today" }).click();
+          await page.getByRole("button", { name:/Resume/ }).click();
+          await page.getByText("Question 2 of 2", { exact: true }).waitFor();
+          await page.getByText(/Electrical activity/).first().click();
+          await page.getByRole("button", { name: "Submit",exact:true }).click();
+          await page.getByText(/2 \/ 2 correct/).waitFor();
+        }
         console.log(name, width, height, "passed");
+      } catch (error) {
+        const page=context.pages().at(-1);
+        if(page) console.log((await page.locator("body").ariaSnapshot()).slice(0,1200));
+        throw error;
       } finally {
         await context.close();
       }

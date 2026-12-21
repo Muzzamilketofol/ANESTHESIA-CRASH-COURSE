@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'learning.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:flutter/foundation.dart';
@@ -11,9 +12,6 @@ class CacheService {
   static Future<void> init() async {
     await Hive.initFlutter();
     await Hive.openBox(boxName);
-
-    // Background sync check
-    syncWithFirebase();
   }
 
   static Box get _box => Hive.box(boxName);
@@ -63,24 +61,24 @@ class CacheService {
     if (questions.isEmpty) return;
     final encoded = jsonEncode(questions, toEncodable: _customEncoder);
     await _box.put(_getQuestionsKey(volumeId), encoded);
+    invalidateIndex();
   }
 
-  static Future<List<Map<String, dynamic>>> fetchBookQuestions(
-    String volumeId, {
-    Source source = Source.serverAndCache,
-  }) async {
-    final snapshot = await FirebaseFirestore.instance
-        .collection('mcq_volumes')
-        .doc(volumeId)
-        .collection('questions')
-        .get(GetOptions(source: source));
-    return snapshot.docs.map((doc) {
-      final question = doc.data();
-      question['id'] = doc.id;
-      question['volumeId'] = volumeId;
-      return question;
-    }).toList();
-  }
+  static QuestionIndex? _index;
+  static QuestionIndex get bank => _index ??= QuestionIndex(
+    _box.keys
+        .whereType<String>()
+        .where((key) => key.startsWith('questions_'))
+        .expand(
+          (key) => getCachedQuestions(key.substring('questions_'.length)),
+        ),
+  );
+  static bool get complete => _box.containsKey('bundle_version');
+  static int get version => _box.get('bundle_version', defaultValue: 0);
+  static bool get imported => _box.get('imported', defaultValue: false);
+  static DateTime? get installedAt =>
+      DateTime.tryParse(_box.get('bank_date', defaultValue: ''));
+  static void invalidateIndex() => _index = null;
 
   static dynamic _customEncoder(dynamic item) {
     if (item is Timestamp) {
@@ -89,54 +87,21 @@ class CacheService {
     return item;
   }
 
-  // Check version and sync
-  static Future<void> syncWithFirebase() async {
-    try {
-      final configSnap = await FirebaseFirestore.instance
-          .collection('config')
-          .doc('db_version')
-          .get();
-      final serverVersion = configSnap.data()?['version'] ?? 1;
-
-      final localVersion = _box.get('db_version', defaultValue: 0);
-
-      if (serverVersion > localVersion) {
-        const server = GetOptions(source: Source.server);
-        final booksSnap = await FirebaseFirestore.instance
-            .collection('library_books')
-            .get(server);
-        if (booksSnap.docs.isEmpty) return;
-        final books = booksSnap.docs
-            .map(
-              (d) => {
-                'id': d.id,
-                'color': d.data()['colorHex'],
-                'folder': d.data()['folder'],
-                'chapters': d.data()['chapters'],
-                'isHidden': d.data()['isHidden'] ?? false,
-              },
-            )
-            .toList();
-        // Library metadata and downloadable content have separate versions.
-        await _box.putAll({
-          booksKey: jsonEncode(books),
-          'db_version': serverVersion,
-        });
-      }
-    } catch (e) {
-      debugPrint('Error syncing cache: $e');
-    }
-  }
-
   static Future<void> installBundle(
     Map<String, dynamic> bundle,
-    int version,
-  ) async {
+    int version, {
+    bool localImport = false,
+  }) async {
     if (bundle.isEmpty ||
         version < _box.get('bundle_version', defaultValue: 0)) {
       throw const FormatException('Empty or outdated question bank');
     }
-    final update = <String, dynamic>{'bundle_version': version};
+    final update = <String, dynamic>{
+      'bundle_version': version,
+      'imported': localImport,
+      'bank_date': DateTime.now().toIso8601String(),
+    };
+    final catalogue = <Map<String, dynamic>>[];
     for (final entry in bundle.entries) {
       final rows = entry.value;
       if (entry.key.trim().isEmpty || rows is! List || rows.isEmpty) {
@@ -157,8 +122,20 @@ class CacheService {
           throw const FormatException('Download would remove saved questions');
         }
       }
+      catalogue.add({
+        'id': bookName(entry.key),
+        'folder': entry.key,
+        'chapters': rows.map((q) => chapter(q)).toSet().toList(),
+      });
       update[_getQuestionsKey(entry.key)] = jsonEncode(rows);
     }
+    final demo = getCachedQuestions('preview');
+    final replacingDemo =
+        localImport &&
+        !bundle.containsKey('preview') &&
+        demo.length == 2 &&
+        demo.map((q) => q['id']).toSet().containsAll(['sample-1', 'sample-2']);
+    if (replacingDemo) update['questions_preview'] = '[]';
     for (final key in _box.keys.whereType<String>()) {
       if (key.startsWith('questions_') &&
           !update.containsKey(key) &&
@@ -167,40 +144,124 @@ class CacheService {
       }
     }
     // One Hive batch uses one IndexedDB transaction on web.
+    update[booksKey] = jsonEncode(catalogue);
     await _box.putAll(update);
+    invalidateIndex();
+  }
+
+  static DateTime? _checked;
+  static int _latest = 0;
+  static Future<bool> checkForBundleUpdate() async {
+    final now = DateTime.now();
+    if (_checked == null || now.difference(_checked!).inHours >= 6) {
+      _checked = now;
+      try {
+        final config = await FirebaseFirestore.instance
+            .collection('config')
+            .doc('db_version')
+            .get()
+            .timeout(const Duration(seconds: 6));
+        _latest = config.data()?['bundle_version'] ?? 0;
+      } catch (_) {
+        _checked = null;
+      }
+    }
+    return _latest > version;
+  }
+
+  static Future<void> importBytes(
+    List<int> bytes, {
+    bool localImport = true,
+    int? fetchedVersion,
+  }) async {
+    final data = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+    for (final volume in data.keys) {
+      final list = data[volume];
+      for (final q in list as List) {
+        final row = q as Map<String, dynamic>;
+        final image = figure(row);
+        if (image.startsWith('data:image/')) {
+          final header = base64Decode(image.split(',').last);
+          final png =
+              header.length > 24 &&
+              listEquals(header.take(8).toList(), [
+                137,
+                80,
+                78,
+                71,
+                13,
+                10,
+                26,
+                10,
+              ]) &&
+              listEquals(header.sublist(header.length - 8), [
+                73,
+                69,
+                78,
+                68,
+                174,
+                66,
+                96,
+                130,
+              ]);
+          final jpeg =
+              header.length > 12 &&
+              header[0] == 255 &&
+              header[1] == 216 &&
+              header[header.length - 2] == 255 &&
+              header.last == 217;
+          if (!png && !jpeg) throw const FormatException('Damaged figure');
+        }
+        if (localImport &&
+            row['withdrawn'] != true &&
+            !eligible({...row, 'volumeId': volume}) &&
+            !(volume == 'rakesh' &&
+                const {'Q47', 'Q58', 'Q134'}.contains(row['id']))) {
+          throw const FormatException('Incomplete review or invalid answer');
+        }
+        if (localImport &&
+            (row['id'] is! String ||
+                row['options'] == null &&
+                    row['a'] == null &&
+                    row['answers'] == null)) {
+          throw const FormatException('Unexpected question format');
+        }
+      }
+    }
+    await installBundle(
+      data,
+      fetchedVersion ?? version,
+      localImport: localImport,
+    );
   }
 
   static Future<void> downloadDatabaseBundle() async {
-    final config = await FirebaseFirestore.instance
-        .collection('config')
-        .doc('db_version')
-        .get(const GetOptions(source: Source.server));
-    final version = config.data()?['bundle_version'] ?? 0;
-    final base = kIsWeb
-        ? Uri.base
-        : Uri.parse('https://anesthesiacrashcourse.web.app/');
-    final uri = base
-        .resolve('/database_bundle.json')
-        .replace(queryParameters: {'v': version.toString()});
-    final response = await http.get(uri).timeout(const Duration(minutes: 2));
-    if (response.statusCode != 200) {
-      throw Exception('Question download failed (HTTP ${response.statusCode})');
-    }
-    await installBundle(jsonDecode(utf8.decode(response.bodyBytes)), version);
-  }
-
-  static Future<bool> checkForBundleUpdate() async {
-    try {
-      final configSnap = await FirebaseFirestore.instance
-          .collection('config')
-          .doc('db_version')
-          .get();
-      final serverVersion = configSnap.data()?['bundle_version'] ?? 0;
-      final localVersion = _box.get('bundle_version', defaultValue: 0);
-      return serverVersion > localVersion;
-    } catch (e) {
-      debugPrint('Error checking for bundle update: $e');
-      return false;
-    }
+    const url = String.fromEnvironment('BANK_URL');
+    final source = url.isNotEmpty
+        ? Uri.parse(url)
+        : kIsWeb
+        ? Uri.base.resolve('/database_bundle.json')
+        : Uri.parse(
+            'https://anesthesiacrashcourse.web.app/database_bundle.json',
+          );
+    if (url.isNotEmpty && source.scheme != 'https')
+      throw const FormatException('HTTPS is required');
+    final requested = _latest > version ? _latest : version;
+    final response = await http
+        .get(
+          source.replace(
+            queryParameters: {
+              ...source.queryParameters,
+              'v': requested.toString(),
+            },
+          ),
+        )
+        .timeout(const Duration(minutes: 2));
+    if (response.statusCode != 200) throw Exception('Download failed');
+    await importBytes(
+      response.bodyBytes,
+      localImport: false,
+      fetchedVersion: requested,
+    );
   }
 }

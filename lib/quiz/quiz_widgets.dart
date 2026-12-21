@@ -159,11 +159,11 @@ class QuizExplanationCard extends StatelessWidget {
   const QuizExplanationCard({
     super.key,
     required this.explanation,
-    required this.onAskAi,
+    this.onAskAi,
   });
 
   final String explanation;
-  final VoidCallback onAskAi;
+  final VoidCallback? onAskAi;
 
   @override
   Widget build(BuildContext context) {
@@ -193,11 +193,12 @@ class QuizExplanationCard extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 10),
-              TextButton.icon(
-                onPressed: onAskAi,
-                icon: const Icon(Icons.auto_awesome_outlined, size: 16),
-                label: const Text('Ask AI Tutor'),
-              ),
+              if (onAskAi != null)
+                TextButton.icon(
+                  onPressed: onAskAi,
+                  icon: const Icon(Icons.auto_awesome_outlined, size: 16),
+                  label: const Text('Ask AI Tutor'),
+                ),
             ],
           ),
         ),
@@ -206,31 +207,80 @@ class QuizExplanationCard extends StatelessWidget {
   }
 }
 
-/// Question Image View supporting both Base64 Data URIs and Remote URLs
 class QuizImagePreview extends StatelessWidget {
   final String imageUrl;
-
   const QuizImagePreview({super.key, required this.imageUrl});
-
   @override
   Widget build(BuildContext context) {
     if (imageUrl.isEmpty) return const SizedBox.shrink();
-
+    const error = Padding(
+      padding: EdgeInsets.all(12),
+      child: Text(
+        'Figure unavailable. Skip this question and check the bank in Settings.',
+      ),
+    );
+    final ImageProvider provider;
+    try {
+      provider = imageUrl.startsWith('data:image/')
+          ? MemoryImage(base64Decode(imageUrl.split(',').last))
+          : NetworkImage(imageUrl);
+    } on FormatException {
+      return error;
+    }
+    Widget picture() => Image(
+      image: provider,
+      width: double.infinity,
+      fit: BoxFit.contain,
+      errorBuilder: (_, _, _) => error,
+    );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16.0),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: imageUrl.startsWith('data:image')
-            ? Image.memory(
-                base64Decode(imageUrl.split(',').last),
-                width: double.infinity,
-                fit: BoxFit.contain,
-              )
-            : Image.network(
-                imageUrl,
-                width: double.infinity,
-                fit: BoxFit.contain,
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Column(
+        children: [
+          Material(
+            color: Colors.white,
+            clipBehavior: Clip.antiAlias,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              onTap: () => showDialog<void>(
+                context: context,
+                builder: (context) => Dialog.fullscreen(
+                  child: Scaffold(
+                    appBar: AppBar(
+                      title: const Text('Question figure'),
+                      leading: const CloseButton(),
+                    ),
+                    body: SafeArea(
+                      child: InteractiveViewer(
+                        minScale: 1,
+                        maxScale: 8,
+                        child: Center(
+                          child: ColoredBox(
+                            color: Colors.white,
+                            child: picture(),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
+              child: Semantics(
+                label: 'Enlarge figure',
+                button: true,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 310),
+                  child: picture(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Tap to enlarge · pinch to zoom',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
       ),
     );
   }

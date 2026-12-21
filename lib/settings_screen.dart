@@ -7,9 +7,14 @@ import 'about_us_screen.dart';
 import 'admin_screen.dart';
 import 'cache_service.dart';
 import 'main.dart';
+import 'study_store.dart';
+import 'learning.dart';
+import 'library_config.dart';
+import 'package:file_picker/file_picker.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, required this.store});
+  final StudyStore store;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -29,7 +34,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<bool> _loadAdminStatus() async {
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return false;
+    if (user == null || user.isAnonymous) return false;
     try {
       return (await FirebaseFirestore.instance
               .collection('admin_users')
@@ -54,9 +59,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _handleDownload() async {
+    if (CacheService.imported &&
+        !await _confirm(
+          'Replace imported bank?',
+          'The server may have an older edition with missing figures. Your current import will be replaced.',
+          'Replace',
+        ))
+      return;
+    if (!mounted) return;
     setState(() => _isDownloading = true);
     try {
       await CacheService.downloadDatabaseBundle();
+      await loadLibraryConfig();
       if (!mounted) return;
       setState(() => _updateAvailable = false);
       _notify('Question bank downloaded to this device.');
@@ -130,19 +144,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
       'Reset',
     ))
       return;
-    final prefs = await SharedPreferences.getInstance();
-    const prefixes = [
-      'progress_',
-      'quiz_progress_',
-      'incorrect_',
-      'spaced_rep_',
-    ];
-    for (final key in prefs.getKeys().where(
-      (key) => prefixes.any(key.startsWith),
-    )) {
-      await prefs.remove(key);
+    await widget.store.reset();
+    _notify('Study progress reset on this device.');
+  }
+
+  Future<void> _import() async {
+    if (CacheService.complete &&
+        !await _confirm(
+          'Import a reviewed bank?',
+          'Choose a trusted JSON file. It will replace the bank on this device. Sessions with changed questions cannot resume.',
+          'Choose file',
+        ))
+      return;
+    if (!mounted) return;
+    setState(() => _isDownloading = true);
+    try {
+      final result = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['json'],
+        withData: true,
+      );
+      if (result == null) return;
+      await CacheService.importBytes(result.files.single.bytes!);
+      await loadLibraryConfig();
+      _notify('Imported reviewed bank on this device.');
+    } catch (_) {
+      _notify(
+        'Import failed. Choose the full unzipped bank JSON and check free storage.',
+      );
+    } finally {
+      if (mounted) setState(() => _isDownloading = false);
     }
-    _notify('Study progress reset.');
+  }
+
+  Future<void> _restore() async {
+    try {
+      final result = await widget.store.restore();
+      _notify(result ? 'Merged the latest backup.' : 'No backup was found.');
+    } catch (_) {
+      _notify('Unable to load backup. Check your connection.');
+    }
   }
 
   @override
@@ -198,7 +239,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onTap: _isDownloading ? null : _handleDownload,
                     ),
                   ),
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.folder_open),
+                      title: const Text('Import reviewed bank'),
+                      subtitle: Text(
+                        CacheService.bank.items.isEmpty
+                            ? 'Select the complete JSON file.'
+                            : "${CacheService.imported ? 'Imported' : 'Downloaded'} · ${CacheService.bank.items.length} available · ${CacheService.bank.items.values.where((q) => figure(q).isNotEmpty).length} figures · ${CacheService.bank.excluded} held",
+                      ),
+                      onTap: _isDownloading ? null : _import,
+                    ),
+                  ),
                   const _SettingsHeading('Preferences'),
+                  Card(
+                    child: ValueListenableBuilder<double>(
+                      valueListenable: readingScale,
+                      builder: (_, scale, _) => Column(
+                        children: [
+                          ListTile(
+                            title: Text(
+                              'Quiz text · ${(scale * 100).round()}%',
+                            ),
+                          ),
+                          Slider(
+                            min: 1,
+                            max: 1.5,
+                            divisions: 5,
+                            value: scale,
+                            onChanged: (v) => readingScale.value = v,
+                            onChangeEnd: (v) async {
+                              final prefs =
+                                  await SharedPreferences.getInstance();
+                              await prefs.setDouble('reading_scale', v);
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   Card(
                     child: ValueListenableBuilder<ThemeMode>(
                       valueListenable: themeNotifier,
@@ -248,6 +327,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   const _SettingsHeading('Account and progress'),
+                  ListenableBuilder(
+                    listenable: widget.store,
+                    builder: (_, _) => Card(
+                      child: Column(
+                        children: [
+                          ListTile(
+                            title: Text(widget.store.status),
+                            subtitle: const Text(
+                              'Detailed attempts and drafts stay on this device.',
+                            ),
+                          ),
+                          if (!widget.store.guest) ...[
+                            const Padding(
+                              padding: EdgeInsets.all(12),
+                              child: Text(
+                                'Backup includes bookmarks, planner and 20 recent results. Up to six updates per device each day.',
+                              ),
+                            ),
+                            Wrap(
+                              children: [
+                                TextButton(
+                                  onPressed:
+                                      widget.store.dirty &&
+                                          !widget.store.syncing
+                                      ? widget.store.backup
+                                      : null,
+                                  child: const Text('Retry backup'),
+                                ),
+                                TextButton(
+                                  onPressed: _restore,
+                                  child: const Text('Merge latest backup'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
                   Card(
                     child: Column(
                       children: [
@@ -269,6 +387,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               'You’ll return to the sign-in screen.',
                               'Sign out',
                             )) {
+                              if (context.mounted)
+                                Navigator.popUntil(context, (r) => r.isFirst);
                               await FirebaseAuth.instance.signOut();
                             }
                           },

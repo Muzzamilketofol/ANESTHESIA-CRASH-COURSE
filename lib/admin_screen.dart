@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'diagnostics_tab.dart';
 import 'stub_downloader.dart' if (dart.library.html) 'web_downloader.dart';
 

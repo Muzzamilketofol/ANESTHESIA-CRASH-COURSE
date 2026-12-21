@@ -25,6 +25,7 @@ class StudyHome extends StatelessWidget {
     required this.onRefresh,
     required this.focus,
     this.notice,
+    this.controls,
   });
 
   final List<StudyEntry> books;
@@ -32,7 +33,7 @@ class StudyHome extends StatelessWidget {
   final List<StudyEntry> sessions;
   final Future<void> Function() onRefresh;
   final StudyEntry focus;
-  final Widget? notice;
+  final Widget? notice, controls;
 
   @override
   Widget build(BuildContext context) {
@@ -89,11 +90,15 @@ class StudyHome extends StatelessWidget {
                     if (notice != null) notice!,
                     _StudyHero(entry: focus),
                     const SizedBox(height: 26),
+                    if (controls != null && !wide) ...[
+                      controls!,
+                      const SizedBox(height: 22),
+                    ],
                     if (wide)
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(flex: 5, child: library),
+                          Expanded(flex: 5, child: controls ?? library),
                           const SizedBox(width: 26),
                           Expanded(flex: 4, child: activities),
                         ],
@@ -101,7 +106,7 @@ class StudyHome extends StatelessWidget {
                     else ...[
                       activities,
                       const SizedBox(height: 18),
-                      library,
+                      if (controls == null) library,
                     ],
                   ],
                 ),

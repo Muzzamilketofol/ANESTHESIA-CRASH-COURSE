@@ -1,184 +1,249 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'cache_service.dart';
+import 'learning.dart';
+import 'study_store.dart';
 import 'quiz_screen.dart';
+import 'quiz/quiz_helpers.dart';
+import 'quiz/quiz_widgets.dart';
+import 'quiz/exam_results_screen.dart';
 
 class NotebookScreen extends StatefulWidget {
-  const NotebookScreen({super.key});
-
+  const NotebookScreen({super.key, required this.store});
+  final StudyStore store;
   @override
-  State<NotebookScreen> createState() => _NotebookScreenState();
+  State<NotebookScreen> createState() => _NotebookState();
 }
 
-class _NotebookScreenState extends State<NotebookScreen> {
-  List<Map<String, dynamic>> _bookmarks = [];
-  bool _isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _fetchBookmarks();
-  }
-
-  Future<void> _fetchBookmarks() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return;
-
+class _NotebookState extends State<NotebookScreen> {
+  final bank = CacheService.bank;
+  StudyStore get store => widget.store;
+  String filter = 'Saved';
+  DocumentSnapshot? cursor;
+  bool done = false, busy = false;
+  Future<void> previous() async {
+    setState(() => busy = true);
     try {
-      final snap = await FirebaseFirestore.instance.collection('users').doc(user.uid).collection('flagged_questions').get();
-      setState(() {
-        _bookmarks = snap.docs.map((doc) {
-          var data = doc.data();
-          data['docId'] = doc.id;
-          return data;
-        }).toList();
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() => _isLoading = false);
+      final query = FirebaseFirestore.instance
+          .collection('users')
+          .doc(store.uid)
+          .collection('flagged_questions')
+          .orderBy(FieldPath.documentId)
+          .limit(10);
+      final result =
+          await (cursor == null ? query : query.startAfterDocument(cursor!))
+              .get();
+      cursor = result.docs.lastOrNull;
+      done = result.docs.length < 10;
+      final count = store.saved.length;
+      for (final row in result.docs) {
+        final q = row.data();
+        final id = questionId(q);
+        if (bank.items.containsKey(id)) {
+          store.saved.add(id);
+          continue;
+        }
+        final matches = bank.items.keys
+            .where(
+              (id) => normalized(stem(bank.items[id]!)) == normalized(stem(q)),
+            )
+            .take(2);
+        if (matches.length == 1) store.saved.add(matches.first);
+      }
+      await store.persist();
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Added ${store.saved.length - count} matching bookmarks from ${result.docs.length} entries.',
+            ),
+          ),
+        );
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not load earlier bookmarks.')),
+        );
+    } finally {
+      if (mounted) setState(() => busy = false);
     }
   }
 
-  void _removeBookmark(String docId, int index) async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return;
-
-    setState(() {
-      _bookmarks.removeAt(index);
-    });
-
-    await FirebaseFirestore.instance.collection('users').doc(user.uid).collection('flagged_questions').doc(docId).delete();
-    
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: const Text('Removed from Notebook'), behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))));
-    }
+  Future<void> run(List<String> ids) async {
+    await startSession(context, store, filter, ids);
+    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: AppBar(title: const Text('My Notebook')),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-
+    final plan = RevisionPlan(bank, store.records);
+    final ids = bank.distinct(
+      filter == 'Saved'
+          ? store.saved
+          : store.records.keys.where((id) {
+              final r = plan.record(id);
+              if (r == null) return false;
+              if (filter == 'Mistakes') return r['last'] == false;
+              if (filter == 'Confident misses')
+                return r['last'] == false && r['confidence'] == 'sure';
+              return r['confidence'] == 'guess';
+            }),
+    );
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('My Notebook 📓'),
-      ),
-      body: _bookmarks.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+      appBar: AppBar(title: const Text('Notebook')),
+      body: SafeArea(
+        child: ListView.builder(
+          padding: const EdgeInsets.all(14),
+          itemCount: ids.length + 1,
+          itemBuilder: (context, i) {
+            if (i == 0)
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(Icons.menu_book_rounded, size: 80, color: Colors.grey.withOpacity(0.3)),
-                  const SizedBox(height: 16),
-                  Text('Your notebook is empty.', style: TextStyle(color: Colors.grey.shade500, fontSize: 18, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
-                  Text('Flag questions during quizzes to save them here.', style: TextStyle(color: Colors.grey.shade400, fontSize: 14)),
-                ],
-              ),
-            )
-          : Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                  child: Row(
+                  Wrap(
+                    spacing: 6,
                     children: [
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            // Quiz Mode
-                            Navigator.push(context, MaterialPageRoute(builder: (context) => const QuizScreen(isMockExam: false, isReviewMode: true))).then((_) => _fetchBookmarks());
-                          },
-                          icon: const Icon(Icons.psychology_rounded),
-                          label: const Text('Quiz Me', style: TextStyle(fontWeight: FontWeight.bold)),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.orange.shade600,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            elevation: 0,
-                          ),
+                      for (final name in [
+                        'Saved',
+                        'Mistakes',
+                        'Confident misses',
+                        'Guesses',
+                      ])
+                        ChoiceChip(
+                          label: Text(name),
+                          selected: filter == name,
+                          onSelected: (_) => setState(() => filter = name),
                         ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () {}, // Already in read mode!
-                          icon: const Icon(Icons.menu_book_rounded),
-                          label: const Text('Read Mode', style: TextStyle(fontWeight: FontWeight.bold)),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF007AFF),
-                            side: const BorderSide(color: Color(0xFF007AFF), width: 2),
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                          ),
-                        ),
-                      ),
                     ],
                   ),
+                  if (filter == 'Saved' && !store.guest && !done)
+                    TextButton(
+                      onPressed: busy ? null : previous,
+                      child: const Text('Import next 10 older cloud bookmarks'),
+                    ),
+                  if (ids.isEmpty)
+                    const Text('No questions here yet.')
+                  else
+                    FilledButton(
+                      onPressed: () => run(ids),
+                      child: Text('Practise ${ids.length} questions'),
+                    ),
+                ],
+              );
+            final id = ids[i - 1], q = bank.items[id]!;
+            return ListTile(
+              title: Text(
+                stem(q),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(chapter(q)),
+              onTap: () => run([id]),
+              trailing: IconButton(
+                tooltip: 'Bookmark',
+                icon: Icon(
+                  store.saved.contains(id)
+                      ? Icons.bookmark
+                      : Icons.bookmark_outline,
                 ),
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.all(20),
-                    itemCount: _bookmarks.length,
-                    itemBuilder: (context, index) {
-                      final q = _bookmarks[index];
-                      
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        elevation: 0,
-                        color: Theme.of(context).cardColor,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                        child: ExpansionTile(
-                          shape: const Border(), // Remove the weird border on expand
-                          title: Text(q['question']?.toString() ?? 'Unknown Question', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: -0.3)),
-                          subtitle: Padding(
-                            padding: const EdgeInsets.only(top: 8.0),
-                            child: Text(q['chapterSource']?.toString() ?? 'Global Pool', style: TextStyle(color: const Color(0xFF007AFF).withOpacity(0.8), fontSize: 12, fontWeight: FontWeight.bold)),
-                          ),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.bookmark_remove_rounded, color: Colors.orange),
-                            onPressed: () => _removeBookmark(q['docId'], index),
-                          ),
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(20.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (q['imageUrl'] != null && q['imageUrl'].toString().isNotEmpty) ...[
-                                    ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.network(q['imageUrl'], width: double.infinity, fit: BoxFit.contain)),
-                                    const SizedBox(height: 16),
-                                  ],
-                                  const Text('Question Full Text:', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.grey)),
-                                  const SizedBox(height: 6),
-                                  Text(q['question']?.toString() ?? '', style: const TextStyle(height: 1.4, fontSize: 15)),
-                                  const SizedBox(height: 16),
-                                  const Text('Correct Answer:', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.grey)),
-                                  const SizedBox(height: 6),
-                                  Text(q['correctAnswer']?.toString() ?? q['answer']?.toString() ?? 'Unknown', style: TextStyle(color: Colors.green.shade700, fontWeight: FontWeight.w600, fontSize: 15)),
-                                  if (q['explanation'] != null && q['explanation'].toString().isNotEmpty) ...[
-                                    const Divider(height: 32),
-                                    const Text('Explanation & High Yield Points:', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF007AFF))),
-                                    const SizedBox(height: 8),
-                                    Text(q['explanation']?.toString() ?? '', style: const TextStyle(height: 1.5, fontSize: 14)),
-                                  ]
-                                ],
-                              ),
-                            )
-                          ],
-                        ),
-                      );
-                    },
+                onPressed: () async {
+                  await store.toggle(id);
+                  if (mounted) setState(() {});
+                },
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class RecallScreen extends StatefulWidget {
+  const RecallScreen({super.key, required this.store, required this.ids});
+  final StudyStore store;
+  final List<String> ids;
+  @override
+  State<RecallScreen> createState() => _RecallState();
+}
+
+class _RecallState extends State<RecallScreen> {
+  int index = 0;
+  bool show = false;
+  @override
+  Widget build(BuildContext context) {
+    final id = widget.ids[index], q = CacheService.bank.items[id]!;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Viva · ${index + 1} of ${widget.ids.length}'),
+      ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: ListView(
+              key: ValueKey(id),
+              padding: const EdgeInsets.all(18),
+              children: [
+                Text(stem(q), style: Theme.of(context).textTheme.titleLarge),
+                if (figure(q).isNotEmpty) QuizImagePreview(imageUrl: figure(q)),
+                for (final o in QuizHelpers.extractOptions(q))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(o),
                   ),
-                ),
+                const SizedBox(height: 20),
+                if (!show) ...[
+                  const Text(
+                    'Give your answer aloud. Explain the key finding and why the alternatives are less likely.',
+                  ),
+                  FilledButton(
+                    onPressed: () => setState(() => show = true),
+                    child: const Text('Reveal answer'),
+                  ),
+                ] else ...[
+                  Text(
+                    QuizHelpers.getFullCorrectAnswer(
+                      q,
+                      QuizHelpers.extractOptions(q),
+                    ),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  QuizExplanationCard(explanation: rationale(q)),
+                  OutlinedButton(
+                    onPressed: widget.store.saved.contains(id)
+                        ? null
+                        : () async {
+                            await widget.store.toggle(id);
+                            if (mounted) setState(() {});
+                          },
+                    child: Text(
+                      widget.store.saved.contains(id)
+                          ? 'Saved'
+                          : 'Save for review',
+                    ),
+                  ),
+                  FilledButton(
+                    onPressed: () {
+                      if (index == widget.ids.length - 1) {
+                        Navigator.pop(context);
+                      } else {
+                        setState(() {
+                          index++;
+                          show = false;
+                        });
+                      }
+                    },
+                    child: Text(
+                      index == widget.ids.length - 1 ? 'Finish' : 'Next card',
+                    ),
+                  ),
+                ],
               ],
             ),
+          ),
+        ),
+      ),
     );
   }
 }

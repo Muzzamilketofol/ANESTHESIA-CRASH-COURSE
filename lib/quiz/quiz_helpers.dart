@@ -1,13 +1,42 @@
+import 'bank_requirements.dart';
+
 class QuizHelpers {
   // Tandon PDF pp. 94/125, 97/127 and 241/268. Keys conflict with
   // rationales or overlapping options. Preserve source IDs for later review.
   static bool pendingReview(Map<String, dynamic> question) {
     const stems = {
-      'Q47': 'You are called to the A&E department to assist in the resuscitation',
+      'Q47':
+          'You are called to the A&E department to assist in the resuscitation',
       'Q58': 'A 49-year-old woman with a history of brittle asthma',
-      'Q134': 'A 70-year-old man is brought to A&E following a collapse at home',
+      'Q134':
+          'A 70-year-old man is brought to A&E following a collapse at home',
     };
     final volume = question['volumeId'];
+    final source = "$volume/${question['id']}";
+    if (question['withdrawn'] == true) return true;
+    if (requiresPaperCorrection.contains(source) &&
+        question['revision'] != 'mcgraw-paper-1')
+      return true;
+    if (requiresFigure.contains(source) &&
+        !(question['imageUrl'] ?? '').toString().startsWith('data:image/')) {
+      return true;
+    }
+    // Keep old downloads with known unit, key or truncation errors out of scoring.
+    if (volume == 'cyprian') {
+      final id = question['id'];
+      if (const {'Q137', 'Q231'}.contains(id)) return true;
+      if (const {
+            'Q220',
+            'Q233',
+            'Q256',
+            'Q268',
+            'Q296',
+            'Q337',
+            'Q360',
+          }.contains(id) &&
+          question['revision'] != 'mendonca-pdf-1')
+        return true;
+    }
     if (volume != null && volume != 'rakesh') return false;
     if (volume == 'rakesh' && stems.containsKey(question['id'])) return true;
     // Older bookmarks may have no volume or document ID.
@@ -54,7 +83,9 @@ class QuizHelpers {
     } else if (rawOptions is Map) {
       var sortedKeys = rawOptions.keys.toList()..sort();
       for (var key in sortedKeys) {
-        options.add('${key.toString().toUpperCase()}) ${rawOptions[key].toString().trim()}');
+        options.add(
+          '${key.toString().toUpperCase()}) ${rawOptions[key].toString().trim()}',
+        );
       }
     } else if (rawOptions is String) {
       if (rawOptions.contains(RegExp(r'[A-E][\)\.]'))) {
@@ -70,7 +101,8 @@ class QuizHelpers {
       // Legacy extraction fallbacks
       List<String> possibleKeys = ['a', 'b', 'c', 'd', 'e'];
       for (var k in possibleKeys) {
-        var val = lowerKeysMap['option$k'] ??
+        var val =
+            lowerKeysMap['option$k'] ??
             lowerKeysMap['opt$k'] ??
             lowerKeysMap['choice$k'] ??
             lowerKeysMap[k];
@@ -82,7 +114,8 @@ class QuizHelpers {
       List<String> numKeys = ['1', '2', '3', '4', '5'];
       if (options.isEmpty) {
         for (var k in numKeys) {
-          var val = lowerKeysMap['option$k'] ??
+          var val =
+              lowerKeysMap['option$k'] ??
               lowerKeysMap['choice$k'] ??
               lowerKeysMap[k];
           if (val != null && val.toString().trim().isNotEmpty) {
@@ -109,7 +142,10 @@ class QuizHelpers {
   }
 
   /// Resolves the full correct answer string from question metadata
-  static String getFullCorrectAnswer(Map<String, dynamic> q, List<String> options) {
+  static String getFullCorrectAnswer(
+    Map<String, dynamic> q,
+    List<String> options,
+  ) {
     final rawOptions = q['options'] ?? _legacyOptionList(q);
     if (rawOptions is Iterable) {
       for (final e in rawOptions) {
@@ -154,10 +190,13 @@ class QuizHelpers {
     String letter = "";
     if (cleanAnswer.length == 1 && RegExp(r'[a-e]').hasMatch(cleanAnswer)) {
       letter = cleanAnswer;
-    } else if (cleanAnswer.length == 2 && RegExp(r'^[a-e][\.\)]$').hasMatch(cleanAnswer)) {
+    } else if (cleanAnswer.length == 2 &&
+        RegExp(r'^[a-e][\.\)]$').hasMatch(cleanAnswer)) {
       letter = cleanAnswer[0];
     } else {
-      var match = RegExp(r'(?:option|answer|correct)\s*[:\-]?\s*([a-e])\b').firstMatch(cleanAnswer);
+      var match = RegExp(
+        r'(?:option|answer|correct)\s*[:\-]?\s*([a-e])\b',
+      ).firstMatch(cleanAnswer);
       if (match != null) letter = match.group(1)!;
     }
 
@@ -190,8 +229,14 @@ class QuizHelpers {
 
   /// Evaluates answer equality with whitespace & lowercase normalization
   static bool isAnswerCorrect(String userOption, String realCorrectOption) {
-    String cleanUser = userOption.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
-    String cleanReal = realCorrectOption.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+    String cleanUser = userOption
+        .toLowerCase()
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    String cleanReal = realCorrectOption
+        .toLowerCase()
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
     return cleanUser == cleanReal;
   }
 }

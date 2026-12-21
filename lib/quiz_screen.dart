@@ -1,869 +1,379 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'cache_service.dart';
-import 'library_config.dart';
+import 'learning.dart';
+import 'main.dart' show readingScale;
+import 'study_store.dart';
+import 'quiz/exam_results_screen.dart';
+import 'quiz/quiz_dialogs.dart';
 import 'quiz/quiz_helpers.dart';
 import 'quiz/quiz_widgets.dart';
-import 'quiz/quiz_dialogs.dart';
-import 'quiz/ai_tutor_service.dart';
-import 'quiz/exam_results_screen.dart';
 
-export 'quiz/exam_results_screen.dart';
-
-class QuizScreen extends StatefulWidget {
-  final String? bookTitle;
-  final String? chapterTitle;
-  final bool isMockExam;
-  final bool isGlobalMock;
-  final bool isReviewMode;
-  final bool isDailyGrind;
-  final List<Map<String, dynamic>>? preloadedQuestions;
-  final List<String>? topicKeywords;
-
-  const QuizScreen({
-    super.key,
-    this.bookTitle,
-    this.chapterTitle,
-    required this.isMockExam,
-    this.isGlobalMock = false,
-    this.isReviewMode = false,
-    this.isDailyGrind = false,
-    this.preloadedQuestions,
-    this.topicKeywords,
-  });
-
-  @override
-  State<QuizScreen> createState() => _QuizScreenState();
+Future<void> startSession(
+  BuildContext context,
+  StudyStore store,
+  String title,
+  Iterable<String> ids, {
+  int? minutes,
+  Session? resume,
+}) async {
+  final bank = CacheService.bank;
+  final keys = bank.distinct(ids);
+  if (keys.isEmpty || resume != null && !resume.compatible(bank)) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          resume != null
+              ? 'Questions have changed. Start a new set from the library.'
+              : 'No matching questions in this bank.',
+        ),
+      ),
+    );
+    return;
+  }
+  final s = resume ?? Session(title, keys, bank, minutes: minutes);
+  await store.checkpoint(s);
+  if (!context.mounted) return;
+  final result = await Navigator.push<RowData>(
+    context,
+    MaterialPageRoute(
+      builder: (_) => QuizScreen(store: store, session: s),
+    ),
+  );
+  if (!context.mounted || result == null) return;
+  final redo = await Navigator.push<List<String>>(
+    context,
+    MaterialPageRoute(
+      builder: (_) =>
+          ExamResultsScreen(session: s, summary: result, bank: bank),
+    ),
+  );
+  if (context.mounted && redo != null)
+    await startSession(context, store, 'Retry missed questions', redo);
 }
 
-class _QuizScreenState extends State<QuizScreen> {
-  List<Map<String, dynamic>> _questions = [];
-  int _currentIndex = 0;
-  bool _isLoading = true;
+class QuizScreen extends StatefulWidget {
+  const QuizScreen({super.key, required this.store, required this.session});
+  final StudyStore store;
+  final Session session;
+  @override
+  State<QuizScreen> createState() => _QuizState();
+}
 
-  late PageController _pageController;
-  final Map<int, String?> _selectedOptions = {};
-  final Map<int, bool> _hasAnsweredMap = {};
-
-  int _score = 0;
-  final List<Map<String, dynamic>> _examSummary = [];
-  Set<String> _flaggedQuestionTexts = {};
-  final Set<int> _skippedOnce = {};
-  bool _isSecondPass = false;
-
-  Timer? _examTimer;
-  final ValueNotifier<int> _remainingSecondsNotifier = ValueNotifier(6000); // 100 minutes
-
-  String get _progressKey => 'progress_${widget.bookTitle}_${widget.chapterTitle}';
-
+class _QuizState extends State<QuizScreen> with WidgetsBindingObserver {
+  Session get s => widget.session;
+  String get id => s.keys[s.position];
+  final bank = CacheService.bank;
+  late final time = ValueNotifier<int>(s.mock ? s.remaining(nowMs) : 0);
+  Timer? timer;
+  bool finishing = false, confirm = false;
+  final watch = Stopwatch();
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(initialPage: 0);
-    _initializeData();
-    if (widget.isMockExam) {
-      _startTimer();
+    WidgetsBinding.instance.addObserver(this);
+    watch.start();
+    if (s.mock) {
+      timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) tick();
+      });
+    }
+  }
+
+  void tick() {
+    time.value = s.remaining(nowMs);
+    if (time.value == 0 && ModalRoute.of(context)?.isCurrent == true)
+      unawaited(finish());
+  }
+
+  void elapsed() {
+    if (!s.answers.containsKey(id) || s.mock)
+      s.seconds[id] = (s.seconds[id] ?? 0) + watch.elapsed.inSeconds;
+    watch.reset();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (finishing) return;
+    if (state == AppLifecycleState.resumed) {
+      watch.start();
+      if (s.mock) tick();
+    } else {
+      watch.stop();
+      elapsed();
+      save();
     }
   }
 
   @override
   void dispose() {
-    _examTimer?.cancel();
-    _remainingSecondsNotifier.dispose();
-    _pageController.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    timer?.cancel();
+    time.dispose();
     super.dispose();
   }
 
-  void _startTimer() {
-    _examTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_remainingSecondsNotifier.value > 0) {
-        _remainingSecondsNotifier.value--;
-      } else {
-        timer.cancel();
-        _showResults();
-      }
-    });
-  }
-
-  Future<void> _initializeData() async {
-    unawaited(_fetchFlaggedQuestions().catchError((Object error) {
-      debugPrint('Could not refresh saved questions: $error');
-    }));
-    await _fetchQuestions();
-  }
-
-  Future<void> _fetchFlaggedQuestions() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return;
-    final snap = await FirebaseFirestore.instance
-        .collection('users')
-        .doc(user.uid)
-        .collection('flagged_questions')
-        .get();
-    if (mounted) {
-      setState(() {
-        _flaggedQuestionTexts = snap.docs.map((doc) => doc['question'].toString()).toSet();
-      });
-    }
-  }
-
-  Future<void> _fetchQuestions() async {
-    try {
-      List<Map<String, dynamic>> loadedQuestions = [];
-      final user = FirebaseAuth.instance.currentUser;
-
-      if (widget.preloadedQuestions != null) {
-        loadedQuestions = widget.preloadedQuestions!;
-      } else if (widget.isDailyGrind && user != null) {
-        var query = FirebaseFirestore.instance
-            .collection('users')
-            .doc(user.uid)
-            .collection('spaced_repetition')
-            .where('nextReviewDate', isLessThanOrEqualTo: Timestamp.now());
-        var snap = await query.get();
-        loadedQuestions = snap.docs.map((doc) => doc.data()).toList();
-
-        if (loadedQuestions.length < 30) {
-          int needed = 30 - loadedQuestions.length;
-          List<Map<String, dynamic>> randomPool = [];
-          List<Map<String, dynamic>> uncachedBooks = [];
-
-          for (var book in bookData) {
-            final cached = CacheService.getCachedQuestions(book['folder']);
-            if (cached.isNotEmpty) {
-              randomPool.addAll(cached);
-            } else {
-              uncachedBooks.add(book);
-            }
-          }
-
-          // If user has NO cached books at all, fetch exactly ONE random book to fill the pool
-          if (randomPool.isEmpty && uncachedBooks.isNotEmpty) {
-            uncachedBooks.shuffle();
-            var randomBook = uncachedBooks.first;
-            var bookSnap = await FirebaseFirestore.instance
-                .collection('mcq_volumes')
-                .doc(randomBook['folder'])
-                .collection('questions')
-                .get();
-            var docs = bookSnap.docs.map((d) {
-              var m = d.data();
-              m['id'] = d.id;
-              m['volumeId'] = randomBook['folder'];
-              return m;
-            }).toList();
-            randomPool.addAll(docs);
-            CacheService.saveQuestions(randomBook['folder'], docs);
-          }
-
-          randomPool.shuffle();
-          if (randomPool.length > needed) randomPool = randomPool.sublist(0, needed);
-          loadedQuestions.addAll(randomPool);
-        }
-      } else if (widget.isReviewMode && user != null) {
-        var query = FirebaseFirestore.instance
-            .collection('users')
-            .doc(user.uid)
-            .collection('flagged_questions');
-        var snap = await query.get();
-        loadedQuestions = snap.docs.map((doc) => doc.data()).toList();
-      } else if (widget.isGlobalMock) {
-        List<Map<String, dynamic>> uncachedBooks = [];
-        for (var book in bookData) {
-          final cached = CacheService.getCachedQuestions(book['folder']);
-          if (cached.isNotEmpty) {
-            loadedQuestions.addAll(cached);
-          } else {
-            uncachedBooks.add(book);
-          }
-        }
-
-        if (loadedQuestions.isEmpty && uncachedBooks.isNotEmpty) {
-          uncachedBooks.shuffle();
-          var booksToFetch = uncachedBooks.take(2);
-          for (var b in booksToFetch) {
-            var snap = await FirebaseFirestore.instance
-                .collection('mcq_volumes')
-                .doc(b['folder'])
-                .collection('questions')
-                .get();
-            var qDocs = snap.docs.map((doc) {
-              var d = doc.data();
-              d['id'] = doc.id;
-              d['volumeId'] = b['folder'];
-              return d;
-            }).toList();
-            loadedQuestions.addAll(qDocs);
-            CacheService.saveQuestions(b['folder'], qDocs);
-          }
-        }
-      } else if (widget.topicKeywords != null && widget.topicKeywords!.isNotEmpty) {
-        List<Map<String, dynamic>> allCached = [];
-        for (var b in bookData) {
-          allCached.addAll(CacheService.getCachedQuestions(b['folder']));
-        }
-
-        if (allCached.isEmpty) {
-          throw Exception(
-              'Offline Database Required!\n\nPlease go to Settings -> Download Database first to use the "Must Do MCQs" feature. We need the local database to search across thousands of questions instantly.');
-        }
-
-        loadedQuestions = allCached.where((q) {
-          final questionText = q['question']?.toString().toLowerCase() ?? '';
-          final expText = q['explanation']?.toString().toLowerCase() ?? '';
-
-          for (String kw in widget.topicKeywords!) {
-            if (questionText.contains(kw.toLowerCase()) || expText.contains(kw.toLowerCase())) {
-              return true;
-            }
-          }
-          return false;
-        }).toList();
-      } else if (widget.bookTitle != null) {
-        final cached = CacheService.getCachedQuestions(widget.bookTitle!);
-        if (cached.isNotEmpty) {
-          loadedQuestions = cached;
-        } else {
-          loadedQuestions = await CacheService.fetchBookQuestions(
-            widget.bookTitle!,
-          );
-          CacheService.saveQuestions(widget.bookTitle!, loadedQuestions);
-        }
-
-        if (widget.chapterTitle != null && widget.chapterTitle != 'All Chapters') {
-          loadedQuestions = loadedQuestions.where((q) {
-            String sourceStr = q['chapterSource']?.toString().toLowerCase().trim() ?? '';
-            String targetStr = widget.chapterTitle!.toLowerCase().trim();
-
-            if (sourceStr == targetStr) return true;
-
-            String normSource = sourceStr.replaceAll(RegExp(r'^chapter\s*0?'), '').trim();
-            String normTarget = targetStr.replaceAll(RegExp(r'^chapter\s*0?'), '').trim();
-
-            if (normSource == normTarget) return true;
-
-            if (sourceStr.isNotEmpty &&
-                RegExp(r'^\d+$').hasMatch(sourceStr) &&
-                normTarget == sourceStr) return true;
-            if (targetStr.isNotEmpty &&
-                RegExp(r'^\d+$').hasMatch(targetStr) &&
-                normSource == targetStr) return true;
-
-            return false;
-          }).toList();
-        }
-      }
-
-      loadedQuestions = loadedQuestions.where((q) => !QuizHelpers.pendingReview(q)).toList();
-      if (widget.isMockExam || widget.isReviewMode || widget.isDailyGrind) {
-        loadedQuestions.shuffle();
-        if (loadedQuestions.length > 100) loadedQuestions = loadedQuestions.sublist(0, 100);
-      } else {
-        loadedQuestions.sort((a, b) {
-          int numA = int.tryParse(a['masterQuestionNumber']?.toString() ?? '0') ?? 0;
-          int numB = int.tryParse(b['masterQuestionNumber']?.toString() ?? '0') ?? 0;
-          return numA.compareTo(numB);
-        });
-      }
-
-      for (var q in loadedQuestions) {
-        if (!q.containsKey('question') && q.containsKey('q')) {
-          q['question'] = q['q'];
-        }
-      }
-
-      if (!widget.isMockExam && !widget.isReviewMode) {
-        final prefs = await SharedPreferences.getInstance();
-        int savedIndex = prefs.getInt(_progressKey) ?? 0;
-        if (savedIndex < loadedQuestions.length) {
-          _currentIndex = savedIndex;
-          _pageController = PageController(initialPage: _currentIndex);
-        }
-      }
-
-      if (mounted) {
-        setState(() {
-          _questions = loadedQuestions;
-          _isLoading = false;
-        });
-      }
-    } catch (e, st) {
-      debugPrint('Error loading questions: $e\n$st');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(e.toString().replaceAll('Exception: ', '')),
-          backgroundColor: Colors.redAccent,
-          duration: const Duration(seconds: 5),
-        ));
-        setState(() => _isLoading = false);
-      }
-    }
-  }
-
-  void _handleOptionTap(String option, int index, String correctAnswer) {
-    if ((_hasAnsweredMap[index] ?? false) && !widget.isMockExam) return;
-
+  void save() => unawaited(widget.store.checkpoint(s));
+  void go(int index) {
+    elapsed();
+    if (!s.answers.containsKey(id)) s.skipped.add(id);
     setState(() {
-      _selectedOptions[index] = option;
-      if (!widget.isMockExam) _hasAnsweredMap[index] = true;
+      confirm = false;
+      s.position = index;
     });
-
-    final isCorrect = QuizHelpers.isAnswerCorrect(option, correctAnswer);
-    if (!widget.isMockExam) {
-      if (isCorrect) {
-        HapticFeedback.lightImpact();
-      } else {
-        HapticFeedback.heavyImpact();
-      }
-    } else {
-      HapticFeedback.selectionClick();
-    }
+    save();
   }
 
-  void _saveAndPause({bool showSnackbar = true}) async {
-    if (!widget.isMockExam && !widget.isReviewMode) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt(_progressKey, _currentIndex);
-    }
-    if (mounted) {
-      if (showSnackbar && !widget.isReviewMode) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Study progress saved.'),
-          behavior: SnackBarBehavior.floating,
-          duration: Duration(seconds: 2),
-        ));
-      }
-      Navigator.pop(context);
-    }
+  Future<void> finish() async {
+    if (finishing) return;
+    setState(() => finishing = true);
+    timer?.cancel();
+    elapsed();
+    final summary = await widget.store.finish(s, bank);
+    if (mounted) Navigator.pop(context, summary);
   }
 
-  void _toggleFlag() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null || _questions.isEmpty) return;
-    final currentQ = _questions[_currentIndex];
-    final qText = currentQ['question'].toString();
-
-    bool isCurrentlyFlagged = _flaggedQuestionTexts.contains(qText);
-
-    if (!isCurrentlyFlagged) {
-      setState(() => _flaggedQuestionTexts.add(qText));
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .collection('flagged_questions')
-          .add(currentQ);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: const Text('Saved to Review Bank 📚'),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ));
-      }
-    } else {
-      setState(() => _flaggedQuestionTexts.remove(qText));
-      final query = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .collection('flagged_questions')
-          .where('question', isEqualTo: qText)
-          .get();
-      for (var doc in query.docs) {
-        await doc.reference.delete();
-      }
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: const Text('Removed from Review Bank 🗑️'),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ));
-      }
+  void answer(String option) {
+    if (finishing || !s.mock && s.answers.containsKey(id)) return;
+    if (s.mock && s.remaining(nowMs) == 0) {
+      tick();
+      return;
     }
-  }
-
-  void _skipMockQuestion(int pageIndex) {
-    setState(() => _skippedOnce.add(pageIndex));
-    if (_currentIndex < _questions.length - 1) {
-      _pageController.nextPage(
-          duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
-    } else {
-      _nextQuestion();
-    }
-  }
-
-  void _nextQuestion() {
-    if (widget.isMockExam && _isSecondPass) {
-      List<int> remaining =
-          _skippedOnce.where((i) => _selectedOptions[i] == null).toList()..sort();
-      if (remaining.isNotEmpty) {
-        _pageController.jumpToPage(remaining.first);
-      } else {
-        _showResults();
-      }
-    } else if (_currentIndex < _questions.length - 1) {
-      _pageController.nextPage(
-          duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
-    } else if (widget.isMockExam && _skippedOnce.isNotEmpty) {
-      List<int> unanswered =
-          _skippedOnce.where((i) => _selectedOptions[i] == null).toList()..sort();
-      if (unanswered.isNotEmpty) {
-        setState(() => _isSecondPass = true);
-        _pageController.jumpToPage(unanswered.first);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(
-                '${unanswered.length} skipped question${unanswered.length > 1 ? 's' : ''} \u2014 answer them now!'),
-            backgroundColor: Colors.orange.shade700,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          ));
-        }
-      } else {
-        _showResults();
-      }
-    } else {
-      _showResults();
-    }
-  }
-
-  void _updateSpacedRepetitionBatch(WriteBatch batch, Map<String, dynamic> q,
-      bool isCorrect, QuerySnapshot snap, DocumentReference userRef) {
-    String qText = q['question'].toString();
-    var ref = userRef.collection('spaced_repetition');
-
-    if (widget.isDailyGrind) {
-      if (snap.docs.isNotEmpty) {
-        var doc =
-            snap.docs.firstWhere((d) => d['question'] == qText, orElse: () => snap.docs.first);
-        if (doc['question'] == qText) {
-          int interval = (doc.data() as Map<String, dynamic>)['interval'] ?? 1;
-          if (isCorrect) {
-            int nextInterval = interval == 1 ? 3 : (interval == 3 ? 7 : (interval == 7 ? 14 : 30));
-            batch.update(doc.reference, {
-              'interval': nextInterval,
-              'nextReviewDate':
-                  Timestamp.fromDate(DateTime.now().add(Duration(days: nextInterval))),
-            });
-          } else {
-            batch.update(doc.reference, {
-              'interval': 1,
-              'nextReviewDate':
-                  Timestamp.fromDate(DateTime.now().add(const Duration(days: 1))),
-            });
-          }
-        }
-      }
-    } else if (!isCorrect && !widget.isMockExam && !widget.isReviewMode) {
-      bool exists = snap.docs.any((d) => d['question'] == qText);
-      if (!exists) {
-        Map<String, dynamic> srQuestion = Map.from(q);
-        srQuestion['interval'] = 1;
-        srQuestion['nextReviewDate'] =
-            Timestamp.fromDate(DateTime.now().add(const Duration(days: 1)));
-        batch.set(ref.doc(), srQuestion);
-      }
-    }
-  }
-
-  Future<void> _saveResultsToFirebase() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user != null && _questions.isNotEmpty && !widget.isReviewMode) {
-      String examType = widget.isGlobalMock
-          ? 'Grand Mock Examination'
-          : widget.isDailyGrind
-              ? 'Daily Grind Review'
-              : '${widget.bookTitle} - ${widget.chapterTitle ?? "Full"}';
-      double percentage = (_score / _questions.length) * 100;
-
-      final batch = FirebaseFirestore.instance.batch();
-      final userRef = FirebaseFirestore.instance.collection('users').doc(user.uid);
-
-      batch.set(userRef.collection('exam_history').doc(), {
-        'timestamp': FieldValue.serverTimestamp(),
-        'examType': examType,
-        'score': _score,
-        'total': _questions.length,
-        'percentage': percentage,
-        'isMock': widget.isMockExam,
-      });
-
-      if (!widget.isMockExam &&
-          !widget.isDailyGrind &&
-          widget.bookTitle != null &&
-          widget.chapterTitle != null) {
-        String chapterId = '${widget.bookTitle}_${widget.chapterTitle}';
-        batch.set(userRef, {
-          'completed_chapters': FieldValue.arrayUnion([chapterId])
-        }, SetOptions(merge: true));
-      }
-
-      var srRef = userRef.collection('spaced_repetition');
-      QuerySnapshot srSnap;
-      if (widget.isDailyGrind) {
-        srSnap =
-            await srRef.where('nextReviewDate', isLessThanOrEqualTo: Timestamp.now()).get();
-      } else {
-        List<String> answeredQuestions = [];
-        for (int i = 0; i < _questions.length; i++) {
-          if (_selectedOptions[i] != null) {
-            answeredQuestions.add(_questions[i]['question'].toString());
-          }
-        }
-        if (answeredQuestions.isNotEmpty && answeredQuestions.length <= 10) {
-          srSnap = await srRef.where('question', whereIn: answeredQuestions).get();
-        } else {
-          srSnap = await srRef.get();
-        }
-      }
-
-      for (int i = 0; i < _questions.length; i++) {
-        final q = _questions[i];
-        List<String> opts = QuizHelpers.extractOptions(q);
-        final correctAns = QuizHelpers.getFullCorrectAnswer(q, opts);
-        final userAns = _selectedOptions[i];
-
-        if (userAns != null) {
-          bool isCorrect = QuizHelpers.isAnswerCorrect(userAns, correctAns);
-          _updateSpacedRepetitionBatch(batch, q, isCorrect, srSnap, userRef);
-        }
-      }
-
-      await batch.commit();
-    }
-  }
-
-  void _showResults() async {
-    _score = 0;
-    _examSummary.clear();
-    List<Map<String, dynamic>> wrongQuestions = [];
-
-    for (int i = 0; i < _questions.length; i++) {
-      final q = _questions[i];
-      List<String> opts = QuizHelpers.extractOptions(q);
-      final correctAns = QuizHelpers.getFullCorrectAnswer(q, opts);
-      final userAns = _selectedOptions[i];
-
-      bool isCorrect = false;
-      if (userAns != null && QuizHelpers.isAnswerCorrect(userAns, correctAns)) {
-        isCorrect = true;
-        _score++;
-      }
-
-      if (widget.isMockExam ||
-          widget.isReviewMode ||
-          widget.isDailyGrind ||
-          i == _questions.length - 1) {
-        _examSummary.add({
-          'question': q['question']?.toString() ?? 'Unknown Question',
-          'userAnswer': userAns ?? 'Skipped',
-          'correctAnswer': correctAns,
-          'explanation': q['explanation']?.toString(),
-          'correctFeedback': q['correctFeedback']?.toString(),
-          'options': opts,
-          'isCorrect': isCorrect,
-        });
-      }
-
-      if (widget.isMockExam && !isCorrect) {
-        wrongQuestions.add(Map<String, dynamic>.from(q));
-      }
-    }
-
-    if (widget.isMockExam) {
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        final mockData = jsonEncode({
-          'score': _score,
-          'total': _questions.length,
-          'date': DateTime.now().toIso8601String(),
-          'wrongQuestions': wrongQuestions,
-        });
-        await prefs.setString('last_mock_results', mockData);
-      } catch (e) {
-        debugPrint('Error saving mock results locally: $e');
-      }
-    }
-
-    if (!widget.isMockExam && !widget.isReviewMode) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_progressKey);
-    }
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator()),
-    );
-
-    await _saveResultsToFirebase();
-
-    if (mounted) {
-      Navigator.pop(context); // pop loading spinner
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => ExamResultsScreen(
-            score: _score,
-            total: _questions.length,
-            summary: _examSummary,
-            isMock: widget.isMockExam,
-            isReviewMode: widget.isReviewMode,
-          ),
-        ),
-      );
-    }
-  }
-
-  Widget _questionNavigation(BuildContext context) {
-    final index = _currentIndex;
-    final answered = _hasAnsweredMap[index] ?? false;
-    final selected = _selectedOptions[index] != null;
-    final canSkip = !answered && !selected &&
-        (!widget.isMockExam || (!_isSecondPass && !_skippedOnce.contains(index)));
-    final atEnd = index == _questions.length - 1;
-    final hasSkippedRemaining = _skippedOnce.any(
-      (other) => other != index && _selectedOptions[other] == null,
-    );
-    final finish = widget.isMockExam && _isSecondPass ? !hasSkippedRemaining : atEnd;
-    final label = finish
-        ? (widget.isMockExam ? 'Finish exam' : 'Finish chapter')
-        : 'Next question';
-    final colors = Theme.of(context).colorScheme;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border(top: BorderSide(color: colors.outlineVariant)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Center(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
-              child: Row(
-                children: [
-                  if (canSkip) ...[
-                    Flexible(
-                      child: OutlinedButton(
-                        onPressed: widget.isMockExam ? () => _skipMockQuestion(index) : _nextQuestion,
-                        child: Text(widget.isMockExam ? 'Skip once' : 'Skip', textAlign: TextAlign.center),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                  ],
-                  Expanded(
-                    flex: 2,
-                    child: FilledButton(
-                      onPressed: selected || answered ? _nextQuestion : null,
-                      child: Text(label, textAlign: TextAlign.center),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+    elapsed();
+    setState(() {
+      s.answers[id] = option;
+      s.skipped.remove(id);
+      confirm = false;
+    });
+    save();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-    if (_questions.isEmpty) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Practice questions')),
-        body: const Center(child: Text('No questions found.')),
-      );
-    }
-
-    final currentQ = _questions[_currentIndex];
-    bool isCurrentlyFlagged =
-        _flaggedQuestionTexts.contains(currentQ['question'].toString());
-
-    return PopScope(
-      canPop: false,
-      onPopInvoked: (didPop) {
-        if (didPop) return;
-        _saveAndPause(showSnackbar: true);
-      },
-      child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: AppBar(
-          title: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  widget.isMockExam
-                      ? (_isSecondPass ? 'Skipped questions' : 'Mock exam')
-                      : widget.isReviewMode ? 'Answer review' : 'Chapter practice',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (widget.isMockExam)
-                QuizTimerBadge(remainingSecondsNotifier: _remainingSecondsNotifier),
-            ],
-          ),
-          actions: [
-            if (widget.isMockExam)
-              IconButton(
-                icon: const Icon(Icons.check_circle_outline, color: Colors.green, size: 28),
-                tooltip: 'Submit Exam Early',
-                onPressed: () => QuizDialogs.showEarlySubmitDialog(
-                  context: context,
-                  onConfirmSubmit: _showResults,
-                ),
-              ),
-            IconButton(
-              icon: Icon(
-                isCurrentlyFlagged ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                color: isCurrentlyFlagged ? Colors.orange.shade700 : Colors.grey.shade400,
-                size: 28,
-              ),
-              tooltip: 'Flag for Review',
-              onPressed: _toggleFlag,
-            ),
-            if (!widget.isMockExam && !widget.isReviewMode)
-              IconButton(
-                icon: const Icon(Icons.restart_alt_rounded),
-                tooltip: 'Start Chapter Over',
-                onPressed: () async {
-                  final prefs = await SharedPreferences.getInstance();
-                  await prefs.remove(_progressKey);
-                  setState(() {
-                    _pageController.jumpToPage(0);
-                    _selectedOptions.clear();
-                    _hasAnsweredMap.clear();
-                  });
-                },
-              ),
-          ],
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(4.0),
-            child: LinearProgressIndicator(
-              value: _questions.isNotEmpty ? (_currentIndex + 1) / _questions.length : 0,
-              backgroundColor: Colors.grey.withOpacity(0.2),
-              valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor),
-            ),
+    final q = bank.items[id]!, opts = QuizHelpers.extractOptions(q);
+    final key = QuizHelpers.getFullCorrectAnswer(q, opts),
+        chosen = s.answers[id];
+    final last = s.position == s.keys.length - 1;
+    final missing = s.keys.length - s.answers.length;
+    final first = s.keys.indexWhere((k) => !s.answers.containsKey(k));
+    final theme = Theme.of(context);
+    final stemPanel = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          '${bookName(q['volumeId'])}  /  ${chapter(q)}',
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: theme.colorScheme.primary,
           ),
         ),
-        bottomNavigationBar: _questionNavigation(context),
-        body: PageView.builder(
-          controller: _pageController,
-          physics: const BouncingScrollPhysics(),
-          onPageChanged: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
-          },
-          itemCount: _questions.length,
-          itemBuilder: (context, pageIndex) {
-            final q = _questions[pageIndex];
-            List<String> qOptions = QuizHelpers.extractOptions(q);
-            final correctAns = QuizHelpers.getFullCorrectAnswer(q, qOptions);
-            String? selectedOpt = _selectedOptions[pageIndex];
-            bool hasAns = _hasAnsweredMap[pageIndex] ?? false;
-
-            return SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: ((MediaQuery.sizeOf(context).width - 760) / 2)
-                    .clamp(20.0, double.infinity),
-                vertical: 20,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text('Question ${pageIndex + 1} of ${_questions.length}',
-                        style: Theme.of(context).textTheme.labelLarge),
-                      if (q['chapterSource'] case final chapter?)
-                        Text(chapter.toString(), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                    ],
+        const SizedBox(height: 10),
+        SelectableText(
+          stem(q),
+          style: theme.textTheme.titleMedium?.copyWith(height: 1.52),
+        ),
+        if (figure(q).isNotEmpty) QuizImagePreview(imageUrl: figure(q)),
+        if (q['figureSource'] != null)
+          Text(q['figureSource'], style: theme.textTheme.bodySmall),
+        const SizedBox(height: 14),
+      ],
+    );
+    final choices = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (chosen == null || s.mock) ...[
+          Text(
+            'How confident are you? (optional)',
+            style: theme.textTheme.bodySmall,
+          ),
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final label in ['Guess', 'Unsure', 'Sure'])
+                ChoiceChip(
+                  label: Text(label),
+                  selected: s.confidence[id] == label.toLowerCase(),
+                  onSelected: (value) {
+                    setState(() {
+                      if (value) {
+                        s.confidence[id] = label.toLowerCase();
+                      } else {
+                        s.confidence.remove(id);
+                      }
+                    });
+                    save();
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
+        for (final (index, o) in opts.indexed)
+          QuizOptionCard(
+            option: o,
+            index: index,
+            isSelected: chosen == o,
+            hasAnswered: chosen != null,
+            isMockExam: s.mock,
+            isCorrect: QuizHelpers.isAnswerCorrect(o, key),
+            onTap: () => answer(o),
+          ),
+        if (!s.mock && chosen != null) ...[
+          Text(
+            QuizHelpers.isAnswerCorrect(chosen, key)
+                ? 'Correct'
+                : 'Correct answer · $key',
+            style: theme.textTheme.titleMedium,
+          ),
+          QuizExplanationCard(explanation: rationale(q)),
+        ],
+        TextButton.icon(
+          onPressed: () => QuizDialogs.showErrorReportDialog(
+            context: context,
+            currentQ: q,
+            bookTitle: bookName(q['volumeId']),
+            chapterTitle: chapter(q),
+          ),
+          icon: const Icon(Icons.flag_outlined),
+          label: const Text('Report question'),
+        ),
+      ],
+    );
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          'Question ${s.position + 1} of ${s.keys.length}',
+          style: theme.textTheme.titleSmall,
+        ),
+        actions: [
+          if (s.mock) QuizTimerBadge(remainingSecondsNotifier: time),
+          IconButton(
+            tooltip: 'Bookmark',
+            icon: Icon(
+              widget.store.saved.contains(id)
+                  ? Icons.bookmark
+                  : Icons.bookmark_border,
+            ),
+            onPressed: () {
+              unawaited(widget.store.toggle(id));
+              setState(() {});
+            },
+          ),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(4),
+          child: LinearProgressIndicator(
+            value: s.answers.length / s.keys.length,
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            ListenableBuilder(
+              listenable: widget.store,
+              builder: (_, _) => widget.store.failed
+                  ? Text(widget.store.status)
+                  : const SizedBox.shrink(),
+            ),
+            Expanded(
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: TextScaler.linear(
+                    MediaQuery.textScalerOf(context).scale(1) *
+                        readingScale.value,
                   ),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    width: double.infinity,
-                    child: Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                              q['question']?.toString() ?? 'Question text unavailable.',
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(height: 1.55),
-                            ),
-                            if ((q['imageUrl']?.toString() ?? '').isNotEmpty) ...[
-                              const SizedBox(height: 14),
-                              QuizImagePreview(imageUrl: q['imageUrl'].toString()),
-                            ],
-                            if (!widget.isMockExam)
-                              Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: TextButton.icon(
-                                  icon: const Icon(Icons.flag_outlined, size: 17),
-                                  label: const Text('Report question'),
-                                  onPressed: () => QuizDialogs.showErrorReportDialog(
-                                    context: context,
-                                    currentQ: q,
-                                    bookTitle: widget.bookTitle,
-                                    chapterTitle: widget.chapterTitle,
-                                  ),
-                                ),
-                              ),
-                          ],
+                ),
+                child: LayoutBuilder(
+                  builder: (context, c) {
+                    Widget scroll(Widget child) => SingleChildScrollView(
+                      key: ValueKey(id),
+                      padding: const EdgeInsets.all(18),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 740),
+                          child: child,
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Text('Choose one answer', style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: 10),
-                  for (final (optionIndex, option) in qOptions.indexed)
-                    QuizOptionCard(
-                      option: option,
-                      index: optionIndex,
-                      isSelected: selectedOpt == option,
-                      hasAnswered: hasAns,
-                      isMockExam: widget.isMockExam,
-                      isCorrect: QuizHelpers.isAnswerCorrect(option, correctAns),
-                      onTap: () => _handleOptionTap(option, pageIndex, correctAns),
-                    ),
-
-                  const SizedBox(height: 20),
-
-                  if (hasAns && !widget.isMockExam) ...[
-                    QuizExplanationCard(
-                      explanation: q['explanation']?.toString() ?? '',
-                      onAskAi: () => AiTutorService.askAiTutor(
-                        context: context,
-                        currentQ: q,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                  ],
-
-                ],
+                    );
+                    return c.maxWidth >= 840 &&
+                            MediaQuery.textScalerOf(context).scale(1) < 1.45
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: scroll(stemPanel)),
+                              const VerticalDivider(width: 1),
+                              Expanded(child: scroll(choices)),
+                            ],
+                          )
+                        : scroll(Column(children: [stemPanel, choices]));
+                  },
+                ),
               ),
-            );
-          },
+            ),
+            if (confirm && missing > 0)
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text('$missing unanswered  '),
+                  TextButton(
+                    onPressed: () => go(first),
+                    child: const Text('Review skipped'),
+                  ),
+                  FilledButton(
+                    onPressed: finish,
+                    child: const Text('Submit anyway'),
+                  ),
+                ],
+              )
+            else
+              SafeArea(
+                top: false,
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        tooltip: 'Previous question',
+                        onPressed: s.position == 0
+                            ? null
+                            : () => go(s.position - 1),
+                        icon: const Icon(Icons.arrow_back_rounded),
+                      ),
+                      if (!last)
+                        TextButton(
+                          onPressed: () => setState(() => confirm = true),
+                          child: const Text('Finish'),
+                        ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: finishing
+                              ? null
+                              : () {
+                                  if (!last) {
+                                    go(s.position + 1);
+                                  } else if (missing > 0) {
+                                    setState(() => confirm = true);
+                                  } else {
+                                    finish();
+                                  }
+                                },
+                          child: Text(
+                            last
+                                ? 'Submit'
+                                : chosen == null
+                                ? 'Skip'
+                                : 'Next question',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
