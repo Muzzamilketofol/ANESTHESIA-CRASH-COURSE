@@ -1,5 +1,19 @@
 // Volume-qualified IDs only. Source PDFs, questions, and graphics stay outside Git.
 // These sets also cover older downloads which predate the withdrawal metadata.
+// Only the revised stems and options have the approved single best answers.
+// Keep stale downloads out of practice even without withdrawal metadata.
+const clinicalRevision = 'clinical-review-1';
+const requiresClinicalRevision = <String>{
+  'cyprian/Q137',
+  'cyprian/Q231',
+  'rakesh/Q47',
+  'rakesh/Q58',
+  'rakesh/Q134',
+  'lippincott/UIpvmTRrfphbuiCWTcq6',
+  'lippincott/yP1EKVKzDhTA046iiztx',
+  'lippincott/dvdGM645ufyBE72BWOR0',
+};
+
 const requiresFigure = <String>{
   'Comprehensive/2bpeFIPDbzCtZwWlyvC8',
   'Comprehensive/cOHSmT3dr2qzmobt1Zfs',

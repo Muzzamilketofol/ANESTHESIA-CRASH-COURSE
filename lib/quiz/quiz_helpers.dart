@@ -14,6 +14,9 @@ class QuizHelpers {
     final volume = question['volumeId'];
     final source = "$volume/${question['id']}";
     if (question['withdrawn'] == true) return true;
+    if (requiresClinicalRevision.contains(source) &&
+        question['revision'] != clinicalRevision)
+      return true;
     if (requiresPaperCorrection.contains(source) &&
         question['revision'] != 'mcgraw-paper-1')
       return true;
@@ -24,7 +27,6 @@ class QuizHelpers {
     // Keep old downloads with known unit, key or truncation errors out of scoring.
     if (volume == 'cyprian') {
       final id = question['id'];
-      if (const {'Q137', 'Q231'}.contains(id)) return true;
       if (const {
             'Q220',
             'Q233',
@@ -38,7 +40,6 @@ class QuizHelpers {
         return true;
     }
     if (volume != null && volume != 'rakesh') return false;
-    if (volume == 'rakesh' && stems.containsKey(question['id'])) return true;
     // Older bookmarks may have no volume or document ID.
     final text = (question['question'] ?? question['q'] ?? '').toString();
     return stems.values.any(text.contains);

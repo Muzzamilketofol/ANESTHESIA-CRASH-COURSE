@@ -2,6 +2,10 @@
 
 The public workflow packages two sample questions. Use **Settings → Import reviewed bank** to install the private JSON on one device. Extract ZIPs first. A local import replaces the device’s question cache. It does not update Firebase or other users. Older downloads omit corrections, and an import cannot resume a draft if its answer choices or key have changed.
 
+## Approved clinical revisions
+
+**Practice → Revised questions** opens the eight replacements in the approved bank. The app checks the revision on the affected IDs, so older versions stay out of practice. The original IDs remain unchanged. On an existing installation, import the updated JSON and confirm that **Library** shows 6,325 available questions across 11 books. A draft that depends on an older question or answer may need to be restarted.
+
 ## How to try it
 
 1. Open **Today**. Choose 5, 15, 30 or 60 minutes, or resume an unfinished set. The pace estimate uses the median of recent per-question times after five attempts.

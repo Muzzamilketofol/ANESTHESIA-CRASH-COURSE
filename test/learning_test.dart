@@ -6,6 +6,8 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:szabmu_mcq_bank/cache_service.dart';
 import 'package:szabmu_mcq_bank/learning.dart';
 import 'package:szabmu_mcq_bank/study_store.dart';
+import 'package:szabmu_mcq_bank/quiz/bank_requirements.dart';
+import 'package:szabmu_mcq_bank/quiz/quiz_helpers.dart';
 
 RowData question(int i, {String volume = 'book', String topic = 'Airway'}) => {
   'id': 'Q$i',
@@ -249,16 +251,38 @@ void main() {
         () async {
           await CacheService.importBytes(await File(path).readAsBytes());
           final index = CacheService.bank;
-          expect(index.items.length + index.excluded, 6325);
+          expect(index.items, hasLength(6325));
+          expect(index.excluded, 0);
+          const approvedKeys = {
+            'cyprian/Q137': 'D',
+            'cyprian/Q231': 'B',
+            'rakesh/Q47': 'B',
+            'rakesh/Q58': 'D',
+            'rakesh/Q134': 'D',
+            'lippincott/UIpvmTRrfphbuiCWTcq6': 'A',
+            'lippincott/yP1EKVKzDhTA046iiztx': 'D',
+            'lippincott/dvdGM645ufyBE72BWOR0': 'C',
+          };
+          expect(approvedKeys.keys.toSet(), requiresClinicalRevision);
+          for (final entry in approvedKeys.entries) {
+            final q = index.items[jsonEncode(entry.key.split('/'))]!;
+            expect(q['revision'], clinicalRevision);
+            final options = QuizHelpers.extractOptions(q);
+            final key = QuizHelpers.getFullCorrectAnswer(q, options);
+            expect(key, startsWith(entry.value + ') '), reason: entry.key);
+            expect(options.where((o) => QuizHelpers.isAnswerCorrect(o, key)), [
+              key,
+            ]);
+          }
           expect(
             index.items.values.where((q) => figure(q).isNotEmpty).length,
-            greaterThanOrEqualTo(114),
+            greaterThanOrEqualTo(124),
           );
           expect(
             index.items.keys.where(
               (id) => index.items[id]!['volumeId'] == 'cyprian',
             ),
-            hasLength(358),
+            hasLength(360),
           );
           expect(RevisionPlan(index, {}).mock(100), hasLength(100));
         },

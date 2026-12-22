@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:szabmu_mcq_bank/cache_service.dart';
 import 'package:szabmu_mcq_bank/quiz/quiz_helpers.dart';
+import 'package:szabmu_mcq_bank/quiz/bank_requirements.dart';
 
 void main() {
   late Directory temp;
@@ -89,6 +90,26 @@ void main() {
       CacheService.getCachedQuestions('other').single['question'],
       'Old stem',
     );
+  });
+
+  test('only revised clinical records are released, unless withdrawn', () {
+    expect(requiresClinicalRevision, hasLength(8));
+    for (final source in requiresClinicalRevision) {
+      final parts = source.split('/');
+      final old = <String, dynamic>{'volumeId': parts.first, 'id': parts.last};
+      final updated = {...old, 'revision': clinicalRevision};
+      expect(QuizHelpers.pendingReview(old), isTrue, reason: source);
+      expect(
+        QuizHelpers.pendingReview({...old, 'revision': 'lippincott-pdf-1'}),
+        isTrue,
+      );
+      expect(QuizHelpers.pendingReview(updated), isFalse, reason: source);
+      expect(
+        QuizHelpers.pendingReview({...updated, 'withdrawn': true}),
+        isTrue,
+      );
+      expect(QuizHelpers.pendingReview({...old, 'volumeId': 'james'}), isFalse);
+    }
   });
 
   test('review hold is scoped by volume, including legacy bookmarks', () {

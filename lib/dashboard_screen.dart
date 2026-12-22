@@ -9,6 +9,7 @@ import 'must_do_topics_screen.dart';
 import 'notebook_screen.dart';
 import 'planner_screen.dart';
 import 'quiz_screen.dart';
+import 'quiz/bank_requirements.dart';
 import 'settings_screen.dart';
 import 'study_home.dart';
 import 'study_store.dart';
@@ -429,7 +430,18 @@ class _DashboardState extends State<DashboardScreen> {
           ).hasMatch(stem(bank.items[id]!).toLowerCase()),
         )
         .toList();
+    final revised = bank.items.entries
+        .where((e) => e.value['revision'] == clinicalRevision)
+        .map((e) => e.key)
+        .toList();
     return page([
+      if (revised.isNotEmpty)
+        tile(
+          'Revised questions',
+          '${revised.length} approved questions · Try the updated set',
+          Icons.fact_check_outlined,
+          () => run('Revised questions', revised),
+        ),
       if (enabled('mock_exam'))
         tile(
           'Timed mock',

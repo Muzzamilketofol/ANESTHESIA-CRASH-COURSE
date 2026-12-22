@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'learning.dart';
+import 'quiz/bank_requirements.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:flutter/foundation.dart';
@@ -216,7 +217,8 @@ class CacheService {
             row['withdrawn'] != true &&
             !eligible({...row, 'volumeId': volume}) &&
             !(volume == 'rakesh' &&
-                const {'Q47', 'Q58', 'Q134'}.contains(row['id']))) {
+                row['revision'] != clinicalRevision &&
+                requiresClinicalRevision.contains("$volume/${row['id']}"))) {
           throw const FormatException('Incomplete review or invalid answer');
         }
         if (localImport &&
