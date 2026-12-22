@@ -34,12 +34,21 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /mcq_volumes/_portal/access/{uid} {
+      allow get: if isAuthenticated() && (request.auth.uid == uid || isAdmin());
+      allow list, write: if isAdmin();
+    }
+    match /mcq_volumes/_portal/edits/{edit} {
+      allow read: if isAdmin() || (isAuthenticated() &&
+        get(/databases/$(database)/documents/mcq_volumes/_portal/access/$(request.auth.uid)).data.approved == true);
+      allow write: if isAdmin();
+    }
     match /mcq_volumes/{bookId} {
-      allow read: if isAuthenticated();
+      allow read: if bookId != '_portal' && isAuthenticated();
       allow write: if isAdmin();
       
       match /{document=**} {
-        allow read: if isAuthenticated();
+        allow read: if bookId != '_portal' && isAuthenticated();
         allow write: if isAdmin();
       }
     }

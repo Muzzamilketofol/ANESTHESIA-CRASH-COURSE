@@ -1,3 +1,4 @@
+import 'cache_service.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -53,8 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
               password: _passwordController.text.trim(),
             );
 
-        // Beta testing: Auto-approve all new users with premium access
-        final status = 'approved';
+        final status = CacheService.protected ? 'pending' : 'approved';
 
         await FirebaseFirestore.instance
             .collection('users')
@@ -64,7 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
               'name': _nameController.text.trim(),
               'phone': _phoneController.text.trim(),
               'status': status,
-              'hasManualPremium': true,
+              'hasManualPremium': !CacheService.protected,
               'createdAt': FieldValue.serverTimestamp(),
             });
       } else {
@@ -343,10 +343,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                       ),
                       const SizedBox(height: 10),
-                      OutlinedButton(
-                        onPressed: editing ? _submitGuestAuth : null,
-                        child: const Text('Continue as guest'),
-                      ),
+                      if (!CacheService.protected)
+                        OutlinedButton(
+                          onPressed: editing ? _submitGuestAuth : null,
+                          child: const Text('Continue as guest'),
+                        ),
                       const SizedBox(height: 6),
                       TextButton(
                         onPressed: editing

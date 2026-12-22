@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'portal.dart' show edits, server;
 import 'dart:convert';
 import 'learning.dart';
 import 'quiz/bank_requirements.dart';
@@ -7,6 +10,44 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class CacheService {
+  static const protected = bool.fromEnvironment('PROTECTED_BANK');
+  static bool get managed =>
+      _box.get('managed_release') == 'clinical-1' && !imported;
+  static Future<void> reloadEdits() async {
+    final last = _box.get('edit_watermark');
+    final changes =
+        await (last is int
+                ? edits.where(
+                    'updatedAt',
+                    isGreaterThanOrEqualTo:
+                        Timestamp.fromMillisecondsSinceEpoch(last),
+                  )
+                : edits)
+            .get(server);
+    int? latest;
+    final groups = <String, Map<String, RowData>>{};
+    for (final doc in changes.docs) {
+      final d = doc.data();
+      final changed = d['updatedAt'];
+      if (changed is Timestamp &&
+          changed.millisecondsSinceEpoch > (latest ?? 0)) {
+        latest = changed.millisecondsSinceEpoch;
+      }
+      (groups[d['volume']] ??= {})[d['id']] = Map<String, dynamic>.from(
+        d['patch'],
+      );
+    }
+    for (final group in groups.entries) {
+      final rows = getCachedQuestions(group.key);
+      for (final row in rows) {
+        final patch = group.value[row['id']];
+        if (patch != null && eligible({...row, ...patch})) row.addAll(patch);
+      }
+      await saveQuestions(group.key, rows);
+    }
+    if (latest != null) await _box.put('edit_watermark', latest);
+  }
+
   static const String boxName = 'quiz_cache';
   static const String booksKey = 'cached_books';
 
@@ -132,7 +173,7 @@ class CacheService {
     }
     final demo = getCachedQuestions('preview');
     final replacingDemo =
-        localImport &&
+        (localImport || protected) &&
         !bundle.containsKey('preview') &&
         demo.length == 2 &&
         demo.map((q) => q['id']).toSet().containsAll(['sample-1', 'sample-2']);
@@ -238,6 +279,34 @@ class CacheService {
   }
 
   static Future<void> downloadDatabaseBundle() async {
+    if (protected) {
+      final token = await FirebaseAuth.instance.currentUser!.getIdToken();
+      final parts = await Future.wait(
+        List.generate(6, (i) async {
+          final response = await http
+              .get(
+                Uri.base.resolve('/api/bank?part=$i'),
+                headers: {'Authorization': 'Bearer $token'},
+              )
+              .timeout(const Duration(minutes: 2));
+          if (response.statusCode != 200) throw Exception('Access unavailable');
+          return response.bodyBytes;
+        }),
+      );
+      final bytes = BytesBuilder(copy: false);
+      for (final part in parts) {
+        bytes.add(part);
+      }
+      await _box.delete('edit_watermark');
+      await importBytes(
+        bytes.takeBytes(),
+        localImport: false,
+        fetchedVersion: version,
+      );
+      await _box.put('managed_release', 'clinical-1');
+      await reloadEdits();
+      return;
+    }
     const url = String.fromEnvironment('BANK_URL');
     final source = url.isNotEmpty
         ? Uri.parse(url)

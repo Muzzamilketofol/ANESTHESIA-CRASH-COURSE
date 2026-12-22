@@ -1,3 +1,4 @@
+import 'portal_admin.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -39,7 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return (await FirebaseFirestore.instance
               .collection('admin_users')
               .doc(user.uid)
-              .get())
+              .get(const GetOptions(source: Source.server)))
           .exists;
     } catch (_) {
       return false;
@@ -239,18 +240,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onTap: _isDownloading ? null : _handleDownload,
                     ),
                   ),
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.folder_open),
-                      title: const Text('Import reviewed bank'),
-                      subtitle: Text(
-                        CacheService.bank.items.isEmpty
-                            ? 'Select the complete JSON file.'
-                            : "${CacheService.imported ? 'Imported' : 'Downloaded'} · ${CacheService.bank.items.length} available · ${CacheService.bank.items.values.where((q) => figure(q).isNotEmpty).length} figures · ${CacheService.bank.excluded} held",
+                  if (!CacheService.protected)
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.folder_open),
+                        title: const Text('Import reviewed bank'),
+                        subtitle: Text(
+                          CacheService.bank.items.isEmpty
+                              ? 'Select the complete JSON file.'
+                              : "${CacheService.imported ? 'Imported' : 'Downloaded'} · ${CacheService.bank.items.length} available · ${CacheService.bank.items.values.where((q) => figure(q).isNotEmpty).length} figures · ${CacheService.bank.excluded} held",
+                        ),
+                        onTap: _isDownloading ? null : _import,
                       ),
-                      onTap: _isDownloading ? null : _import,
                     ),
-                  ),
                   const _SettingsHeading('Preferences'),
                   Card(
                     child: ValueListenableBuilder<double>(
@@ -317,7 +319,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   ),
                                   onTap: () => Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (_) => const AdminScreen(),
+                                      builder: (_) => CacheService.protected
+                                          ? const PortalAdmin()
+                                          : const AdminScreen(),
                                     ),
                                   ),
                                 )

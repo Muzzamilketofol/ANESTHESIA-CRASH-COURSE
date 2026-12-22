@@ -1,3 +1,4 @@
+import 'portal.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -166,6 +167,10 @@ class _AuthGuardState extends State<AuthGuard> {
         }
         final user = snapshot.data;
         if (user == null) return const LoginScreen();
+        if (CacheService.protected) {
+          if (user.isAnonymous) return const LoginScreen();
+          return PortalHome(user.uid, key: ValueKey(user.uid));
+        }
         if (user.isAnonymous) return DashboardScreen(key: ValueKey(user.uid));
         return _SignedInHome(key: ValueKey(user.uid), uid: user.uid);
       },
